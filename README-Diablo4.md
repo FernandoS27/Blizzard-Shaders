@@ -1,0 +1,176 @@
+# Diablo IV Shaders
+
+> Part of **[Blizzard Shaders](README.md)** — see the top-level README for the umbrella project and the
+> sibling Warcraft III: Reforged, StarCraft II and Diablo III efforts.
+
+An open-source recreation of **Diablo IV**'s G-buffer and frame programs, rewritten as one
+[Slang](https://shader-slang.com/) module under [d4_shaders/](d4_shaders/) and checked against the
+**shipped DXIL** of build 3.3.0.74415, run on WARP beside each rewrite. The game's programs are read from
+the install's CASC at check time; no game bytes are stored here.
+
+The install holds 3,637 shaders and 26,895 distinct SM 6.0 programs (their first passes, and the 53
+depth pre-passes). Its G-buffer families, SpeedTree 8's leaf pre-pass and its frame (the deferred
+lights, image-based lighting, the split sum, the colour table and the tone map) come to **1,215
+distinct programs** in **7 bundles**. Each distinct program is one slot. The module ports **654
+slots**:
+- the 200 largest material graph families, and 8 more: BelialFade's 7 and one rope. Together they
+  cover 98.0% of the in-scope materials;
+- the vertex programs they draw with, the animated ones included;
+- SpeedTree 8's depth pre-passes, which its leaves are drawn after;
+- the whole frame.
+
+Each ported slot
+
+* **declares** what its game program declares: the input and output signatures with their used masks,
+  and the texture, sampler and constant-buffer registers; and
+* **behaves** like its game program on WARP, over four seeds of typed random inputs, drawn both as a
+  point per pixel and as quads with gradients: **654 slots bit-exact**, **0 order-only**, **0 failing**.
+
+The slots without a port are left to WhiteoutFlakes' own approximation of the game's shading, route A.
+
+## How this differs from Diablo III
+
+| | Diablo III | **Diablo IV** |
+| --- | --- | --- |
+| Reference | retail DXBC in a Python interpreter | **retail DXIL on WARP** (D3D12's software rasterizer) |
+| Where the programs come from | an extracted tree | **the install's CASC**, at check time |
+| A root | one uber-shader with measured axes | **one engine template**. Each shader is its own node graph over it, so a root holds a graph per family |
+| Profile | SM4 | **SM 6.0**, compiled with dxc `-Gis` |
+| Coverage | every program | **the 200 largest families, BelialFade and the frame**; route A draws the rest |
+
+Two Diablo IV facts shape the module:
+
+* **A shader is a graph, not a permutation.** Every G-buffer pixel program's entry is the same engine
+  template, `ps_graph_gbuffer`. Each shader is a node graph authored over it, and the pass's scalars and
+  vectors are the graph's named parameters. Within a family the programs differ by switches (alpha test,
+  two-sided, UV scale), measured from what each program reads. Between families each graph is its own
+  code, in [d4_shaders/graphs/](d4_shaders/graphs/).
+* **Exact means the game's float order.** The game's dxc (1.8.2403) reassociated under fast math, and a
+  newer dxc reassociates differently. Compiled with `-Gis`, nothing moves: the source spells the game's
+  order (its FMad chains as `mul`, a normalise folded into an encode as `(x * 8) * rsqrt`), and every
+  slot is bit-exact. Constants that are not the nearest float are spelled by bit pattern.
+
+## What's in the repo
+
+| Path | Contents |
+| --- | --- |
+| [d4_shaders/](d4_shaders/) | The Slang module: `types/` (constant buffers with rows named by role, the positional interpolant layout, texture roles, the G-buffer), `math/`, `interfaces/` (the graph, the alpha test, the facing policy), `graphs/` (one node graph per family; under `graphs/vertex/` the UV routings and the vertex animations) and `roots/{environment,object,actor,speedtree,vfx,frame}/` |
+| [d4_shaders.json](d4_shaders.json) | Bundles and roots, with the shaders each root reproduces; the particle roots under `_deferred` |
+| [d4_perms/](d4_perms/) | The frozen slot set: one slot list per bundle with each slot's game program id (FNV-1a 64 of its DXIL), its retail keys, declarations and measured element order; `_params.json` each shader's parameter names. Names and numbers only |
+| [tools/d4_perm_manifest.py](tools/d4_perm_manifest.py) | Seeds the slot set from the census and checks it (`--check`) |
+| [tools/d4_shaders_cfg.py](tools/d4_shaders_cfg.py) | The slot → compile-spec mapper: translators by shader name, switches read from what each program reads |
+| [compile_all_d4.py](compile_all_d4.py) | Compiles the slots: slangc → HLSL → dxc `-Gis` for the retail build, or the engine target. It first writes `d4_shaders/types/material_defaults.slang`, a 0 for every material value the module reads. A slot defines only its own shader's values, which keeps each command line short |
+| [tools/d4_flakes.py](tools/d4_flakes.py), [build_d4_bls.py](build_d4_bls.py) | The WhiteoutFlakes engine target and its bundles |
+
+The census and the behaviour check live in WhiteoutFlakes: `tools/d4_shader_atlas/` reads every shader's
+programs from CASC, and `d4_retail_shaders_test` runs each slot against its game program. The design and
+the measured record are WhiteoutFlakes' `D4_EXACT_SHADERS_PLAN.md`.
+
+## Bundles
+
+| Bundle | Roots | In scope | Ported | Exact | Order-only |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `ps_gbuffer` | `env_basic`, `env_layered`, `speedtree`, `actor_opaque`, `vfx_actor_gbuffer` | 723 | 390 | 390 | 0 |
+| `vs_gbuffer` | `instanced_vs` (scene pieces, from the instance stream), `object_vs` (props and actors, skinned, with vertex animation), `object_pose_vs` (unskinned sub-objects), `vat_vs` (vertex animation textures), `vfx_rope_vs`, `speedtree_vs` | 476 | 248 | 248 | 0 |
+| `ps_frame` | the point, spot, capsule and character lights, the sun with its shadow cascade, the probe's cube and SH ambient, the split sum, the tone map | 9 | 9 | 9 | 0 |
+| `vs_frame` | the full-screen triangle | 3 | 3 | 3 | 0 |
+| `cs_frame` | the colour table's build | 1 | 1 | 1 | 0 |
+| `vs_prepass` | `speedtree_vs` (SpeedTree 8's pre-pass: no UV transform) | 1 | 1 | 1 | 0 |
+| `ps_prepass` | `speedtree_prepass` (the leaves' alpha test; it writes depth alone) | 2 | 2 | 2 | 0 |
+| **Total** | | **1,215** | **654** | **654** | **0** |
+
+The 390 pixel slots are 208 graph families: the top 200 by material count, and 8 below them.
+- 124 environment families: 80 plain and 44 layered;
+- 12 SpeedTree families;
+- 53 actor families: hero, item, monster, NPC, mount and in-game cinematics;
+- 19 `vfx_actor_gbuffer` families.
+
+The 8 below the top 200 are 7 of BelialFade's 8 graphs and a rope's dissolve. The 7 are plain, banner,
+emissive, mask-blend layered, edge-translucent and two SpeedTree leaves; the eighth, layered, ranks 154.
+
+`speed_tree_8_alpha_pbr` and `speed_tree_8_alpha_BelialFade` draw their leaves in two passes: pass 1
+writes depth behind an alpha test, and pass 0 then tests depth EQUAL. The `prepass` bundles hold pass
+1's programs, each slot naming its pass.
+
+Every vertex program those families draw with is ported. That includes the animated ones: banners,
+buoyancy, wind noise, the flutter rigs, the hatred dissolve, and the rigid- and soft-body vertex
+animation textures.
+
+## Requirements
+
+* **Python 3.8+** (standard library only), **`slangc`** and **`dxc`** (both from the Vulkan SDK).
+* For **checking only**: a Diablo IV install, which WhiteoutFlakes' test reads through CASC, and a
+  WhiteoutFlakes build with `d4_retail_shaders_test`. Building the bundles needs neither: the slot set is
+  committed in `d4_perms/`.
+
+## Building and checking
+
+```sh
+python compile_all_d4.py --bundle vs_gbuffer --bundle ps_gbuffer --bundle vs_frame \
+                         --bundle ps_frame --bundle cs_frame \
+                         --bundle vs_prepass --bundle ps_prepass    # -> d4_slang_out/d3d12/<bundle>/
+python tools/d4_perm_manifest.py --check                            # the slot set against the census
+```
+
+In WhiteoutFlakes, with the retail build's folder:
+
+```sh
+WDX_D4_SLOT_DIR=<Wc3Shaders>/d4_slang_out/d3d12 build/tests/d4_retail_shaders_test "[.d4-slot]"
+```
+
+It checks every compiled slot's declarations against its game program, then runs both on WARP.
+`WDX_D4_SLOT_ONLY=<n,...>` keeps some slots.
+
+## The WhiteoutFlakes engine target
+
+`D4_TARGET_FLAKES` builds the same programs for the WhiteoutFlakes renderer. The target keeps what each
+slot computes and swaps what it declares ([tools/d4_flakes.py](tools/d4_flakes.py)):
+
+* **Constants, packed by how often they change:**
+  * b0, the frame's (CBStatic);
+  * b1, the draw's (CBCommon, CBAppearance, CBActor, CBOther, CBMatTex, the SpeedTree wind rows, then
+    the instance's rows);
+  * b2, the pose's (CBBones and CBTemporalBones).
+
+  So every backend holds them; the arrays keep their names.
+* **Vertex input** is the engine's mesh record and bone stream. Each game stream is rebuilt from them
+  exactly, and the instance rows are read from b1. A `vat_rigid` program's TEXCOORD2 and 3 are the
+  mesh's uv2 and uv3, read from a stream of their own (`D4_FL_MESH_UVS`). SpeedTree's TEXCOORD2–6
+  (the packed directions and wind weights) are the game's own vertex, decoded once into a stream of
+  their own (`D4_FL_TREE`), and the wind's rows ride in b1 beside the instance's.
+* **Interpolants** keep the retail layout on D3D. On Vulkan, WebGPU and Metal each retail register is
+  one float4 at `location = register`.
+* **Textures and samplers** sit at their retail registers, in the engine's per-backend sets, on both
+  stages.
+  * On Vulkan, the pixel stage's t16–t27 are set 1 bindings 36–47.
+  * On Metal, they are fragment indices 16–27.
+  * On WebGPU, each role carries its binding explicitly.
+* **The frame:**
+  * The colour table is built by a pixel program, one draw per slice of a render-target volume, where
+    retail runs a compute program.
+  * The probe is an array of one cube.
+  * WebGPU and Metal read the shadow map as a depth texture.
+
+```sh
+python compile_all_d4.py --bundle ps_gbuffer --target flakes        # flakes-d3d12, -vulkan, -webgpu, -metal
+python build_d4_bls.py   --bundle vs_gbuffer --bundle ps_gbuffer --verify   # -> bls_out_d4_flakes/ + d4_flakes_slots.json
+```
+
+`build_d4_bls.py` refuses an output older than the module's source. WhiteoutFlakes'
+`scripts/gen-d4-retail-slots.py` stages the bundles into `prebuilt/shaders/<api>/<stage>/d4/` and writes
+the slot table the renderer finds a material's programs in.
+
+| Bundle | D3D12 | Vulkan | WebGPU | Metal |
+| --- | ---: | ---: | ---: | ---: |
+| `vs_gbuffer` (248 ported) | 248 | 248 | 243 | 248 |
+| `ps_gbuffer` (390 ported) | 390 | 379 | 381 | 379 |
+| the frame's three (13 ported) | 13 | 13 | 13 | 13 |
+| the pre-pass's two (3 ported) | 3 | 3 | 3 | 3 |
+| **Total** | **654** | **643** | **640** | **643** |
+
+The ports the engine target leaves out:
+* on Vulkan and Metal, 11 pixel slots that read past t27;
+* on WebGPU, 9 pixel and 5 vertex slots that use an interpolant at location 16, 17 or 18, past
+  WebGPU's 16.
+
+Metal compiles its slots to `.metal` on any host, and the `.metallib` link waits for macOS.

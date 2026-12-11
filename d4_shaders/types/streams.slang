@@ -1,0 +1,386 @@
+// SPDX-License-Identifier: BSD-3-Clause
+// Copyright (c) 2026, Fernando Sahmkow
+// See LICENSE in the repository root for full terms.
+//
+// The vertex-input layout: the streams one game vertex program declares.
+//
+// As with the interpolants (types/transport.slang), which streams a program
+// declares, at what width and in what order, is data: the input signature is
+// the draw's contract with its vertex buffers, so every declared stream stays
+// declared even when the program never reads it. For a slot the mapper
+// (tools/d4_shaders_cfg.py) defines, from `measured.streams` in
+// `measured.order.in`'s element order,
+//     D4_IN_<n>=1  D4_IN_<n>_TYPE=float4  D4_IN_<n>_SEM=TEXCOORD5  [D4_IN_<n>_ROWS=[3]]
+//     D4_IN_AT_TEXCOORD5=in<n>[0]  D4_IN_AT_TEXCOORD6=in<n>[1] ...
+// An element of several rows is one array (the instance's matrices). Roots
+// read through the accessors below; a stream the slot does not declare reads
+// zero, a float stream as float4 and an integer one as uint4.
+//
+// The engine target (D4_TARGET_FLAKES, tools/d4_flakes.py) declares Flakes'
+// record instead, route A's 60 bytes and the bone stream, in the engine's
+// element order (the location order). The mapper names each stream the slot
+// declares with its type (`D4_FL_TEXCOORD0=float2`), and `D4_IN_AT_<SEM>`
+// becomes the value route B's input layout gives that stream: a missing lane
+// as the input assembler fills it, TEXCOORD2 on the instance's rows (one
+// instance a draw, `gInstance[n]`).
+
+implementing d4_shaders;
+
+public uint4 d4_widen_u(uint v)     { return uint4(v, 0, 0, 0); }
+public uint4 d4_widen_u(uint2 v)    { return uint4(v, 0, 0); }
+public uint4 d4_widen_u(uint3 v)    { return uint4(v, 0); }
+public uint4 d4_widen_u(uint4 v)    { return v; }
+public uint4 d4_widen_u(D4Absent v) { return uint4(0, 0, 0, 0); }
+
+#ifdef D4_TARGET_FLAKES
+
+/// One engine value in the slot's declared type.
+public float d4FlTyped(float4 v, float like)   { return v.x; }
+public float2 d4FlTyped(float4 v, float2 like) { return v.xy; }
+public float3 d4FlTyped(float4 v, float3 like) { return v.xyz; }
+public float4 d4FlTyped(float4 v, float4 like) { return v; }
+public uint4 d4FlTyped(uint4 v, uint4 like)    { return v; }
+public uint d4FlTyped(uint4 v, uint like)      { return v.x; }
+
+// SpeedTree's POSITION and TEXCOORD0-3 are the game's packed streams, as its
+// input layout reads them, five locations of their own from D4_FL_TREE.
+#ifdef D4_FL_TREE
+#define D4_IN_AT_POSITION0 d4FlTyped(flTreePosition, (D4_FL_POSITION0)0)
+#define D4_IN_AT_TEXCOORD0 d4FlTyped(flTree0, (D4_FL_TEXCOORD0)0)
+#define D4_IN_AT_TEXCOORD1 d4FlTyped(flTree1, (D4_FL_TEXCOORD1)0)
+#ifdef D4_FL_TEXCOORD2
+#define D4_IN_AT_TEXCOORD2 d4FlTyped(flTree2, (D4_FL_TEXCOORD2)0)
+#endif
+#ifdef D4_FL_TEXCOORD3
+#define D4_IN_AT_TEXCOORD3 d4FlTyped(flTree3, (D4_FL_TEXCOORD3)0)
+#endif
+#elif defined(D4_FL_POSITION0)
+#define D4_IN_AT_POSITION0 d4FlTyped(float4(flPosition, 1.0), (D4_FL_POSITION0)0)
+#endif
+#ifdef D4_FL_NORMAL0
+#define D4_IN_AT_NORMAL0 d4FlTyped(float4(flNormal, 1.0), (D4_FL_NORMAL0)0)
+#endif
+#ifdef D4_FL_TANGENT0
+#define D4_IN_AT_TANGENT0 d4FlTyped(flTangent, (D4_FL_TANGENT0)0)
+#endif
+#ifdef D4_FL_COLOR0
+#define D4_IN_AT_COLOR0 d4FlTyped(flColor, (D4_FL_COLOR0)0)
+#endif
+#ifdef D4_FL_COLOR1
+#define D4_IN_AT_COLOR1 d4FlTyped(flColor, (D4_FL_COLOR1)0)
+#endif
+#ifdef D4_FL_BLENDINDICES0
+#define D4_IN_AT_BLENDINDICES0 d4FlTyped(flBoneIndices, (D4_FL_BLENDINDICES0)0)
+#endif
+#ifdef D4_FL_BLENDWEIGHT0
+#define D4_IN_AT_BLENDWEIGHT0 d4FlTyped(flBoneWeights, (D4_FL_BLENDWEIGHT0)0)
+#endif
+#if defined(D4_FL_TEXCOORD0) && !defined(D4_FL_TREE)
+#define D4_IN_AT_TEXCOORD0 d4FlTyped(float4(flUv0, 0.0, 1.0), (D4_FL_TEXCOORD0)0)
+#endif
+#if defined(D4_FL_TEXCOORD1) && !defined(D4_FL_TREE)
+#define D4_IN_AT_TEXCOORD1 d4FlTyped(float4(flUv1, 0.0, 1.0), (D4_FL_TEXCOORD1)0)
+#endif
+// vat_rigid's TEXCOORD2 and 3 are the mesh's own (uv2, uv3), one stream of
+// their own at location D4_FL_MESH_UVS; elsewhere they are instance rows.
+#if defined(D4_FL_TREE)
+#elif defined(D4_FL_TEXCOORD2) && defined(D4_FL_MESH_UVS)
+#define D4_IN_AT_TEXCOORD2 d4FlTyped(float4(flMeshUvs.xy, 0.0, 1.0), (D4_FL_TEXCOORD2)0)
+#elif defined(D4_FL_TEXCOORD2)
+#define D4_IN_AT_TEXCOORD2 d4FlTyped(gInstance[2], (D4_FL_TEXCOORD2)0)
+#endif
+#if defined(D4_FL_TREE)
+#elif defined(D4_FL_TEXCOORD3) && defined(D4_FL_MESH_UVS)
+#define D4_IN_AT_TEXCOORD3 d4FlTyped(float4(flMeshUvs.zw, 0.0, 1.0), (D4_FL_TEXCOORD3)0)
+#elif defined(D4_FL_TEXCOORD3)
+#define D4_IN_AT_TEXCOORD3 d4FlTyped(gInstance[3], (D4_FL_TEXCOORD3)0)
+#endif
+#ifdef D4_FL_TEXCOORD4
+#define D4_IN_AT_TEXCOORD4 d4FlTyped(gInstance[4], (D4_FL_TEXCOORD4)0)
+#endif
+#ifdef D4_FL_TEXCOORD5
+#define D4_IN_AT_TEXCOORD5 d4FlTyped(gInstance[5], (D4_FL_TEXCOORD5)0)
+#endif
+#ifdef D4_FL_TEXCOORD6
+#define D4_IN_AT_TEXCOORD6 d4FlTyped(gInstance[6], (D4_FL_TEXCOORD6)0)
+#endif
+#ifdef D4_FL_TEXCOORD7
+#define D4_IN_AT_TEXCOORD7 d4FlTyped(gInstance[7], (D4_FL_TEXCOORD7)0)
+#endif
+#ifdef D4_FL_TEXCOORD8
+#define D4_IN_AT_TEXCOORD8 d4FlTyped(gInstance[8], (D4_FL_TEXCOORD8)0)
+#endif
+#ifdef D4_FL_TEXCOORD9
+#define D4_IN_AT_TEXCOORD9 d4FlTyped(gInstance[9], (D4_FL_TEXCOORD9)0)
+#endif
+#ifdef D4_FL_TEXCOORD10
+#define D4_IN_AT_TEXCOORD10 d4FlTyped(gInstance[10], (D4_FL_TEXCOORD10)0)
+#endif
+#ifdef D4_FL_TEXCOORD11
+#define D4_IN_AT_TEXCOORD11 d4FlTyped(gInstance[11], (D4_FL_TEXCOORD11)0)
+#endif
+#ifdef D4_FL_TEXCOORD12
+#define D4_IN_AT_TEXCOORD12 d4FlTyped(gInstance[12], (D4_FL_TEXCOORD12)0)
+#endif
+#ifdef D4_FL_TEXCOORD13
+#define D4_IN_AT_TEXCOORD13 d4FlTyped(gInstance[13], (D4_FL_TEXCOORD13)0)
+#endif
+#ifdef D4_FL_TEXCOORD14
+#define D4_IN_AT_TEXCOORD14 d4FlTyped(gInstance[14], (D4_FL_TEXCOORD14)0)
+#endif
+#ifdef D4_FL_TEXCOORD15
+#define D4_IN_AT_TEXCOORD15 d4FlTyped(gInstance[15], (D4_FL_TEXCOORD15)0)
+#endif
+#ifdef D4_FL_TEXCOORD16
+#define D4_IN_AT_TEXCOORD16 d4FlTyped(gInstance[16], (D4_FL_TEXCOORD16)0)
+#endif
+#ifdef D4_FL_TEXCOORD17
+#define D4_IN_AT_TEXCOORD17 d4FlTyped(gInstance[17], (D4_FL_TEXCOORD17)0)
+#endif
+#ifdef D4_FL_SV_VERTEXID0
+#define D4_IN_AT_SV_VERTEXID0 d4FlTyped(uint4(flVertexId, 0, 0, 0), (D4_FL_SV_VERTEXID0)0)
+#endif
+
+#endif
+
+#ifndef D4_IN_AT_POSITION0
+#define D4_IN_AT_POSITION0 D4Absent()
+#endif
+#ifndef D4_IN_AT_NORMAL0
+#define D4_IN_AT_NORMAL0 D4Absent()
+#endif
+#ifndef D4_IN_AT_TANGENT0
+#define D4_IN_AT_TANGENT0 D4Absent()
+#endif
+#ifndef D4_IN_AT_COLOR0
+#define D4_IN_AT_COLOR0 D4Absent()
+#endif
+#ifndef D4_IN_AT_COLOR1
+#define D4_IN_AT_COLOR1 D4Absent()
+#endif
+#ifndef D4_IN_AT_BLENDINDICES0
+#define D4_IN_AT_BLENDINDICES0 D4Absent()
+#endif
+#ifndef D4_IN_AT_BLENDWEIGHT0
+#define D4_IN_AT_BLENDWEIGHT0 D4Absent()
+#endif
+#ifndef D4_IN_AT_TEXCOORD0
+#define D4_IN_AT_TEXCOORD0 D4Absent()
+#endif
+#ifndef D4_IN_AT_TEXCOORD1
+#define D4_IN_AT_TEXCOORD1 D4Absent()
+#endif
+#ifndef D4_IN_AT_TEXCOORD2
+#define D4_IN_AT_TEXCOORD2 D4Absent()
+#endif
+#ifndef D4_IN_AT_TEXCOORD3
+#define D4_IN_AT_TEXCOORD3 D4Absent()
+#endif
+#ifndef D4_IN_AT_TEXCOORD4
+#define D4_IN_AT_TEXCOORD4 D4Absent()
+#endif
+#ifndef D4_IN_AT_TEXCOORD5
+#define D4_IN_AT_TEXCOORD5 D4Absent()
+#endif
+#ifndef D4_IN_AT_TEXCOORD6
+#define D4_IN_AT_TEXCOORD6 D4Absent()
+#endif
+#ifndef D4_IN_AT_TEXCOORD7
+#define D4_IN_AT_TEXCOORD7 D4Absent()
+#endif
+#ifndef D4_IN_AT_TEXCOORD8
+#define D4_IN_AT_TEXCOORD8 D4Absent()
+#endif
+#ifndef D4_IN_AT_TEXCOORD9
+#define D4_IN_AT_TEXCOORD9 D4Absent()
+#endif
+#ifndef D4_IN_AT_TEXCOORD10
+#define D4_IN_AT_TEXCOORD10 D4Absent()
+#endif
+#ifndef D4_IN_AT_TEXCOORD11
+#define D4_IN_AT_TEXCOORD11 D4Absent()
+#endif
+#ifndef D4_IN_AT_TEXCOORD12
+#define D4_IN_AT_TEXCOORD12 D4Absent()
+#endif
+#ifndef D4_IN_AT_TEXCOORD13
+#define D4_IN_AT_TEXCOORD13 D4Absent()
+#endif
+#ifndef D4_IN_AT_TEXCOORD14
+#define D4_IN_AT_TEXCOORD14 D4Absent()
+#endif
+#ifndef D4_IN_AT_TEXCOORD15
+#define D4_IN_AT_TEXCOORD15 D4Absent()
+#endif
+#ifndef D4_IN_AT_TEXCOORD16
+#define D4_IN_AT_TEXCOORD16 D4Absent()
+#endif
+#ifndef D4_IN_AT_TEXCOORD17
+#define D4_IN_AT_TEXCOORD17 D4Absent()
+#endif
+#ifndef D4_IN_AT_SV_VERTEXID0
+#define D4_IN_AT_SV_VERTEXID0 D4Absent()
+#endif
+
+#ifndef D4_IN_0_ROWS
+#define D4_IN_0_ROWS
+#endif
+#ifndef D4_IN_1_ROWS
+#define D4_IN_1_ROWS
+#endif
+#ifndef D4_IN_2_ROWS
+#define D4_IN_2_ROWS
+#endif
+#ifndef D4_IN_3_ROWS
+#define D4_IN_3_ROWS
+#endif
+#ifndef D4_IN_4_ROWS
+#define D4_IN_4_ROWS
+#endif
+#ifndef D4_IN_5_ROWS
+#define D4_IN_5_ROWS
+#endif
+#ifndef D4_IN_6_ROWS
+#define D4_IN_6_ROWS
+#endif
+#ifndef D4_IN_7_ROWS
+#define D4_IN_7_ROWS
+#endif
+#ifndef D4_IN_8_ROWS
+#define D4_IN_8_ROWS
+#endif
+#ifndef D4_IN_9_ROWS
+#define D4_IN_9_ROWS
+#endif
+#ifndef D4_IN_10_ROWS
+#define D4_IN_10_ROWS
+#endif
+#ifndef D4_IN_11_ROWS
+#define D4_IN_11_ROWS
+#endif
+#ifndef D4_IN_12_ROWS
+#define D4_IN_12_ROWS
+#endif
+#ifndef D4_IN_13_ROWS
+#define D4_IN_13_ROWS
+#endif
+#ifndef D4_IN_14_ROWS
+#define D4_IN_14_ROWS
+#endif
+#ifndef D4_IN_15_ROWS
+#define D4_IN_15_ROWS
+#endif
+
+public struct D4VertexIn
+{
+#ifdef D4_TARGET_FLAKES
+    // The frame's screen programs read the vertex id alone and draw with no record.
+#ifdef D4_FL_POSITION0
+    [[vk::location(0)]] float3 flPosition : POSITION;
+    [[vk::location(1)]] float3 flNormal : NORMAL;
+    [[vk::location(2)]] float2 flUv0 : TEXCOORD0;
+    [[vk::location(3)]] float4 flTangent : TANGENT;
+    [[vk::location(4)]] float2 flUv1 : TEXCOORD1;
+    [[vk::location(5)]] float4 flColor : COLOR;
+#endif
+#ifdef D4_FL_BLENDINDICES0
+    [[vk::location(6)]] uint4 flBoneIndices : BLENDINDICES;
+    [[vk::location(7)]] float4 flBoneWeights : BLENDWEIGHT;
+#endif
+#ifdef D4_FL_MESH_UVS
+    [[vk::location(D4_FL_MESH_UVS)]] float4 flMeshUvs : TEXCOORD2;
+#endif
+#if D4_FL_TREE == 6
+    [[vk::location(6)]] float4 flTreePosition : TEXCOORD2;
+    [[vk::location(7)]] float4 flTree0 : TEXCOORD3;
+    [[vk::location(8)]] uint4 flTree1 : TEXCOORD4;
+    [[vk::location(9)]] float4 flTree2 : TEXCOORD5;
+    [[vk::location(10)]] float4 flTree3 : TEXCOORD6;
+#elif defined(D4_FL_TREE)
+    [[vk::location(8)]] float4 flTreePosition : TEXCOORD2;
+    [[vk::location(9)]] float4 flTree0 : TEXCOORD3;
+    [[vk::location(10)]] uint4 flTree1 : TEXCOORD4;
+    [[vk::location(11)]] float4 flTree2 : TEXCOORD5;
+    [[vk::location(12)]] float4 flTree3 : TEXCOORD6;
+#endif
+#ifdef D4_FL_SV_VERTEXID0
+    uint flVertexId : SV_VertexID;
+#endif
+#else
+#ifdef D4_IN_0
+    D4_IN_0_TYPE in0 D4_IN_0_ROWS : D4_IN_0_SEM;
+#endif
+#ifdef D4_IN_1
+    D4_IN_1_TYPE in1 D4_IN_1_ROWS : D4_IN_1_SEM;
+#endif
+#ifdef D4_IN_2
+    D4_IN_2_TYPE in2 D4_IN_2_ROWS : D4_IN_2_SEM;
+#endif
+#ifdef D4_IN_3
+    D4_IN_3_TYPE in3 D4_IN_3_ROWS : D4_IN_3_SEM;
+#endif
+#ifdef D4_IN_4
+    D4_IN_4_TYPE in4 D4_IN_4_ROWS : D4_IN_4_SEM;
+#endif
+#ifdef D4_IN_5
+    D4_IN_5_TYPE in5 D4_IN_5_ROWS : D4_IN_5_SEM;
+#endif
+#ifdef D4_IN_6
+    D4_IN_6_TYPE in6 D4_IN_6_ROWS : D4_IN_6_SEM;
+#endif
+#ifdef D4_IN_7
+    D4_IN_7_TYPE in7 D4_IN_7_ROWS : D4_IN_7_SEM;
+#endif
+#ifdef D4_IN_8
+    D4_IN_8_TYPE in8 D4_IN_8_ROWS : D4_IN_8_SEM;
+#endif
+#ifdef D4_IN_9
+    D4_IN_9_TYPE in9 D4_IN_9_ROWS : D4_IN_9_SEM;
+#endif
+#ifdef D4_IN_10
+    D4_IN_10_TYPE in10 D4_IN_10_ROWS : D4_IN_10_SEM;
+#endif
+#ifdef D4_IN_11
+    D4_IN_11_TYPE in11 D4_IN_11_ROWS : D4_IN_11_SEM;
+#endif
+#ifdef D4_IN_12
+    D4_IN_12_TYPE in12 D4_IN_12_ROWS : D4_IN_12_SEM;
+#endif
+#ifdef D4_IN_13
+    D4_IN_13_TYPE in13 D4_IN_13_ROWS : D4_IN_13_SEM;
+#endif
+#ifdef D4_IN_14
+    D4_IN_14_TYPE in14 D4_IN_14_ROWS : D4_IN_14_SEM;
+#endif
+#ifdef D4_IN_15
+    D4_IN_15_TYPE in15 D4_IN_15_ROWS : D4_IN_15_SEM;
+#endif
+#endif
+
+    public float4 position() { return d4_widen(D4_IN_AT_POSITION0); }
+    public float4 normal() { return d4_widen(D4_IN_AT_NORMAL0); }
+    public float4 tangent() { return d4_widen(D4_IN_AT_TANGENT0); }
+    public float4 color0() { return d4_widen(D4_IN_AT_COLOR0); }
+    public float4 color1() { return d4_widen(D4_IN_AT_COLOR1); }
+    public uint4 blendIndices() { return d4_widen_u(D4_IN_AT_BLENDINDICES0); }
+    public float4 blendWeight() { return d4_widen(D4_IN_AT_BLENDWEIGHT0); }
+    public float4 texcoord0() { return d4_widen(D4_IN_AT_TEXCOORD0); }
+    public float4 texcoord1() { return d4_widen(D4_IN_AT_TEXCOORD1); }
+    public float4 texcoord2() { return d4_widen(D4_IN_AT_TEXCOORD2); }
+    public float4 texcoord3() { return d4_widen(D4_IN_AT_TEXCOORD3); }
+    public float4 texcoord4() { return d4_widen(D4_IN_AT_TEXCOORD4); }
+    public float4 texcoord5() { return d4_widen(D4_IN_AT_TEXCOORD5); }
+    public float4 texcoord6() { return d4_widen(D4_IN_AT_TEXCOORD6); }
+    public float4 texcoord7() { return d4_widen(D4_IN_AT_TEXCOORD7); }
+    public float4 texcoord8() { return d4_widen(D4_IN_AT_TEXCOORD8); }
+    public float4 texcoord9() { return d4_widen(D4_IN_AT_TEXCOORD9); }
+    public float4 texcoord10() { return d4_widen(D4_IN_AT_TEXCOORD10); }
+    public float4 texcoord11() { return d4_widen(D4_IN_AT_TEXCOORD11); }
+    public float4 texcoord12() { return d4_widen(D4_IN_AT_TEXCOORD12); }
+    public float4 texcoord13() { return d4_widen(D4_IN_AT_TEXCOORD13); }
+    public float4 texcoord14() { return d4_widen(D4_IN_AT_TEXCOORD14); }
+    public float4 texcoord15() { return d4_widen(D4_IN_AT_TEXCOORD15); }
+    public float4 texcoord16() { return d4_widen(D4_IN_AT_TEXCOORD16); }
+    public float4 texcoord17() { return d4_widen(D4_IN_AT_TEXCOORD17); }
+    public uint4 vertexId() { return d4_widen_u(D4_IN_AT_SV_VERTEXID0); }
+};
