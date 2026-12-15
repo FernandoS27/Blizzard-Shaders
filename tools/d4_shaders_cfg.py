@@ -955,7 +955,978 @@ def _actor_igc_subsurface(slot):
                                               clip_volume(slot)], actor_defines(slot) + ['D4_S_uvNoiseSampler=s3'])
 
 
-# ---- P24 vfx_actor_gbuffer (fork D) --------------------------------------------------
+# ---- P31 actor_opaque (fork C) ------------------------------------------------------
+
+@translator('hero_opaque_cloth_bloodFlow', 'hero_opaque_alphatest_cloth_bloodFlow')
+def _actor_hero_cloth_blood_flow(slot):
+    if reads(slot, 'cb3', 62) or facing(slot) != 'FacingTwoSided':
+        return None  # the druid dissolve's permutation is not built; the aniso root turns two-sided draws only
+    # The iridescence ramp's sampler comes first, the blood layer's noise last; the
+    # transforms sit in the CBMatTex rows of textures 105, 11, 15, 51 and 88.
+    defines = ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_point=s3',
+               'D4_S_uvNoiseSampler=s4', 'D4_MATTEX_BLOOD_NOISE=16', 'D4_MATTEX_EMISSIVE=20',
+               'D4_MATTEX_BLOOD_COLOR=28', 'D4_MATTEX_BLOOD_NORMAL=36', 'D4_MATTEX_BLOOD_FLOW=56']
+    return ('actor_aniso_ps_main', ['HeroClothBloodFlow<HeroDissolveOff>', alpha_test(slot), clip_volume(slot)], defines)
+
+
+@translator('monster_opaque_emissiveUV1', 'monster_opaque_alphatest_emissiveUV1')
+def _actor_monster_emissive_uv1(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    # The two emissive masks' sampler comes last.
+    return ('actor_ps_main', ['MonsterSkinWith<MonsterLayoutEmissiveUv1, MonsterOpacityAlbedo, MonsterSkinEmissiveUv1>',
+                              alpha_test(slot), facing(slot), clip_volume(slot)],
+            actor_defines(slot) + ['D4_S_emissiveMaskSampler=s3'])
+
+
+@translator('item_opaque_waterFlow', 'item_opaque_alphatest_waterFlow')
+def _actor_item_water(slot):
+    if slot['retail'][0]['perm'] != 12:
+        return None
+    # The iridescence ramp's sampler comes first and moves the rest up one.
+    return ('actor_ps_main', ['ItemWaterFlow', alpha_test(slot), facing(slot), clip_volume(slot)],
+            ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_point=s3'] +
+            [d for d in actor_defines(slot) if not d.startswith('D4_S_')])
+
+
+@translator('item_opaque_twitch', 'item_opaque_alphatest_twitch')
+def _actor_item_twitch(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    return ('actor_ps_main', ['ItemTwitch', alpha_test(slot), facing(slot), clip_volume(slot)], actor_defines(slot))
+
+
+@translator('boss_vampire_vertAnim_dissolve')
+def _actor_boss_vampire_dissolve(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    return ('actor_ps_main', ['BossVampireWith<BossVampireDissolve>', alpha_test(slot), facing(slot), clip_volume(slot)],
+            actor_defines(slot))
+
+
+@translator('item_opaque_pbr_crystal')
+def _actor_item_crystal(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    return ('actor_ps_main', ['ItemCrystal', alpha_test(slot), facing(slot), clip_volume(slot)], actor_defines(slot))
+
+
+@translator('mount_opaque_flowGem', 'mount_opaque_alphatest_flowGem', 'mount_opaque_pbr_flowGem_ditherBlur')
+def _actor_mount_flow_gem(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    if slot['retail'][0]['shader'].endswith('_ditherBlur'):
+        graph, test = 'MountFlowGem<MountOpacityChecker>', 'AlphaTestGreaterEqual'
+    else:
+        graph, test = 'MountFlowGem<MountOpacityAlbedo>', alpha_test(slot)
+    # The distortion's transform (CBMatTex 28) is read before the emissive colour's (40).
+    defines = [d for d in actor_defines(slot) if not d.startswith('D4_MATTEX_')] + [
+        'D4_MATTEX_GEM_DISTORTION=28', 'D4_MATTEX_EMISSIVE=40', 'D4_S_uvNoiseSampler=s3']
+    return ('actor_ps_main', [graph, test, facing(slot), clip_volume(slot)], defines)
+
+
+@translator('hero_opaque_ditherBlur', 'hero_opaque_dithered')
+def _actor_hero_dither(slot):
+    if slot['retail'][0]['perm'] != 0 or reads(slot, 'cb3', 62):
+        return None
+    alpha = 'HeroOpacityChecker' if slot['retail'][0]['shader'].endswith('_ditherBlur') else 'HeroOpacityDithered'
+    return ('actor_ps_main', ['HeroSurface<%s, HeroStandard, HeroEmissiveDithered, HeroFinishNone>' % alpha,
+                              alpha_test(slot), facing(slot), clip_volume(slot)],
+            actor_defines(slot))
+
+
+@translator('worldboss_wanderingDeath')
+def _actor_wandering_death(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    layout = 'WorldBossLayoutWanderingDeath'
+    return ('actor_subsurface_ps_main', ['WorldBossWith<%s, WorldBossLayerTint>' % layout,
+                                         'MonsterTranslucency<%s>' % layout, alpha_test(slot), facing(slot),
+                                         clip_volume(slot)], actor_defines(slot))
+
+
+# ---- P31 actor_opaque (fork C2) -----------------------------------------------------
+
+@translator('hero_opaque_veinPulsing', 'hero_opaque_alphatest_veinPulsing')
+def _actor_hero_vein(slot):
+    if slot['retail'][0]['perm'] != 0 or reads(slot, 'cb3', 62):
+        return None
+    # The ramps' sampler comes first and moves the rest up one.
+    return ('actor_ps_main', ['HeroVeinPulsing<HeroDissolveOff, HeroVeinLayout>', alpha_test(slot), facing(slot),
+                              clip_volume(slot)],
+            ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_point=s3'] +
+            [d for d in actor_defines(slot) if not d.startswith('D4_S_')])
+
+
+@translator('HollowSwarmerSeed_sdr')
+def _actor_hollow_seed(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    # Every map on s0; the exposure's sampler is s1, the blue noise's s2.
+    return ('actor_ps_main', ['HollowSwarmerSeed', alpha_test(slot), facing(slot), clip_volume(slot)],
+            ['D4_S_exposureSampler=s1', 'D4_S_point=s2'])
+
+
+@translator('mount_opaque_pbr_holographic_ditherBlur')
+def _actor_mount_holographic(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    return ('actor_ps_main', ['MountHolographic<MountOpacityChecker, MountHoloLayout>', 'AlphaTestGreaterEqual',
+                              facing(slot), clip_volume(slot)], actor_defines(slot))
+
+
+@translator('mount_hair_holographic')
+def _actor_mount_hair_holographic(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    # The dithered strands are kept where they reach the reference.
+    return ('actor_hair_ps_main', ['MountHairHolographic<MountHairHolo>', 'AlphaTestGreaterEqual'], actor_defines(slot))
+
+
+@translator('prop_def_gbuff_LiquidFill')
+def _actor_liquid_fill(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    return ('actor_subsurface_ps_main', ['PropLiquidFill', 'LiquidTranslucency', alpha_test(slot), facing(slot),
+                                         clip_volume(slot)],
+            ['D4_S_bubbleSampler=s1', 'D4_S_swipeSampler=s2', 'D4_S_dissolveSampler=s3'])
+
+
+@translator('item_opaque_emissiveFlow', 'item_opaque_alphatest_emissiveFlow')
+def _actor_item_emissive_flow(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    opacity = 'ItemOpacityMask' if 87 in slot['retail'][0]['textures'] else 'ItemOpacityAlbedo'
+    return ('actor_ps_main', ['ItemEmissiveFlowing<%s, ItemShadingStandard>' % opacity, alpha_test(slot), facing(slot),
+                              clip_volume(slot)], actor_defines(slot))
+
+
+@translator('monster_opaque_skin_randomVariation')
+def _actor_monster_random(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    # The variation mask's sampler is s3.
+    return ('actor_subsurface_ps_main', ['MonsterSkinRandom', 'MonsterTranslucency<MonsterLayoutRandom>', alpha_test(slot),
+                                         facing(slot), clip_volume(slot)],
+            actor_defines(slot) + ['D4_S_variationSampler=s3'])
+
+
+@translator('mount_opaque_pbr_celetial_ditherBlur')
+def _actor_mount_celestial(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    # The transforms sit in the CBMatTex rows of textures 86 (the nebula), 105 and 11, in that order.
+    defines = [d for d in actor_defines(slot) if not d.startswith('D4_MATTEX_')] + [
+        'D4_MATTEX_NEBULA=24', 'D4_MATTEX_SKY_DISTORTION=40', 'D4_MATTEX_EMISSIVE=48']
+    return ('actor_ps_main', ['MountCelestial', 'AlphaTestGreaterEqual', facing(slot), clip_volume(slot)], defines)
+
+
+@translator('mount_opaque_twitch', 'mount_opaque_alphatest_twitch')
+def _actor_mount_twitch(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    return ('actor_ps_main', ['MountTwitch<MountOpacityAlbedo>', alpha_test(slot), facing(slot), clip_volume(slot)],
+            actor_defines(slot))
+
+
+@translator('mount_opaque_subsurface_parallax')
+def _actor_mount_subsurface_parallax(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    return ('actor_subsurface_ps_main', ['MountSubsurfaceParallax', 'MonsterTranslucency<MountLayoutSubsurfaceParallax>',
+                                         alpha_test(slot), facing(slot), clip_volume(slot)], actor_defines(slot))
+
+
+@translator('IGC_opaque_subsurface_pbr_doubleSided')
+def _actor_igc_subsurface_two_sided(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    return ('actor_subsurface_ps_main', ['IgcSubsurfaceTwoSided', 'IgcTranslucencyTwoSided', alpha_test(slot),
+                                         facing(slot), clip_volume(slot)],
+            actor_defines(slot) + ['D4_S_uvNoiseSampler=s3'])
+
+
+@translator('companion_opaque_skin', 'companion_opaque_alphatest_skin')
+def _actor_companion_skin(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    return ('actor_subsurface_ps_main', ['CompanionSkin', 'MonsterTranslucency<MonsterLayoutSkin>', alpha_test(slot),
+                                         facing(slot), clip_volume(slot)], actor_defines(slot))
+
+
+@translator('mount_opaque_cloth_fuzzy', 'mount_opaque_alphatest_cloth_fuzzy')
+def _actor_mount_cloth_fuzzy(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    return ('actor_aniso_tbn_ps_main', ['MountClothFuzzy<MountOpacityAlbedo>', alpha_test(slot), clip_volume(slot)],
+            actor_defines(slot))
+
+
+@translator('npc_opaque_cloth')
+def _actor_npc_cloth(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    return ('actor_aniso_ps_main', ['NpcCloth', alpha_test(slot), clip_volume(slot)], actor_defines(slot))
+
+
+# ---- P31 actor_opaque (fork C3) ----
+
+@translator('hero_opaque_vfxLayer_ditherBlur_vertAnim_noise_directional')
+def _actor_hero_vfx_layer_dither(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    defines = [d for d in actor_defines(slot) if not d.startswith('D4_MATTEX_')] + [
+        'D4_S_uvNoiseSampler=s4', 'D4_MATTEX_VFX_NOISE1=20', 'D4_MATTEX_VFX_NOISE2=24',
+        'D4_MATTEX_VFX_DISTORTION=28', 'D4_MATTEX_VFX_EMISSIVE=32', 'D4_MATTEX_VFX_COLOR=56', 'D4_MATTEX_VFX_SHAPE=60']
+    return ('actor_ps_main', ['HeroVfxLayerWith<HeroVfxAlphaDitherBlur>', alpha_test(slot), facing(slot),
+                              clip_volume(slot)], defines)
+
+
+@translator('mount_opaque_emissiveFlow', 'mount_opaque_alphatest_emissiveFlow')
+def _actor_mount_emissive_flow(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    return ('actor_ps_main', ['MountSurfaceE<MountOpacityAlbedo, HeroFlowOpaque, HeroFinishNone, HeroEmissiveFlowing>',
+                              alpha_test(slot), facing(slot), clip_volume(slot)], actor_defines(slot))
+
+
+@translator('mount_opaque_alphatest_bloodflow')
+def _actor_mount_blood_flow(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    # As the heroes' blood flow: the ramp's sampler first, the noise's last.
+    defines = ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_point=s3',
+               'D4_S_dissolveSampler=s4', 'D4_S_uvNoiseSampler=s4', 'D4_MATTEX_BLOOD_COLOR=0',
+               'D4_MATTEX_BLOOD_NORMAL=20', 'D4_MATTEX_BLOOD_FLOW=28', 'D4_MATTEX_BLOOD_NOISE=32', 'D4_MATTEX_EMISSIVE=40']
+    return ('actor_ps_main', ['MountBloodFlow', alpha_test(slot), facing(slot), clip_volume(slot)], defines)
+
+
+@translator('mount_opaque_vfxLayer_ditherBlur')
+def _actor_mount_vfx_layer_dither(slot):
+    if slot['retail'][0]['perm'] != 12:
+        return None
+    defines = [d for d in actor_defines(slot) if not d.startswith('D4_MATTEX_')] + [
+        'D4_S_uvNoiseSampler=s4', 'D4_MATTEX_VFX_NOISE1=24', 'D4_MATTEX_VFX_NOISE2=28',
+        'D4_MATTEX_VFX_DISTORTION=40', 'D4_MATTEX_VFX_COLOR=44', 'D4_MATTEX_VFX_EMISSIVE=48', 'D4_MATTEX_VFX_SHAPE=52']
+    return ('actor_ps_main', ['MountVfxLayer<MountOpacityChecker>', alpha_test(slot), facing(slot), clip_volume(slot)],
+            defines)
+
+
+@translator('igc_SLY_fxRnD_monster_opaque_subsurface_pbr')
+def _actor_igc_sly(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    return ('actor_subsurface_ps_main', ['IgcSlySkin', 'MonsterTranslucency<IgcSlyLayout>', alpha_test(slot),
+                                         facing(slot), clip_volume(slot)], actor_defines(slot))
+
+
+# ---- P31 actor_opaque (fork C4) ----
+
+@translator('hollow_monster_opaque_pbr_vertAnim_noise_directional')
+def _actor_hollow_monster_noise(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    # The transforms sit where the hollow monster's do (graphs/actor_hollow_monster.slang).
+    defines = [d for d in actor_defines(slot) if not d.startswith('D4_MATTEX_')] + [
+        'D4_MATTEX_HOLLOW_EMISSIVE=28', 'D4_MATTEX_EMISSIVE=32', 'D4_MATTEX_HOLLOW_ALBEDO=40',
+        'D4_MATTEX_HOLLOW_NORMAL=44', 'D4_MATTEX_HOLLOW_ROUGHNESS=48', 'D4_MATTEX_HOLLOW_METAL=52',
+        'D4_MATTEX_HOLLOW_LAYER=56', 'D4_S_uvNoiseSampler=s3']
+    return ('actor_ps_main', ['HollowMonsterNoise', alpha_test(slot), facing(slot), clip_volume(slot)], defines)
+
+
+# The rock layers' metal and AO maps (graphs/actor_world_boss_rock.slang).
+TEXTURE_ROLES.update({i: 'tex%d' % i for i in (118, 119, 122, 123) if i not in TEXTURE_ROLES})
+
+
+@translator('worldboss_wanderingDeath_rockifyed')
+def _actor_wandering_death_rock(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    return ('actor_subsurface_ps_main', ['WorldBossRock', 'MonsterTranslucency<WorldBossLayoutRock>', alpha_test(slot),
+                                         facing(slot), clip_volume(slot)], actor_defines(slot))
+
+
+@translator('boss_butcher_opaque_alphatest')
+def _actor_boss_butcher(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    return ('actor_ps_main', ['BossButcher', alpha_test(slot), facing(slot), clip_volume(slot)], actor_defines(slot))
+
+
+@translator('chr_opaque_skin_noCustomization', 'merc_opaque_skin')
+def _actor_chr_skin(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    order = 'ChrSkinOrderMerc' if slot['retail'][0]['shader'] == 'merc_opaque_skin' else 'ChrSkinOrderChr'
+    return ('actor_subsurface_ps_main', ['ChrSkin<%s>' % order, 'MonsterTranslucency<ChrLayoutSkin>', alpha_test(slot),
+                                         facing(slot), clip_volume(slot)], actor_defines(slot))
+
+
+@translator('boss_seahagDeathSkin_opaque_skin_dissolveWipe')
+def _actor_seahag_death_skin(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    # The distortion map's transform sits in the CBMatTex row of texture 105.
+    defines = [d for d in actor_defines(slot) if not d.startswith('D4_MATTEX_')] + ['D4_MATTEX_SEAHAG_DISTORTION=20']
+    return ('actor_subsurface_ps_main', ['BossSeahagDeathSkin', 'MonsterTranslucency<SeahagLayout>', alpha_test(slot),
+                                         facing(slot), clip_volume(slot)], defines)
+
+
+# ---- P32 actor_opaque (fork C1) ----
+
+# The colour noise's distortion map (graphs/actor_mount_color_noise.slang).
+TEXTURE_ROLES.update({i: 'tex%d' % i for i in (10,) if i not in TEXTURE_ROLES})
+
+
+@translator('mount_opaque_colorNoise_emissive', 'mount_opaque_pbr_colorNoise_emissive_ditherBlur')
+def _actor_mount_color_noise(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    if slot['retail'][0]['shader'].endswith('_ditherBlur'):
+        graph, test = 'MountColorNoise<MountOpacityChecker>', 'AlphaTestGreaterEqual'
+    else:
+        graph, test = 'MountColorNoise<MountOpacityAlbedo>', alpha_test(slot)
+    # The gradient reads through s3, the noise through s4; the transforms sit in the CBMatTex
+    # rows of textures 51, 99, 10 and 11, in that order.
+    defines = [d for d in actor_defines(slot) if not d.startswith('D4_MATTEX_')] + [
+        'D4_S_uvNoiseSampler=s4', 'D4_MATTEX_CNOISE_NORMAL=16', 'D4_MATTEX_CNOISE_NOISE=20',
+        'D4_MATTEX_CNOISE_DISTORTION=44', 'D4_MATTEX_EMISSIVE=48']
+    return ('actor_ps_main', [graph, test, facing(slot), clip_volume(slot)], defines)
+
+
+@translator('mount_opaque_vfxLayer')
+def _actor_mount_vfx_layer_tested(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    # As the dithered blur's (slot 709): the transforms of 197, 198, 105, 90, 202 and 93.
+    defines = [d for d in actor_defines(slot) if not d.startswith('D4_MATTEX_')] + [
+        'D4_S_uvNoiseSampler=s4', 'D4_MATTEX_VFX_NOISE1=24', 'D4_MATTEX_VFX_NOISE2=28',
+        'D4_MATTEX_VFX_DISTORTION=40', 'D4_MATTEX_VFX_COLOR=44', 'D4_MATTEX_VFX_EMISSIVE=48', 'D4_MATTEX_VFX_SHAPE=52']
+    return ('actor_ps_main', ['MountVfxLayerTested', alpha_test(slot), facing(slot), clip_volume(slot)], defines)
+
+
+@translator('mount_opaque_vfxLayer_dithered')
+def _actor_mount_vfx_layer_dithered(slot):
+    perm = slot['retail'][0]['perm']
+    if perm not in (0, 12):
+        return None
+    # No exposure map: the blue noise's sampler is s1, the shape's and gradient's s2, the
+    # noises' s3. The transforms of 197, 198, 105, 11, 90 and 93.
+    defines = ['D4_S_point=s1', 'D4_S_dissolveSampler=s2', 'D4_S_uvNoiseSampler=s3', 'D4_MATTEX_VFX_NOISE1=12',
+               'D4_MATTEX_VFX_NOISE2=16', 'D4_MATTEX_VFX_DISTORTION=24', 'D4_MATTEX_EMISSIVE=28',
+               'D4_MATTEX_VFX_COLOR=52', 'D4_MATTEX_VFX_SHAPE=56']
+    fresnel = 'MountVfxFresnel20' if perm == 12 else 'MountVfxFresnelOff'
+    return ('actor_ps_main', ['MountVfxLayerDithered<%s>' % fresnel, alpha_test(slot), facing(slot), clip_volume(slot)],
+            defines)
+
+
+@translator('mount_opaque_pbr_glass')
+def _actor_mount_glass(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    return ('actor_ps_main', ['MountGlass', alpha_test(slot), facing(slot), clip_volume(slot)], actor_defines(slot))
+
+
+@translator('mount_opaque_waterFlow', 'mount_opaque_alphatest_waterFlow')
+def _actor_mount_water(slot):
+    if slot['retail'][0]['perm'] != 12:
+        return None
+    # The iridescence ramp's sampler comes first and moves the rest up one.
+    return ('actor_ps_main', ['MountWaterFlow', alpha_test(slot), facing(slot), clip_volume(slot)],
+            ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_point=s3'] +
+            [d for d in actor_defines(slot) if not d.startswith('D4_S_')])
+
+
+@translator('mount_hair_vertanim')
+def _actor_mount_hair_vfx(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    # The layer's maps read through s4 (the shape and gradient through s3); its transforms
+    # sit in the CBMatTex rows of textures 197, 198, 90, 105, 202 and 93.
+    defines = [d for d in actor_defines(slot) if not d.startswith('D4_MATTEX_')] + [
+        'D4_S_uvNoiseSampler=s4', 'D4_MATTEX_VFX_NOISE1=16', 'D4_MATTEX_VFX_NOISE2=20',
+        'D4_MATTEX_VFX_DISTORTION=24', 'D4_MATTEX_VFX_EMISSIVE=28', 'D4_MATTEX_VFX_COLOR=44',
+        'D4_MATTEX_VFX_SHAPE=48']
+    return ('actor_hair_ps_main', ['MountHairVfx', 'AlphaTestGreaterEqual'], defines)
+
+
+@translator('mount_opaque_pbr_hollow')
+def _actor_mount_hollow(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    # The transforms sit in the CBMatTex rows of textures 202, 11, 13, 48, 113 and 117, then the layer's UV.
+    defines = [d for d in actor_defines(slot) if not d.startswith('D4_MATTEX_')] + [
+        'D4_MATTEX_HOLLOW_EMISSIVE=28', 'D4_MATTEX_EMISSIVE=32', 'D4_MATTEX_HOLLOW_ALBEDO=40',
+        'D4_MATTEX_HOLLOW_NORMAL=44', 'D4_MATTEX_HOLLOW_ROUGHNESS=48', 'D4_MATTEX_HOLLOW_METAL=56',
+        'D4_MATTEX_HOLLOW_LAYER=72', 'D4_S_uvNoiseSampler=s3']
+    return ('actor_ps_main', ['MountHollow', alpha_test(slot), facing(slot), clip_volume(slot)], defines)
+
+
+@translator('mount_opaque_pbr_cloth_fuzzy_dithered')
+def _actor_mount_cloth_dithered(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    return ('actor_aniso_tbn_ps_main', ['MountClothFuzzyDithered', alpha_test(slot), clip_volume(slot)],
+            actor_defines(slot))
+
+
+@translator('mount_hair_celestial')
+def _actor_mount_hair_celestial(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    # The alpha noise's distortion reads through s3; the transforms sit in the CBMatTex rows
+    # of textures 100, 86 (the nebula) and 105 (the screen's distortion), in that order.
+    defines = [d for d in actor_defines(slot) if not d.startswith('D4_MATTEX_')] + [
+        'D4_S_uvNoiseSampler=s3', 'D4_MATTEX_HAIR_NOISE=12', 'D4_MATTEX_HAIR_NEBULA=16',
+        'D4_MATTEX_HAIR_SKY_DISTORTION=28']
+    return ('actor_hair_ps_main', ['MountHairCelestial', 'AlphaTestGreaterEqual'], defines)
+
+
+@translator('mount_opaque_subsurface_emissiveFlow')
+def _actor_mount_subsurface_flow(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    # The gradient reads through s3, the dissolve's sampler.
+    return ('actor_subsurface_ps_main', ['MountSubsurfaceFlow', 'MonsterTranslucency<MountLayoutSubsurface>',
+                                         alpha_test(slot), facing(slot), clip_volume(slot)], actor_defines(slot))
+
+
+@translator('mount_opaque_subsurface_celestial')
+def _actor_mount_subsurface_celestial(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    return ('actor_subsurface_ps_main', ['MountSubsurfaceCelestial', 'MonsterTranslucency<MountLayoutSubsurfaceCelestial>',
+                                         alpha_test(slot), facing(slot), clip_volume(slot)], actor_defines(slot))
+
+
+@translator('mount_opaque_lightning')
+def _actor_mount_lightning(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    return ('actor_ps_main', ['MountLightning<MountOpacityAlbedo>', alpha_test(slot), facing(slot), clip_volume(slot)],
+            actor_defines(slot))
+
+
+@translator('mount_opaque_alphatest_parallax_textureLerp')
+def _actor_mount_texture_lerp(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    # The mirror textures' sampler comes first and moves the rest up one; CBMatTex 36 is
+    # the mirror's distortion, 44 the emissive colour's.
+    defines = ['D4_S_lerpTextureSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_point=s3',
+               'D4_S_uvNoiseSampler=s4', 'D4_MATTEX_EMISSIVE=44', 'D4_MATTEX_MIRROR_DISTORTION=36']
+    return ('actor_ps_main', ['MountParallaxTextureLerp<MountOpacityAlbedo>', alpha_test(slot), facing(slot),
+                              clip_volume(slot)],
+            defines + [d for d in actor_defines(slot) if not d.startswith(('D4_S_', 'D4_MATTEX_'))])
+
+
+# ---- P32 actor_opaque (fork C2) ----
+
+@translator('worldboss_treasurebeast_portal')
+def _actor_world_boss_portal(slot):
+    if slot['retail'][0]['perm'] != 0 or 145 not in slot['retail'][0]['textures']:
+        return None
+    # The portal's ramp sampler comes first and moves the rest up one.
+    layout = 'WorldBossLayoutSubsurface'
+    return ('actor_subsurface_ps_main', ['WorldBossPortal<%s>' % layout, 'MonsterTranslucency<%s>' % layout,
+                                         alpha_test(slot), facing(slot), clip_volume(slot)],
+            ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_point=s3'] +
+            [d for d in actor_defines(slot) if not d.startswith('D4_S_')])
+
+
+@translator('item_opaque_emissiveFlicker', 'item_opaque_alphatest_emissiveFlicker')
+def _actor_item_emissive_flicker(slot):
+    if slot['retail'][0]['perm'] != 0 or 87 not in slot['retail'][0]['textures']:
+        return None
+    return ('actor_ps_main', ['ItemEmissiveFlicker', alpha_test(slot), facing(slot), clip_volume(slot)],
+            actor_defines(slot))
+
+
+#: The goblins drawn as cloth everywhere, by shader (graphs/actor_treasure_goblin.slang).
+_GOBLIN_CLOTH = {'treasure_goblin_gold': 'GoblinGold', 'treasure_goblin_gemstone': 'GoblinGemstone',
+                 'treasure_goblin_crafting': 'GoblinCrafting'}
+
+
+@translator(*_GOBLIN_CLOTH)
+def _actor_goblin_cloth(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    return ('actor_cloth_all_ps_main', [_GOBLIN_CLOTH[slot['retail'][0]['shader']], alpha_test(slot), facing(slot),
+                                        clip_volume(slot)], actor_defines(slot))
+
+
+@translator('treasure_goblin_resplendent')
+def _actor_goblin_resplendent(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    # Its transforms sit in the CBMatTex rows of textures 48 (and 49), 98, 202, 107 and 11, in that order.
+    defines = [d for d in actor_defines(slot) if not d.startswith('D4_MATTEX_')] + [
+        'D4_MATTEX_GOBLIN_DETAIL=12', 'D4_MATTEX_GRADIENT_NOISE=20', 'D4_MATTEX_BUMP=36', 'D4_MATTEX_GRADIENT=40',
+        'D4_MATTEX_EMISSIVE=44', 'D4_S_uvNoiseSampler=s3']
+    return ('actor_cloth_all_ps_main', ['GoblinResplendent', alpha_test(slot), facing(slot), clip_volume(slot)], defines)
+
+
+_GOBLIN_JELLY = {'treasure_goblin_obol': ('GoblinObol', 'GoblinObolTranslucency', [
+    'D4_MATTEX_GOBLIN_DISTORTION=28', 'D4_MATTEX_GOBLIN_NOISE1=16', 'D4_MATTEX_GOBLIN_NOISE2=8', 'D4_MATTEX_EMISSIVE=32']),
+    'treasure_goblin_gelatinous': ('GoblinGelatinous', 'GoblinGelatinousTranslucency', ['D4_MATTEX_GOBLIN_DISTORTION=28'])}
+
+
+@translator(*_GOBLIN_JELLY)
+def _actor_goblin_jelly(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    graph, translucency, rows = _GOBLIN_JELLY[slot['retail'][0]['shader']]
+    defines = [d for d in actor_defines(slot) if not d.startswith('D4_MATTEX_') and not d.startswith('D4_S_')] + rows + [
+        'D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_uvNoiseSampler=s3', 'D4_S_point=s4']
+    return ('actor_subsurface_flag6_ps_main', [graph, translucency, alpha_test(slot), facing(slot), clip_volume(slot)],
+            defines)
+
+
+@translator('item_opaque_vfxLayer')
+def _actor_item_vfx_layer(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    # The transforms of 197, 198, 105, 202, 90 and 93; the layer's maps read through s4.
+    defines = [d for d in actor_defines(slot) if not d.startswith('D4_MATTEX_')] + [
+        'D4_S_uvNoiseSampler=s4', 'D4_MATTEX_VFX_NOISE1=24', 'D4_MATTEX_VFX_NOISE2=28',
+        'D4_MATTEX_VFX_DISTORTION=40', 'D4_MATTEX_VFX_EMISSIVE=44', 'D4_MATTEX_VFX_COLOR=48', 'D4_MATTEX_VFX_SHAPE=52']
+    return ('actor_ps_main', ['ItemVfxLayer', alpha_test(slot), facing(slot), clip_volume(slot)], defines)
+
+
+@translator('item_opaque_parallax_textureLerp')
+def _actor_item_texture_lerp(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    # As the mounts' mirror: its textures' sampler first; CBMatTex 36 the distortion, 44 the
+    # emissive colour. No dither, so no point sampler.
+    defines = ['D4_S_lerpTextureSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_uvNoiseSampler=s3',
+               'D4_MATTEX_EMISSIVE=44', 'D4_MATTEX_MIRROR_DISTORTION=36']
+    return ('actor_ps_main', ['ItemParallaxTextureLerp', alpha_test(slot), facing(slot), clip_volume(slot)],
+            defines + [d for d in actor_defines(slot) if not d.startswith(('D4_S_', 'D4_MATTEX_'))])
+
+
+@translator('item_opaque_pbr_bloodFlow')
+def _actor_item_blood_flow(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    # As the heroes' blood flow without the dissolve: the ramp's sampler first, the noise's last.
+    defines = ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_point=s3',
+               'D4_S_uvNoiseSampler=s4', 'D4_MATTEX_BLOOD_COLOR=0', 'D4_MATTEX_BLOOD_NORMAL=12',
+               'D4_MATTEX_BLOOD_FLOW=36', 'D4_MATTEX_BLOOD_NOISE=40', 'D4_MATTEX_EMISSIVE=48']
+    return ('actor_ps_main', ['ItemBloodFlow', alpha_test(slot), facing(slot), clip_volume(slot)],
+            defines + [d for d in actor_defines(slot) if not d.startswith(('D4_S_', 'D4_MATTEX_'))])
+
+
+@translator('item_opaque_pbr_unique_wings')
+def _actor_item_unique_wings(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    # As the mounts' colour noise: the gradient through s3, the noise through s4; the
+    # transforms of 99, 10, 11 and 51 in CBMatTex rows 8, 20, 24 and 32.
+    defines = [d for d in actor_defines(slot) if not d.startswith('D4_MATTEX_')] + [
+        'D4_S_uvNoiseSampler=s4', 'D4_MATTEX_CNOISE_NOISE=8', 'D4_MATTEX_CNOISE_DISTORTION=20',
+        'D4_MATTEX_EMISSIVE=24', 'D4_MATTEX_CNOISE_NORMAL=32']
+    return ('actor_ps_main', ['ItemUniqueWings', alpha_test(slot), facing(slot), clip_volume(slot)], defines)
+
+
+# ---- P32 actor_opaque (fork C3) ----
+
+@translator('hero_human_LiquidFill')
+def _actor_hero_liquid_fill(slot):
+    perm = slot['retail'][0]['perm']
+    if perm not in (0, 3):
+        return None
+    # Perm 3 is the druid's form: its ramp (159) shares the swipe's sampler, s3.
+    dissolve = 'HeroLiquidDissolveDruid' if perm == 3 else 'HeroLiquidDissolveOff'
+    return ('actor_subsurface_ps_main', ['HeroLiquidFill<%s>' % dissolve, 'LiquidTranslucency', alpha_test(slot),
+                                         facing(slot), clip_volume(slot)],
+            ['D4_S_exposureSampler=s1', 'D4_S_bubbleSampler=s2', 'D4_S_swipeSampler=s3', 'D4_S_dissolveSampler=s4'])
+
+
+@translator('hero_opaque_alphatest_cloth_vertAnim')
+def _actor_hero_cloth_vanim(slot):
+    if slot['retail'][0]['perm'] != 0 or reads(slot, 'cb3', 62) or facing(slot) != 'FacingTwoSided':
+        return None
+    return ('actor_aniso_ps_main', ['HeroCloth<HeroDissolveOff, HeroClothVertAnimLayout, HeroFlowNone, HeroClothFuzzy>',
+                                    alpha_test(slot), clip_volume(slot)], actor_defines(slot))
+
+
+@translator('hero_armorHair_vfxLayer_dithered_vertAnim_noise_directional')
+def _actor_hero_armor_hair_vfx(slot):
+    perm = slot['retail'][0]['perm']
+    if perm not in (0, 6) or reads(slot, 'cb3', 62):
+        return None
+    # Perm 6 takes the albedo on the second UV set. The layer's maps read through s4 (the
+    # shape and gradient through s3); its transforms sit in the CBMatTex rows of textures
+    # 197, 198, 105, 202, 90 and 93.
+    albedo = 'ArmorHairVfxAlbedoUv1' if perm == 6 else 'ArmorHairVfxAlbedoUv0'
+    defines = [d for d in actor_defines(slot) if not d.startswith('D4_MATTEX_')] + [
+        'D4_S_uvNoiseSampler=s4', 'D4_MATTEX_VFX_NOISE1=16', 'D4_MATTEX_VFX_NOISE2=20',
+        'D4_MATTEX_VFX_DISTORTION=24', 'D4_MATTEX_VFX_EMISSIVE=28', 'D4_MATTEX_VFX_COLOR=56',
+        'D4_MATTEX_VFX_SHAPE=60']
+    return ('actor_hair_ps_main', ['HeroArmorHairVfx<%s, %s>' % (clip_volume(slot), albedo), 'AlphaTestGreaterEqual'],
+            defines)
+
+
+@translator('hero_opaque_alphatest_colorNoise_emissive_vertanim_pulse', 'hero_opaque_colorNoise_emissive_vertanim_pulse')
+def _actor_hero_color_noise(slot):
+    if slot['retail'][0]['perm'] != 0 or reads(slot, 'cb3', 62):
+        return None
+    # No exposure map: the blue noise reads through s1, the gradient through s2 and the
+    # noise through s3; the transforms sit in the CBMatTex rows of textures 51, 99, 10 and 11.
+    return ('actor_ps_main', ['HeroColorNoise', alpha_test(slot), facing(slot), clip_volume(slot)],
+            ['D4_S_point=s1', 'D4_S_dissolveSampler=s2', 'D4_S_uvNoiseSampler=s3', 'D4_MATTEX_CNOISE_NORMAL=16',
+             'D4_MATTEX_CNOISE_NOISE=20', 'D4_MATTEX_CNOISE_DISTORTION=44', 'D4_MATTEX_EMISSIVE=48'])
+
+
+@translator('hero_opaque_cloth_iridescent_dithered')
+def _actor_hero_cloth_iridescent_dithered(slot):
+    if slot['retail'][0]['perm'] != 0 or reads(slot, 'cb3', 62):
+        return None
+    # The iridescent cloth's samplers (the ramp's first), without the flow map or its G-buffer lanes.
+    graph = 'HeroClothNoAniso<HeroCloth<HeroOpacityDithered, HeroIridescentNoFlow, HeroFlowNone, HeroClothIridescent> >'
+    defines = ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_point=s3',
+               'D4_S_dissolveSampler=s4'] + [d for d in actor_defines(slot) if not d.startswith('D4_S_')]
+    return ('actor_ps_main', [graph, alpha_test(slot), facing(slot), clip_volume(slot)], defines)
+
+
+@translator('hero_opaque_subsurface_celestial')
+def _actor_hero_subsurface_celestial(slot):
+    if slot['retail'][0]['perm'] != 0 or reads(slot, 'cb3', 62):
+        return None
+    return ('actor_subsurface_ps_main', ['HeroSubsurfaceCelestial', 'MonsterTranslucency<HeroLayoutSubsurfaceCelestial>',
+                                         alpha_test(slot), facing(slot), clip_volume(slot)], actor_defines(slot))
+
+
+@translator('merc_opaque_cloth')
+def _actor_merc_cloth(slot):
+    if slot['retail'][0]['perm'] != 0 or facing(slot) != 'FacingTwoSided':
+        return None
+    return ('actor_aniso_ps_main', ['MercCloth', alpha_test(slot), clip_volume(slot)], actor_defines(slot))
+
+
+@translator('hero_opaque_flowGem')
+def _actor_hero_flow_gem(slot):
+    if slot['retail'][0]['perm'] != 0 or reads(slot, 'cb3', 62):
+        return None
+    # The distortion's transform (CBMatTex 24) is read before the emissive colour's (28).
+    defines = [d for d in actor_defines(slot) if not d.startswith('D4_MATTEX_')] + [
+        'D4_MATTEX_GEM_DISTORTION=24', 'D4_MATTEX_EMISSIVE=28', 'D4_S_uvNoiseSampler=s3']
+    return ('actor_ps_main', ['HeroFlowGem', alpha_test(slot), facing(slot), clip_volume(slot)], defines)
+
+
+@translator('companion_opaque_alphatest_cloth')
+def _actor_companion_cloth(slot):
+    if slot['retail'][0]['perm'] != 0 or reads(slot, 'cb3', 62) or facing(slot) != 'FacingTwoSided':
+        return None
+    return ('actor_aniso_tbn_ps_main', ['CompanionCloth', alpha_test(slot), clip_volume(slot)], actor_defines(slot))
+
+
+@translator('hero_hair_barbarianWrath')
+def _actor_hero_hair_wrath(slot):
+    if slot['retail'][0]['perm'] != 0 or reads(slot, 'cb3', 62):
+        return None
+    # The dithered strands are kept where they reach the reference.
+    return ('actor_hair_ps_main', ['HeroHairWrath', 'AlphaTestGreaterEqual'], actor_defines(slot))
+
+
+@translator('hero_opaque_vfxLayer')
+def _actor_hero_vfx_sharpen(slot):
+    if slot['retail'][0]['perm'] != 0 or reads(slot, 'cb3', 62):
+        return None
+    defines = [d for d in actor_defines(slot) if not d.startswith('D4_MATTEX_')] + [
+        'D4_S_uvNoiseSampler=s4', 'D4_MATTEX_VFX_NOISE1=24', 'D4_MATTEX_VFX_NOISE2=36',
+        'D4_MATTEX_VFX_DISTORTION=40', 'D4_MATTEX_VFX_EMISSIVE=48', 'D4_MATTEX_VFX_COLOR=44', 'D4_MATTEX_VFX_SHAPE=52']
+    return ('actor_ps_main', ['HeroVfxLayerSharpen<HeroVfxAlphaOf<HeroDissolveOff> >', alpha_test(slot), facing(slot),
+                              clip_volume(slot)], defines)
+
+
+def _actor_companion_druid(base):
+    """The companions' druid dissolve permutation (graphs/actor_companion_druid.slang); the
+    rest goes to @p base."""
+    def fn(slot):
+        if slot['retail'][0]['shader'] == 'companion_opaque_alphatest' and reads(slot, 'cb3', 62):
+            return ('actor_ps_main', ['CompanionOpaqueDruid', alpha_test(slot), facing(slot), clip_volume(slot)],
+                    actor_defines(slot))
+        return base(slot)
+    return fn
+
+
+TRANSLATORS['companion_opaque_alphatest'] = _actor_companion_druid(TRANSLATORS['companion_opaque_alphatest'])
+
+
+def _actor_companion_skin_detail(base):
+    """The companions' skin with the detail map sets (graphs/actor_companion_skin_detail.slang),
+    permutation 12; the rest goes to @p base."""
+    def fn(slot):
+        if slot['retail'][0]['perm'] == 12 and not reads(slot, 'cb3', 62):
+            return ('actor_subsurface_ps_main', ['CompanionSkinDetail', 'MonsterTranslucency<CompanionLayoutSkinDetail>',
+                                                 alpha_test(slot), facing(slot), clip_volume(slot)], actor_defines(slot))
+        return base(slot)
+    return fn
+
+
+for _name in ('companion_opaque_skin', 'companion_opaque_alphatest_skin'):
+    TRANSLATORS[_name] = _actor_companion_skin_detail(TRANSLATORS[_name])
+
+
+@translator('hero_hair_ditherBlur')
+def _actor_hero_hair_dither_blur(slot):
+    if slot['retail'][0]['perm'] != 0 or reads(slot, 'cb3', 62):
+        return None
+    return ('actor_hair_ps_main', ['HeroHairDitherBlur<%s>' % clip_volume(slot), 'AlphaTestGreaterEqual'],
+            actor_defines(slot))
+
+
+# ---- P32 actor_opaque (fork C4) ----
+
+@translator('IGC_POP_torch_cloth_opaque_pbr')
+def _actor_igc_torch(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    return ('actor_ps_main', ['IgcTorchCloth', alpha_test(slot), facing(slot), clip_volume(slot)], actor_defines(slot))
+
+
+@translator('IGC_hero_opaque_subsurface_pbr_bloodLerp')
+def _actor_igc_hero_skin(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    return ('actor_subsurface_ps_main', ['IgcHeroSkinBlood', 'MonsterTranslucency<IgcHeroSkinLayout>', alpha_test(slot),
+                                         facing(slot), clip_volume(slot)],
+            actor_defines(slot) + ['D4_S_uvNoiseSampler=s3'])
+
+
+@translator('IGC_SLA_amalgam_monster_opaque_subsurface_pbr')
+def _actor_igc_amalgam(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    return ('actor_subsurface_ps_main', ['IgcAmalgamSkin', 'MonsterTranslucency<IgcAmalgamLayout>', alpha_test(slot),
+                                         facing(slot), clip_volume(slot)], actor_defines(slot))
+
+
+@translator('IGC_doublesided_pbr_erode', 'IGC_doublesided_pbr_erode_vat')
+def _actor_igc_erode(slot):
+    vat = slot['retail'][0]['shader'].endswith('_vat')
+    if slot['retail'][0]['perm'] != (6 if vat else 0):
+        return None
+    coverage, test = ('IgcPbrErodeDark', alpha_test(slot)) if vat else ('IgcPbrErodeEdgeDither', 'AlphaTestLessEqual')
+    return ('actor_ps_main', ['IgcPbr<IgcPbrSetsErode, IgcPbrNormal, %s>' % coverage, test, facing(slot),
+                              clip_volume(slot)], actor_defines(slot) + ['D4_S_uvNoiseSampler=s3'])
+
+
+@translator('IGC_LSC3130_opaque_subsurface_pbr_doubleSided')
+def _actor_igc_lsc3130(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    return ('actor_subsurface_ps_main', ['IgcLsc3130Dissolve', 'IgcLsc3130Translucency', alpha_test(slot), facing(slot),
+                                         clip_volume(slot)],
+            ['D4_S_gradientSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_point=s3'])
+
+
+@translator('IGC_opaque_subsurface_pbr_FullPrecision_albedoMult', 'IGC_opaque_subsurface_pbr_erode',
+            'IGC_opaque_subsurface_pbr_vat')
+def _actor_igc_subsurface_forms(slot):
+    shader = slot['retail'][0]['shader']
+    form, perm = {'IGC_opaque_subsurface_pbr_FullPrecision_albedoMult': ('IgcSubsurfaceAlbedoMult', 0),
+                  'IGC_opaque_subsurface_pbr_erode': ('IgcSubsurfaceErode', 0),
+                  'IGC_opaque_subsurface_pbr_vat': ('IgcSubsurfaceVat', 12)}[shader]
+    if slot['retail'][0]['perm'] != perm:
+        return None
+    if form == 'IgcSubsurfaceAlbedoMult':
+        test, defines = alpha_test(slot), actor_defines(slot) + ['D4_S_uvNoiseSampler=s3']
+    else:
+        # No exposure: the blue noise and the scalar layers' sampler move up one.
+        test = 'AlphaTestLessEqual' if form == 'IgcSubsurfaceErode' else alpha_test(slot)
+        defines = ['D4_S_point=s1', 'D4_S_uvNoiseSampler=s2']
+    return ('actor_subsurface_spec_ps_main', ['IgcSubsurfaceOf<%s>' % form, 'IgcSubsurfaceTranslucencyOf<%s>' % form,
+                                              test, facing(slot), clip_volume(slot)], defines)
+
+
+@translator('igc_nec_skeleton_opaque_pbr')
+def _actor_igc_nec_skeleton(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    return ('actor_ps_main', ['IgcNecSkeleton', alpha_test(slot), facing(slot), clip_volume(slot)], actor_defines(slot))
+
+
+@translator('igc_nec_golem_opaque_subsurface_pbr_colorLerp')
+def _actor_igc_nec_golem(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    return ('actor_subsurface_ps_main', ['IgcNecGolem', 'MonsterTranslucency<IgcNecGolemLayout>', alpha_test(slot),
+                                         facing(slot), clip_volume(slot)], actor_defines(slot))
+
+
+# The AO the IGC effect-R&D characters' scalar map swaps in (graphs/actor_igc_fx_rnd.slang).
+TEXTURE_ROLES.update({i: 'tex%d' % i for i in (121,) if i not in TEXTURE_ROLES})
+
+
+@translator('SLY_fxRnd_IGC_hero_opaque_pbr', 'SLY_fxRnd_IGC_opaque_subsurface_pbr')
+def _actor_igc_fx_rnd(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    if slot['retail'][0]['shader'] == 'SLY_fxRnd_IGC_opaque_subsurface_pbr':
+        return ('actor_subsurface_ps_main', ['IgcFxHero<IgcFxSubsurfaceLayout>', 'IgcFxTranslucency<IgcFxSubsurfaceLayout>',
+                                             alpha_test(slot), facing(slot), clip_volume(slot)], actor_defines(slot))
+    return ('actor_ps_main', ['IgcFxHero<IgcFxHeroLayout>', alpha_test(slot), facing(slot), clip_volume(slot)],
+            actor_defines(slot))
+
+
+# ---- P32 actor_opaque (fork C5) ----
+
+@translator('necro_corpse_opaque_subsurface_pbr_layeredDissolve')
+def _actor_necro_corpse(slot):
+    return ('actor_subsurface_ps_main', ['NecroCorpseSkin', 'MonsterTranslucency<MonsterLayoutSkinLayered>',
+                                         alpha_test(slot), facing(slot), clip_volume(slot)], actor_defines(slot))
+
+
+@translator('brambles_monster_opaque_pbr')
+def _actor_brambles(slot):
+    return ('actor_ps_main', ['BramblesMonster', alpha_test(slot), facing(slot), clip_volume(slot)], actor_defines(slot))
+
+
+@translator('vfx_actor_unique_mephisto')
+def _actor_mephisto(slot):
+    return ('actor_ps_main', ['MephistoVfx', alpha_test(slot), facing(slot), clip_volume(slot)], actor_defines(slot))
+
+
+@translator('monster_opaque_emissive_pulseVertically')
+def _actor_monster_pulse(slot):
+    # The glow's ramp is read with a sampler of its own, after the blue noise's.
+    return ('actor_ps_main', ['MonsterPulseVertically', alpha_test(slot), facing(slot), clip_volume(slot)],
+            actor_defines(slot) + ['D4_S_rampSampler=s3'])
+
+
+@translator('boss_malignantTube_vertanim_opaque', 'boss_malignantTube_vertanim_opaque_alphatest')
+def _actor_malignant_tube(slot):
+    # The tint layer and the emissive noise are read with the dissolve's sampler (s3).
+    return ('actor_subsurface_ps_main', ['MalignantTube', 'MonsterTranslucency<MalignantTubeLayout>', alpha_test(slot),
+                                         facing(slot), clip_volume(slot)], actor_defines(slot))
+
+
+@translator('hatred_monster_opaque_pbr')
+def _actor_hatred_monster(slot):
+    # The distortion map and the add-on's dissolve noise are read with s1; the emissive
+    # colour map's transform is the last but one CBMatTex pair.
+    defines = [d for d in actor_defines(slot) if not d.startswith('D4_MATTEX_')] + [
+        'D4_MATTEX_EMISSIVE=32', 'D4_S_uvNoiseSampler=s1']
+    return ('actor_subsurface_ps_main', ['HatredMonster', 'HatredMonsterTranslucency', alpha_test(slot), facing(slot),
+                                         clip_volume(slot)], defines)
+
+
+@translator('prop_def_gbuff_SandFill')
+def _actor_sand_fill(slot):
+    return ('actor_subsurface_spec_ps_main', ['PropSandFill', 'LiquidTranslucency', alpha_test(slot), facing(slot),
+                                         clip_volume(slot)],
+            ['D4_S_swipeSampler=s1', 'D4_S_dissolveSampler=s2'])
+
+
+@translator('procgen_monster_opaque')
+def _actor_procgen_monster(slot):
+    return ('actor_ps_main', ['ProcgenMonster', alpha_test(slot), facing(slot), clip_volume(slot)], actor_defines(slot))
+
+
+@translator('monster_feathers')
+def _actor_monster_feathers(slot):
+    return ('actor_hair_ps_main', ['MonsterFeathers', 'AlphaTestGreaterEqual'], actor_defines(slot))
+
+
+@translator('monster_skin_frozenSwipe')
+def _actor_monster_frozen_swipe(slot):
+    return ('actor_model_ps_main', ['MonsterFrozenSwipe', alpha_test(slot), facing(slot), clip_volume(slot)],
+            actor_defines(slot))
+
+
+@translator('procgen_lava_monster_opaque_pbr')
+def _actor_procgen_lava(slot):
+    # The distortion map is read with a sampler of its own, after the exposure's.
+    return ('actor_ps_main', ['ProcgenLavaMonster', alpha_test(slot), facing(slot), clip_volume(slot)],
+            actor_defines(slot) + ['D4_S_uvNoiseSampler=s2'])
+
+
+# ---- P32 actor_opaque (fork C6) ----
+
+@translator('boss_duriel_abdomen')
+def _actor_boss_duriel_abdomen(slot):
+    return ('actor_subsurface_ps_main', ['DurielAbdomen', 'MonsterTranslucency<DurielAbdomenLayout>', alpha_test(slot),
+                                         facing(slot), clip_volume(slot)], actor_defines(slot))
+
+
+@translator('worldBoss_abysslord_boss_spawn')
+def _actor_world_boss_spawn(slot):
+    return ('actor_subsurface_ps_main', ['AbyssLordSpawn', 'AbyssLordSpawnTranslucency', alpha_test(slot), facing(slot),
+                                         clip_volume(slot)], actor_defines(slot))
+
+
+@translator('monster_opaque_waterFlow')
+def _actor_monster_water(slot):
+    # The iridescence ramp's sampler comes first and moves the rest up one.
+    return ('actor_ps_main', ['MonsterWaterFlow', alpha_test(slot), facing(slot), clip_volume(slot)],
+            ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_point=s3'] +
+            [d for d in actor_defines(slot) if not d.startswith('D4_S_')])
+
+
+@translator('monster_opaque_bandages')
+def _actor_monster_bandages(slot):
+    return ('actor_ps_main', ['MonsterBandages', alpha_test(slot), facing(slot), clip_volume(slot)], actor_defines(slot))
+
+
+@translator('brambles_monster_opaque_pbr_layeredDissolve')
+def _actor_brambles_layered(slot):
+    return ('actor_ps_main', ['BramblesMonsterLayered', alpha_test(slot), facing(slot), clip_volume(slot)],
+            actor_defines(slot))
+
+
+@translator('vines_monster_opaque_pbr')
+def _actor_vines(slot):
+    return ('actor_subsurface_ps_main', ['VinesMonster', 'VinesTranslucency', alpha_test(slot), facing(slot),
+                                         clip_volume(slot)], actor_defines(slot))
+
+
+@translator('monster_opaque_skin_layeredDissolve_bloodMask')
+def _actor_monster_blood_mask(slot):
+    return ('actor_subsurface_ps_main', ['MonsterSkinBloodMask', 'MonsterTranslucency<MonsterLayoutSkinLayered>',
+                                         alpha_test(slot), facing(slot), clip_volume(slot)], actor_defines(slot))
+
+
+@translator('seahag_hair_pbr_vertexAnimation')
+def _actor_seahag_hair(slot):
+    # No exposure map, so the blue noise's sampler is s1.
+    return ('actor_hair_ps_main', ['SeahagHair<%s>' % clip_volume(slot), 'AlphaTestGreaterEqual'],
+            ['D4_S_point=s1'] + [d for d in actor_defines(slot) if not d.startswith('D4_S_')])
+
+
+@translator('malignant_tube_vertex_offset_opaque_pbr')
+def _actor_malignant_tube(slot):
+    # The emissive masks' sampler comes last.
+    return ('actor_ps_main', ['MalignantTubeOffset', alpha_test(slot), facing(slot), clip_volume(slot)],
+            actor_defines(slot) + ['D4_S_emissiveMaskSampler=s3'])
+
+
+@translator('monster_opaque_hollowSwipe')
+def _actor_hollow_swipe(slot):
+    # The transforms sit where the hollow monster's do (graphs/actor_hollow_monster.slang).
+    defines = [d for d in actor_defines(slot) if not d.startswith('D4_MATTEX_')] + [
+        'D4_MATTEX_HOLLOW_EMISSIVE=28', 'D4_MATTEX_EMISSIVE=32', 'D4_MATTEX_HOLLOW_ALBEDO=40',
+        'D4_MATTEX_HOLLOW_NORMAL=44', 'D4_MATTEX_HOLLOW_ROUGHNESS=48', 'D4_MATTEX_HOLLOW_METAL=52',
+        'D4_MATTEX_HOLLOW_LAYER=56', 'D4_S_uvNoiseSampler=s3']
+    return ('actor_ps_main', ['HollowMonsterSwipe', alpha_test(slot), facing(slot), clip_volume(slot)], defines)
+
+
+@translator('monster_opaque_randomVariation')
+def _actor_monster_random_ramp(slot):
+    # No dither, so no blue noise: the ramp's sampler takes s2.
+    return ('actor_ps_main', ['MonsterRandomRamp', alpha_test(slot), facing(slot), clip_volume(slot)],
+            ['D4_S_exposureSampler=s1', 'D4_S_rampSampler=s2'] +
+            [d for d in actor_defines(slot) if not d.startswith('D4_S_')])
+
+
+@translator('npc_hair_layeredDissolve')
+def _actor_npc_hair_layered(slot):
+    return ('actor_hair_ps_main', ['NpcHairLayered', 'AlphaTestGreaterEqual'], actor_defines(slot))
+
+
+# ---- P24 vfx_actor_gbuffer (fork D)--------------------------------------------------
 
 # The VFX uber's damage ramp (graphs/vfx_actor.slang).
 TEXTURE_ROLES.update({i: 'tex%d' % i for i in (91,) if i not in TEXTURE_ROLES})
@@ -1375,6 +2346,1152 @@ TEXTURE_ROLES.update({i: 'tex%d' % i for i in (16,) if i not in TEXTURE_ROLES})
 def _env_layered_2_skittering(slot):
     return ('env_layered_ps_main', ['EnvLayered2Skittering', alpha_test(slot), facing(slot)],
             ['D4_S_skitterSampler=s2', 'D4_S_skitterColorSampler=s3'])
+
+
+# ---- P31 env_layered, SpeedTree, VFX (fork B) ----
+
+@translator('scene_def_gbuff_layered_directional_blend_fuzzy_masking_boundingBox')
+def _env_layered_1dir_fuzzy_box(slot):
+    return 'env_layered_ps_main', ['EnvLayered1FuzzyBox', alpha_test(slot), facing(slot)]
+
+
+@translator('scene_def_gbuff_2layer_flowmap_blend_vertAnim_hatred', 'prop_def_gbuff_2layer_flowmap_blend_vertAnim_hatred')
+def _env_layered_2_flow(slot):
+    return 'env_layered_ps_main', ['EnvLayered2Flow', alpha_test(slot), facing(slot)]
+
+
+# The layered opaque tree's blending permutation (graphs/speedtree_layered.slang).
+_SPEEDTREE_OPAQUE[(frozenset({1, 3, 11, 17, 40, 47, 62, 109, 112, 144}), True)] = 'SpeedTreeOpaqueLayeredBlend'
+
+
+@translator('speed_tree_8_opaque_pbr_layered')
+def _speedtree_detail_layered(slot):
+    if frozenset(slot['retail'][0]['textures']) != {1, 3, 11, 17, 40, 47, 48, 62, 81, 109, 112, 144}:
+        return None
+    if reads_vector(slot, 'EnvBlendColor'):
+        return None
+    return 'speedtree_ps_main', ['SpeedTreeOpaqueDetailLayered'], ['D4_S_pigmentSampler=s2']
+
+
+@translator('speed_tree_9_alpha_pbr_nearkMask')
+def _speedtree_9_near_mask(slot):
+    if frozenset(slot['retail'][0]['textures']) != _SPEEDTREE_TEXTURES or reads_vector(slot, 'EnvBlendColor'):
+        return None
+    return 'speedtree_tested_ps_main', ['SpeedTree9AlphaNearMask', alpha_test(slot)], ['D4_S_pigmentSampler=s2']
+
+
+@translator('scene_def_gbuff_layered_2_directional_blend_physicalTranslucency_flutter')
+def _env_layered_2_flutter(slot):
+    return 'env_layered_translucent_ps_main', ['EnvLayered2Flutter', alpha_test(slot), facing(slot)]
+
+
+@translator('scene_def_gbuff_layered_2_directional_blend_fuzzy')
+def _env_layered_2_fuzzy(slot):
+    return 'env_layered_ps_main', ['EnvLayered2Fuzzy', alpha_test(slot), facing(slot)]
+
+
+@translator('prop_def_gbuff_layered_2_directional_blend_vertAnim_vat_rigid_body_dynamic_dissolve')
+def _env_layered_2_vat_dissolve(slot):
+    return ('env_layered_ps_main', ['EnvLayered2VatDissolve', alpha_test(slot), facing(slot)],
+            ['D4_S_gradientSampler=s0', 'D4_S_material=s1', 'D4_S_point=s2'])
+
+
+@translator('scene_def_global_layered_directional_worldZEmissive_masking_boundingBox')
+def _env_layered_1_world_z_box(slot):
+    return 'env_layered_ps_main', ['EnvLayered1WorldZEmissiveBox', alpha_test(slot), facing(slot)]
+
+
+TEXTURE_ROLES.update({i: 'tex%d' % i for i in (114,) if i not in TEXTURE_ROLES})
+
+
+@translator('scene_def_gbuff_layered_3_directional_blend_skipLayer2')
+def _env_layered_3_skip_layer_2(slot):
+    return 'env_layered_ps_main', ['EnvLayered3SkipLayer2', alpha_test(slot), facing(slot)]
+
+
+#: `_colorGradient_pbrTex_vertexAnim`'s sets by permutation, read from each pixel program.
+_VFX_GRADIENT_ANIM_UV_SETS = {
+    0: dict(normal=0, roughness=1, noise1=2, metal=6, mask=8, color=9, shape=10, shapeAlt=12, dissolve=14),
+    6: dict(normal=0, roughness=1, noise1=2, metal=6, mask=8, distortion=9, color=10, shape=11, shapeAlt=13, dissolve=15),
+    9: dict(noise1=0, noise2=1, distortion=6, color=7, shape=9, shapeAlt=11, normal=12, roughness=13, metal=14, mask=15,
+            dissolve=16),
+}
+
+
+@translator('vfx_actor_gBuffer_uber_lit_pbr_colorGradient_pbrTex_vertexAnim')
+def _vfx_actor_uber_gradient_anim(slot):
+    sets = _VFX_GRADIENT_ANIM_UV_SETS.get(slot['retail'][0]['perm'])
+    if sets is None:
+        return None
+    return ('env_basic_ps_main', ['VfxActorUberGradientAnim<%s, %s, %s, VfxPbrMapped>' % vfx_actor_policies(slot),
+                                  alpha_test(slot), facing(slot)], vfx_pairs(sets, slot) + _VFX_DITHERED_SAMPLERS)
+
+
+@translator('vfx_actor_unique_gBuffer_layeredDissolve_lit_pbr', 'vfx_actor_unique_townPortal_scrollOfTownPortal')
+def _vfx_layered_dissolve(slot):
+    portal = 'true' if 'townPortal' in slot['retail'][0]['shader'] else 'false'
+    return ('env_basic_ps_main', ['VfxLayeredDissolve<%s>' % portal, alpha_test(slot), facing(slot)],
+            ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_point=s3',
+             'D4_S_vfxNoiseSampler=s4'])
+
+
+@translator('vfx_houdiniVAT_gBuffer_gradient_lit')
+def _vfx_houdini_vat_gradient(slot):
+    return ('env_view_ps_main', ['VfxHoudiniVatGradient', alpha_test(slot), facing(slot)],
+            ['D4_S_rampSampler=s0', 'D4_S_exposureSampler=s1', 'D4_VFX_FRESNEL=%d' % last_texcoord(slot)])
+
+
+@translator('vfx_actor_unique_rogueArrow')
+def _vfx_rogue_arrow(slot):
+    sets = dict(normal=0, roughness=1, ao=2, color=3, metal=4, dissolve=5, mask=6)
+    return ('env_basic_ps_main', ['VfxRogueArrow', alpha_test(slot), facing(slot)],
+            vfx_pairs(sets, slot) + ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2',
+                                     'D4_S_vfxNoiseSampler=s3'])
+
+
+@translator('vfx_actor_hollow_tendrils_multiRibbons')
+def _vfx_hollow_tendrils(slot):
+    return ('env_basic_ps_main', ['VfxHollowTendrils', alpha_test(slot), facing(slot)],
+            ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_point=s3',
+             'D4_S_vfxNoiseSampler=s4'])
+
+
+TEXTURE_ROLES.update({i: 'tex%d' % i for i in (4,) if i not in TEXTURE_ROLES})
+
+
+@translator('vfx_actor_gbuffer_sphereMap_lit_pbr')
+def _vfx_sphere_map(slot):
+    sets = dict(metal=0, ao=1, normal=2, dissolve=3, mask=4, roughness=5)
+    return ('env_basic_ps_main', ['VfxSphereMap', alpha_test(slot), facing(slot)],
+            vfx_pairs(sets, slot) + ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2',
+                                     'D4_S_vfxNoiseSampler=s3'])
+
+
+# ---- P32 VFX (fork D) ----
+# The last `vfx_actor_gbuffer` families (graphs/vfx_last.slang).
+
+@translator('vfx_actor_gbuffer_unique_lit_pbr_dissolveByTexture')
+def _vfx_dissolve_by_texture(slot):
+    return ('env_basic_ps_main', ['VfxDissolveByTexture', alpha_test(slot), facing(slot)],
+            ['D4_S_rampSampler=s0', 'D4_S_exposureSampler=s1', 'D4_S_vfxShapeSampler=s2', 'D4_S_vfxNoiseSampler=s3'])
+
+
+@translator('vfx_actor_unique_dreg_caster_tick_vertexAnimated')
+def _vfx_dreg_caster_tick(slot):
+    return ('env_basic_ps_main', ['VfxDregCasterTick', alpha_test(slot), facing(slot)],
+            ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2'])
+
+
+@translator('vfx_actor_gbuffer_simple_lit_pbr_pbrTex_skinEnabled')
+def _vfx_simple_pbr_tex(slot):
+    if set(slot['retail'][0]['textures']) != {47, 93, 11, 86, 40, 112, 120, 116, 94, 151, 91}:
+        return None
+    sets = dict(normal=0, ao=1, roughness=2, color=3, metal=4, colorMask=5, dissolve=6, mask=7)
+    return ('env_basic_ps_main', ['VfxSimplePbrTex', alpha_test(slot), facing(slot)],
+            vfx_pairs(sets, slot) + _VFX_DITHERED_SAMPLERS[:3] + ['D4_S_point=s3', 'D4_S_vfxNoiseSampler=s4'])
+
+
+@translator('vfx_actor_unique_batPlume')
+def _vfx_bat_plume(slot):
+    return 'env_basic_ps_main', ['VfxBatPlume', alpha_test(slot), facing(slot)], _VFX_TESTED_SAMPLERS
+
+
+@translator('vfx_actor_gBuffer_uber_lit_pbr_heightmask_skinEnabled')
+def _vfx_height_mask(slot):
+    return ('env_basic_ps_main', ['VfxHeightMask', alpha_test(slot), facing(slot)],
+            _VFX_DITHERED_SAMPLERS[:4] + ['D4_S_vfxNoiseSampler=s4'])
+
+
+@translator('vfx_actor_gbuffer_uber_lit_pbr_dissolveNormal_Lip')
+def _vfx_actor_uber_lip(slot):
+    # TEXCOORD7 holds the border's V, not the actor's values; the sets start at TEXCOORD9.
+    sets = dict(normal=2, roughness=3, noise1=4, noise2=5, metal=6, mask=7, distortion=8, color=9, shape=10,
+                colorMask=11, shapeAlt=12, dissolve=13)
+    return ('env_basic_ps_main', ['VfxActorUberLip<VfxActorSkinned, VfxNoiseTwo, VfxDistortionMapped>',
+                                  alpha_test(slot), facing(slot)], vfx_pairs(sets, slot) + _VFX_TESTED_SAMPLERS)
+
+
+@translator('vfx_hatred_trail')
+def _vfx_hatred_trail(slot):
+    return ('env_basic_ps_main', ['VfxHatredTrail', alpha_test(slot), facing(slot)],
+            ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_vfxNoiseSampler=s3'])
+
+
+@translator('vfx_ferro_fluid_puddle')
+def _vfx_ferro_fluid_puddle_flat(slot):
+    return 'env_view_ps_main', ['VfxFerroFluidPuddleFlat', alpha_test(slot), facing(slot)], _VFX_DITHERED_SAMPLERS
+
+
+# ---- P32 env_layered, SpeedTree (fork B) ----
+
+@translator('prop_def_gbuff_layered_2_directional_blend_HSVcontrol')
+def _env_layered_2_prop_hsv_control(slot):
+    return 'env_layered_ps_main', ['EnvLayered2PropHsvControl', alpha_test(slot), facing(slot)]
+
+
+@translator('scene_def_gbuff_layered_2_directional_blend_detailNormal')
+def _env_layered_2_detail(slot):
+    return 'env_layered_ps_main', ['EnvLayered2Detail', alpha_test(slot), facing(slot)]
+
+
+@translator('scene_def_gbuff_layered_2_directional_blend_detailNormal_alphatest')
+def _env_layered_2_detail_alphatest(slot):
+    return 'env_layered_ps_main', ['EnvLayered2DetailAlphaTest', alpha_test(slot), facing(slot)]
+
+
+@translator('scene_def_gbuff_layered_directional_blend_low_quality')
+def _env_layered_1_low_quality(slot):
+    return 'env_layered_ps_main', ['EnvLayered1LowQuality', alpha_test(slot), facing(slot)]
+
+
+@translator('scene_def_gbuff_layered_directional_blend_fuzzy_masking_nearMask')
+def _env_layered_1_fuzzy_near_mask(slot):
+    return 'env_layered_ps_main', ['EnvLayered1FuzzyNearMask', alpha_test(slot), facing(slot)]
+
+
+@translator('IGC_BLD1200_groundPetalFX_scene_def_gbuff_layered_directional_blend_edgeTranslucency')
+def _env_layered_1_petal_ice(slot):
+    return ('env_layered_translucent_ps_main', ['EnvLayered1PetalEdgeTranslucency', alpha_test(slot), facing(slot)],
+            ['D4_S_exposureSampler=s1', 'D4_S_point=s2'])
+
+
+@translator('scene_def_gbuff_layered_2_directional_blend_vertAnim_wobble_distanceRender_distortion')
+def _env_layered_2_distance_render(slot):
+    return ('env_layered_ps_main', ['EnvLayered2DistanceRender', alpha_test(slot), facing(slot)],
+            ['D4_S_rampSampler=s2'])
+
+
+@translator('scene_def_gbuff_layered_2_directional_blend_vertAnim_hatred_skittering')
+def _env_layered_2_hatred_skittering(slot):
+    return ('env_layered_ps_main', ['EnvLayered2HatredSkittering', alpha_test(slot), facing(slot)],
+            ['D4_S_skitterSampler=s2', 'D4_S_skitterColorSampler=s3'])
+
+
+@translator('scene_def_gbuff_layered_2_directional_blend_shadow')
+def _env_layered_2_shadow(slot):
+    return 'env_layered_ps_main', ['EnvLayered2Shadow', alpha_test(slot), facing(slot)]
+
+
+@translator('prop_def_gbuff_layered_2_directional_blend_shadow')
+def _env_layered_2_prop_shadow(slot):
+    return 'env_layered_ps_main', ['EnvLayered2PropShadow', alpha_test(slot), facing(slot)]
+
+
+@translator('scene_def_gbuff_layered_2_mask_blend_vertAnim')
+def _env_layered_mask_blend_vert_anim(slot):
+    # The pixel program is the props' mask blend's.
+    return 'env_layered_ps_main', ['EnvLayered2MaskBlend', alpha_test(slot), facing(slot)]
+
+
+@translator('prop_def_gsoft_layered_2_WorldZGradient')
+def _env_layered_2_prop_world_z(slot):
+    return 'env_layered_soft_ps_main', ['EnvLayered2PropWorldZGradient', alpha_test(slot), facing(slot)]
+
+
+@translator('prop_def_gbuff_layered_2_directional_blend_edgeTranslucency')
+def _env_layered_2_prop_ice(slot):
+    return ('env_layered_translucent_ps_main', ['EnvLayered2PropEdgeTranslucency', alpha_test(slot), facing(slot)],
+            ['D4_S_exposureSampler=s1', 'D4_S_point=s2'])
+
+
+# The tree shaders' other permutations (graphs/speedtree_last.slang), after the built ones.
+def _after(shader, fn):
+    built = TRANSLATORS.pop(shader)
+    translator(shader)(lambda slot: built(slot) or fn(slot))
+
+
+_after('scene_def_gbuff_tree_8_alpha_pbr', lambda slot: (
+    'speedtree_tested_ps_main', ['SpeedTree8AlphaStaticUnblended', alpha_test(slot)])
+    if slot['retail'][0]['perm'] == 0 and frozenset(slot['retail'][0]['textures']) == {1, 3, 17, 40, 62, 104, 109}
+    else None)
+
+
+@translator('scene_def_gbuff_tree_8_opaque_pbr')
+def _speedtree_8_opaque_static(slot):
+    textures = frozenset(slot['retail'][0]['textures'])
+    if textures == {1, 3, 40, 62, 104} and not reads_vector(slot, 'EnvBlendColor'):
+        return 'speedtree_ps_main', ['SpeedTreeOpaqueStatic']
+    if textures == {1, 3, 40, 62} and reads_vector(slot, 'EnvBlendColor'):
+        return 'speedtree_ps_main', ['SpeedTreeOpaqueStaticBlend']
+    return None
+
+
+@translator('speed_tree_9_opaque_pbr_nearMask')
+def _speedtree_9_opaque_near_mask(slot):
+    if frozenset(slot['retail'][0]['textures']) != _SPEEDTREE_TEXTURES or reads_vector(slot, 'EnvBlendColor'):
+        return None
+    return 'speedtree_tested_ps_main', ['SpeedTreeOpaqueNearMask', alpha_test(slot)], ['D4_S_pigmentSampler=s2']
+
+
+_after('speed_tree_9_alpha_pbr_nearkMask', lambda slot: (
+    'speedtree_tested_ps_main', ['SpeedTree9AlphaBlendNearMask', alpha_test(slot)], ['D4_S_pigmentSampler=s2'])
+    if frozenset(slot['retail'][0]['textures']) == _SPEEDTREE_TEXTURES and reads_vector(slot, 'EnvBlendColor')
+    else None)
+
+
+@translator('speed_tree_8_alpha_pbr_Standard_DoubleSided_EmissiveTranslucency')
+def _speedtree_8_emissive_translucency(slot):
+    if frozenset(slot['retail'][0]['textures']) != _SPEEDTREE_TEXTURES - {104} or not reads_vector(slot, 'EnvBlendColor'):
+        return None
+    return ('speedtree_faced_ps_main', ['SpeedTree8AlphaEmissiveTranslucency', alpha_test(slot), facing(slot)],
+            ['D4_S_pigmentSampler=s2'])
+
+
+# ---- P31 env_basic (fork A) ----
+
+@translator('igc_actor_gbuff_lit_pbr_2sided_Subsurface', 'igc_actor_gbuff_lit_pbr_2sided_Subsurface_Alpha')
+def _env_igc_actor_subsurface(slot):
+    sets = 'IgcActorSubsurfaceAlpha' if slot['retail'][0]['shader'].endswith('_Alpha') else 'IgcActorSubsurfaceOpaque'
+    return ('actor_subsurface_ps_main', ['EnvIgcActorSubsurface<%s>' % sets, 'IgcActorSubsurfaceTranslucency<%s>' % sets,
+                                         alpha_test(slot), facing(slot), clip_volume(slot)])
+
+
+@translator('prop_def_gbuff_basic_bluenoise_vertanim_banner_doublesided_alphatest')
+def _env_prop_banner_blue_noise(slot):
+    return ('env_basic_ps_main', ['EnvPropBannerBlueNoise', alpha_test(slot), facing(slot)],
+            ['D4_S_exposureSampler=s1', 'D4_S_point=s2'])
+
+
+@translator('scene_def_gbuff_emissive_pulsing_layered_2_mask_blend')
+def _env_pulsing_mask_blend(slot):
+    return ('env_basic_ps_main', ['EnvScenePulsingMaskBlend', alpha_test(slot), facing(slot)],
+            ['D4_S_exposureSampler=s1', 'D4_S_point=s2', 'D4_S_gradientSampler=s3'])
+
+
+@translator('prop_def_gbuff_multimat')
+def _env_prop_multimat(slot):
+    return 'env_basic_ps_main', ['EnvPropMultiMat', alpha_test(slot), facing(slot)]
+
+
+@translator('scene_def_gbuff_multimat_translucent', 'prop_def_gbuff_multimat_translucent',
+            'prop_def_gbuff_multimat_emissive_translucent', 'scene_def_gbuff_multimat_emissive_translucent')
+def _env_multimat_translucent(slot):
+    shader = slot['retail'][0]['shader']
+    layout = ('MultiMatTranslucentEmissive' if '_emissive_' in shader else
+              'MultiMatTranslucentScene' if shader.startswith('scene_') else 'MultiMatTranslucentProp')
+    return 'env_layered_translucent_ps_main', ['EnvMultiMatTranslucent<%s>' % layout, alpha_test(slot), facing(slot)]
+
+
+@translator('prop_def_gbuff_goldtest_multimat')
+def _env_prop_gold_test(slot):
+    return ('env_basic_ps_main', ['EnvPropGoldTest', alpha_test(slot), facing(slot)],
+            ['D4_S_exposureSampler=s1', 'D4_S_point=s2'])
+
+
+@translator('igc_actor_gbuff_lit_pbr_emissive', 'igc_actor_gbuff_lit_pbr_2sided_emissive', 'igc_bloodswipe_NKU')
+def _env_igc_actor_emissive(slot):
+    graph = 'EnvIgcBloodSwipe' if slot['retail'][0]['shader'] == 'igc_bloodswipe_NKU' else 'EnvIgcActorEmissive'
+    return 'env_basic_ps_main', [graph, alpha_test(slot), facing(slot)]
+
+
+@translator('scene_def_gbuff_emissive_mult', 'scene_def_gbuff_emissive_mult_mask_alphatest',
+            'scene_def_gbuff_emissive_nomult')
+def _env_emissive_mult(slot):
+    graph = {'scene_def_gbuff_emissive_mult': 'EnvSceneMult',
+             'scene_def_gbuff_emissive_mult_mask_alphatest': 'EnvSceneMultMaskOpaque',
+             'scene_def_gbuff_emissive_nomult': 'EnvSceneEmissiveNoMult'}[slot['retail'][0]['shader']]
+    return ('env_basic_ps_main', [graph, alpha_test(slot), facing(slot)],
+            ['D4_S_exposureSampler=s1', 'D4_S_point=s2', 'D4_S_gradientSampler=s3'])
+
+
+@translator('prop_def_gbuff_basic_emissive_pulsing_vertanim_breathing')
+def _env_prop_emissive_steady(slot):
+    return 'env_view_ps_main', ['EnvPropEmissiveSteady', alpha_test(slot), facing(slot)], ['D4_S_gradientSampler=s2']
+
+
+@translator('prop_def_gbuff_basic_emissive_vertAnim_vat_rigid_body_dynamic')
+def _env_prop_emissive_vat(slot):
+    return 'env_view_ps_main', ['EnvPropEmissiveVat', alpha_test(slot), facing(slot)], ['D4_S_gradientSampler=s2']
+
+
+@translator('prop_def_gbuff_basic_daylight_compensated_emiss')
+def _env_prop_daylight_emissive(slot):
+    return ('env_view_ps_main', ['EnvPropDaylightEmissive', alpha_test(slot), facing(slot)],
+            ['D4_S_gradientSampler=s2'])
+
+
+@translator('scene_def_gbuff_basic_translucent')
+def _env_scene_basic_translucent(slot):
+    return 'env_layered_translucent_ps_main', ['EnvSceneBasicTranslucent', alpha_test(slot), facing(slot)]
+
+
+@translator('prop_def_gbuff_gem_chargeable', 'prop_def_gbuff_gem_vertAnim_vat_rigid_body_dynamic',
+            'prop_def_gbuff_gem_vertAnim_vat_rigid_body_dynamic_noAnim')
+def _env_gem_plain(slot):
+    vat = slot['retail'][0]['shader'] == 'prop_def_gbuff_gem_vertAnim_vat_rigid_body_dynamic'
+    return ('env_view_translucent_ps_main', ['EnvGemPlain<%s>' % ('GemPlainAt10' if vat else 'GemPlainAt7'),
+                                             alpha_test(slot), facing(slot)],
+            ['D4_S_exposureSampler=s1', 'D4_S_point=s2'])
+
+
+@translator('scene_def_gbuff_triplanar_noAlbedo_dirShrink')
+def _env_triplanar_shrink(slot):
+    return 'env_view_ps_main', ['EnvTriplanarShrink', alpha_test(slot), facing(slot)]
+
+
+@translator('prop_def_gbuff_basic_emissive_flicker_dissolve')
+def _env_prop_flicker_dissolve(slot):
+    return ('env_view_ps_main', ['EnvPropFlickerDissolve', alpha_test(slot), facing(slot)],
+            ['D4_S_gradientSampler=s0', 'D4_S_material=s1', 'D4_S_point=s2'])
+
+
+@translator('prop_def_gbuff_basic_vertanim_noise_dissolve')
+def _env_prop_noise_dissolve(slot):
+    return ('env_basic_ps_main', ['EnvPropNoiseDissolve', alpha_test(slot), facing(slot)],
+            ['D4_S_gradientSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_point=s3',
+             'D4_S_rampSampler=s4'])
+
+
+# ---- P31 env_basic (fork A2) ----
+
+@translator('prop_def_gbuff_physicalTranslucency_dissolve')
+def _env_prop_translucency_dissolve(slot):
+    return ('env_layered_translucent_ps_main', ['EnvPropTranslucencyDissolve', alpha_test(slot), facing(slot)],
+            ['D4_S_gradientSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_point=s3'])
+
+
+@translator('prop_def_gbuff_basic_vertanim_pulse')
+def _env_prop_pulse(slot):
+    return 'env_basic_ps_main', ['EnvPropDyedFlash<PropSetsAt%d>' % (last_texcoord(slot) - 2), alpha_test(slot),
+                                 facing(slot)]
+
+
+@translator('prop_def_gbuff_basic_vertAnim_vat_rigid_body_dynamic_lilith_arena')
+def _env_prop_lilith_arena(slot):
+    return 'env_basic_ps_main', ['EnvPropLilithArena', alpha_test(slot), facing(slot)]
+
+
+@translator('vfx_actor_unique_gBuffer_vertexOffset_growth_hellPortal')
+def _env_growth_portal(slot):
+    return 'env_basic_ps_main', ['EnvGrowthPortal', alpha_test(slot), facing(slot)], ['D4_S_exposureSampler=s1']
+
+
+@translator('scene_absoluteBasic')
+def _env_scene_absolute_basic(slot):
+    return 'env_view_ps_main', ['EnvSceneAbsoluteBasic', alpha_test(slot), facing(slot)]
+
+
+@translator('IGC_actor_blood_gBuffer_vertexAnim_lit_VAT3')
+def _env_igc_blood_vat(slot):
+    return 'env_view_translucent_ps_main', ['EnvIgcBloodVat', alpha_test(slot), facing(slot)], ['D4_S_point=s0']
+
+
+@translator('prop_def_gbuff_glass_scroll_emissive', 'scene_def_gbuff_glass_scroll_emissive')
+def _env_glass_scroll(slot):
+    return ('env_layered_translucent_ps_main', ['EnvGlassScroll', alpha_test(slot), facing(slot)],
+            ['D4_S_exposureSampler=s1', 'D4_S_point=s2'])
+
+
+@translator('scene_def_gbuff_basic_fuzzy_masking_boundingBox')
+def _env_scene_fuzzy_box_mask(slot):
+    return 'env_basic_ps_main', ['EnvSceneFuzzyBoxMask', alpha_test(slot), facing(slot)]
+
+
+@translator('scene_def_gbuff_basic_fuzzy_vertanim_banner')
+def _env_scene_fuzzy_banner(slot):
+    return 'env_basic_ps_main', ['EnvSceneFuzzySets<PropSetsAt%d>' % (last_texcoord(slot) - 1), alpha_test(slot),
+                                 facing(slot)]
+
+
+@translator('scene_def_gbuff_vtex')
+def _env_scene_vtex(slot):
+    return ('env_view_ps_main', ['EnvSceneVtex', alpha_test(slot), facing(slot)],
+            ['D4_S_pageSampler=s1', 'D4_S_point=s2', 'D4_S_cacheSampler=s3'])
+
+
+@translator('prop_def_gbuff_blenddir_vtex', 'scene_def_gbuff_blenddir_vtex')
+def _env_blend_dir_vtex(slot):
+    return ('env_basic_ps_main', ['EnvBlendDirVtex', alpha_test(slot), facing(slot)],
+            ['D4_S_pageSampler=s1', 'D4_S_point=s2', 'D4_S_cacheSampler=s3'])
+
+
+@translator('scene_def_gbuff_triplanar')
+def _env_triplanar(slot):
+    return 'env_view_ps_main', ['EnvTriplanar', alpha_test(slot), facing(slot)]
+
+
+@translator('prop_def_gbuff_basic_masking_nearMask')
+def _env_prop_near_mask(slot):
+    return 'env_basic_ps_main', ['EnvPropNearMask', alpha_test(slot), facing(slot)]
+
+
+@translator('scene_opaque_emissive_mult_pbr')
+def _env_scene_emissive_mult_pbr(slot):
+    return ('env_basic_ps_main', ['EnvSceneEmissiveMultPbr', alpha_test(slot), facing(slot)],
+            ['D4_S_gradientSampler=s2'])
+
+
+@translator('scene_def_gbuff_basic_to_emissive_mult_mask')
+def _env_scene_to_emissive(slot):
+    return ('env_basic_ps_main', ['EnvSceneToEmissiveMultMask', alpha_test(slot), facing(slot)],
+            ['D4_S_exposureSampler=s1', 'D4_S_point=s2', 'D4_S_gradientSampler=s3'])
+
+
+@translator('IGC_genericMote')
+def _env_igc_generic_mote(slot):
+    return 'env_view_ps_main', ['EnvIgcGenericMote', alpha_test(slot), facing(slot)]
+
+
+@translator('IGC_emission_timeOfDay')
+def _env_igc_emission_time_of_day(slot):
+    return 'env_view_ps_main', ['EnvIgcEmissionTimeOfDay', alpha_test(slot), facing(slot)]
+
+
+@translator('scene_def_gbuff_basic_vertAnim_worldpivotswing')
+def _env_scene_world_pivotswing(slot):
+    # The cut ends the interpolants, after the two UV sets.
+    return ('env_basic_ps_main', ['EnvSceneWorldPivotSwing<PropSetsAt%d>' % (last_texcoord(slot) - 2), alpha_test(slot),
+                                  facing(slot)])
+
+
+@translator('goatman_corrupted')
+def _env_goatman_corrupted(slot):
+    return 'env_layered_translucent_ps_main', ['EnvGoatmanCorrupted', alpha_test(slot), facing(slot)]
+
+
+@translator('prop_def_gbuff_va_sub')
+def _env_prop_va_sub_plain(slot):
+    # prop_def_gbuff_va_sub_normalized's pixel program; only its constants move.
+    return 'env_basic_ps_main', ['EnvPropVaSub', alpha_test(slot), facing(slot)]
+
+
+@translator('prop_chest_resplendent')
+def _env_prop_chest_resplendent(slot):
+    return ('env_basic_ps_main', ['EnvPropChestResplendent', alpha_test(slot), facing(slot)],
+            ['D4_S_exposureSampler=s1', 'D4_S_point=s2'])
+
+
+@translator('prop_def_gbuff_basic_iridescence')
+def _env_prop_iridescence(slot):
+    return ('env_basic_ps_main', ['EnvPropIridescence', alpha_test(slot), facing(slot)],
+            ['D4_S_gradientSampler=s0', 'D4_S_material=s1', 'D4_S_point=s2'])
+
+
+@translator('prop_def_gbuff_blenddir_vertanim_banner_alphatest_doubleSided')
+def _env_prop_blend_dir_banner(slot):
+    return 'env_basic_ps_main', ['EnvPropBlendDirBanner', alpha_test(slot), facing(slot)]
+
+
+@translator('prop_def_gbuff_blenddir_vertAnim_vat_rigid_body_dynamic')
+def _env_prop_blend_dir_vat(slot):
+    # The three UV sets end the interpolants, after any the vertex animation adds.
+    return ('env_basic_ps_main', ['EnvPropBlendDirSets<PropSetsAt%d>' % (last_texcoord(slot) - 2), alpha_test(slot),
+                                  facing(slot)])
+
+
+@translator('prop_def_gbuff_emissive_pulsing_vertanim_banner_alphatest_doublesided')
+def _env_prop_pulsing_banner(slot):
+    return ('env_basic_ps_main', ['EnvPropPulsingBanner', alpha_test(slot), facing(slot)],
+            ['D4_S_exposureSampler=s1', 'D4_S_point=s2', 'D4_S_gradientSampler=s3',
+             'D4_MATTEX_NOISE=%d' % mattex_row(slot)])
+
+
+@translator('igc_character_gbuff_lit_pbr_vat')
+def _env_igc_character_vat(slot):
+    return ('actor_subsurface_ps_main', ['EnvIgcCharacterVat', 'IgcCharacterVatTranslucency', alpha_test(slot),
+                                         facing(slot), clip_volume(slot)])
+
+
+@translator('scene_def_gbuff_basic_emissive_vertanim_breathing')
+def _env_scene_emissive_breathing(slot):
+    return ('env_view_ps_main', ['EnvSceneEmissiveBreathing', alpha_test(slot), facing(slot)],
+            ['D4_S_point=s1', 'D4_S_gradientSampler=s2'])
+
+
+@translator('scene_def_gbuff_hatred')
+def _env_scene_hatred(slot):
+    # The flowing permutation alone (the flow map, tex88).
+    if 88 not in slot['retail'][0]['textures']:
+        return None
+    return 'env_basic_ps_main', ['EnvSceneHatredFlow', alpha_test(slot), facing(slot)]
+
+
+@translator('actor_2sided_alphatest_pbr_Andariel')
+def _env_actor_andariel(slot):
+    return ('env_basic_ps_main', ['EnvActorAndariel', alpha_test(slot), facing(slot)],
+            ['D4_S_exposureSampler=s1', 'D4_S_point=s2'])
+
+
+@translator('igc_character_gbuff_lit_pbr_erode')
+def _env_igc_character_erode(slot):
+    return ('actor_subsurface_ps_main', ['EnvIgcCharacterErode', 'IgcCharacterErodeTranslucency', 'AlphaTestLessEqual',
+                                         facing(slot), clip_volume(slot)])
+
+
+@translator('Hair_pbr_rnd')
+def _env_hair_rnd(slot):
+    turn = 'HairFacingAlways' if declares(slot, 'SV_IsFrontFace') else 'HairFacingNone'
+    turn = 'HairFacingTwoSided' if reads(slot, 'cb2', 10) else turn
+    test = 'AlphaTestGreaterEqual' if reads(slot, 'cb1', 71) else 'AlphaTestOff'
+    return 'env_hair_ps_main', ['EnvHairRnd', test, turn], ['D4_S_exposureSampler=s1']
+
+
+# ---- P32 env_basic (fork A1) ----
+
+@translator('IGC_inarius_debug_pbr', 'Character_Blockout', '_auto_test')
+def _env_flat_small(slot):
+    graph = {'IGC_inarius_debug_pbr': 'EnvIgcDebug', 'Character_Blockout': 'EnvCharacterBlockout',
+             '_auto_test': 'EnvAutoTest'}[slot['retail'][0]['shader']]
+    return 'env_view_ps_main', [graph, alpha_test(slot), facing(slot)]
+
+
+@translator('npc_fakeshadow_vertexalpha_dither_skin')
+def _env_npc_fake_shadow(slot):
+    return 'env_view_ps_main', ['EnvNpcFakeShadow', 'AlphaTestGreaterEqual', facing(slot)]
+
+
+@translator('SFD_blood_scalar_map_reveal')
+def _env_blood_scalar_reveal(slot):
+    return 'env_view_ps_main', ['EnvBloodScalarReveal', alpha_test(slot), facing(slot)]
+
+
+TEXTURE_ROLES.update({i: 'tex%d' % i for i in (233,) if i not in TEXTURE_ROLES})
+
+
+@translator('Hero_Eye')
+def _env_hero_eye(slot):
+    return ('env_basic_ps_main', ['EnvHeroEye', alpha_test(slot), facing(slot)],
+            ['D4_S_eyeSampler=s1', 'D4_S_exposureSampler=s2', 'D4_S_point=s3'])
+
+
+@translator('igc_donan_hair_pbr', 'igc_donan_hair_pbr_deathstage')
+def _env_hair_donan(slot):
+    stage = 'DonanHairDeathStage' if slot['retail'][0]['shader'].endswith('_deathstage') else 'DonanHairAlive'
+    test = 'AlphaTestGreaterEqual' if reads(slot, 'cb1', 71) else 'AlphaTestOff'
+    return 'env_hair_ps_main', ['EnvHairDonan<%s>' % stage, test, _hair_facing(slot)]
+
+
+@translator('IGC_LSC_lilith_shieldwingdissolve_opaque_subsurface_pbr', 'IGC_LSC_1070_daggerformation_opaque_subsurface_pbr')
+def _env_igc_dissolve(slot):
+    layout = 'IgcDissolveDaggers' if '_daggerformation_' in slot['retail'][0]['shader'] else 'IgcDissolveShieldWing'
+    return ('env_layered_translucent_ps_main', ['EnvIgcDissolve<%s>' % layout, alpha_test(slot), facing(slot)],
+            ['D4_S_gradientSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_point=s3'])
+
+
+@translator('igc_BLD1140_blood_tears_fx_character_gbuff_lit_pbr')
+def _env_igc_blood_tears(slot):
+    return ('actor_subsurface_ps_main', ['EnvIgcCharacterBloodTears', 'IgcBloodTearsTranslucency', alpha_test(slot),
+                                         facing(slot), clip_volume(slot)])
+
+
+@translator('igc_nfn_2080_gbuff_lit_pbr', 'igc_nfn_tears_static_gbuff_lit_pbr')
+def _env_igc_nfn_tears(slot):
+    return ('actor_subsurface_ps_main', ['EnvIgcNfnTears', 'IgcNfnTearsTranslucency', alpha_test(slot), facing(slot),
+                                         clip_volume(slot)])
+
+
+@translator('IGC_NFN_2080_tears_opaque_subsurface_pbr')
+def _env_igc_blood_tears_subsurface(slot):
+    return ('actor_subsurface_ps_main', ['EnvIgcBloodTearsSubsurface', 'IgcBloodTearsSubsurfaceTranslucency',
+                                         alpha_test(slot), facing(slot), clip_volume(slot)])
+
+
+@translator('actor_2sided_alphatest_pbr_dissolve_Andariel')
+def _env_actor_andariel_dissolve(slot):
+    return ('env_basic_ps_main', ['EnvActorAndarielDissolve', alpha_test(slot), facing(slot)],
+            ['D4_S_exposureSampler=s1', 'D4_S_point=s2', 'D4_S_dissolveSampler=s3', 'D4_S_dissolveNoiseSampler=s4'])
+
+
+@translator('actor_opaque_pbr_alphatest_dissolve')
+def _env_actor_pbr_dissolve(slot):
+    return ('env_basic_ps_main', ['EnvActorPbrDissolve', alpha_test(slot), facing(slot)],
+            ['D4_S_point=s1', 'D4_S_dissolveNoiseSampler=s2', 'D4_S_dissolveSampler=s3'])
+
+
+@translator('actor_opaque_pbr_erode')
+def _env_actor_pbr_erode(slot):
+    return ('env_basic_ps_main', ['EnvActorPbrErode', 'AlphaTestLessEqual', facing(slot)],
+            ['D4_S_exposureSampler=s1', 'D4_S_point=s2'])
+
+
+@translator('igc_character_gbuff_lit_pbr_erode_mask')
+def _env_igc_character_erode_mask(slot):
+    return ('actor_subsurface_ps_main', ['EnvIgcCharacterErodeMask', 'IgcCharacterErodeTranslucency',
+                                         'AlphaTestLessEqual', facing(slot), clip_volume(slot)])
+
+
+@translator('igc_snow_def_gbuff_basic_subsurface')
+def _env_igc_snow(slot):
+    return ('actor_subsurface_ps_main', ['EnvIgcSnow', 'IgcSnowTranslucency', alpha_test(slot), facing(slot),
+                                         clip_volume(slot)])
+
+
+@translator('igc_prop_gbuff_lit_pbr_detail')
+def _env_igc_prop_detail(slot):
+    return 'actor_ps_main', ['EnvIgcPropDetail', alpha_test(slot), facing(slot), clip_volume(slot)]
+
+
+@translator('IGC_opaque_subsurface_pbr_HSV')
+def _env_igc_hsv(slot):
+    return 'env_layered_translucent_ps_main', ['EnvIgcHsv', alpha_test(slot), facing(slot)]
+
+
+@translator('IGC_BLB_1220_FX_igc_actor_gbuff_lit_pbr_2sided_neyrelle')
+def _env_igc_sleeve_burn(slot):
+    return 'env_basic_ps_main', ['EnvIgcSleeveBurn', alpha_test(slot), facing(slot)]
+
+
+@translator('actor_opaque_transmissive_fresnel_mask')
+def _env_actor_transmissive_fresnel_mask(slot):
+    return 'env_view_ps_main', ['EnvActorTransmissiveFresnelMask', alpha_test(slot), facing(slot)], ['D4_S_point=s1']
+
+
+@translator('igc_actor_gbuff_lit_pbr_2sided_Subsurface_vat', 'EPL_1130_actor_gbuff_lit_pbr_2sided_Subsurface_vat')
+def _env_igc_actor_ember(slot):
+    layout = 'IgcEmberEpl' if slot['retail'][0]['shader'].startswith('EPL_') else 'IgcEmberIgc'
+    return ('actor_subsurface_ps_main', ['EnvIgcActorEmber<%s>' % layout, 'IgcActorEmberTranslucency<%s>' % layout,
+                                         alpha_test(slot), facing(slot), clip_volume(slot)])
+
+
+# ---- P32 env_basic (fork A2) ----
+
+@translator('prop_def_gbuff_basic_bluenoise_alphatest_doublesided_vertAnim_noise_directional')
+def _env_prop_noise_directional(slot):
+    return ('env_basic_ps_main', ['EnvPropDyedFlashBlueNoise<PropSetsNoiseDirectional>', alpha_test(slot),
+                                  facing(slot)])
+
+
+@translator('prop_def_gbuff_basic_emissive_plusing_vertAnim_vat_soft_body_deformation',
+            'prop_def_gbuff_basic_emissive_pulsing_vertAnim_vat_soft_body_deformation_noAnim')
+def _env_prop_pulsing_soft(slot):
+    sets = 'PulseSoftStill' if slot['retail'][0]['shader'].endswith('_noAnim') else 'PulseSoftAnimated'
+    return ('env_basic_ps_main', ['EnvPropPulsingSoft<%s>' % sets, alpha_test(slot), facing(slot)],
+            ['D4_S_gradientSampler=s2'])
+
+
+@translator('prop_def_gbuff_basic_emissive_vertAnim_vat_soft_body_deformation')
+def _env_prop_soft_emissive(slot):
+    return 'env_basic_ps_main', ['EnvPropDyedDayNight<PropSetsAt8>', alpha_test(slot), facing(slot)]
+
+
+@translator('scene_def_gbuff_basic_bluenoise_vertanim_banner_doubleSided_alphatest_masking_nearMask')
+def _env_banner_blue_noise_near_mask(slot):
+    if 87 in slot['retail'][0]['textures']:
+        return None
+    return ('env_layered_translucent_ps_main', ['EnvBannerBlueNoiseNearMask', alpha_test(slot), facing(slot)])
+
+
+@translator('scene_def_gbuff_basic_fuzzy_vertanim_banner_masking_nearMask')
+def _env_scene_fuzzy_banner_near_mask(slot):
+    return 'env_basic_ps_main', ['EnvSceneFuzzyNearMask<PropSetsAt%d>' % (last_texcoord(slot) - 1), alpha_test(slot),
+                                 facing(slot)]
+
+
+@translator('prop_def_gbuff_basic_fuzzy_vertanim_banner')
+def _env_prop_fuzzy_banner(slot):
+    return 'env_basic_ps_main', ['EnvPropFuzzySets<PropSetsAt%d>' % (last_texcoord(slot) - 1), alpha_test(slot),
+                                 facing(slot)]
+
+
+@translator('prop_def_gbuff_va_soft_doublesided')
+def _env_prop_va_soft(slot):
+    return 'env_view_ps_main', ['EnvPropVaSoft', alpha_test(slot), facing(slot)]
+
+
+@translator('prop_def_gbuff_basic_vertexAnim_multipivot_flutter')
+def _env_prop_multipivot_flutter(slot):
+    # The scene's graph; the props' program only moves its constants.
+    return 'env_view_ps_main', ['EnvSceneMultipivot<PropSetsAt9>', alpha_test(slot), facing(slot)]
+
+
+@translator('prop_def_gbuff_basic_vertexAnim_multipivot')
+def _env_prop_multipivot(slot):
+    # The scene buoyancy's surface: no strip tint, no hit flash.
+    return 'env_basic_ps_main', ['EnvSceneDyed<PropSetsAt%d>' % (last_texcoord(slot) - 1), alpha_test(slot),
+                                 facing(slot)]
+
+
+@translator('prop_def_gbuff_basic_vertexAnim_buoyancy')
+def _env_prop_buoyancy(slot):
+    return 'env_basic_ps_main', ['EnvPropDyedFlashPlain<PropSetsAt%d>' % (last_texcoord(slot) - 1), alpha_test(slot),
+                                 facing(slot)]
+
+
+@translator('prop_def_gbuff_va_flat')
+def _env_prop_va_flat(slot):
+    return 'env_view_ps_main', ['EnvPropVaFlat', alpha_test(slot), facing(slot)]
+
+
+@translator('scene_def_gbuff_basic_vertAnim_sway')
+def _env_scene_sway(slot):
+    return 'env_basic_ps_main', ['EnvSceneDyedSway', alpha_test(slot), facing(slot)]
+
+
+@translator('prop_def_gbuff_basic_vertanim_pulse_proximity')
+def _env_prop_pulse_proximity(slot):
+    # TEXCOORD10 is the proximity fade, after the three sets.
+    return 'env_basic_ps_main', ['EnvPropDyedProximity<PropSetsAt7>', alpha_test(slot), facing(slot)]
+
+
+@translator('scene_def_global_vertanim_flutter_proximity_wellOfOblivion')
+def _env_well_of_oblivion(slot):
+    return 'env_basic_ps_main', ['EnvSceneNoHsvDayNight<PropSetsAt%d>' % (last_texcoord(slot) - 2), alpha_test(slot),
+                                 facing(slot)]
+
+
+@translator('scene_def_gbuff_basic_vertanim_banner_forcesim_alphatest')
+def _env_banner_forcesim(slot):
+    return 'env_layered_translucent_ps_main', ['EnvBannerForceSim', alpha_test(slot), facing(slot)]
+
+
+@translator('prop_opaque_scale_vertAnim')
+def _env_prop_scale(slot):
+    return ('env_basic_ps_main', ['EnvPropScaleVertAnim', alpha_test(slot), facing(slot)],
+            ['D4_S_material=s1', 'D4_S_scaleAlphaSampler=s0'])
+
+
+@translator('scene_def_gsoft_parallaxocclusion_vertAnim_vat_rigid_body_dynamic')
+def _env_pom_vat(slot):
+    return ('env_basic_ps_main', ['EnvParallaxOcclusionVat', alpha_test(slot), facing(slot)],
+            ['D4_S_pomSampler=s2'])
+
+
+@translator('scene_def_gbuff_basic_vertanim_banner_alphatest_iridescence')
+def _env_banner_iridescence(slot):
+    return ('env_layered_translucent_ps_main', ['EnvBannerIridescence', alpha_test(slot), facing(slot)],
+            ['D4_S_gradientSampler=s0', 'D4_S_material=s1', 'D4_S_point=s2'])
+
+
+# ---- P32 env_basic (fork A3) ----
+
+@translator('scene_def_gbuff_emitAmbient_grad')
+def _env_scene_emit_ambient_grad(slot):
+    return 'env_view_ps_main', ['EnvSceneEmitAmbientGrad', alpha_test(slot), facing(slot)]
+
+
+@translator('scene_def_gbuff_emitAmbient_Sun')
+def _env_scene_emit_ambient_sun(slot):
+    return 'env_view_ps_main', ['EnvSceneEmitAmbientSun', alpha_test(slot), facing(slot)]
+
+
+@translator('OVERRIDE_invisibleWithShadows')
+def _env_invisible_with_shadows(slot):
+    return 'env_view_ps_main', ['EnvInvisibleWithShadows', alpha_test(slot), facing(slot)]
+
+
+@translator('editor_portal_dither')
+def _env_editor_portal_dither(slot):
+    if slot['retail'][0]['textures'] != [40, 1]:
+        return None
+    return 'env_view_ps_main', ['EnvEditorPortalDither', alpha_test(slot), facing(slot)]
+
+
+@translator('prop_opaque_emissive_mult_pbr')
+def _env_prop_emissive_mult_pbr(slot):
+    return ('env_basic_ps_main', ['EnvPropEmissiveMultPbr', alpha_test(slot), facing(slot)],
+            ['D4_S_gradientSampler=s2'])
+
+
+@translator('scene_def_gbuff_emissive_mult_campfire')
+def _env_scene_emissive_mult_campfire(slot):
+    return ('env_basic_ps_main', ['EnvSceneEmissiveMultCampfire', alpha_test(slot), facing(slot)],
+            ['D4_S_gradientSampler=s2'])
+
+
+@translator('scene_def_gbuff_emissive_nomult_doublesided')
+def _env_scene_emissive_nomult(slot):
+    return ('env_basic_ps_main', ['EnvSceneEmissiveNoMultDoubleSided', alpha_test(slot), facing(slot)],
+            ['D4_S_exposureSampler=s1', 'D4_S_point=s2'])
+
+
+# The Hatred scenery's permutation without the flow map; the flowing one stays P31's.
+_env_scene_hatred_flow = TRANSLATORS.pop('scene_def_gbuff_hatred')
+
+
+@translator('scene_def_gbuff_hatred')
+def _env_scene_hatred_any(slot):
+    if slot['retail'][0]['textures'] == [40, 81, 63, 1, 3, 86, 62]:
+        return 'env_basic_ps_main', ['EnvSceneHatredPlain', alpha_test(slot), facing(slot)]
+    return _env_scene_hatred_flow(slot)
+
+
+@translator('scene_debug_emissive')
+def _env_scene_debug_emissive(slot):
+    return ('env_view_ps_main', ['EnvSceneDebugEmissive', alpha_test(slot), facing(slot)],
+            ['D4_S_exposureSampler=s1', 'D4_S_gradientSampler=s2'])
+
+
+@translator('scene_def_gbuff_screenSpace_emissive_uvscale')
+def _env_scene_screen_space_emissive(slot):
+    return ('env_view_ps_main', ['EnvSceneScreenSpaceEmissive', alpha_test(slot), facing(slot)],
+            ['D4_S_gradientSampler=s2'])
+
+
+@translator('prop_def_gbuff_emissive_mult_mask_alphaTest_doublesided')
+def _env_prop_mult_mask_two_sided(slot):
+    return ('env_basic_ps_main', ['EnvPropMultMaskTwoSided', alpha_test(slot), facing(slot)],
+            ['D4_S_exposureSampler=s1', 'D4_S_point=s2', 'D4_S_gradientSampler=s3'])
+
+
+# The tornado dissolve's map (graphs/env_tornado.slang).
+TEXTURE_ROLES.update({i: 'tex%d' % i for i in (42,) if i not in TEXTURE_ROLES})
+
+
+@translator('prop_def_gbuff_emissive_mult_mask_tornado')
+def _env_prop_tornado(slot):
+    return ('env_basic_ps_main', ['EnvPropTornado', alpha_test(slot), facing(slot)],
+            ['D4_S_exposureSampler=s1', 'D4_S_point=s2', 'D4_S_gradientSampler=s3'])
+
+
+@translator('prop_def_gbuff_emissive_mult_mask_tornado_dissolve')
+def _env_prop_tornado_dissolve(slot):
+    return ('env_basic_ps_main', ['EnvPropTornadoDissolve', alpha_test(slot), facing(slot)],
+            ['D4_S_dissolveSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_point=s3',
+             'D4_S_gradientSampler=s4'])
+
+
+@translator('prop_def_gbuff_basic_chargeable')
+def _env_prop_chargeable(slot):
+    return ('env_basic_ps_main', ['EnvPropChargeable', alpha_test(slot), facing(slot)],
+            ['D4_S_exposureSampler=s1', 'D4_S_point=s2'])
+
+
+@translator('prop_def_gbuff_basic_chargeable_UV1AlphaGradient')
+def _env_prop_chargeable_gradient(slot):
+    return ('env_basic_ps_main', ['EnvPropChargeableGradient', alpha_test(slot), facing(slot)],
+            ['D4_S_gradientSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_point=s3'])
+
+
+@translator('prop_def_gbuff_basic_scroll_emissive')
+def _env_prop_scroll_emissive(slot):
+    return ('env_basic_ps_main', ['EnvPropScrollEmissive<PropSetsAt%d>' % (last_texcoord(slot) - 2), alpha_test(slot),
+                                  facing(slot)], ['D4_S_exposureSampler=s1', 'D4_S_point=s2'])
+
+
+@translator('scene_def_gbuff_basic_bluenoise_alphatest_emissive')
+def _env_scene_blue_noise_emissive(slot):
+    return ('env_view_ps_main', ['EnvSceneBlueNoiseEmissive', alpha_test(slot), facing(slot)],
+            ['D4_S_point=s1', 'D4_S_gradientSampler=s2'])
+
+
+@translator('scene_def_gbuff_basic_to_emissive_mult_mask_alphatest', 'prop_def_gbuff_basic_to_emissive_mult_mask')
+def _env_to_emissive_faded(slot):
+    return ('env_basic_ps_main', ['EnvToEmissiveMultMaskFaded', alpha_test(slot), facing(slot)],
+            ['D4_S_exposureSampler=s1', 'D4_S_point=s2', 'D4_S_gradientSampler=s3'])
+
+
+@translator('scene_def_gbuff_basic_to_emissive_mult_mask_skinned')
+def _env_scene_to_emissive_skinned(slot):
+    return ('env_basic_ps_main', ['EnvSceneToEmissiveSkinned', alpha_test(slot), facing(slot)],
+            ['D4_S_exposureSampler=s1', 'D4_S_point=s2'])
+
+
+TEXTURE_ROLES.update({i: 'tex%d' % i for i in (193, 199) if i not in TEXTURE_ROLES})
+
+
+@translator('procgen_firechain_opaque')
+def _env_procgen_firechain(slot):
+    return ('env_basic_ps_main', ['EnvProcgenFireChain', alpha_test(slot), facing(slot)],
+            ['D4_S_gradientSampler=s0', 'D4_S_material=s1', 'D4_S_point=s2', 'D4_S_vfxNoiseSampler=s3'])
+
+
+@translator('scene_def_gbuff_hatred_dissolve_world')
+def _env_scene_hatred_world(slot):
+    return ('env_basic_ps_main', ['EnvSceneHatredDissolveWorld<HatredLayoutPlain, HatredWorldAt11>', alpha_test(slot),
+                                  facing(slot)], ['D4_S_gradientSampler=s0', 'D4_S_material=s1', 'D4_S_point=s2'])
+
+
+@translator('prop_def_gbuff_hatred_dissolve_world_sine')
+def _env_hatred_world_sine(slot):
+    if 88 not in slot['retail'][0]['textures']:
+        return None
+    return ('env_basic_ps_main', ['EnvHatredDissolveWorldSine<HatredLayoutFlow, HatredWorldAt12>', alpha_test(slot),
+                                  facing(slot)], ['D4_S_gradientSampler=s0', 'D4_S_material=s1', 'D4_S_point=s2'])
+
+
+@translator('scene_def_gbuff_emissive_translucent_candles')
+def _env_scene_candles_translucent(slot):
+    return ('env_layered_translucent_ps_main', ['EnvSceneCandlesTranslucent', alpha_test(slot), facing(slot)],
+            ['D4_S_point=s1', 'D4_S_gradientSampler=s2'])
+
+
+# ---- P32 env_basic (fork A4) ----
+
+@translator('scene_def_gbuff_multimat_masking_nearMask')
+def _env_scene_multimat_near_mask(slot):
+    return 'env_basic_ps_main', ['EnvSceneMultiMatNearMask', alpha_test(slot), facing(slot)]
+
+
+@translator('prop_def_gbuff_heraldry', 'scene_def_gbuff_heraldry')
+def _env_heraldry(slot):
+    return 'env_basic_ps_main', ['EnvHeraldry', alpha_test(slot), facing(slot)], ['D4_S_heraldrySampler=s1']
+
+
+@translator('prop_def_gbuff_basic_masking_local_height')
+def _env_prop_local_height_mask(slot):
+    return 'env_basic_ps_main', ['EnvPropLocalHeightMask', alpha_test(slot), facing(slot)]
+
+
+@translator('prop_def_gbuff_basic_masking_boundingBox')
+def _env_prop_box_mask(slot):
+    return 'env_basic_ps_main', ['EnvPropBoxMask', alpha_test(slot), facing(slot)]
+
+
+@translator('scene_def_gbuff_basic_bluenoise_alphatest_masking_nearMask')
+def _env_scene_blue_noise_near_mask(slot):
+    return 'env_basic_ps_main', ['EnvSceneBlueNoiseNearMask', alpha_test(slot), facing(slot)]
+
+
+@translator('scene_def_gbuff_aniso_vertcolor')
+def _env_scene_aniso_vertcolor(slot):
+    return 'env_aniso_view_ps_main', ['EnvSceneAnisoVertColor', alpha_test(slot), _hair_facing(slot)]
+
+
+@translator('scene_def_gbuff_parallax')
+def _env_scene_parallax(slot):
+    return 'env_basic_ps_main', ['EnvSceneParallax', alpha_test(slot), facing(slot)]
+
+
+@translator('vfx_scene_def_gbuff_basic')
+def _env_vfx_scene_basic(slot):
+    graph = 'EnvVfxSceneEmissive' if 86 in slot['retail'][0]['textures'] else 'EnvVfxSceneBasic'
+    return 'env_basic_ps_main', [graph, alpha_test(slot), facing(slot)]
+
+
+@translator('scene_def_gbuff_translucency')
+def _env_scene_translucency(slot):
+    return 'env_layered_translucent_ps_main', ['EnvSceneTranslucency', alpha_test(slot), facing(slot)]
+
+
+@translator('scene_def_gbuff_basic_bluenoise_alphatest_distort')
+def _env_scene_blue_noise_distort(slot):
+    return ('env_basic_ps_main', ['EnvSceneBlueNoiseDistort', alpha_test(slot), facing(slot)],
+            ['D4_S_uvNoiseSampler=s2'])
+
+
+@translator('prop_def_gbuff_basic_distancefade')
+def _env_prop_distance_fade(slot):
+    return 'env_basic_ps_main', ['EnvPropDistanceFade', alpha_test(slot), facing(slot)]
+
+
+@translator('scene_def_gbuff_blenddir_uvscale')
+def _env_blend_dir_uvscale(slot):
+    return 'env_basic_ps_main', ['EnvBlendDirUvScale', alpha_test(slot), facing(slot)]
+
+
+@translator('scene_def_gbuff_shiftingSands')
+def _env_scene_shifting_sands(slot):
+    return 'env_basic_ps_main', ['EnvSceneShiftingSands', alpha_test(slot), facing(slot)]
+
+
+@translator('scene_def_gbuff_glass_simple')
+def _env_glass_simple(slot):
+    return ('env_view_translucent_ps_main', ['EnvGlassSimple', alpha_test(slot), facing(slot)],
+            ['D4_S_exposureSampler=s1', 'D4_S_point=s2'])
+
+
+@translator('prop_def_gbuff_basic_subsurface_alphatest', 'scene_def_gbuff_basic_subsurface_alphatest')
+def _env_subsurface_fresnel(slot):
+    return 'env_layered_translucent_ps_main', ['EnvSubsurfaceFresnel', alpha_test(slot), facing(slot)]
+
+
+@translator('scene_def_gbuff_basic_shadow')
+def _env_scene_shadow(slot):
+    return 'env_basic_ps_main', ['EnvSceneShadow', alpha_test(slot), facing(slot)]
+
+
+@translator('prop_def_gbuff_basic_bluenoise_alphatest_hellcloth')
+def _env_prop_hellcloth(slot):
+    return ('env_basic_ps_main', ['EnvPropHellcloth', alpha_test(slot), facing(slot)],
+            ['D4_S_gradientSampler=s2', 'D4_S_uvNoiseSampler=s3'])
+
+
+@translator('prop_def_gbuff_layered_2_directional_blend_vtex')
+def _env_layered_vtex_prop(slot):
+    return ('env_view_ps_main', ['EnvLayered2VtexProp', alpha_test(slot), facing(slot)],
+            ['D4_S_pageSampler=s1', 'D4_S_point=s2', 'D4_S_cacheSampler=s3'])
+
+
+@translator('prop_def_gbuff_basic_vtexMask')
+def _env_prop_vtex_mask(slot):
+    return ('env_basic_ps_main', ['EnvPropVtexMask', alpha_test(slot), facing(slot)],
+            ['D4_S_pageSampler=s1', 'D4_S_point=s2', 'D4_S_cacheSampler=s3'])
+
+
+# ---- P32 leftovers (fork L1) ----
+
+@translator('prop_def_gbuff_custom_iridescence')
+def _env_prop_custom_iridescence(slot):
+    # The gradient's noise (texture 98) has its UV transform in CBMatTex.
+    k = slot['retail'][0]['textures'].index(98)
+    return ('env_basic_ps_main', ['EnvPropCustomIridescence', alpha_test(slot), facing(slot)],
+            ['D4_MATTEX_IRIDESCENT_NOISE=%d' % (4 * k)])
+
+
+@translator('scene_def_gbuff_snow')
+def _env_scene_snow(slot):
+    return 'env_view_translucent_ps_main', ['EnvSceneSnow', alpha_test(slot), facing(slot)]
+
+
+@translator('procgen_apparitions_monster_opaque_pbr')
+def _env_procgen_apparition(slot):
+    # The colour ramp's sampler first, then the maps', the exposure's and the variation mask's.
+    return ('env_view_ps_main', ['EnvProcgenApparition', alpha_test(slot), facing(slot)],
+            ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_variationSampler=s3'])
+
+
+@translator('duriel_body_intro')
+def _env_duriel_body_intro(slot):
+    return ('env_basic_ps_main', ['EnvDurielBodyIntro', alpha_test(slot), facing(slot)],
+            ['D4_S_exposureSampler=s1', 'D4_S_point=s2', 'D4_S_dissolveNoiseSampler=s3'])
+
+
+# The rain droplets' permutation (66) adds two maps to the blended alpha tree.
+_after('speed_tree_8_alpha_pbr', lambda slot: (
+    'speedtree_ps_main', ['SpeedTreeAlphaHydrophobic'], ['D4_S_pigmentSampler=s2'])
+    if slot['retail'][0]['perm'] == 66 and frozenset(slot['retail'][0]['textures']) == _SPEEDTREE_TEXTURES | {52, 106}
+    else None)
+
+
+# ---- P32 leftovers (fork L2) ----
+
+@translator('IGC_prop_def_gbuff_basic_doublesided_BLACtest')
+def _env_igc_prop_blac(slot):
+    return 'env_basic_ps_main', ['EnvIgcPropBlacTest', alpha_test(slot), facing(slot)]
+
+
+@translator('igc_prop_def_gbuff_basic_ws_vertex_noise_vat')
+def _env_igc_prop_vat_noise(slot):
+    return 'env_basic_ps_main', ['EnvIgcPropVatNoise', alpha_test(slot), facing(slot)]
+
+
+@translator('IGC_NBB_1130_FX_neyrelle_IGC_opaque_subsurface_pbr')
+def _env_igc_neyrelle_subsurface(slot):
+    return 'env_layered_translucent_ps_main', ['EnvIgcNeyrelleSubsurface', alpha_test(slot), facing(slot)]
+
+
+@translator('IGC_NBB_1130_FX_neyrelle_igc_character_gbuff_lit_pbr')
+def _env_igc_neyrelle_character(slot):
+    return ('actor_subsurface_ps_main', ['EnvIgcNeyrelleCharacter', 'IgcNeyrelleCharacterTranslucency', alpha_test(slot),
+                                         facing(slot), clip_volume(slot)])
+
+
+@translator('IGC_BLB_FX_neyrelle_sleeve_vertAnim_vat_soft_body_gbuff_dissolve_doublesided')
+def _env_igc_neyrelle_sleeve(slot):
+    return ('env_basic_ps_main', ['EnvIgcNeyrelleSleeve', alpha_test(slot), facing(slot)],
+            ['D4_S_gradientSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_point=s3'])
+
+
+# ---- P32 leftovers (fork L3) ----
+
+@translator('SLY_fxRnd_IGC_hero_opaque_subsurface_pbr')
+def _actor_igc_fx_rnd_detail(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    return ('actor_subsurface_ps_main', ['IgcFxHeroDetail<IgcFxHeroSubsurfaceLayout>',
+                                         'IgcFxHeroTranslucency<IgcFxHeroSubsurfaceLayout>', alpha_test(slot),
+                                         facing(slot), clip_volume(slot)], actor_defines(slot))
+
+
+@translator('IGC_BLB_1180_FX_igc_character_gbuff_lit_pbr_neyrelle_arm_closeup',
+            'IGC_BLB_1230_FX_opaque_subsurface_pbr_neyrelle')
+def _actor_igc_neyrelle_blb(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    graph, layout = (('IgcNeyrelleArm', 'IgcNeyrelleArmLayout') if slot['retail'][0]['shader'].endswith('_arm_closeup')
+                     else ('IgcNeyrelleBlbSubsurface', 'IgcNeyrelleBlbSubsurfaceLayout'))
+    return ('actor_subsurface_ps_main', [graph, 'IgcNeyrelleBlbTranslucency<%s>' % layout, alpha_test(slot), facing(slot),
+                                         clip_volume(slot)], actor_defines(slot))
 
 
 # ---- declarations as defines --------------------------------------------------------
@@ -2569,3 +4686,530 @@ vertex_translator('monster_opaque_skin_layeredDissolve_vertAnim')(lambda slot: (
 # A new animation (graphs/vertex/actor_extra_vanim.slang).
 vertex_translator('hero_opaque_twoEmissive_vertanim_pivotMove_Breathe')(
     lambda slot: ('object_anim_vs_main', [_actor_uvs(slot), 'VertexPivotMoveBreathe']))
+
+
+# ---- P31 vertex (fork B) ----
+# P31's layered blends and trees (graphs/vertex/env_layered_more_uvs.slang where the list
+# cannot route them).
+vertex_translator('scene_def_gbuff_layered_directional_blend_fuzzy_masking_boundingBox')(
+    lambda slot: ('instanced_vs_main', [_env_list('BoxI u0 - u1 -'), normal_frame(slot)]))
+vertex_translator('scene_def_gbuff_layered_2_directional_blend_fuzzy')(
+    lambda slot: ('instanced_vs_main', [_env_list('u0 - u1 - 0 [0] 1 2 [1] -'), normal_frame(slot)]))
+vertex_translator('scene_def_gbuff_layered_2_directional_blend_physicalTranslucency_flutter')(
+    lambda slot: _instanced_anim(slot, _env_list('u0 - I16 0 1 2 [2] 3 4 [3] -'), 'VertexBannerAt<1>'))
+vertex_translator('scene_def_gbuff_2layer_flowmap_blend_vertAnim_hatred')(
+    lambda slot: _instanced_anim(slot, 'Layered2HatredUvs<false>', 'VertexHatredNoise'))
+vertex_translator('prop_def_gbuff_2layer_flowmap_blend_vertAnim_hatred')(
+    lambda slot: ('object_anim_vs_main', [_env_list('u0 - | 0 [0] 1 2 [1] -'), 'VertexPropHatredNoise']))
+vertex_translator('scene_def_global_layered_directional_worldZEmissive_masking_boundingBox')(
+    _instanced('Layered1WorldZBoxUvs'))
+vertex_translator('prop_def_gbuff_layered_2_directional_blend_vertAnim_vat_rigid_body_dynamic_dissolve')(
+    lambda slot: _vat(slot, _env_list('P BoxO u0 - u1 - u2 - u3 - 0 1 [1] 2 3 [2]'), 'VatRigid<%s, VatNoSettle>'))
+vertex_translator('speed_tree_8_opaque_pbr_layered')(lambda slot: ('speedtree_vs_main', [_tree_uvs(slot), 'Tree8Wind']))
+# P31's actor effects (graphs/vertex/vfx_more_uvs.slang where the pairs list cannot route them).
+vertex_translator('vfx_houdiniVAT_gBuffer_gradient_lit')(
+    lambda slot: ('object_pose_vs_main', ['VfxHoudiniVatUvs', 'VfxSimulationPose']))
+vertex_translator('vfx_actor_unique_rogueArrow')(
+    lambda slot: ('instanced_vs_main', ['VfxActorListUvs<VfxActorInstance, VfxFresnelEmissive, %d, %d, %d>'
+                                        % _wind_pairs('0 1 2 3 4 5 6'), normal_frame(slot)]))
+vertex_translator('vfx_actor_gbuffer_sphereMap_lit_pbr')(
+    lambda slot: ('instanced_vs_main', ['VfxActorListUvs<VfxActorInstance, VfxFresnelNone, %d, %d, %d>'
+                                        % _wind_pairs('0 1 2 3 4 5'), normal_frame(slot)]))
+vertex_translator('vfx_actor_unique_gBuffer_layeredDissolve_lit_pbr', 'vfx_actor_unique_townPortal_scrollOfTownPortal')(
+    lambda slot: ('object_vs_main', ['VfxActorRoutedUvs<VfxActorSkinnedSpace, VfxFresnelEmissive, %s, 14>'
+                                     % _env_list('P | 0 [1] 2 3 4 5 6 7 1 -')]))
+
+#: `_colorGradient_pbrTex_vertexAnim` by permutation, as _VFX_ACTOR_WIND: the wind noise's
+#: transforms and the pairs as the program packs them.
+_VFX_GRADIENT_WIND = {
+    0: ((4, 3, 9), '0 1 2 3 [3] 4 5 [4] 6 7 8 9 [8] [9] 10'),
+    6: ((4, 3, 10), '0 1 2 3 4 [3] 5 [4] 6 7 8 9 10 [9] [10] 11'),
+    9: ((3, 2, 6), '0 1 2 [2] 3 [3] 4 5 6 7 [6] [7] 8 9 10 11 12'),
+}
+
+
+@vertex_translator('vfx_actor_gBuffer_uber_lit_pbr_colorGradient_pbrTex_vertexAnim')
+def _vfx_gradient_wind(slot):
+    transforms, pairs = _VFX_GRADIENT_WIND[slot['retail'][0]['perm']]
+    anim = _wind_anim(slot, transforms, False)
+    assert 'WindNoiseSkinned' in anim, slot
+    graph = 'VfxActorListUvs<VfxActorMovedSpace<VfxActorSkinnedSpace, %s>, VfxFresnelColorEmissiveAlpha, %d, %d, %d>' % (
+        anim, *_wind_pairs(pairs))
+    return 'object_anim_vs_main', [graph, anim]
+
+
+# ---- P31 env_basic vertex (fork E) ----
+# P31's env_basic shaders' vertex halves: fork E's P30 list where it routes them,
+# else graphs of their own (graphs/vertex/env_basic_extra_uvs.slang, env_basic_vanim.slang).
+_ENV_BASIC_VS_P31 = {
+    ('prop_def_gbuff_goldtest_multimat', 'prop_def_gbuff_multimat'): '0 1 2 -',
+    ('scene_def_gbuff_emissive_pulsing_layered_2_mask_blend',): 'u0 - I16',
+    ('igc_actor_gbuff_lit_pbr_2sided_Subsurface',): 'u0 - u1 - 0 1 2 3 4 5 6 -',
+    ('scene_def_gbuff_multimat_emissive_translucent', 'prop_def_gbuff_multimat_emissive_translucent'): 'P 0 1 2 3',
+    ('scene_absoluteBasic', 'scene_def_gbuff_triplanar'): '',
+    ('scene_opaque_emissive_mult_pbr',): '0 1 2 3 4 5 6 7',
+    ('scene_def_gbuff_emissive_nomult',): 'P 0 1 2 3 4 5 6 -',
+    ('prop_def_gbuff_glass_scroll_emissive', 'scene_def_gbuff_emissive_translucent_candles',
+     'scene_def_gbuff_glass_scroll_emissive'): 'P 0 1 2 [2] [1] 3 4 5 6 -',
+    ('igc_actor_gbuff_lit_pbr_2sided_Subsurface_Alpha', 'igc_prop_gbuff_lit_pbr_detail'): 'u0 - u1 - 0 1 2 3 4 5 6 7',
+    ('prop_def_gbuff_gem_vertAnim_vat_rigid_body_dynamic_noAnim',): '0 1',
+    ('igc_character_gbuff_lit_pbr_erode',): 'u0 - 0 1 2 3 4 5 6 7 8 9 10 11',
+    ('goatman_corrupted',): '0 1 2 3 4 5 6 7',
+}
+_ENV_BASIC_VS_COLOR_P31 = {
+    ('scene_def_gbuff_emissive_mult',): 'P 0 1 2 -',
+    ('scene_def_gbuff_basic_to_emissive_mult_mask', 'scene_def_gbuff_basic_to_emissive_mult_mask_alphatest'):
+        'P 0 [1] [0] 2 3 4',
+}
+for _lead, _table in (('RawNone', _ENV_BASIC_VS_P31), ('RawLinearColor', _ENV_BASIC_VS_COLOR_P31)):
+    for _shaders, _routing in _table.items():
+        vertex_translator(*_shaders)((lambda g: lambda slot: (
+            ('object_vs_main', [g]) if _skinned(slot) else ('instanced_vs_main', [g, normal_frame(slot)])))(
+            _env_list(_routing, _lead)))
+vertex_translator('prop_chest_resplendent')(lambda slot: ('object_vs_main', [_env_list('0 1 2 3', first=8)]))
+# Unskinned, at rest.
+vertex_translator('IGC_emission_timeOfDay')(
+    lambda slot: ('object_pose_vs_main', [_env_list('0 1'), 'ObjectRestPose<NoVertexAnim>']))
+# The rigid-body VATs: the emissive and blenddir read no last pose; the lilith arena adds heights.
+vertex_translator('prop_def_gbuff_basic_emissive_vertAnim_vat_rigid_body_dynamic',
+                  'prop_def_gbuff_blenddir_vertAnim_vat_rigid_body_dynamic')(
+    lambda slot: _vat(slot, 'VatBasicUvs', 'VatNoLast<VatRigid<%s, VatNoSettle>>'))
+vertex_translator('prop_def_gbuff_gem_vertAnim_vat_rigid_body_dynamic')(
+    lambda slot: _vat(slot, _env_list('u1 - u2 - u3 - 0 1'), 'VatRigid<%s, VatNoSettle>'))
+vertex_translator('prop_def_gbuff_basic_vertAnim_vat_rigid_body_dynamic_lilith_arena')(
+    lambda slot: _vat(slot, 'LilithArenaUvs<%s>' % _env_list('P u1 - u2 - u3 - 0 [1] [0] 2 3 -', 'RawLinearColor'),
+                      'VatRigid<%s, VatNoSettle>'))
+# The blue-noise prop banner: no wind.
+vertex_translator('prop_def_gbuff_basic_bluenoise_vertanim_banner_doublesided_alphatest')(
+    lambda slot: ('object_anim_vs_main', [_env_list('0 [1] [0] 2 3 -', first=8), 'VertexPropBannerAt<0>']))
+# Breathing and the pulse with more sets; the flicker's seed.
+vertex_translator('prop_def_gbuff_basic_emissive_pulsing_vertanim_breathing')(
+    lambda slot: ('object_anim_vs_main', [_env_list('0 [1] [0] 2 3 - SeedO'), 'VertexPropBreathing']))
+vertex_translator('scene_def_gbuff_basic_emissive_vertanim_breathing')(
+    lambda slot: _instanced_anim(slot, _env_list('0 [1] [0] 2 3 - SeedI'), 'VertexBreathing'))
+vertex_translator('prop_def_gbuff_basic_vertanim_pulse')(
+    lambda slot: ('object_anim_vs_main', [_env_list('0 [1] [0] 2 3 -'), 'VertexPulse']))
+# The dissolves' position and box (PropDissolveUvs's), then their sets.
+vertex_translator('prop_def_gbuff_basic_emissive_flicker_dissolve')(
+    lambda slot: ('object_vs_main', [_env_list('P BoxO 0 [1] [0] 2 3 4 SeedO')]))
+vertex_translator('prop_def_gbuff_physicalTranslucency_dissolve')(
+    lambda slot: ('object_vs_main', [_env_list('P BoxO 0 1 [2] [1] 3 4 5 -')]))
+# The banners: the props' flow on a scene piece, swelling once a loop; the scene flutter on props.
+vertex_translator('scene_def_gbuff_basic_fuzzy_vertanim_banner')(
+    lambda slot: _instanced_anim(slot, _env_list('I16 0 [1] [0] 2'), 'VertexFuzzyBanner'))
+vertex_translator('prop_def_gbuff_blenddir_vertanim_banner_alphatest_doubleSided')(
+    lambda slot: ('object_anim_vs_main', [_env_list('0 1 [2] [0] 3 4', first=8), 'VertexPropFlutter<1>']))
+vertex_translator('prop_def_gbuff_emissive_pulsing_vertanim_banner_alphatest_doublesided')(
+    lambda slot: ('object_anim_vs_main', [_env_list('u0 - | 0 1 2 -'), 'VertexPropBanner']))
+vertex_translator('scene_def_gbuff_basic_vertAnim_worldpivotswing')(
+    lambda slot: _instanced_anim(slot, 'PivotSwingListUvs<%s>' % _env_list('I16 0 [1] [0] 2'), 'VertexWorldPivotSwing'))
+# The hatred's magnet; its permutation 8 alone (64: the vertex animation).
+vertex_translator('scene_def_gbuff_hatred')(
+    lambda slot: _instanced_anim(slot, 'HatredFlickerUvs<%s>' % _env_list('u0 - I16 0 -'), 'VertexHatredMagnet')
+    if slot['retail'][0]['perm'] == 8 else None)
+vertex_translator('prop_def_gbuff_gem_chargeable')(
+    lambda slot: ('object_anim_vs_main', [_env_list('0 1'), 'VertexGemCharge']))
+vertex_translator('scene_def_gbuff_triplanar_noAlbedo_dirShrink')(
+    lambda slot: _instanced_anim(slot, 'TriplanarTangentUvs<%s, %s>' % (_env_list(''), normal_frame(slot)), 'VertexDirShrink'))
+vertex_translator('IGC_genericMote')(
+    lambda slot: ('object_pose_vs_main', ['FlippedNormalUvs<%s>' % _env_list('0 -', first=8), 'ObjectRestPose<VertexMote>']))
+# prop_def_gbuff_multimat_va_sub's pose (min and scale scalars) with more sets.
+vertex_translator('prop_def_gbuff_va_sub')(
+    lambda slot: ('object_pose_vs_main', [_env_list('0 1 2 [2] [1] 3 4 5'), 'SubObjectUnitPose']))
+# Fork F's wind noise, as _WIND_NOISE reads it.
+_WIND_NOISE['prop_def_gbuff_basic_vertanim_noise_dissolve'] = (
+    'WindNoisePositionRaw', 9, (2, 1, 3), True, '0 1 [1] 2 [2] 3 4 [3]')
+vertex_translator('prop_def_gbuff_basic_vertanim_noise_dissolve')(_wind_noise)
+vertex_translator('vfx_actor_unique_gBuffer_vertexOffset_growth_hellPortal')(
+    lambda slot: ('object_pose_vs_main', ['VfxDissolveUvs<%s>' % _env_list('P u0 - - - N 0 1 2 3'),
+                                          'ObjectRestPose<VertexGrowthPivot>']))
+vertex_translator('IGC_actor_blood_gBuffer_vertexAnim_lit_VAT3')(
+    lambda slot: ('object_pose_vs_main', ['VatLookupColorUvs<%s>' % _env_list('u0 -'), 'VatLookupPose']))
+_WIND_NOISE['Hair_pbr_rnd'] = ('WindNoiseUv0Raw', 8, (4, 2, 5), False, '0 1 2 3 [2] 4 [4] 5 [5]')
+vertex_translator('Hair_pbr_rnd')(_wind_noise)
+vertex_translator('igc_character_gbuff_lit_pbr_vat')(
+    lambda slot: _vat(slot, _env_list('u0 - u1 - 0 1 2 3 4 5 6 7 8 9 10 11'), 'VatSoftBody<%s>'))
+
+
+# ---- P31 actor vertex (fork F) ----
+# P31's actor families' vertex halves: ActorUvs and the env list where they route them, else
+# graphs/vertex/actor_extra_uvs.slang and actor_extra_vanim.slang.
+vertex_translator(
+    'hero_opaque_alphatest_cloth_bloodFlow', 'hero_opaque_cloth_bloodFlow', 'hero_opaque_flowGem', 'npc_opaque_cloth',
+    'igc_SLY_fxRnD_monster_opaque_subsurface_pbr', 'mount_opaque_alphatest_emissiveFlow', 'mount_opaque_emissiveFlow',
+    'boss_butcher_opaque_alphatest', 'IGC_hero_opaque_subsurface_pbr_bloodLerp', 'IGC_opaque_subsurface_pbr_doubleSided',
+)(lambda slot: ('object_vs_main', [_actor_uvs(slot)]))
+for _shaders, (_routing, _lead, _first) in {
+    ('item_opaque_alphatest_emissiveFlow', 'item_opaque_emissiveFlow'): ('P u0 - 0 1 2 3 4 5 6 7 8 9 10 11', 'RawNone', 7),
+    ('item_opaque_alphatest_waterFlow', 'item_opaque_waterFlow'): ('P u0 - 0 1 2 3 [2] 4 5 6 7 8 9 10 11 -', 'RawNone', 7),
+    ('boss_seahagDeathSkin_opaque_skin_dissolveWipe',):
+        ('[0] 1 2 3 4 5 6 [7] 8 [8] 9 10 11 12 13 -', 'ActorRawNormalAt<11>', 12),
+}.items():
+    vertex_translator(*_shaders)((lambda g: lambda slot: ('object_vs_main', [g]))(_env_list(_routing, _lead, _first)))
+# The eye's twitch (its mask through transform 7) after the sets; a fresnel or the celestial's
+# origin after them; the liquid's fill height.
+for _shaders, _graph in {
+    ('item_opaque_alphatest_twitch', 'item_opaque_twitch'): 'ActorTwitchUvs<%s, 7, 13>' % _env_list('P u0 - 0 1 2 3 4 5 6 7'),
+    ('mount_opaque_alphatest_twitch', 'mount_opaque_twitch'): 'ActorTwitchUvs<ActorUvs<10, 8>, 7, 15>',
+    ('monster_opaque_alphatest_emissiveUV1', 'monster_opaque_emissiveUV1'): 'ActorFresnelUvs<%s, ActorFresnelMaskEmissive, 17>'
+        % _env_list('P u0 - - - N 0 1 2 3 4 [4] 5 6 7 [6] 8 -'),
+    ('mount_opaque_vfxLayer_ditherBlur',): 'ActorFresnelUvs<ActorUvs<11, 14>, ActorFresnelPlain, 19>',
+    ('mount_opaque_pbr_celetial_ditherBlur',): 'CelestialOriginUvs<ActorUvs<10, 14>>',
+    ('prop_def_gbuff_LiquidFill',): 'LiquidFillUvs',
+}.items():
+    vertex_translator(*_shaders)((lambda g: lambda slot: ('object_vs_main', [g]))(_graph))
+
+
+def _set_list(routing: str, lead: str, first: int = 8) -> str:
+    """ActorSetList: halves from TEXCOORD `first`, `k` transform k on uv0, `[k]` on uv1, `{k}` on uv2, `-` zeros."""
+    halves = [0 if t == '-' else 1 + 3 * int(t.strip('[]{}')) + {'[': 1, '{': 2}.get(t[0], 0) for t in routing.split()]
+    assert len(halves) % 2 == 0 and len(halves) <= 25 and max(halves) < 64, routing
+    codes = [sum(c << (6 * j) for j, c in enumerate(halves[at:at + 5])) for at in range(0, 25, 5)]
+    return 'ActorSetList<%s, %d, %d, %s>' % (lead, first, len(halves), ', '.join(map(str, codes)))
+
+
+# The wind noise on more actors: the vampire's dissolve; the wandering death's along the normal
+# alone, on three UV sets, then the pulse; the hollow's, then the noise directional.
+vertex_translator('boss_vampire_vertAnim_dissolve')(lambda slot: ('object_anim_vs_main', [
+    _env_list('[0] 1 2 3 4 [3] 5 [5] 6 [6] 7 [7] 8 [8] 9 10 [10] 0 11 -', 'ActorRawNormalAt<10>', 11),
+    _wind_anim(slot, (5, 3, 8), False)]))
+for _shaders, (_routing, _lead, _anim) in {
+    ('worldboss_wanderingDeath',): ('0 1 2 3 4 [3] [4] {3} {4} 5 6 [6] 7 8 [7] [8] {8} 9 10 11 [11] 12',
+                                    'ActorRawPosition<0>', 'VertexWindNoiseNormal<4, 3, 8>'),
+    ('worldboss_wanderingDeath_rockifyed',): ('0 1 [0] [1] {0} {1} 2 3 [3] 4 5 [4] [5] {5} 6 7 8 9 [9] -',
+                                              'ActorRawPosition<18>', 'VertexWindNoiseNormal<1, 0, 5>'),
+}.items():
+    vertex_translator(*_shaders)((lambda g, a: lambda slot: ('object_anim_vs_main', [g, 'VertexAnimThen<%s, VertexPulse>' % a]))(
+        _set_list(_routing, _lead), _anim))
+vertex_translator('hollow_monster_opaque_pbr_vertAnim_noise_directional')(lambda slot: ('object_anim_vs_main', [
+    _env_list('0 1 2 3 4 [2] [4] 5 6 7 8 9 [9] 10 11 12 13 14', 'ActorRawNormalAt<11>', 12),
+    'VertexAnimThen<%s, VertexNoiseDirectionalOn<4, 2, 1>>' % _wind_anim(slot, (4, 2, 9), True)]))
+# Unskinned, swelling by a noise (texture 105).
+vertex_translator('HollowSwarmerSeed_sdr')(lambda slot: ('object_pose_vs_main', ['SwarmerSeedUvs', 'SwarmerSeedPose']))
+# The hollow's tendrils, built from texture 240's seeds (graphs/vertex/vfx_tendrils.slang).
+TEXTURE_ROLES.update({i: 'tex%d' % i for i in (240,) if i not in TEXTURE_ROLES})
+vertex_translator('vfx_actor_hollow_tendrils_multiRibbons')(
+    lambda slot: ('object_pose_vs_main', ['VfxTendrilUvs', 'VfxTendrilPose']))
+
+
+# ---- P32 vertex (fork B) ----
+# P32's layered blends and the opaque tree's other permutation (graphs/vertex/env_layered_last_uvs.slang
+# where the list cannot route them).
+vertex_translator('scene_def_gbuff_layered_2_directional_blend_detailNormal_alphatest')(
+    lambda slot: ('instanced_vs_main', [_env_list('u0 - 0 1 2 [1] 3 [3]'), normal_frame(slot)]))
+vertex_translator('scene_def_gbuff_layered_2_directional_blend_detailNormal')(
+    lambda slot: ('instanced_vs_main', [_env_list('u0 - 0 1 [1] 2 [2] -'), normal_frame(slot)]))
+vertex_translator('scene_def_gbuff_layered_2_directional_blend_vertAnim_hatred_skittering')(
+    lambda slot: _instanced_anim(slot, 'Layered2HatredUvs<false>', 'VertexHatredNoise'))
+vertex_translator('scene_def_gbuff_layered_2_mask_blend_vertAnim')(
+    lambda slot: _instanced_anim(slot, 'Layered1VertAnimUvs<true>', 'VertexBannerAt<0>'))
+vertex_translator('scene_def_gbuff_layered_2_directional_blend_vertAnim_wobble_distanceRender_distortion')(
+    lambda slot: ('object_anim_vs_main', [_env_list('u0 - - - 0 [0] 1 2 [1] 3'), 'VertexWobbleSeeded<ColorSwingObject>']))
+vertex_translator('scene_def_gbuff_layered_2_directional_blend_shadow')(
+    lambda slot: ('object_pose_vs_main', [_env_list('P u0 - 0 [0] 1 2 [1] -'), 'ObjectRestPose<NoVertexAnim>']))
+vertex_translator('prop_def_gbuff_layered_2_directional_blend_shadow')(
+    lambda slot: ('object_pose_vs_main', ['PropShadowStartUvs<%s>' % _env_list('P u0 - 0 [0] 1 2 [1] -', 'RawLinearColor'),
+                                          'ObjectRestPose<NoVertexAnim>']))
+vertex_translator('prop_def_gsoft_layered_2_WorldZGradient')(lambda slot: ('object_vs_main', ['Layered2PropWorldZGradientUvs']))
+# The opaque tree's permutation 2 writes TEXCOORD8 alone: the position, then uv0's transform.
+_tree_8_vs = VERTEX_TRANSLATORS.pop('scene_def_gbuff_tree_8_opaque_pbr')
+vertex_translator('scene_def_gbuff_tree_8_opaque_pbr')(
+    lambda slot: _tree_8_vs(slot) or ('instanced_vs_main', [_env_list('P 0 -'), normal_frame(slot)]))
+
+
+# ---- P32 VFX vertex (fork D) ----
+# The last `vfx_actor_gbuffer` families' vertex halves (graphs/vertex/vfx_last_uvs.slang where
+# vfx_uvs.slang's cannot route them).
+vertex_translator('vfx_actor_gBuffer_uber_lit_pbr_heightmask_skinEnabled')(lambda slot: (
+    'object_vs_main', ['VfxActorIndexedUvs<VfxActorSkinnedSpace, VfxFresnelColorEmissiveAlpha, 8, 5, 0>']))
+vertex_translator('vfx_actor_gbuffer_simple_lit_pbr_pbrTex_skinEnabled')(lambda slot: (
+    'object_vs_main', ['VfxActorIndexedUvs<VfxActorSkinnedSpace, VfxFresnelEmissive, 8, 8, 0>']))
+vertex_translator('vfx_actor_gbuffer_unique_lit_pbr_dissolveByTexture')(lambda slot: (
+    'instanced_vs_main', ['VfxActorListUvs<VfxActorInstance, VfxFresnelAlphaEmissive, %d, %d, %d>' %
+                          _wind_pairs('0 [0] 1'), normal_frame(slot)]))
+vertex_translator('vfx_actor_gbuffer_uber_lit_pbr_dissolveNormal_Lip')(lambda slot: (
+    'object_vs_main', ['VfxActorUv0ListUvs<VfxActorSkinnedSpace, VfxFresnelAlphaEmissive, %d, %d, %d>' %
+                       _wind_pairs('0 1 2 3 4 5 6 7 8 9 [8] 10')]))
+vertex_translator('vfx_actor_unique_batPlume')(lambda slot: (
+    'object_anim_vs_main', ['VfxActorUv0ListUvs<VfxActorSkinnedSpace, VfxFresnelNone, %d, %d, %d>' %
+                            _wind_pairs('0 1 2 3 4 5 [5] 6'), 'VfxBatPlumePulse']))
+
+
+def _trail_uvs(pairs: str) -> str:
+    """VfxTrailUvs of a pair list as _VFX_ROPE_VS_PAIRS spells it."""
+    codes = [int(c.rstrip('p')) * 2 + c.endswith('p') for c in pairs.split()]
+    assert len(codes) <= 14, pairs
+    packed = [sum(c << (4 * j) for j, c in enumerate(codes[at:at + 7])) for at in (0, 7)]
+    return 'VfxTrailUvs<%d, %d, %d>' % (len(codes), *packed)
+
+
+vertex_translator('vfx_hatred_trail')(lambda slot: ('vfx_rope_vs_main', [_trail_uvs('0p 1 1p 2 2p 3 3p 4 5 4p 0')]))
+vertex_translator('vfx_actor_unique_dreg_caster_tick_vertexAnimated')(lambda slot: (
+    'object_anim_vs_main', ['VfxActorUv01ListUvs<VfxActorMovedSpace<VfxActorSkinnedSpace, VfxDregTickWalk>, '
+                            'VfxFresnelEmissive, %d, %d, %d>' % _wind_pairs('0 1 2 3 4 5'), 'VfxDregTickWalk']))
+vertex_translator('vfx_ferro_fluid_puddle')(lambda slot: (
+    'instanced_anim_vs_main', ['VfxFerroFlatUvs<%d, %d, %d>' % _wind_pairs('0 1 2 3 [2] 4 5'), normal_frame(slot),
+                               'VfxFerroFlatSpikes']))
+
+
+# ---- P32 env_basic vertex (fork E1) ----
+# P32's env_basic shaders' vertex halves: fork E's list where it routes them, else
+# graphs of their own (graphs/vertex/env_basic_extra_uvs.slang, env_basic_vanim.slang).
+_ENV_BASIC_VS_P32 = {
+    ('scene_def_gbuff_snow',): 'u0 - 0 1 2 [2] [1] 3 4 5',
+    ('prop_def_gbuff_basic_chargeable', 'prop_def_gbuff_basic_scroll_emissive'): 'P 0 [1] [0] 2 3 -',
+    ('igc_donan_hair_pbr',): 'u0 - 0 1 2 3 4 [5] 6 [6]',
+    ('_auto_test', 'scene_def_gbuff_emitAmbient_grad', 'npc_fakeshadow_vertexalpha_dither_skin'): 'u0 -',
+    ('igc_BLD1140_blood_tears_fx_character_gbuff_lit_pbr',): 'u0 - 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 -',
+    ('IGC_NBB_1130_FX_neyrelle_igc_character_gbuff_lit_pbr',): 'P u0 - 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 -',
+    ('scene_debug_emissive',): '0 [1] [0] 2 3 -',
+    ('igc_nfn_2080_gbuff_lit_pbr', 'igc_nfn_tears_static_gbuff_lit_pbr'): 'u0 - 0 1 2 3 4 5 6 7 8 9 10 11 12 13',
+    ('actor_opaque_pbr_erode',): '0 1 2 3 4 5 6 -',
+    ('procgen_apparitions_monster_opaque_pbr',): 'P u0 - u1 - 0 1 2 3 4 -',
+    ('IGC_LSC_1070_daggerformation_opaque_subsurface_pbr',): 'P BoxO u0 - u1 - 0 1 2 3 4 5 6 7',
+    ('scene_def_gbuff_parallax',): '0 1 2 [2] [1] 3 4 5',
+    ('IGC_NBB_1130_FX_neyrelle_IGC_opaque_subsurface_pbr',): 'P u0 - 0 1 2 3 4 5 6 7 8 9 10 -',
+    ('prop_def_gbuff_layered_2_directional_blend_vtex',): 'u0 - 0 [0]',
+    ('IGC_NFN_2080_tears_opaque_subsurface_pbr',): 'u0 - 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15',
+    ('IGC_BLB_1220_FX_igc_actor_gbuff_lit_pbr_2sided_neyrelle',): 'u0 - 0 1 2 3 4 -',
+}
+_ENV_BASIC_VS_COLOR_P32 = {
+    ('prop_def_gbuff_basic_to_emissive_mult_mask',): 'P 0 [1] [0] 2 3 4',
+    ('prop_def_gbuff_basic_vtexMask',): 'u0 - 0 [1] [0] 2 3 -',
+    ('prop_def_gbuff_emissive_mult_mask_tornado',): 'P 0 1 2 3 4 -',
+    ('prop_def_gbuff_emissive_mult_mask_tornado_dissolve',): 'P 0 1 2 3 4 5',
+}
+for _lead, _table in (('RawNone', _ENV_BASIC_VS_P32), ('RawLinearColor', _ENV_BASIC_VS_COLOR_P32)):
+    for _shaders, _routing in _table.items():
+        vertex_translator(*_shaders)((lambda g: lambda slot: (
+            ('object_vs_main', [g]) if _skinned(slot) else ('instanced_vs_main', [g, normal_frame(slot)])))(
+            _env_list(_routing, _lead)))
+vertex_translator('IGC_LSC_lilith_shieldwingdissolve_opaque_subsurface_pbr')(
+    lambda slot: ('object_vs_main', [_env_list('P BoxO u0 - 0 1 2 3 4 5 6 7 8 -')]))
+# P30's and P31's animations on more shaders: the noise through transforms 3 and 2; the
+# masked blue-noise banner; the fuzzy banner on a prop.
+vertex_translator('prop_def_gbuff_basic_bluenoise_alphatest_doublesided_vertAnim_noise_directional')(
+    lambda slot: ('object_anim_vs_main', [_env_list('P u0 - u1 - 0 [0] [1] 2 3 4 5 -'), 'VertexNoiseDirectionalAt<3, 2>']))
+vertex_translator('scene_def_gbuff_basic_bluenoise_vertanim_banner_doubleSided_alphatest_masking_nearMask')(
+    lambda slot: _instanced_anim(slot, 'BannerBlueNoiseUvs<%d>' % _transform_count(slot), 'VertexBanner'))
+vertex_translator('prop_def_gbuff_basic_fuzzy_vertanim_banner')(
+    lambda slot: ('object_anim_vs_main', [_env_list('0 [1] [0] 2', first=8), 'VertexPropFuzzyBanner']))
+vertex_translator('prop_def_gbuff_basic_masking_local_height')(
+    lambda slot: ('object_vs_main', ['LocalHeightMaskUvs<%s>' % _env_list('0 [1] [0] 2')]))
+vertex_translator('scene_def_gbuff_blenddir_uvscale')(_instanced('BlendDirUvScaleUvs'))
+# One bone at full weight, on the unskinned root.
+vertex_translator('scene_def_gbuff_basic_to_emissive_mult_mask_skinned')(
+    lambda slot: ('object_pose_vs_main', [_env_list('0 1 [2] [0] 3 4 5 6'), 'RigidBonePose']))
+# The normal turned to face the other way, as IGC_genericMote's.
+vertex_translator('IGC_inarius_debug_pbr')(
+    lambda slot: ('object_anim_vs_main', ['FlippedNormalUvs<%s>' % _env_list('u0 - N 0 [0] 1 [1]'), 'VertexInariusNoise']))
+vertex_translator('procgen_firechain_opaque')(
+    lambda slot: ('object_vs_main', ['CylinderAxisUvs<%s>' % _env_list('P BoxO 0 [1] [0] -')]))
+# Its normal goes through view . world: the normal matrix only brings the magnet in.
+vertex_translator('scene_def_gbuff_hatred_dissolve_world')(
+    lambda slot: ('instanced_anim_vs_main', ['HatredWorldInstanceUvs<%s, 11>' % _env_list('BoxI I16 [0] 1 0 -'),
+                                             'WorldViewFrame', 'VertexHatredDissolveInstanced']))
+vertex_translator('scene_def_gbuff_basic_vertAnim_sway')(
+    lambda slot: _instanced_anim(slot, _env_list('I16 0 1 2 [2] [1] 3 4 5'), 'VertexSway'))
+vertex_translator('scene_def_global_vertanim_flutter_proximity_wellOfOblivion')(
+    lambda slot: _instanced_anim(slot, _env_list('I16 0 [1] [0] 2 3 -'), 'VertexFlutterProximity'))
+vertex_translator('prop_def_gbuff_heraldry')(
+    lambda slot: ('object_vs_main', ['HeraldryUvs<%s>' % _env_list('0 1 2 3 4 5 6 7 8 9 10 11')]))
+vertex_translator('igc_actor_gbuff_lit_pbr_2sided_Subsurface_vat')(
+    lambda slot: _vat(slot, _env_list('u0 - u1 - 0 1 2 3 4 5 6 7'), 'VatSoftBody<%s>'))
+vertex_translator('scene_def_gbuff_basic_vertanim_banner_forcesim_alphatest')(
+    lambda slot: ('object_pose_vs_main', [_env_list('P - - 0 1 2 [2] [1] 3 4 5'), 'ObjectRestPose<VertexBannerForceSim>']))
+vertex_translator('prop_def_gbuff_basic_vertexAnim_buoyancy')(
+    lambda slot: ('object_anim_vs_main', [_env_list('0 [1] [0] 2'), 'VertexPropBuoyancy']))
+vertex_translator('prop_def_gbuff_basic_vertanim_pulse_proximity')(
+    lambda slot: ('object_anim_vs_main', ['PulseProximityUvs<%s>' % _env_list('0 [1] [0] 2 3 -'), 'VertexPulse']))
+vertex_translator('scene_def_gsoft_parallaxocclusion_vertAnim_vat_rigid_body_dynamic')(
+    lambda slot: _vat(slot, _env_list('u1 - u2 - u3 - 0 1 2 [1] [2] 3 4 5'), 'VatRigid<%s, VatNoSettle>'))
+vertex_translator('IGC_BLB_FX_neyrelle_sleeve_vertAnim_vat_soft_body_gbuff_dissolve_doublesided')(
+    lambda slot: _vat(slot, 'VatSoftColorUvs<%s>' % _env_list('u1 - 0 1 2 [3] [2] 4 5 6 7 -'), 'VatSoftBody<%s>'))
+
+
+# ---- P32 actor vertex (fork F1) ----
+# P32's actor families' vertex halves: ActorUvs and the env list where they route them, else
+# graphs/vertex/actor_extra_uvs.slang and actor_extra_vanim.slang.
+vertex_translator(
+    'mount_opaque_pbr_cloth_fuzzy_dithered', 'mount_opaque_vfxLayer', 'monster_opaque_bandages',
+    'igc_nec_skeleton_opaque_pbr', 'SLY_fxRnd_IGC_hero_opaque_pbr',
+)(lambda slot: ('object_vs_main', [_actor_uvs(slot)]))
+# The vertex colour (linear) on COLOR0 in place of the fade.
+vertex_translator('procgen_monster_opaque', 'vfx_actor_unique_mephisto', 'IGC_doublesided_pbr_erode',
+                  'monster_opaque_randomVariation')(
+    lambda slot: ('object_vs_main', [_actor_uvs(slot).replace('ActorUvs', 'ActorColorUvs')]))
+# Past TEXCOORD19, or with uv0 alone, uv1 and the box, or zeros after.
+for _shaders, (_routing, _lead, _first) in {
+    ('IGC_BLB_1230_FX_opaque_subsurface_pbr_neyrelle',): (' '.join(map(str, range(22))), 'ActorRawNormalAt<10>', 11),
+    ('SLY_fxRnd_IGC_opaque_subsurface_pbr',): (' '.join(map(str, range(19))) + ' -', 'ActorRawNormalAt<10>', 11),
+    ('IGC_BLB_1180_FX_igc_character_gbuff_lit_pbr_neyrelle_arm_closeup',):
+        ('u0 - ' + ' '.join(map(str, range(21))) + ' -', 'RawNone', 7),
+    ('item_opaque_pbr_unique_wings',): ('P u0 - u1 - ' + ' '.join(map(str, range(15))) + ' - - -', 'RawNone', 7),
+    ('IGC_LSC3130_opaque_subsurface_pbr_doubleSided',): (' '.join(map(str, range(13))) + ' -', 'ActorBoxRaw<12>', 13),
+}.items():
+    vertex_translator(*_shaders)((lambda g: lambda slot: ('object_vs_main', [g]))(_env_list(_routing, _lead, _first)))
+vertex_translator('worldboss_treasurebeast_portal')(
+    lambda slot: ('object_vs_main', ['ActorPlaneSideUvs<%s, 14>' % _actor_uvs(slot)]))
+# The pulse; its push carried at TEXCOORD19 too.
+vertex_translator('item_opaque_pbr_bloodFlow')(lambda slot: ('object_anim_vs_main', [_anim_uvs(slot), 'VertexPulse']))
+vertex_translator('hero_opaque_alphatest_colorNoise_emissive_vertanim_pulse', 'hero_opaque_colorNoise_emissive_vertanim_pulse')(
+    lambda slot: ('object_anim_vs_main', ['PulseOffsetUvs<%s, 19>' % _actor_uvs(slot), 'VertexPulse']))
+# The wind noise (fork F's) on more actors; the hair's masked by texture 109.
+_WIND_NOISE.update({
+    'boss_malignantTube_vertanim_opaque': ('WindNoiseActorRaw', 11, (4, 2, 9), True,
+                                           '0 1 2 3 [2] 4 [4] 5 6 7 [6] 8 9 [8] [9] 10 11 12 [12] 13'),
+    'boss_malignantTube_vertanim_opaque_alphatest': ('WindNoiseActorRaw', 11, (4, 2, 9), True,
+                                                     '0 1 2 3 [2] 4 [4] 5 6 7 [6] 8 9 [8] [9] 10 11 12 [12] 13'),
+    'mount_opaque_pbr_hollow': ('WindNoiseActorRaw', 11, (4, 2, 9), True,
+                                '0 1 2 3 [2] 4 [4] 5 6 7 8 9 10 [9] 11 12 13 14 15 16 17 18'),
+})
+vertex_translator('boss_malignantTube_vertanim_opaque', 'boss_malignantTube_vertanim_opaque_alphatest',
+                  'mount_opaque_pbr_hollow')(_wind_noise)
+vertex_translator('hero_opaque_alphatest_cloth_vertAnim')(lambda slot: ('object_anim_vs_main', [
+    _env_list('0 1 2 3 [2] 4 [4] 5 6 7 [7] 8 9 10 11 12', 'ActorRawNormalAt<11>', 12), _wind_anim(slot, (4, 2, 7), False)]))
+vertex_translator('hero_hair_barbarianWrath')(lambda slot: ('object_anim_vs_main', [
+    _env_list('0 1 2 3 4 5 [4] [5] [6] 7 8 [8] [9] -', 'ActorRawNormalAt<10>', 11), _wind_anim(slot, (5, 4, 8), False)]))
+vertex_translator('mount_hair_vertanim')(lambda slot: ('object_anim_vs_main', [
+    _env_list('0 1 2 [1] 3 [3] 4 5 6 7 8 [8] 9 10 11 12 13 -', 'ActorRawNormalAt<11>', 12),
+    'VertexWindNoiseMask2<WindNoiseSkinned, 3, 1, 8>']))
+# The brambles' turn about each branch's pivot (texture 98 and 97).
+vertex_translator('brambles_monster_opaque_pbr')(lambda slot: ('object_anim_vs_main', [
+    'BramblesUvs<%s, 14>' % _env_list('0 1 2 3 4 -', 'ActorRawNormalAt<10>', 11), 'VertexBrambles']))
+vertex_translator('brambles_monster_opaque_pbr_layeredDissolve')(lambda slot: ('object_anim_vs_main', [
+    'BramblesUvs<%s, 15>' % _env_list('0 [1] 2 3 4 5 6 1', 'ActorRawNormalAt<10>', 11), 'VertexBrambles']))
+vertex_translator('IGC_opaque_subsurface_pbr_vat')(lambda slot: _vat(slot, _actor_uvs(slot), 'VatSoftBody<%s>'))
+# The hatred monster's swipe and noise (the vertex colour on COLOR0 in place of the fade).
+vertex_translator('hatred_monster_opaque_pbr')(lambda slot: ('object_anim_vs_main', [
+    'HatredMonsterUvs<%s>' % _actor_uvs(slot).replace('ActorUvs', 'ActorColorUvs'), 'VertexHatredMonster']))
+# The malignant tube's throb, then the wind noise.
+vertex_translator('malignant_tube_vertex_offset_opaque_pbr')(lambda slot: ('object_anim_vs_main', [
+    'MalignantTubeUvs<%s>' % _env_list('0 1 [1] 2 [2] 3 4 5 [5] -', 'ActorRawNormalAt<10>', 11),
+    'VertexAnimThen<VertexMalignantPulse, %s>' % _wind_anim(slot, (2, 1, 5), False)]))
+
+
+# ---- P32 env_basic vertex (fork E2) ----
+# The last env_basic shaders' vertex halves: fork E's list where it routes them, else
+# graphs of their own (graphs/vertex/env_basic_extra_uvs.slang, env_basic_vanim.slang).
+_ENV_BASIC_VS_E2 = {
+    ('scene_def_gbuff_basic_bluenoise_alphatest_distort',): '0 1 [2] [1] 3 -',
+    ('scene_def_gbuff_glass_simple',): '0 1 2 [2] [1] 3 4 5 6 - SeedI',
+    ('scene_def_gbuff_emissive_mult_campfire',): 'P 0 1 2 3 4 5 6 7',
+    ('OVERRIDE_invisibleWithShadows',): '',
+    ('prop_def_gbuff_basic_chargeable_UV1AlphaGradient',): 'u1 - 0 [1] [0] 2 3 -',
+    ('editor_portal_dither',): '0 -',
+    ('actor_opaque_pbr_alphatest_dissolve', 'prop_opaque_emissive_mult_pbr'): '0 1 2 3 4 5 6 7',
+    ('prop_def_gbuff_basic_masking_boundingBox',): 'BoxO 0 [1] [0] 2',
+    ('actor_2sided_alphatest_pbr_dissolve_Andariel',): 'P 0 1 2 3 4 -',
+    ('igc_character_gbuff_lit_pbr_erode_mask',): 'u0 - 0 1 2 3 4 5 6 7 8 9 10 11 12 -',
+    ('scene_def_gbuff_basic_shadow',): 'P 0 [1] [0] 2',
+    ('igc_snow_def_gbuff_basic_subsurface',): '0 1 2 3 4 5 6 7 8 9',
+    ('SFD_blood_scalar_map_reveal',): '0 1',
+    ('prop_def_gbuff_custom_iridescence',): 'P u0 - 0 1 [2] [0] 3 4',
+    ('prop_def_gbuff_basic_emissive_pulsing_vertAnim_vat_soft_body_deformation_noAnim',): '| 0 1 2 3 4 5 6 7',
+    ('EPL_1130_actor_gbuff_lit_pbr_2sided_Subsurface_vat',): 'u0 - 0 1 2 3 4 5 6 7',
+    ('duriel_body_intro',): 'P 0 1 2 3 4 5',
+    ('scene_def_gbuff_emissive_nomult_doublesided',): 'P I16 0 -',
+    ('IGC_prop_def_gbuff_basic_doublesided_BLACtest',): '0 1 2 3 4 -',
+    ('Character_Blockout',): 'u0 -',
+    ('scene_def_gbuff_shiftingSands',): '0 1 2 [2] [1] 3 4 5 6 7',
+}
+_ENV_BASIC_VS_COLOR_E2 = {
+    ('scene_def_gbuff_aniso_vertcolor',): 'u0 - 0 1 2 [2] [1] 3 4 5',
+    ('igc_donan_hair_pbr_deathstage',): 'u0 - 0 1 2 3 4 [5] 6 [6]',
+}
+for _lead, _table in (('RawNone', _ENV_BASIC_VS_E2), ('RawLinearColor', _ENV_BASIC_VS_COLOR_E2)):
+    for _shaders, _routing in _table.items():
+        vertex_translator(*_shaders)((lambda g: lambda slot: (
+            ('object_vs_main', [g]) if _skinned(slot) else ('instanced_vs_main', [g, normal_frame(slot)])))(
+            _env_list(_routing, _lead)))
+# Its permutation 2 alone (0 is another shader's program).
+vertex_translator('vfx_scene_def_gbuff_basic')(
+    lambda slot: ('instanced_vs_main', [_env_list('0 1 2 [2] [1] 3 4 5 6 7 8 -'), normal_frame(slot)])
+    if any(r['shader'] == 'vfx_scene_def_gbuff_basic' and r['perm'] == 2 for r in slot['retail']) else None)
+vertex_translator('prop_def_gbuff_basic_emissive_vertAnim_vat_soft_body_deformation')(
+    lambda slot: _vat(slot, 'VatSoftUvs', 'VatSoftBody<%s>'))
+vertex_translator('prop_def_gbuff_basic_emissive_plusing_vertAnim_vat_soft_body_deformation')(
+    lambda slot: _vat(slot, _env_list('u1 - | 0 1 2 3 4 5 6 7'), 'VatSoftBody<%s>'))
+vertex_translator('scene_def_gbuff_basic_vertanim_banner_alphatest_iridescence')(
+    lambda slot: _instanced_anim(slot, _env_list('u0 - I16 0 1 2 3 [1] [3] 4 5 6 -'), 'VertexBanner'))
+vertex_translator('scene_def_gbuff_basic_fuzzy_vertanim_banner_masking_nearMask')(
+    lambda slot: _instanced_anim(slot, _env_list('I16 0 [1] [0] 2'), 'VertexFuzzyBanner'))
+# The hatred's permutation 0: the same program as 8, without uv0 raw (the flicker at TEXCOORD9).
+_hatred_vs = VERTEX_TRANSLATORS.pop('scene_def_gbuff_hatred')
+vertex_translator('scene_def_gbuff_hatred')(
+    lambda slot: _instanced_anim(slot, 'HatredFlickerAtUvs<%s, 9>' % _env_list('I16 0 -'), 'VertexHatredMagnet')
+    if slot['retail'][0]['perm'] == 0 else _hatred_vs(slot))
+# The baked simulations: offsets at uv1 (texture 45); fork F's simulation with its step.
+vertex_translator('prop_def_gbuff_va_soft_doublesided')(
+    lambda slot: ('object_pose_vs_main', [_env_list('0 1 2 [2] [1] 3 4 5', 'RawLinearColor'), 'VaSoftPose']))
+vertex_translator('prop_def_gbuff_va_flat')(lambda slot: ('object_pose_vs_main', [_env_list(''), 'VfxSimulationPose']))
+# The props' banner flow on an unskinned object.
+vertex_translator('actor_opaque_transmissive_fresnel_mask')(lambda slot: (
+    'object_pose_vs_main', [_env_list('0 1 2 3 4 -', 'RawLinearColor', 8), 'ObjectRestPose<VertexPropBanner>']))
+vertex_translator('prop_def_gbuff_basic_vertexAnim_multipivot_flutter')(lambda slot: (
+    'object_pose_vs_main', [_env_list('u3 - | 0 [1] [0] 2'), 'ObjectRestPose<VertexPropMultipivotFlutter>']))
+vertex_translator('scene_def_gbuff_heraldry')(lambda slot: (
+    'instanced_vs_main', ['HeraldryUvs<%s>' % _env_list('0 1 2 3 4 5 6 7 8 9 10 11'), normal_frame(slot)]))
+vertex_translator('igc_prop_def_gbuff_basic_ws_vertex_noise_vat')(
+    lambda slot: _vat(slot, 'VatSoftColorBlendUvs<%s>' % _env_list('u1 - 0 [1] [0] 2'), 'VatSoftBody<%s>'))
+# The world hatred dissolve's program, its values at other rows.
+vertex_translator('prop_def_gbuff_hatred_dissolve_world_sine')(VERTEX_TRANSLATORS['prop_def_gbuff_hatred_dissolve_world'])
+vertex_translator('prop_def_gbuff_basic_vertexAnim_multipivot')(lambda slot: (
+    'object_pose_vs_main', [_env_list('| 0 [1] [0] 2'), 'ObjectRestPose<VertexPropMultipivotForce>']))
+vertex_translator('prop_opaque_scale_vertAnim')(
+    lambda slot: ('object_pose_vs_main', [_env_list('0 1 2 3'), 'ObjectRestPose<VertexScaleFlow>']))
+# Fork F's wind noise; transform 3 is on uv1 alone, past what WindNoiseUvs packs.
+vertex_translator('prop_def_gbuff_basic_bluenoise_alphatest_hellcloth')(lambda slot: (
+    'object_anim_vs_main', [_env_list('P | 0 1 2 [3] [1] 4 [4] 5 [5] 6 7 8 9 [7] 10 -'), _wind_anim(slot, (5, 4, 7), False)]))
+vertex_translator('scene_def_gbuff_screenSpace_emissive_uvscale')(_instanced('ScreenSpaceUvScaleUvs'))
+
+
+# ---- P32 actor vertex (fork F2) ----
+# The last actor families' vertex halves: ActorUvs and the env list where they route them, else
+# graphs/vertex/actor_extra_uvs.slang and actor_extra_vanim.slang.
+vertex_translator(
+    'IGC_opaque_subsurface_pbr_erode', 'item_opaque_vfxLayer', 'item_opaque_parallax_textureLerp',
+    'igc_nec_golem_opaque_subsurface_pbr_colorLerp', 'hero_hair_ditherBlur',
+)(lambda slot: ('object_vs_main', [_actor_uvs(slot)]))
+vertex_translator('treasure_goblin_obol', 'treasure_goblin_gelatinous')(
+    lambda slot: ('object_vs_main', [_actor_uvs(slot).replace('ActorUvs', 'ActorColorUvs')]))
+# Zeros past the transforms; the flicker's seed after them; a transform on uv1 among the pairs;
+# past TEXCOORD19; transform 0 on uv1 first and on uv0 last.
+for _shaders, (_routing, _lead, _first) in {
+    ('mount_opaque_colorNoise_emissive', 'mount_opaque_pbr_colorNoise_emissive_ditherBlur'):
+        (' '.join(map(str, range(14))) + ' - -', 'ActorRawNormalAt<11>', 12),
+    ('item_opaque_alphatest_emissiveFlicker', 'item_opaque_emissiveFlicker'): ('P u0 - u1 - 0 1 2 3 4 5 6 - SeedO', 'RawNone', 7),
+    ('mount_opaque_alphatest_waterFlow',): ('0 1 2 3 [2] 4 5 6 7 8', 'ActorRawNormalAt<10>', 11),
+    ('monster_opaque_waterFlow',): ('0 1 2 3 4 [3] 5 6 7 8', 'ActorRawNormalAt<11>', 12),
+    ('SLY_fxRnd_IGC_hero_opaque_subsurface_pbr',): (' '.join(map(str, range(22))), 'ActorRawNormalAt<10>', 11),
+    ('npc_hair_layeredDissolve',): ('[0] 1 2 3 4 5 6 0', 'ActorRawNormalAt<10>', 11),
+}.items():
+    vertex_translator(*_shaders)((lambda g: lambda slot: ('object_vs_main', [g]))(_env_list(_routing, _lead, _first)))
+# Fork F's liquid fill with uv0 and the normal elsewhere; the rim fresnels.
+vertex_translator('hero_human_LiquidFill')(lambda slot: ('object_vs_main', ['LiquidFillAtUvs<8, 10, 11>']))
+vertex_translator('prop_def_gbuff_SandFill')(lambda slot: ('object_vs_main', ['LiquidFillAtUvs<0, 0, 8>']))
+vertex_translator('mount_hair_celestial')(
+    lambda slot: ('object_vs_main', ['ActorFresnelUvs<%s, ActorFresnelCelestialRim, 17>' % _actor_uvs(slot)]))
+vertex_translator('IGC_SLA_amalgam_monster_opaque_subsurface_pbr')(
+    lambda slot: ('object_vs_main', ['ActorFresnelTexMaskUvs<%s, VfxFresnelEmissive, 6, 18>' % _actor_uvs(slot)]))
+# The pulse; permutation 12 carries the pulsed vertex's fresnel at TEXCOORD20.
+vertex_translator('mount_opaque_vfxLayer_dithered')(lambda slot: ('object_anim_vs_main', [
+    'ActorFresnelAtUvs<%s, VfxActorMovedSpace<VfxActorSkinnedSpace, VertexPulse>, ActorFresnelPlain, 20>'
+    % _anim_uvs(slot) if declares_texcoord(slot, 20) else _anim_uvs(slot), 'VertexPulse']))
+# The noise directional through transforms of its own; the lava's carries the colour raw too.
+vertex_translator('hero_armorHair_vfxLayer_dithered_vertAnim_noise_directional')(
+    lambda slot: ('object_anim_vs_main', [_anim_uvs(slot), 'VertexNoiseDirectionalAt<3, 1>']))
+vertex_translator('procgen_lava_monster_opaque_pbr')(lambda slot: ('object_anim_vs_main', [
+    'ActorColorAtUvs<%s, 15>' % _actor_uvs(slot).replace('ActorUvs', 'ActorColorUvs'), 'VertexNoiseDirectionalAt<3, 2>']))
+vertex_translator('vines_monster_opaque_pbr')(
+    lambda slot: ('object_anim_vs_main', ['ActorColorAtUvs<%s, 15>' % _actor_uvs(slot), 'VertexVines']))
+vertex_translator('boss_duriel_abdomen')(lambda slot: ('object_anim_vs_main', [_actor_uvs(slot), 'VertexDurielAbdomen']))
+vertex_translator('IGC_doublesided_pbr_erode_vat')(
+    lambda slot: _vat(slot, _actor_uvs(slot).replace('ActorUvs', 'ActorColorUvs'), 'VatSoftBody<%s>'))
+_WIND_NOISE.update({
+    'seahag_hair_pbr_vertexAnimation': ('WindNoiseActorRaw', 11, (4, 2, 6), False, '0 1 2 3 [2] 4 [4] 5 6 [6]'),
+    'monster_opaque_hollowSwipe': _WIND_NOISE['hollow_monster_opaque'],
+})
+vertex_translator('seahag_hair_pbr_vertexAnimation', 'monster_opaque_hollowSwipe')(_wind_noise)

@@ -24,6 +24,8 @@
 // semantic and register as the game does. On Vulkan, WebGPU and Metal it
 // declares one float4 per game register at `location = register`
 // (`D4_IO_<n>_LOC`), each semantic a swizzle of its register: the same linkage.
+// WebGPU's location is the register less one (0 is always SV_Position), to fit
+// the 16 locations every device has.
 
 implementing d4_shaders;
 

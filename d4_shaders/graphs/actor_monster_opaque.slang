@@ -106,6 +106,16 @@ MonsterOpaqueFront monsterOpaqueFront(D4Interpolants i, MonsterUvs uv) { return 
 
 MonsterOpaqueFront monsterFrontWith<F : IMonsterFront>(D4Interpolants i, MonsterUvs uv)
 {
+    MonsterOpaqueFront f = monsterFrontBare<F>(i, uv);
+    f.blood = d4ActorBlood(tex159, i.texcoord7(), mat(BloodinessBias), mat(BloodColor).w);
+    float metalMap = d4Sample(metal, uv.metal).x;
+    f.metalness = metalMap - metalMap * f.blood;
+    return f;
+}
+
+/// The front without blood, for a program with no blood map: WGSL keeps a sample dxc drops.
+MonsterOpaqueFront monsterFrontBare<F : IMonsterFront>(D4Interpolants i, MonsterUvs uv)
+{
     MonsterOpaqueFront f;
     float3 p = i.viewPosition(), g = i.viewNormal();
     float4 t = i.viewTangent();
@@ -162,9 +172,8 @@ MonsterOpaqueFront monsterFrontWith<F : IMonsterFront>(D4Interpolants i, Monster
     f.emColor = mat(EmissiveColorSource) == 1.0 ? d4Sample(tex11, d4MatTexTransform(D4_MATTEX_EMISSIVE, uvColor)).xyz
                                                 : mat(EmissiveColor).xyz;
 
-    f.blood = d4ActorBlood(tex159, obj, mat(BloodinessBias), mat(BloodColor).w);
-    float metalMap = d4Sample(metal, uv.metal).x;
-    f.metalness = metalMap - metalMap * f.blood;
+    f.blood = 0.0;
+    f.metalness = d4Sample(metal, uv.metal).x;
     f.wet = saturate(d4ActorSurfaceState().x + mat(WetnessBias));
     f.height = d4BoundsHeight(obj);
     float dying = saturate(d4AppearanceAge() / mat(DeathDarkenDuration));

@@ -46,13 +46,13 @@ RECORD = {('POSITION', 0), ('NORMAL', 0), ('TANGENT', 0), ('COLOR', 0), ('COLOR'
           ('TEXCOORD', 1), ('BLENDINDICES', 0), ('BLENDWEIGHT', 0), ('SV_VertexID', 0)}
 #: SpeedTree's packed streams, read as the game stores them from a stream of their own.
 TREE = {('POSITION', 0), ('TEXCOORD', 0), ('TEXCOORD', 1), ('TEXCOORD', 2), ('TEXCOORD', 3)}
-#: the highest location WebGPU links (maxInterStageShaderVariables).
-WEBGPU_LOCATIONS = 16
 #: the highest texture / sampler register each backend's engine layout binds. D3's
-#: table, but the pixel stage's textures reach t27 on Vulkan and Metal, which the
-#: actor programs need (t26); D3's programs stop at t19.
+#: table, but the pixel stage's textures reach t31 on Vulkan and Metal, which the
+#: actor and layered programs need (t30); D3's programs stop at t19.
 MAX_REGISTER = {be: dict(top) for be, top in D3F.MAX_REGISTER.items()}
-MAX_REGISTER['vulkan']['ps'] = MAX_REGISTER['metal']['ps'] = 27
+MAX_REGISTER['vulkan']['ps'] = MAX_REGISTER['metal']['ps'] = 31
+#: Vulkan's pixel t28-t31 sit past the vertex stage's storage buffers (48-50).
+VULKAN_PS_TOP_TEXTURE = 51
 
 _ROLE = re.compile(r'D4_([TS])_([A-Za-z0-9_]+)')
 _DEFAULT = re.compile(r'#define D4_([TS])_([A-Za-z0-9_]+) [ts](\d+)')
@@ -138,16 +138,29 @@ def unsupported(slot: dict, spec: C.Spec, target: str, stage: str) -> str | None
         for r in m['resources']:
             if r[0] in (1, 3, 4, 5) and r[3] > top:
                 return '%s%d is past the %s %s layout (0-%d)' % ('s' if r[0] == 1 else 't', r[3], be, stage, top)
-    if be == 'webgpu':
-        top = max((r[2] for r in m['transport'] if not r[0].startswith('SV_')), default=0)
-        if top >= WEBGPU_LOCATIONS:
-            return 'interpolant register %d is past WebGPU\'s %d locations' % (top, WEBGPU_LOCATIONS)
     return None
 
 
-def register_transport(slot: dict) -> list:
+def locations(slot: dict) -> int:
+    """The inter-stage variables a slot takes on WebGPU: its registers past SV_Position's
+    0, and the front face, counted as one in case the device counts it."""
+    t = slot['measured']['transport']
+    top = max((r[2] for r in t if not r[0].startswith('SV_')), default=0)
+    return top + any(r[0] == 'SV_IsFrontFace' for r in t)
+
+
+def register_binding(be: str, stage: str, kind: str, reg: int) -> int:
+    """D3's binding for a register, with Vulkan's pixel t28-t31 past the storage buffers."""
+    if be == 'vulkan' and stage == 'ps' and kind == 'T' and reg >= 28:
+        return VULKAN_PS_TOP_TEXTURE + reg - 28
+    return D3F.register_binding(be, stage, kind, reg)
+
+
+def register_transport(slot: dict, be: str) -> list:
     """``D4_IO_*`` for Vulkan / WebGPU / Metal: one float4 per game register at
-    ``location = register``, each semantic a swizzle of its register."""
+    ``location = register``, each semantic a swizzle of its register. On WebGPU the
+    location is the register less one, as register 0 is always SV_Position."""
+    shift = 1 if be == 'webgpu' else 0
     rows = {(r[0], r[1]): r for r in slot['measured']['transport']}
     d, at, n = [], {}, 0
     for sem, idx, interp in slot['measured']['order']['in' if 'outputs' in slot['measured'] else 'out']:
@@ -161,8 +174,9 @@ def register_transport(slot: dict) -> list:
         reg = r[2]
         if reg not in at:
             at[reg] = n
-            d += ['D4_IO_%d=1' % n, 'D4_IO_%d_TYPE=float4' % n, 'D4_IO_%d_SEM=D4REG%d' % (n, reg),
-                  'D4_IO_%d_LOC=%d' % (n, reg)]
+            # WGSL takes the location from the semantic's index, SPIR-V from vk::location.
+            d += ['D4_IO_%d=1' % n, 'D4_IO_%d_TYPE=float4' % n, 'D4_IO_%d_SEM=D4REG%d' % (n, reg - shift),
+                  'D4_IO_%d_LOC=%d' % (n, reg - shift)]
             if C.INTERP.get(interp):
                 d.append('D4_IO_%d_INTERP=%s' % (n, C.INTERP[interp]))
             n += 1
@@ -178,7 +192,7 @@ def engine_spec(slot: dict, spec: C.Spec, target: str, stage: str) -> tuple:
         spec, stage = C.Spec(PIXEL_FOR_COMPUTE[spec.entry], spec.specialize, spec.defines), 'ps'
     d = [x for x in spec.defines if not x.startswith('D4_IN_')]
     if be != 'd3d' and slot['measured']['transport']:
-        d = [x for x in d if not x.startswith('D4_IO_')] + register_transport(slot)
+        d = [x for x in d if not x.startswith('D4_IO_')] + register_transport(slot, be)
     d.append('D4_TARGET_FLAKES=1')
     if be in ('webgpu', 'metal'):
         d.append('D4_FL_PORTABLE=1')    # math/portable.slang
@@ -191,7 +205,7 @@ def engine_spec(slot: dict, spec: C.Spec, target: str, stage: str) -> tuple:
             d.append('D4_FL_TREE=%d' % mesh_uvs_location(slot))
     extra =list(TARGETS[target].get('extra', []))
     if be in ('vulkan', 'webgpu'):
-        # each role's binding in D3's sets (register_binding: Vulkan's pixel t16-t27
+        # each role's binding in D3's sets (register_binding: Vulkan's pixel t16-t31
         # skip its storage buffers) at the register the slot gives it, else its default
         bound = {}
         for x in d:
@@ -201,7 +215,7 @@ def engine_spec(slot: dict, spec: C.Spec, target: str, stage: str) -> tuple:
         d.append('D4_VK_BINDINGS=1')
         for kind, role in roles():
             reg = bound.get((kind, role), role_default(kind, role))
-            d.append('D4_VK_%s_%s=%d' % (kind, role, D3F.register_binding(be, stage, kind, reg)))
+            d.append('D4_VK_%s_%s=%d' % (kind, role, register_binding(be, stage, kind, reg)))
         d.append('D4_VK_CB_BASE=%d' % (D3F.SHIFT[be][0] if stage == 'ps' else 0))
     return C.Spec(spec.entry, spec.specialize, d), extra
 
@@ -235,6 +249,8 @@ def slot_record(bundle: str, slot: dict) -> dict:
         rec['mesh_uvs'] = mesh_uvs(slot)
         rec['tree'] = tree(slot)
         rec['instance'] = any(r[0] == 'TEXCOORD' and r[1] >= (4 if rec['mesh_uvs'] else 2) for r in m['streams'])
+    if m['transport']:
+        rec['locations'] = locations(slot)
     rec['textures'] = sorted({r[3] for r in m['resources'] if r[0] in (3, 4, 5)})
     rec['samplers'] = sorted({r[3] for r in m['resources'] if r[0] == 1})
     if stage != 'vs':

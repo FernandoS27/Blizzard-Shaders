@@ -27,7 +27,12 @@ public interface ID4SpeedTreeGraph
 /// 255), y whole; all gamma-encoded. RT1.w marks a translucent pixel.
 D4GBuffer d4WriteSpeedTree<A : IAlphaTest>(D4SpeedTreeSurface t, D4Interpolants i)
 {
-    D4GBuffer o = d4WriteGBufferPacked<A, FacingNone>(t.surface, t.surface.normal, d4EncodeMetal(t.surface.metal), i);
+    return d4WriteSpeedTreeFaced<A, FacingNone>(t, i);
+}
+
+D4GBuffer d4WriteSpeedTreeFaced<A : IAlphaTest, F : IFacing>(D4SpeedTreeSurface t, D4Interpolants i)
+{
+    D4GBuffer o = d4WriteGBufferPacked<A, F>(t.surface, t.surface.normal, d4EncodeMetal(t.surface.metal), i);
     if (t.translucent)
     {
         float3 g = pow(t.translucency, 0.454545438);
@@ -50,4 +55,11 @@ public D4GBuffer speedtree_ps_main<G : ID4SpeedTreeGraph>(D4Interpolants i)
 public D4GBuffer speedtree_tested_ps_main<G : ID4SpeedTreeGraph, A : IAlphaTest>(D4Interpolants i)
 {
     return d4WriteSpeedTree<A>(G.evaluate(i), i);
+}
+
+/// The two-sided ones (`_DoubleSided`): their back faces turned.
+[shader("fragment")]
+public D4GBuffer speedtree_faced_ps_main<G : ID4SpeedTreeGraph, A : IAlphaTest, F : IFacing>(D4Interpolants i)
+{
+    return d4WriteSpeedTreeFaced<A, F>(G.evaluate(i), i);
 }

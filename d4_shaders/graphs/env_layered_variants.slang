@@ -382,8 +382,9 @@ public struct EnvLayered1EdgeTranslucency : ID4TranslucentGraph
 /// .w), scaled by the mask's z as the directional blend's is, over the
 /// one-layer blend's base. @p layerStrengths: each layer's normal overwrites
 /// the base by its own amount. The layer's metal is already masked by the blend.
+/// @p clampRough as d4EnvLayered1Base's.
 D4Layered1 d4EnvLayered2Faded(D4Interpolants i, float2 uv, float2 uv1, float2 uv2, float fade, bool layerStrengths,
-                              out float blend)
+                              out float blend, bool clampRough = true)
 {
     float4 mask = d4Sample(tex108, uv);
     float4 albedo1 = d4Sample(tex11, uv1), albedo2 = d4Sample(tex13, uv2);
@@ -403,7 +404,7 @@ D4Layered1 d4EnvLayered2Faded(D4Interpolants i, float2 uv, float2 uv1, float2 uv
     layer.rough = lerp(d4Sample(tex112, uv1).x, d4Sample(tex113, uv2).x, blend);
     layer.metal = (1.0 - mat(EnvMetalnessMaskLayer2) * blend) *
                   (mat(EnvUseMetalnessTexture) > 0.5 ? d4Sample(metal, uv1).x : mat(Metalness));
-    return d4EnvLayered1Base(i, uv, layer);
+    return d4EnvLayered1Base(i, uv, layer, clampRough);
 }
 
 /// The scene's HSV shift on the finished colour, masked by an albedo's alpha at
@@ -458,7 +459,7 @@ public struct EnvLayered2WorldBlendBox : ID4Graph
         float fade = saturate(mat(EnvWorldPositionInfluence) *
                               (1.0 - saturate((1.0 - low * low * (3.0 - low * 2.0)) + high * high * (3.0 - high * 2.0))));
         float blend;
-        D4Layered1 l = d4EnvLayered2Faded(i, i.texcoord9().xy, uv1, uv2, fade, false, blend);
+        D4Layered1 l = d4EnvLayered2Faded(i, i.texcoord9().xy, uv1, uv2, fade, false, blend, false);
         D4Surface s = l.s;
         s.albedo = d4LayeredHsvFinish(s.albedo, i.texcoord8().xy);
         s.emission = l.threshold <= 0.0 ? 0.00499999989 : 0.0;

@@ -11,10 +11,9 @@ the install's CASC at check time; no game bytes are stored here.
 The install holds 3,637 shaders and 26,895 distinct SM 6.0 programs (their first passes, and the 53
 depth pre-passes). Its G-buffer families, SpeedTree 8's leaf pre-pass and its frame (the deferred
 lights, image-based lighting, the split sum, the colour table and the tone map) come to **1,215
-distinct programs** in **7 bundles**. Each distinct program is one slot. The module ports **654
-slots**:
-- the 200 largest material graph families, and 8 more: BelialFade's 7 and one rope. Together they
-  cover 98.0% of the in-scope materials;
+distinct programs** in **7 bundles**. Each distinct program is one slot. The module ports **all
+1,215 slots**:
+- all 505 material graph families, so every in-scope material;
 - the vertex programs they draw with, the animated ones included;
 - SpeedTree 8's depth pre-passes, which its leaves are drawn after;
 - the whole frame.
@@ -24,9 +23,9 @@ Each ported slot
 * **declares** what its game program declares: the input and output signatures with their used masks,
   and the texture, sampler and constant-buffer registers; and
 * **behaves** like its game program on WARP, over four seeds of typed random inputs, drawn both as a
-  point per pixel and as quads with gradients: **654 slots bit-exact**, **0 order-only**, **0 failing**.
+  point per pixel and as quads with gradients: **1,215 slots bit-exact**, **0 order-only**, **0 failing**.
 
-The slots without a port are left to WhiteoutFlakes' own approximation of the game's shading, route A.
+A slot a backend cannot run is left to WhiteoutFlakes' own approximation of the game's shading, route A.
 
 ## How this differs from Diablo III
 
@@ -36,7 +35,7 @@ The slots without a port are left to WhiteoutFlakes' own approximation of the ga
 | Where the programs come from | an extracted tree | **the install's CASC**, at check time |
 | A root | one uber-shader with measured axes | **one engine template**. Each shader is its own node graph over it, so a root holds a graph per family |
 | Profile | SM4 | **SM 6.0**, compiled with dxc `-Gis` |
-| Coverage | every program | **the 200 largest families, BelialFade and the frame**; route A draws the rest |
+| Coverage | every program | **every G-buffer family, SpeedTree 8's pre-pass and the frame** |
 
 Two Diablo IV facts shape the module:
 
@@ -70,31 +69,28 @@ the measured record are WhiteoutFlakes' `D4_EXACT_SHADERS_PLAN.md`.
 
 | Bundle | Roots | In scope | Ported | Exact | Order-only |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `ps_gbuffer` | `env_basic`, `env_layered`, `speedtree`, `actor_opaque`, `vfx_actor_gbuffer` | 723 | 390 | 390 | 0 |
-| `vs_gbuffer` | `instanced_vs` (scene pieces, from the instance stream), `object_vs` (props and actors, skinned, with vertex animation), `object_pose_vs` (unskinned sub-objects), `vat_vs` (vertex animation textures), `vfx_rope_vs`, `speedtree_vs` | 476 | 248 | 248 | 0 |
+| `ps_gbuffer` | `env_basic`, `env_layered`, `speedtree`, `actor_opaque`, `vfx_actor_gbuffer` | 723 | 723 | 723 | 0 |
+| `vs_gbuffer` | `instanced_vs` (scene pieces, from the instance stream), `object_vs` (props and actors, skinned, with vertex animation), `object_pose_vs` (unskinned sub-objects), `vat_vs` (vertex animation textures), `vfx_rope_vs`, `speedtree_vs` | 476 | 476 | 476 | 0 |
 | `ps_frame` | the point, spot, capsule and character lights, the sun with its shadow cascade, the probe's cube and SH ambient, the split sum, the tone map | 9 | 9 | 9 | 0 |
 | `vs_frame` | the full-screen triangle | 3 | 3 | 3 | 0 |
 | `cs_frame` | the colour table's build | 1 | 1 | 1 | 0 |
 | `vs_prepass` | `speedtree_vs` (SpeedTree 8's pre-pass: no UV transform) | 1 | 1 | 1 | 0 |
 | `ps_prepass` | `speedtree_prepass` (the leaves' alpha test; it writes depth alone) | 2 | 2 | 2 | 0 |
-| **Total** | | **1,215** | **654** | **654** | **0** |
+| **Total** | | **1,215** | **1,215** | **1,215** | **0** |
 
-The 390 pixel slots are 208 graph families: the top 200 by material count, and 8 below them.
-- 124 environment families: 80 plain and 44 layered;
-- 12 SpeedTree families;
-- 53 actor families: hero, item, monster, NPC, mount and in-game cinematics;
-- 19 `vfx_actor_gbuffer` families.
-
-The 8 below the top 200 are 7 of BelialFade's 8 graphs and a rope's dissolve. The 7 are plain, banner,
-emissive, mask-blend layered, edge-translucent and two SpeedTree leaves; the eighth, layered, ranks 154.
+The 723 pixel slots are all 505 graph families:
+- 285 environment families: 221 plain and 64 layered;
+- 22 SpeedTree families;
+- 165 actor families: hero, item, monster, NPC, mount and in-game cinematics;
+- 33 `vfx_actor_gbuffer` families.
 
 `speed_tree_8_alpha_pbr` and `speed_tree_8_alpha_BelialFade` draw their leaves in two passes: pass 1
 writes depth behind an alpha test, and pass 0 then tests depth EQUAL. The `prepass` bundles hold pass
 1's programs, each slot naming its pass.
 
-Every vertex program those families draw with is ported. That includes the animated ones: banners,
-buoyancy, wind noise, the flutter rigs, the hatred dissolve, and the rigid- and soft-body vertex
-animation textures.
+All 476 vertex programs are ported, the animated ones included: banners, buoyancy, wind noise, the
+flutter rigs, the hatred dissolve, the VFX tendrils, and the rigid- and soft-body vertex animation
+textures.
 
 ## Requirements
 
@@ -138,12 +134,16 @@ slot computes and swaps what it declares ([tools/d4_flakes.py](tools/d4_flakes.p
   mesh's uv2 and uv3, read from a stream of their own (`D4_FL_MESH_UVS`). SpeedTree's TEXCOORD2–6
   (the packed directions and wind weights) are the game's own vertex, decoded once into a stream of
   their own (`D4_FL_TREE`), and the wind's rows ride in b1 beside the instance's.
-* **Interpolants** keep the retail layout on D3D. On Vulkan, WebGPU and Metal each retail register is
-  one float4 at `location = register`.
+* **Interpolants** keep the retail layout on D3D. On Vulkan and Metal each retail register is one
+  float4 at `location = register`. On WebGPU it is `location = register - 1`, since register 0 is
+  always SV_Position. The slot table marks a slot that needs more than WebGPU's guaranteed 16
+  locations; the engine asks the adapter for up to 32, and a device that grants fewer draws a marked
+  slot on route A.
 * **Textures and samplers** sit at their retail registers, in the engine's per-backend sets, on both
   stages.
-  * On Vulkan, the pixel stage's t16–t27 are set 1 bindings 36–47.
-  * On Metal, they are fragment indices 16–27.
+  * On Vulkan, the pixel stage's t16–t27 are set 1 bindings 36–47, and t28–t31 bindings 51–54, past
+    the vertex stage's storage buffers.
+  * On Metal, they are fragment indices 16–31.
   * On WebGPU, each role carries its binding explicitly.
 * **The frame:**
   * The colour table is built by a pixel program, one draw per slice of a render-target volume, where
@@ -162,15 +162,13 @@ the slot table the renderer finds a material's programs in.
 
 | Bundle | D3D12 | Vulkan | WebGPU | Metal |
 | --- | ---: | ---: | ---: | ---: |
-| `vs_gbuffer` (248 ported) | 248 | 248 | 243 | 248 |
-| `ps_gbuffer` (390 ported) | 390 | 379 | 381 | 379 |
+| `vs_gbuffer` (476 ported) | 476 | 476 | 476 | 476 |
+| `ps_gbuffer` (723 ported) | 723 | 723 | 723 | 723 |
 | the frame's three (13 ported) | 13 | 13 | 13 | 13 |
 | the pre-pass's two (3 ported) | 3 | 3 | 3 | 3 |
-| **Total** | **654** | **643** | **640** | **643** |
+| **Total** | **1,215** | **1,215** | **1,215** | **1,215** |
 
-The ports the engine target leaves out:
-* on Vulkan and Metal, 11 pixel slots that read past t27;
-* on WebGPU, 9 pixel and 5 vertex slots that use an interpolant at location 16, 17 or 18, past
-  WebGPU's 16.
+The engine target leaves no port out. On WebGPU, 31 pixel and 11 vertex slots are marked as needing
+more than 16 locations; they need at most 20.
 
 Metal compiles its slots to `.metal` on any host, and the `.metallib` link waits for macOS.

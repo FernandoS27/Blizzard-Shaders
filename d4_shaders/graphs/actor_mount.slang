@@ -76,6 +76,12 @@ public struct MountOpaque<O : IMountOpacity> : ID4ActorGraph
 /// The mount's surface, laid out as @p L says (the hero's variants), finished by @p X.
 public struct MountSurface<O : IMountOpacity, L : IHeroVariant, X : IHeroFinish> : ID4ActorGraph
 {
+    public static D4ActorSurface evaluate(D4Interpolants i) { return MountSurfaceE<O, L, X, HeroEmissiveMapped>.evaluate(i); }
+};
+
+/// The mount's surface, its emissive colour and fresnel inverse as @p E says.
+public struct MountSurfaceE<O : IMountOpacity, L : IHeroVariant, X : IHeroFinish, E : IHeroEmissive> : ID4ActorGraph
+{
     public static D4ActorSurface evaluate(D4Interpolants i)
     {
         float3 p = i.viewPosition(), g = i.viewNormal();
@@ -147,11 +153,9 @@ public struct MountSurface<O : IMountOpacity, L : IHeroVariant, X : IHeroFinish>
         // Emission: the mask, the fresnel-weighted map and the colour.
         float mask = d4Sample(tex86, L.emissiveMaskUv(uv0, i)).x;
         float emFresnel = d4ActorFresnel(gDotV, mat(FresnelDoubleSided), mat(FresnelPowerEmissive), mat(FresnelSlopeEmissive));
-        float emMap = d4Sample(tex201, uvE.xy).x * (mat(FresnelInverseEmissive) * (emFresnel * -2.0 + 1.0) + emFresnel);
-        float2 uvColor = mat(EmissiveColorTextureUV) == 1.0 ? float2(d4BoundsAngle(obj), 1.0 - d4BoundsAt(obj, 2)) : uvE.zw;
+        float emMap = d4Sample(tex201, uvE.xy).x * (E.inverse() * (emFresnel * -2.0 + 1.0) + emFresnel);
         float emLerp = mat(EmissiveColorLerp) * mask + emMap;
-        float3 emColor = mat(EmissiveColorSource) == 1.0 ? d4Sample(tex11, d4MatTexTransform(D4_MATTEX_EMISSIVE, uvColor)).xyz
-                                                         : mat(EmissiveColor).xyz;
+        float3 emColor = mat(EmissiveColorSource) == 1.0 ? E.color(uvE.zw, obj, i) : mat(EmissiveColor).xyz;
 
         // The override colour on the rim, before the vertex colour and the wetness.
         float glow = d4ActorRimGlow(normalize(nv), height);
@@ -200,7 +204,7 @@ public struct MountSurface<O : IMountOpacity, L : IHeroVariant, X : IHeroFinish>
         s.ao = mat(AOMultiplier) * ao;
         s.viewNormal = mul(nf, tbn);
         s.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
-                         (mat(EmissiveTextureMultiplier) * (mask + emMap)) * mat(EmissiveMultiplier) + glow) /
+                         E.term(mask, emMap, uvE) + glow) /
                      d4Exposure(tex151, exposureSampler);
         s.visible = i.color1().x >= d4DitherThreshold(i.position().xy);
         s.alpha = O.alpha(d4Sample(albedo, uvA.zw).w, i);

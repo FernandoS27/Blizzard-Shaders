@@ -57,8 +57,9 @@ D4PropHitFlash d4PropHitFlash(float3 viewNormal, D4Interpolants i)
 }
 
 /// The hit flash laid on a finished prop surface, where EnableHitflash says:
-/// its colour over the tinted albedo, its strength added to the emission.
-void d4PropHitFlashOn(inout D4Surface s, D4Interpolants i)
+/// its colour over the tinted albedo, its strength added to the emission when
+/// @p glows.
+void d4PropHitFlashOn(inout D4Surface s, D4Interpolants i, bool glows = true)
 {
     D4PropHitFlash hit = d4PropHitFlash(d4TangentToView(s.normal, i), i);
     float3 flashColor = float3(0.0, 0.0, 0.0);
@@ -67,7 +68,7 @@ void d4PropHitFlashOn(inout D4Surface s, D4Interpolants i)
     float3 flashed = lerp(hit.tint * s.albedo, flashColor, saturate(hit.strength));
     bool on = mat(EnableHitflash) > 0.5;
     s.albedo = on ? flashed : s.albedo;
-    s.emission = on ? s.emission + hit.strength : s.emission;
+    s.emission = on && glows ? s.emission + hit.strength : s.emission;
 }
 
 /// The hit flash with its rim taken from @p viewNormal (the blue-noise props

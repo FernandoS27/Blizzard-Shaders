@@ -31,7 +31,7 @@ D4_IGC_SCALAR_ROLE(217)
 /// @p degrees.
 float2 igcScalarUv(float2 uv, float2 offset, float2 scale, float degrees)
 {
-    float r = degrees * 0.0174532924;
+    float r = degrees * asfloat(0x3C8EFA36u); // the game's degrees to radians, an ulp above the nearest
     float2 q = float2(scale.x * ((uv.x - 0.5) + offset.x), scale.y * ((uv.y - 0.5) + offset.y));
     float s = sin(r), c = cos(r);
     return float2(dot(q, float2(c, -s)) + 0.5, dot(q, float2(s, c)) + 0.5);

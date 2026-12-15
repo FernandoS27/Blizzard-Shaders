@@ -1,0 +1,174 @@
+// SPDX-License-Identifier: BSD-3-Clause
+// Copyright (c) 2026, Fernando Sahmkow
+// See LICENSE in the repository root for full terms.
+//
+// The vertex halves of P32's last effects (fork D) that vfx_uvs.slang cannot route:
+// uv0 raw at TEXCOORD7 and the pairs from TEXCOORD9.
+
+implementing d4_shaders;
+
+#define mat(name) D4_MAT_##name
+
+/// An actor form with uv0 raw at TEXCOORD7, kCount pairs from TEXCOORD9 as windNoisePair
+/// reads kUv1At and kUv1Of, then F's fresnel in the interpolant after them.
+public struct VfxActorUv0ListUvs<S : IVfxActorSpace, F : IVfxVertexFresnel, let kCount : int, let kUv1At : int,
+                                 let kUv1Of : int> : ID4VertexGraph
+{
+    public static void vertex(D4VertexIn v, inout D4Interpolants o)
+    {
+        vfxSetColor(v, o);
+        S.raw(v, o);
+        o.setTexcoord7(float4(v.texcoord0().xy, 0.0, 0.0));
+        windNoisePairs(v, o, 9, kCount, kUv1At, kUv1Of);
+        vfxSetTexcoord(o, 9 + (kCount + 1) / 2, F.value(vfxVertexFacing(S.world(v), S.position(v), S.normal(v))));
+    }
+};
+
+/// `vfx_hatred_trail`: VfxRopeUvs with uv0 raw at TEXCOORD7, TEXCOORD1 at TEXCOORD8 and the
+/// pairs (codes as VfxRopeUvs's) from TEXCOORD9.
+public struct VfxTrailUvs<let kCount : int, let kPairs0 : int, let kPairs7 : int> : ID4VertexGraph
+{
+    static int code(int j) { return ((j < 7 ? kPairs0 : kPairs7) >> (4 * (j % 7))) & 15; }
+
+    public static void vertex(D4VertexIn v, inout D4Interpolants o)
+    {
+        vfxSetColor(v, o);
+        o.setTexcoord3(float4(v.color1().w, 0.0, 0.0, 0.0));
+        o.setTexcoord7(float4(v.texcoord0().xy, 0.0, 0.0));
+        o.setTexcoord8(v.texcoord1());
+        for (int j = 0; j < kCount; j += 2)
+        {
+            float2 second = j + 1 < kCount ? vfxRopePair(v, code(j + 1)) : float2(0.0, 0.0);
+            vfxSetTexcoord(o, 9 + j / 2, float4(vfxRopePair(v, code(j)), second));
+        }
+    }
+};
+
+/// `vfx_actor_unique_batPlume`: the surface pushed along its normal by a sine of the time
+/// (offset by the vertex's red, scaled by Red Channel Time Offset) at the pulse's rate, its
+/// phase spread by the vertex's green, its amplitude by the red. Last frame's pose takes this
+/// frame's time.
+public struct VfxBatPlumePulse : ID4VertexAnim
+{
+    public static bool lastPose() { return true; }
+    public static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n)
+    {
+        float4 c = v.color0();
+        // 17.9126 by its bits.
+        float phase = (d4Time() + mat(RedChannelTimeOffset) * c.x) * mat(VertexAnimationPulseRate) +
+                      c.y * asfloat(0x418F4CF3u);
+        float d = (sin(phase) * c.x) * mat(VertexAnimationPulseAmplitude);
+        p = d * n + p;
+    }
+};
+
+/// VfxActorUv0ListUvs with uv1 raw at TEXCOORD8.
+public struct VfxActorUv01ListUvs<S : IVfxActorSpace, F : IVfxVertexFresnel, let kCount : int, let kUv1At : int,
+                                  let kUv1Of : int> : ID4VertexGraph
+{
+    public static void vertex(D4VertexIn v, inout D4Interpolants o)
+    {
+        VfxActorUv0ListUvs<S, F, kCount, kUv1At, kUv1Of>.vertex(v, o);
+        o.setTexcoord8(float4(v.texcoord1().xy, 0.0, 0.0));
+    }
+};
+
+/// `vfx_actor_unique_dreg_caster_tick_vertexAnimated`: a tick's legs walk. The vertex's red
+/// marks a leg (its fraction picks the side), its blue the gait's phase. A leg swings about x
+/// and z by the gait (pi/5 and pi/10); the body sways (pi/25) and, below its pivot (6.5 down),
+/// splays out by Vertex Offset Strength. All is scaled by 0.1 and pushed by the pulse maps
+/// (108 by 97, transforms 5 and 2). Last frame's pose takes this frame's time.
+public struct VfxDregTickWalk : ID4VertexAnim
+{
+    public static bool lastPose() { return true; }
+    public static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n)
+    {
+        float4 c = v.color0();
+        float t = d4Time() * mat(VertAnimSpeed) + c.z * 20.0;
+        float leg = saturate(ceil(c.x));
+        float body = 1.0 - leg;
+        float side = frac(c.x * 2.0) * 2.0 - 1.0;
+        float swingZ = ((leg * asfloat(0x3EA0D97Cu)) * cos(t)) * side;
+        float swingX = ((leg * asfloat(0x3F20D97Cu)) * sin(t)) * side;
+        float sway = (body * asfloat(0x3E00ADFDu)) * sin(t);
+
+        float cx = cos(swingX), sx = sin(swingX);
+        float y1 = mad(p.z, sx, mad(p.y, cx, 0.0));
+        float z1 = mad(p.z, cx, mad(p.y, -sx, 0.0));
+        float cs = cos(sway), ss = sin(sway);
+        float x2 = mad(y1, ss, cs * p.x);
+        float y2 = mad(y1, cs, -(p.x * ss));
+        float cz = cos(swingZ), sz = sin(swingZ);
+        float x3 = mad(y2, sz, x2 * cz);
+        float y3 = mad(y2, cz, -(sz * x2));
+
+        float splay = (body * (mat(VertexOffsetStrength) * 0.0500000007)) * saturate(float(-sign(x3)));
+        float widen = splay * abs(x3) + 1.0;
+        float x4 = widen * x3;
+        float z4 = (splay * abs(x4 * 0.5) + 1.0) * ((leg * 0.5 - 6.5) + z1) + 6.5;
+        float3 pulse = (tex108.SampleLevel(d4Sampler0, d4UvTransform(5, v.texcoord0().xy), 0.0).xyz *
+                        tex97.SampleLevel(d4Sampler0, d4UvTransform(2, v.texcoord0().xy), 0.0).xyz) *
+                       mat(VertexAnimationPulseAmplitude);
+        p = pulse + float3(x4 * 0.100000001, (y3 * 0.100000001) * widen, z4 * 0.100000001);
+    }
+};
+
+/// `vfx_ferro_fluid_puddle` (the flat one): one spike sample, its tip 1 - |cell| and no Spike
+/// Strength; noise map 97 (Noise Map 1 Influence) and the unclamped radial falloff, returned in
+/// @p falloff, scale it. Returns the height before Top Scale; @p dist is sample 0's distortion.
+[ForceInline]
+float ferroFlatSpike(D4VertexIn v, out float2 dist, out float falloff)
+{
+    float3 at = v.position().xyz;
+    float2 uv0 = v.texcoord0().xy;
+    float2 scroll = float2(d4Time() * mat(FerroFluidSpikeSpeedX), d4Time() * mat(FerroFluidSpikeSpeedY));
+    float2 uv = ferroUv(at.xy, ferroPolar(at.x + 0.5, at.y + 0.5), scroll);
+    float2 s = tex105.SampleLevel(d4Sampler1, d4UvTransform(0, uv), 0.0).xy * 2.0 - 1.0;
+    dist = float2(mat(UVDistortion1UStrength) * s.x, mat(UVDistortion1VStrength) * s.y) *
+           mat(UVDistortionGlobalStrength);
+    float2 cell = frac(float2(mat(FerroFluidSpikeDensityU) * uv.x, mat(FerroFluidSpikeDensityV) * uv.y) + dist) *
+                  2.0 - 1.0;
+    float2 a = (1.0 / mat(FerroFluidVertexAnimArea)) * (uv0 - 0.5);
+    float m = tex108.SampleLevel(d4Sampler0, mat(UVDistortionSpikeMaskStrength) * dist + d4UvTransform(3, uv0), 0.0).x;
+    float noise = (tex97.SampleLevel(d4Sampler0, d4UvTransform(1, uv), 0.0).x - 1.0) *
+                  mat(FerroFluidNoiseMap1Influence) + 1.0;
+    float2 tip = pow(1.0 - abs(cell), mat(FeroFluidSpikiness));
+    falloff = pow(1.0 - dot(a, a), 4.0) * noise;
+    return ((falloff * (mat(FerroFluidSpikeMaskInvert) * (m * -2.0 + 1.0) + m)) * dot(tip, tip));
+}
+
+/// The flat puddle's spikes as the root's vertex animation: pushed up, and out by the side
+/// mask's bend. The normal stays the mesh's; last frame takes this frame's pose.
+public struct VfxFerroFlatSpikes : ID4VertexAnim
+{
+    public static bool lastPose() { return true; }
+    public static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n)
+    {
+        float2 dist;
+        float falloff;
+        float h = ferroFlatSpike(v, dist, falloff) * mat(FerroFluidSpikeTopScale);
+        float2 e = v.texcoord0().xy * 2.0 - 1.0;
+        float side = saturate(((mat(FerroFluidSpikeSideMask) + -1.0) + dot(e, e)) / (mat(FerroFluidSpikeSideMask) + -0.3));
+        float bend = (side * 20.0) * mat(FerroFluidSpikeSideScale) + mat(FerroFluidSpikeTopBend);
+        p = float3((p.x * bend) * h + p.x, (p.y * bend) * h + p.y, h + p.z);
+    }
+};
+
+/// The flat puddle's raw halves, kCount pairs from TEXCOORD8, then sample 0's distortion (xy)
+/// and the glow (z): the falloff where the height (before Top Scale) is under Emissive Height
+/// Max, to Emissive Decay.
+public struct VfxFerroFlatUvs<let kCount : int, let kUv1At : int, let kUv1Of : int> : ID4VertexGraph
+{
+    public static void vertex(D4VertexIn v, inout D4Interpolants o)
+    {
+        vfxSetColor(v, o);
+        VfxActorInstance.raw(v, o);
+        windNoisePairs(v, o, 8, kCount, kUv1At, kUv1Of);
+        float2 dist;
+        float falloff;
+        float h = ferroFlatSpike(v, dist, falloff);
+        float glow = pow(saturate((h - mat(FerroFluidEmissiveHeightMax)) / -mat(FerroFluidEmissiveHeightMax)) * falloff,
+                         mat(FerroFluidEmissiveDecay));
+        vfxSetTexcoord(o, 8 + (kCount + 1) / 2, float4(dist, glow, 0.0));
+    }
+};

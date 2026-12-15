@@ -65,8 +65,9 @@ struct D4Layered1
 
 /// A layer over a base normal map: the mask's edges and cavities tint
 /// it and raise its roughness, and the surface takes a colour where it faces a
-/// direction. No world dye.
-D4Layered1 d4EnvLayered1Base(D4Interpolants i, float2 uv, D4Layer1 layer)
+/// direction. No world dye. @p clampRough: the roughness saturated before its
+/// lerp (the world-position blends write it unclamped).
+D4Layered1 d4EnvLayered1Base(D4Interpolants i, float2 uv, D4Layer1 layer, bool clampRough = true)
 {
     float4 mask = d4Sample(tex108, uv);
     float strokes = d4Sample(tex159, mat(LayeredPaintstrokesTiling) * uv).x;
@@ -119,8 +120,8 @@ D4Layered1 d4EnvLayered1Base(D4Interpolants i, float2 uv, D4Layer1 layer)
     l.tinted = color;
     l.s.albedo = saturate(mat(EnvUseDirectionalColor) > 0.5 ? lerp(color, mat(LayeredDirectionalColor).xyz, directional)
                                                             : color);
-    l.s.roughness = d4RoughnessLerp(saturate(lerp(layerRough, saturate(layerRough + edgeRough), edgeRough)),
-                                    mat(EnvRoughnessLerp));
+    float rough = lerp(layerRough, saturate(layerRough + edgeRough), edgeRough);
+    l.s.roughness = d4RoughnessLerp(clampRough ? saturate(rough) : rough, mat(EnvRoughnessLerp));
     l.s.metal = saturate(saturate(layer.metal + (mask.x < mat(LayeredEdgeMetalnessThreshold) ? 0.0 : 1.0)) *
                          1.20000005);
     l.s.ao = saturate(lerp(1.0, mask.y, mat(EnvAOFromMask1Influence)));

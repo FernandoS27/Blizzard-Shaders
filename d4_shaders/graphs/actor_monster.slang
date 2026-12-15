@@ -171,9 +171,38 @@ public struct MonsterOpacityLayered : IMonsterOpacity
     }
 };
 
+/// Where the skin's variants part: the vertex mask, the emissive mask, what the frost
+/// spares and the roughness map's UV.
+public interface IMonsterSkinVariant
+{
+    static float vertexMask(D4Interpolants i);
+    static float emissiveMask(float4 uv0, D4Interpolants i);
+    static float frost(float frost, MonsterUvs uv);
+    static float2 roughnessUv(float4 uv0, D4Interpolants i);
+}
+
+/// The frost off the subsurface; the emissive mask on the material's choice of the first
+/// two UV sets.
+public struct MonsterSkinPlain : IMonsterSkinVariant
+{
+    public static float vertexMask(D4Interpolants i) { return i.texcoord11().z; }
+    public static float emissiveMask(float4 uv0, D4Interpolants i)
+    {
+        return d4Sample(tex86, mat(ZSwitchUVsetsEmissive) == 1.0 ? uv0.zw : uv0.xy).x;
+    }
+    public static float frost(float frost, MonsterUvs uv) { return frost * (1.0 - d4Sample(tex145, uv.subsurface).x); }
+    public static float2 roughnessUv(float4 uv0, D4Interpolants i) { return uv0.xy; }
+};
+
 /// Blood, frost (off the subsurface), wetness, the hit flash and the highlight over the
 /// albedo; the override colour on the rim before the flash; darker once dead.
 public struct MonsterSkin<L : IMonsterLayout, O : IMonsterOpacity> : ID4ActorGraph
+{
+    public static D4ActorSurface evaluate(D4Interpolants i) { return MonsterSkinWith<L, O, MonsterSkinPlain>.evaluate(i); }
+};
+
+/// The skin on the variant @p X.
+public struct MonsterSkinWith<L : IMonsterLayout, O : IMonsterOpacity, X : IMonsterSkinVariant> : ID4ActorGraph
 {
     public static D4ActorSurface evaluate(D4Interpolants i)
     {
@@ -181,7 +210,7 @@ public struct MonsterSkin<L : IMonsterLayout, O : IMonsterOpacity> : ID4ActorGra
         float3 p = i.viewPosition(), g = i.viewNormal();
         float4 t = i.viewTangent();
         float4 obj = i.texcoord7(), uv0 = float4(i.texcoord8().xy, i.texcoord9().xy);
-        float vertexMask = i.texcoord11().z;
+        float vertexMask = X.vertexMask(i);
 
         float2 nb = d4Sample(normal, uv.normal).xy * 2.0 - 1.0;
         float3 n = float3(nb, sqrt(max(1.0 - nb.x * nb.x - nb.y * nb.y, 0.0)));
@@ -199,8 +228,7 @@ public struct MonsterSkin<L : IMonsterLayout, O : IMonsterOpacity> : ID4ActorGra
         float flash = saturate(exp2(log2(abs(dot(vd, flashN))) * mat(HitFlashFresnelPower)) * mat(HitFlashFresnelSlope));
 
         // Emission: the mask, the fresnel-weighted map and the colour.
-        float2 uvEm = mat(ZSwitchUVsetsEmissive) == 1.0 ? uv0.zw : uv0.xy;
-        float mask = d4Sample(tex86, uvEm).x;
+        float mask = X.emissiveMask(uv0, i);
         float emFresnel = d4ActorFresnel(gDotV, mat(FresnelDoubleSided), mat(FresnelPowerEmissive), mat(FresnelSlopeEmissive));
         float emMap = d4Sample(tex201, uv.emissive).x * (mat(FresnelInverseEmissive) * (emFresnel * -2.0 + 1.0) + emFresnel);
         float2 uvColor = mat(EmissiveColorTextureUV) == 1.0 ? float2(d4BoundsAngle(obj), 1.0 - d4BoundsAt(obj, 2))
@@ -220,17 +248,15 @@ public struct MonsterSkin<L : IMonsterLayout, O : IMonsterOpacity> : ID4ActorGra
         float glow = d4ActorRimGlow(normalize(nv), height);
         float4 over = d4ActorOverrideColor();
 
-        // Frost: an ice tint where the frozen state and the vertex mask allow, off the
-        // subsurface.
+        // Frost: an ice tint where the frozen state and the vertex mask allow.
         float frostLow = saturate((vertexMask - 0.100000001) * 2.0);
         float frostFine = frostLow * d4Sample(tex46, obj.xy * 1.25).x;
         float frostCoarse = d4Sample(tex46, obj.xy * 2.5).x *
                             saturate(exp2(log2(saturate((saturate(vertexMask) - 0.349999994) * 2.0)) * 5.0));
         float frostBase = d4Sample(tex46, mad(uv0.xy, 2.0, d4FrostScroll())).x;
-        float subsurface = d4Sample(tex145, uv.subsurface).x;
-        float frost = ((saturate(frostBase * (frostCoarse + frostLow * 0.699999988 * (frostFine * frostFine)) *
-                                 saturate(exp2(log2(d4BoundsAt(obj, 2) * 1.25) * 10.0)))) *
-                       (1.0 - subsurface)) *
+        float frost = X.frost(saturate(frostBase * (frostCoarse + frostLow * 0.699999988 * (frostFine * frostFine)) *
+                                       saturate(exp2(log2(d4BoundsAt(obj, 2) * 1.25) * 10.0))),
+                              uv) *
                       d4ActorSurfaceState().y;
 
         float3 color = lerp(d4Sample(albedo, uv.albedo).xyz, emColor, emLerp);
@@ -254,7 +280,7 @@ public struct MonsterSkin<L : IMonsterLayout, O : IMonsterOpacity> : ID4ActorGra
 
         D4ActorSurface s;
         s.albedo = mad(0.25, highlight, lerp(color, mat(DeathDarkenMultiplier) * color, death));
-        s.roughness = lerp(d4Sample(roughness, uv0.xy).x, 0.100000001, blood) *
+        s.roughness = lerp(d4Sample(roughness, X.roughnessUv(uv0, i)).x, 0.100000001, blood) *
                       (wet * (metalness * 0.108000003 - 0.360000014) + 1.0);
         s.metal = metalSat - metalSat * frost;
         s.ao = d4Sample(ao, uv.ao).x * mat(AOMultiplier);

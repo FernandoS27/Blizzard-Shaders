@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: BSD-3-Clause
+// Copyright (c) 2026, Fernando Sahmkow
+// See LICENSE in the repository root for full terms.
+//
+// The mounts' fuzzy cloth (`mount_opaque_cloth_fuzzy` and its alpha test): the mount's
+// surface with the cloth's sheen, its anisotropy along a flow map.
+
+implementing d4_shaders;
+
+#define mat(name) D4_MAT_##name
+
+/// The cloth's sheen where the cloth mask and the metal leave it.
+public struct HeroFinishFuzz : IHeroFinish
+{
+    public static void finish(inout D4ActorSurface s, float3 overlaid, HeroFinishIn f, D4Interpolants i)
+    {
+        float3 fuzzy = d4ClothFuzz(overlaid, normalize(-i.viewPosition()), f.nfin, mat(FuzzyShadingEffect),
+                                   mat(FuzzyShadingPower));
+        s.albedo = lerp(fuzzy, overlaid, saturate((s.metal + 1.0) - d4Sample(tex108, i.texcoord8().xy).x));
+    }
+};
+
+/// The emissive map in TEXCOORD16's zw, its colour map in 17's xy.
+public struct MountEmissiveUvs16zw : IMountEmissiveUvs
+{
+    public static float4 uvs(D4Interpolants i) { return float4(i.texcoord16().zw, i.texcoord17().xy); }
+};
+
+/// The flow map in TEXCOORD16's xy, at the material's strength.
+public struct MountClothFuzzy<O : IMountOpacity> : ID4ActorAnisoGraph
+{
+    public static D4ActorSurface evaluate(D4Interpolants i)
+    {
+        return MountSurface<O, MountLayout<MountEmissiveUvs16zw>, HeroFinishFuzz>.evaluate(i);
+    }
+    public static float3 flow(D4Interpolants i)
+    {
+        return float3(d4Sample(tex88, i.texcoord16().xy).xy * 2.0 - 1.0, mat(AnisoFlowMapStrength));
+    }
+};

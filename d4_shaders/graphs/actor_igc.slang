@@ -159,6 +159,98 @@ public struct IgcPbrEdgeDither : IIgcPbrCoverage
     }
 };
 
+/// An IGC program's normals: the detail one, the blood's over it, and the hit flash's
+/// fresnel by the latter.
+public struct IgcPbrNormals
+{
+    public float3 n, blood;
+    public float3x3 tbn;
+    public float3 vd;
+    /// Where the blood (or the masked map) covers.
+    public float cover;
+    public float dyeMask;
+    /// The dye mask channel's detail set, one-hot.
+    public float d1, d2, d3;
+    public float flash;
+};
+
+/// Detail normals by the dye mask's channel, then the procedural blood (or a masked
+/// normal map).
+public IgcPbrNormals igcPbrNormals(IgcPbrUvs uv, D4Interpolants i)
+{
+    float3 g = i.viewNormal();
+    float4 t = i.viewTangent();
+
+    // The procedural blood: the flow map read twice down v, distorted, to a contrast.
+    float2 d = d4SampleWith(tex105, uvNoiseSampler, uv.distortion).xy * 2.0 - 1.0;
+    float2 dist = float2(mat(UVDistortion1UStrength), mat(UVDistortion1VStrength)) * d *
+                  mat(UVDistortionGlobalStrength) * d4ActorUvClock();
+    float flowV = uv.b.y - mat(IGCBloodFlowSpeed) * d4Time();
+    float flowA = d4Sample(tex12, dist + float2(uv.b.x * 5.0, flowV * 3.4000001)).x;
+    float flowB = d4Sample(tex12, dist + float2(uv.b.x * 0.75, flowV * 0.51000005)).x;
+    float flow = clamp(exp2(log2(flowB) * mat(Contrast)) * exp2(log2(flowA) * mat(Contrast)), -0.0500000007, 1.0);
+    float bloody = mat(IGCBloody) - 1.0;
+    float over = saturate(flow + bloody) - bloody;
+    float bloodAmount = saturate(over > -bloody ? over * 1.29999995 : 0.0);
+    float2 nf = d4Sample(tex52, float2(dist.x + uv.b.x * 10.0, flowV * 5.0 + dist.y)).xy * 2.0 - 1.0;
+    float flow2 = flow * flow;
+    float3 bloodN = float3(clamp(nf.x * flow2 * mat(IGCNormalIntensity), -1.0, 1.0),
+                           clamp(nf.y * flow2 * mat(IGCNormalIntensity), -1.0, 1.0),
+                           sqrt(max(1.0 - nf.x * nf.x - nf.y * nf.y, 0.0)));
+    float normalMask = d4Sample(tex45, uv.normalMask).x;
+    float2 nm = d4Sample(tex49, uv.a.zw).xy * 2.0 - 1.0;
+    float3 maskedN = float3(nm.x * normalMask * mat(IGCNormalIntensity), nm.y * normalMask * mat(IGCNormalIntensity),
+                            sqrt(max(1.0 - nm.x * nm.x - nm.y * nm.y, 0.0)) * normalMask);
+
+    // Which of three detail sets the dye mask's channel takes (CBAppearance 14..15).
+    float dyeMask = d4Sample(tex54, uv.dyeMask).x;
+    uint set = uint(d4DetailSetOfChannel(d4DyeChannel(dyeMask)));
+    float d1 = set == 1u ? 1.0 : 0.0, d2 = set == 2u ? 1.0 : 0.0, d3 = set == 3u ? 1.0 : 0.0;
+
+    // Normal: the base map, then each detail set's map laid over it.
+    float2 n1 = d4Sample(tex212, uv.c.zw).xy * 2.0 - 1.0;
+    float2 n2 = d4Sample(tex213, uv.d.xy).xy * 2.0 - 1.0;
+    float2 n3 = d4Sample(tex214, uv.d.zw).xy * 2.0 - 1.0;
+    float2 nb = d4Sample(normal, uv.c.xy).xy * 2.0 - 1.0;
+    float z1 = (sqrt(max(1.0 - n1.x * n1.x - n1.y * n1.y, 0.0)) - 1.0) * d1 + 1.0;
+    float zb = sqrt(max(1.0 - nb.x * nb.x - nb.y * nb.y, 0.0));
+    float z2 = (sqrt(max(1.0 - n2.x * n2.x - n2.y * n2.y, 0.0)) - 1.0) * d2 + 1.0;
+    float k1 = d1 * mat(NormalIntensityDetailMap1);
+    float3 a = float3(nb.x * z1 + k1 * n1.x * zb, nb.y * z1 + k1 * n1.y * zb, zb * z1);
+    float ra = rsqrt(dot(a, a));
+    float za = ra * a.z;
+    float z3 = (sqrt(max(1.0 - n3.x * n3.x - n3.y * n3.y, 0.0)) - 1.0) * d3 + 1.0;
+    float k2 = d2 * mat(NormalIntensityDetailMap2);
+    float3 b = float3((a.x * z2) * ra + k2 * n2.x * za, (a.y * z2) * ra + k2 * n2.y * za, za * z2);
+    float rb = rsqrt(dot(b, b));
+    float zb2 = rb * b.z;
+    float k3 = mat(NormalIntensityDetailMap3) * d3;
+    float3 c = float3((rb * z3) * b.x + k3 * n3.x * zb2, (rb * z3) * b.y + k3 * n3.y * zb2, zb2 * z3);
+    float3 n = rsqrt(dot(c, c)) * c;
+    // Where the blood runs, its normal over the detail; else the masked map's added.
+    float3 nBlood = n + (mat(IGCProceduralBlood) > 0.5 ? bloodAmount * (bloodN - n) : maskedN);
+    float bloodCover = mat(IGCProceduralBlood) > 0.5 ? bloodAmount : normalMask;
+
+    float3 bitangent = cross(g, t.xyz) * t.w;
+    IgcPbrNormals o;
+    o.n = n;
+    o.blood = nBlood;
+    o.tbn = float3x3(t.xyz, bitangent, g);
+    float3 nv = mul(nBlood, o.tbn);
+    o.vd = normalize(-i.viewPosition());
+    o.cover = bloodCover;
+    o.dyeMask = dyeMask;
+    o.d1 = d1;
+    o.d2 = d2;
+    o.d3 = d3;
+
+    // The hit flash's fresnel, the mapped normal leaning the geometric one by the influence.
+    float3 hn = float3(nv.z * g.x + nv.x * g.z, nv.z * g.y + nv.y * g.z, nv.z * g.z);
+    float3 flashN = (normalize(hn) - g) * mat(HitFlashNormalMapInfluence) + g;
+    o.flash = saturate(exp2(log2(abs(dot(o.vd, flashN))) * mat(HitFlashFresnelPower)) * mat(HitFlashFresnelSlope));
+    return o;
+}
+
 /// Detail normals by the dye mask's channel, the procedural blood (or a masked normal
 /// map), dyes, character fresnel, wetness, the hit flash, the vertex colour, the death
 /// darkening and the highlight.
@@ -168,70 +260,14 @@ public struct IgcPbr<L : IIgcPbrLayout, N : IIgcPbrNormal, C : IIgcPbrCoverage> 
     {
         IgcPbrUvs uv = L.uvs(i);
         float3 p = i.viewPosition(), g = i.viewNormal();
-        float4 t = i.viewTangent();
         float4 uv0 = float4(i.texcoord8().xy, i.texcoord9().xy);
-
-        // The procedural blood: the flow map read twice down v, distorted, to a contrast.
-        float2 d = d4SampleWith(tex105, uvNoiseSampler, uv.distortion).xy * 2.0 - 1.0;
-        float2 dist = float2(mat(UVDistortion1UStrength), mat(UVDistortion1VStrength)) * d *
-                      mat(UVDistortionGlobalStrength) * d4ActorUvClock();
-        float flowV = uv.b.y - mat(IGCBloodFlowSpeed) * d4Time();
-        float flowA = d4Sample(tex12, dist + float2(uv.b.x * 5.0, flowV * 3.4000001)).x;
-        float flowB = d4Sample(tex12, dist + float2(uv.b.x * 0.75, flowV * 0.51000005)).x;
-        float flow = clamp(exp2(log2(flowB) * mat(Contrast)) * exp2(log2(flowA) * mat(Contrast)), -0.0500000007, 1.0);
-        float bloody = mat(IGCBloody) - 1.0;
-        float over = saturate(flow + bloody) - bloody;
-        float bloodAmount = saturate(over > -bloody ? over * 1.29999995 : 0.0);
-        float2 nf = d4Sample(tex52, float2(dist.x + uv.b.x * 10.0, flowV * 5.0 + dist.y)).xy * 2.0 - 1.0;
-        float flow2 = flow * flow;
-        float3 bloodN = float3(clamp(nf.x * flow2 * mat(IGCNormalIntensity), -1.0, 1.0),
-                               clamp(nf.y * flow2 * mat(IGCNormalIntensity), -1.0, 1.0),
-                               sqrt(max(1.0 - nf.x * nf.x - nf.y * nf.y, 0.0)));
-        float normalMask = d4Sample(tex45, uv.normalMask).x;
-        float2 nm = d4Sample(tex49, uv.a.zw).xy * 2.0 - 1.0;
-        float3 maskedN = float3(nm.x * normalMask * mat(IGCNormalIntensity), nm.y * normalMask * mat(IGCNormalIntensity),
-                                sqrt(max(1.0 - nm.x * nm.x - nm.y * nm.y, 0.0)) * normalMask);
-
-        // Which of three detail sets the dye mask's channel takes (CBAppearance 14..15).
-        float dyeMask = d4Sample(tex54, uv.dyeMask).x;
-        uint set = uint(d4DetailSetOfChannel(d4DyeChannel(dyeMask)));
-        float d1 = set == 1u ? 1.0 : 0.0, d2 = set == 2u ? 1.0 : 0.0, d3 = set == 3u ? 1.0 : 0.0;
-
-        // Normal: the base map, then each detail set's map laid over it.
-        float2 n1 = d4Sample(tex212, uv.c.zw).xy * 2.0 - 1.0;
-        float2 n2 = d4Sample(tex213, uv.d.xy).xy * 2.0 - 1.0;
-        float2 n3 = d4Sample(tex214, uv.d.zw).xy * 2.0 - 1.0;
-        float2 nb = d4Sample(normal, uv.c.xy).xy * 2.0 - 1.0;
-        float z1 = (sqrt(max(1.0 - n1.x * n1.x - n1.y * n1.y, 0.0)) - 1.0) * d1 + 1.0;
-        float zb = sqrt(max(1.0 - nb.x * nb.x - nb.y * nb.y, 0.0));
-        float z2 = (sqrt(max(1.0 - n2.x * n2.x - n2.y * n2.y, 0.0)) - 1.0) * d2 + 1.0;
-        float k1 = d1 * mat(NormalIntensityDetailMap1);
-        float3 a = float3(nb.x * z1 + k1 * n1.x * zb, nb.y * z1 + k1 * n1.y * zb, zb * z1);
-        float ra = rsqrt(dot(a, a));
-        float za = ra * a.z;
-        float z3 = (sqrt(max(1.0 - n3.x * n3.x - n3.y * n3.y, 0.0)) - 1.0) * d3 + 1.0;
-        float k2 = d2 * mat(NormalIntensityDetailMap2);
-        float3 b = float3((a.x * z2) * ra + k2 * n2.x * za, (a.y * z2) * ra + k2 * n2.y * za, za * z2);
-        float rb = rsqrt(dot(b, b));
-        float zb2 = rb * b.z;
-        float k3 = mat(NormalIntensityDetailMap3) * d3;
-        float3 c = float3((rb * z3) * b.x + k3 * n3.x * zb2, (rb * z3) * b.y + k3 * n3.y * zb2, zb2 * z3);
-        float3 n = rsqrt(dot(c, c)) * c;
-        // Where the blood runs, its normal over the detail; else the masked map's added.
-        float3 nBlood = n + (mat(IGCProceduralBlood) > 0.5 ? bloodAmount * (bloodN - n) : maskedN);
-        float bloodCover = mat(IGCProceduralBlood) > 0.5 ? bloodAmount : normalMask;
-
-        float3 bitangent = cross(g, t.xyz) * t.w;
-        float3x3 tbn = float3x3(t.xyz, bitangent, g);
-        float3 nv = mul(nBlood, tbn);
-        float3 vd = normalize(-p);
+        IgcPbrNormals nn = igcPbrNormals(uv, i);
+        float3x3 tbn = nn.tbn;
+        float3 nBlood = nn.blood, vd = nn.vd;
         float3 v = normalize(vd);
-        float nDotV = dot(v, normalize(mul(n, tbn)));
-
-        // The hit flash's fresnel, the mapped normal leaning the geometric one by the influence.
-        float3 hn = float3(nv.z * g.x + nv.x * g.z, nv.z * g.y + nv.y * g.z, nv.z * g.z);
-        float3 flashN = (normalize(hn) - g) * mat(HitFlashNormalMapInfluence) + g;
-        float flash = saturate(exp2(log2(abs(dot(vd, flashN))) * mat(HitFlashFresnelPower)) * mat(HitFlashFresnelSlope));
+        float nDotV = dot(v, normalize(mul(nn.n, tbn)));
+        float flash = nn.flash, dyeMask = nn.dyeMask, bloodCover = nn.cover;
+        float d1 = nn.d1, d2 = nn.d2, d3 = nn.d3;
 
         // The dye: as the hero's.
         float4 dyeTex = d4Sample(tex56, uv0.xy);

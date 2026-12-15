@@ -35,3 +35,18 @@ public D4GBuffer env_layered_translucent_ps_main<G : ID4TranslucentGraph, A : IA
     o.rt3.w = w.w;
     return o;
 }
+
+/// The `gsoft` programs: RT2.x is 1, and the roughness rides in RT2.y's low
+/// five bits under the metal.
+[shader("fragment")]
+public D4GBuffer env_layered_soft_ps_main<G : ID4Graph, A : IAlphaTest, F : IFacing>(D4Interpolants i)
+{
+    D4Surface s = G.evaluate(i);
+    float4 t = i.viewTangent();
+    float3 bitangent = cross(i.viewNormal(), t.xyz) * t.w;
+    float3 n = mul(s.normal, float3x3(t.xyz, bitangent, i.viewNormal()));
+    D4GBuffer o = d4WriteGBufferPacked<A, F>(
+        s, n, round(s.roughness * 31.0) * 0.00392156886 + round(s.metal * 7.0) * 0.125490203, i);
+    o.rt2.x = 1.0;
+    return o;
+}

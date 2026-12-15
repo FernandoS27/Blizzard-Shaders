@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: BSD-3-Clause
+// Copyright (c) 2026, Fernando Sahmkow
+// See LICENSE in the repository root for full terms.
+//
+// The rest of `scene_def_gbuff_emitAmbient`'s kin: no maps, rough and not metal,
+// on the vertex normal.
+
+implementing d4_shaders;
+
+#define mat(name) D4_MAT_##name
+
+/// `_grad`: colour and glow run from the first pair to the second along V, eased by `Power`.
+public struct EnvSceneEmitAmbientGrad : ID4ViewGraph
+{
+    public static D4Surface evaluate(D4Interpolants i)
+    {
+        float t = pow(i.texcoord7().y, mat(Power));
+        D4Surface s;
+        s.albedo = (mat(Color2).xyz - mat(Color).xyz) * t + mat(Color).xyz;
+        s.roughness = 1.0;
+        s.metal = d4EncodeMetal(0.0);
+        s.ao = 1.0;
+        s.normal = i.viewNormal();
+        s.emission = (mat(Emissive2) - mat(Emissive)) * t + mat(Emissive);
+        s.coverage = 1.0;
+        s.alpha = 1.0;
+        return s;
+    }
+};
+
+/// `_Sun`: the sun's colour, glowing at 1; the alpha test compares the sun row's w.
+public struct EnvSceneEmitAmbientSun : ID4ViewGraph
+{
+    public static D4Surface evaluate(D4Interpolants i)
+    {
+        D4Surface s;
+        s.albedo = gStatic[67].xyz;
+        s.roughness = 1.0;
+        s.metal = d4EncodeMetal(0.0);
+        s.ao = 1.0;
+        s.normal = i.viewNormal();
+        s.emission = 1.0;
+        s.coverage = 1.0;
+        s.alpha = gStatic[67].w;
+        return s;
+    }
+};

@@ -4,7 +4,7 @@
 //
 // `scene_def_gbuff_basic_iridescence`: the scene's world-dyed surface whose
 // colour turns iridescent in a fresnel band: the hue turned and the
-// saturation capped (or a gradient's colour laid on, IridescentColorType 0)
+// saturation capped (or a gradient's colour laid on, IridescentColorType 1)
 // by the band's strength where the dye's mask says.
 
 implementing d4_shaders;
@@ -48,7 +48,7 @@ public struct EnvSceneIridescence : ID4Graph
         float3 turned = d4HsvToRgb(float3(frac(hsv.x + k), saturation, hsv.z));
         float g = mat(IridescentColorGradientBoost) * k;
         float3 ramp = d4SampleWith(tex89, gradientSampler, float2(g, g)).rgb;
-        color = mat(IridescentColorType) == 0.0 ? lerp(color, ramp, k) : turned;
+        color = mat(IridescentColorType) == 1.0 ? lerp(color, ramp, k) : turned;
         color = saturate(color * mat(EnvAlbedoBrightness));
 
         float threshold = d4DitherThreshold(i.position().xy);

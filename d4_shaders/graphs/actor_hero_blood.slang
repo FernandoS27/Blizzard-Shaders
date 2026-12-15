@@ -67,17 +67,67 @@ float2 bloodNormalUv(float2 uv, float2 layerUv)
     return float2((r0.w + layerUv.x) + mad(r0.y, uv.y, r0.x * uv.x), (r1.w + layerUv.y) + mad(r1.y, uv.y, r1.x * uv.x));
 }
 
+/// Where a blood flow variant's UV sets sit.
+public interface IHeroBloodLayout
+{
+    /// Metal (xy) and albedo (zw); the normal (xy) and AO (zw).
+    static float4 baseUvs(D4Interpolants i);
+    static float4 normalAoUvs(D4Interpolants i);
+    /// The detail sets 1 (xy) and 2 (zw); 3 (xy) and the dye mask (zw).
+    static float4 detailUvs(D4Interpolants i);
+    static float4 detailUvs2(D4Interpolants i);
+    /// The emissive map (xy) and its colour map (zw).
+    static float4 emissiveUvs(D4Interpolants i);
+    static float2 iridescenceMaskUv(D4Interpolants i);
+    static float2 emissiveMaskUv(float4 uv0);
+    /// The blood normal's UV before its transform, scrolled by @p scroll.
+    static float2 bloodNormalUv(float4 uv0, float scroll);
+}
+
 /// Metal on TEXCOORD12's zw, albedo on 13's xy, the normal and AO on 14's xy, the detail
 /// sets on 14's zw, 15's xy and 16's xy (the dye mask on 15's zw), the emissive map on
-/// 17's zw, its colour on 18's xy and the iridescence mask on 18's zw.
-public struct HeroBloodFlow<D : IHeroDissolve> : ID4ActorGraph
+/// 17's zw, its colour on 18's xy and the iridescence mask on 18's zw; the blood normal
+/// scrolls between the two UV sets.
+public struct HeroBloodLayoutPlain : IHeroBloodLayout
 {
-    public static D4ActorSurface evaluate(D4Interpolants i)
+    public static float4 baseUvs(D4Interpolants i) { return float4(i.texcoord12().zw, i.texcoord13().xy); }
+    public static float4 normalAoUvs(D4Interpolants i) { return float4(i.texcoord14().xy, i.texcoord14().xy); }
+    public static float4 detailUvs(D4Interpolants i) { return float4(i.texcoord14().zw, i.texcoord15().xy); }
+    public static float4 detailUvs2(D4Interpolants i) { return float4(i.texcoord16().xy, i.texcoord15().zw); }
+    public static float4 emissiveUvs(D4Interpolants i) { return float4(i.texcoord17().zw, i.texcoord18().xy); }
+    public static float2 iridescenceMaskUv(D4Interpolants i) { return i.texcoord18().zw; }
+    public static float2 emissiveMaskUv(float4 uv0) { return uv0.xy; }
+    public static float2 bloodNormalUv(float4 uv0, float scroll)
+    {
+        return float2(mat(Normal5UVSet) * (uv0.z - uv0.x) + uv0.x, (scroll + uv0.y) + mat(Normal5UVSet) * (uv0.w - uv0.y));
+    }
+};
+
+/// What the blood flow graphs share before their emission: the surface but for it,
+/// and the emission's terms.
+struct HeroBloodParts
+{
+    D4ActorSurface surface;
+    float3 viewDir;
+    float3 highlight;
+    /// The emissive maps', the blood's dimming applied.
+    float emissive;
+    /// The rim glow of the mapped normal, and of the frosted one.
+    float glow, glowFinal;
+    /// The hit flash's emission, by its proximity.
+    float flash;
+};
+
+/// The blood layer, iridescence, dyes, detail normals, frost, blood and hit flash.
+struct HeroBloodFlowBody<D : IHeroDissolve, L : IHeroBloodLayout>
+{
+    static HeroBloodParts evaluate(D4Interpolants i)
     {
         float3 p = i.viewPosition(), g = i.viewNormal();
         float4 t = i.viewTangent();
         float4 obj = i.texcoord7(), uv0 = float4(i.texcoord8().xy, i.texcoord9().xy);
-        float4 uvC = float4(i.texcoord14().zw, i.texcoord15().xy), uvD = float4(i.texcoord16().xy, i.texcoord15().zw);
+        float4 uvA = L.baseUvs(i), uvB = L.normalAoUvs(i), uvC = L.detailUvs(i), uvD = L.detailUvs2(i);
+        float4 uvE = L.emissiveUvs(i);
         float vertexMask = i.texcoord11().z;
 
         // The blood layer: its UV dragged along the flow map by time, then distorted by the noise.
@@ -98,14 +148,13 @@ public struct HeroBloodFlow<D : IHeroDissolve> : ID4ActorGraph
         float gDotV = dot(v, normalize(g));
         float4 layer = d4Sample(tex107, uvLayer);
 
-        // Normal: the blood's map (weaker toward the silhouette, scrolled on its own UV
-        // between the two sets) over the scaled base map, its z lifted toward the mask's
-        // edge; laid over the base where the mask is, then the detail sets'.
-        float2 uvN = float2(mat(Normal5UVSet) * (uv0.z - uv0.x) + uv0.x,
-                            (d4Time() * mat(BloodFlowScrollSpeedMain) + uv0.y) + mat(Normal5UVSet) * (uv0.w - uv0.y));
+        // Normal: the blood's map (weaker toward the silhouette, scrolled on its own UV)
+        // over the scaled base map, its z lifted toward the mask's edge; laid over the
+        // base where the mask is, then the detail sets'.
+        float2 uvN = L.bloodNormalUv(uv0, d4Time() * mat(BloodFlowScrollSpeedMain));
         float2 bn = d4Sample(tex51, bloodNormalUv(uvN, uvBlood)).xy * 2.0 - 1.0;
         float bz = sqrt(max(1.0 - bn.x * bn.x - bn.y * bn.y, 0.0));
-        float2 nb = d4Sample(normal, i.texcoord14().xy).xy * 2.0 - 1.0;
+        float2 nb = d4Sample(normal, uvB.xy).xy * 2.0 - 1.0;
         float zb = sqrt(max(1.0 - nb.x * nb.x - nb.y * nb.y, 0.0));
         float k = (layer.x * (1.0 - exp2(log2(1.0 - abs(gDotV)) * 3.0))) * mat(BloodFlowNormalIntensity);
         float ni = mat(NormalIntensity);
@@ -145,7 +194,7 @@ public struct HeroBloodFlow<D : IHeroDissolve> : ID4ActorGraph
         float flash = saturate(exp2(log2(abs(dot(vd, flashN))) * mat(HitFlashFresnelPower)) * mat(HitFlashFresnelSlope));
 
         // The iridescence: a band of a fresnel on the base normal map leant toward the
-        // vertex normal, where its mask (TEXCOORD18's zw) is.
+        // vertex normal, where its mask is.
         float inverse = saturate(ceil(mat(IridescentFresnelInverse)));
         float power = (0.330000013 / mat(IridescentFresnelPower) - mat(IridescentFresnelPower)) * inverse +
                       mat(IridescentFresnelPower);
@@ -159,17 +208,17 @@ public struct HeroBloodFlow<D : IHeroDissolve> : ID4ActorGraph
         float bandLo = heroSmooth01(saturate(((-1.0 - bandEdge) + fresnel) / width));
         float bandHi = heroSmooth01(saturate((((bandEdge - 1.0) + width) + fresnel) / width));
         float shift = ((mat(IridescenceIntensity) * mat(IridescentFresnelSlope)) * (bandHi - bandLo)) *
-                      d4Sample(worldDyeMask, i.texcoord18().zw).x;
+                      d4Sample(worldDyeMask, L.iridescenceMaskUv(i)).x;
 
         // Albedo: the blood's colour over the map by the mask; its hue turned and its
         // saturation capped by the band (type 0), or the ramp at the band over it (type 1).
-        float4 albedoMap = d4Sample(albedo, i.texcoord13().xy);
+        float4 albedoMap = d4Sample(albedo, uvA.zw);
         float3 bloodColor = d4Sample(tex15, d4MatTexTransform(D4_MATTEX_BLOOD_COLOR, uvBlood)).xyz;
         float3 bloodied = lerp(albedoMap.xyz, bloodColor, m);
         float3 hsv = d4RgbToHsv(bloodied);
         float3 irid = d4HsvToRgb(float3(frac(hsv.x + shift),
                                         (min(max(hsv.y, 0.0), mat(IridescentMaximumSaturation)) - hsv.y) * shift + hsv.y, hsv.z));
-        float metalMap = d4Sample(metal, i.texcoord12().zw).x;
+        float metalMap = d4Sample(metal, uvA.xy).x;
         float3 hued = lerp(bloodied, irid, ((metalMap - 1.0) * mat(IridescentMetalFactor) + 1.0) * layer.y);
         float rampU = mat(IridescentColorGradientBoost) * shift;
         float3 ramped = lerp(bloodied, d4SampleWith(tex89, rampSampler, float2(rampU, rampU)).xyz, shift);
@@ -202,12 +251,12 @@ public struct HeroBloodFlow<D : IHeroDissolve> : ID4ActorGraph
         }
 
         // Emission: the mask, the fresnel-weighted map and the colour.
-        float emMask = d4Sample(tex86, uv0.xy).x;
+        float emMask = d4Sample(tex86, L.emissiveMaskUv(uv0)).x;
         float twoSided = mat(FresnelDoubleSided);
         float emFresnel = d4ActorFresnel(gDotV, twoSided, mat(FresnelPowerEmissive), mat(FresnelSlopeEmissive));
-        float emMap = d4Sample(tex201, i.texcoord17().zw).x * (mat(FresnelInverseEmissive) * (emFresnel * -2.0 + 1.0) + emFresnel);
+        float emMap = d4Sample(tex201, uvE.xy).x * (mat(FresnelInverseEmissive) * (emFresnel * -2.0 + 1.0) + emFresnel);
         float2 uvColor = mat(EmissiveColorTextureUV) == 1.0 ? float2(d4BoundsAngle(obj), 1.0 - d4BoundsAt(obj, 2))
-                                                            : i.texcoord18().xy;
+                                                            : uvE.zw;
         float3 emColor = mat(EmissiveColorSource) == 1.0 ? d4Sample(tex11, d4MatTexTransform(D4_MATTEX_EMISSIVE, uvColor)).xyz
                                                          : mat(EmissiveColor).xyz;
 
@@ -246,7 +295,7 @@ public struct HeroBloodFlow<D : IHeroDissolve> : ID4ActorGraph
         color = color * ((saturate(0.800000012 - metalness * 0.24000001) * -0.649999976) * wet + 1.0);
 
         // Frost: an ice tint and normal where the frozen state and the vertex mask allow.
-        float ao = d4Sample(ao, i.texcoord14().xy).x;
+        float ao = d4Sample(ao, uvB.zw).x;
         float frostLow = saturate((vertexMask - 0.100000001) * 2.0);
         float frostHigh = exp2(log2(saturate((saturate(vertexMask) - 0.349999994) * 2.0)) * 5.0);
         float frostFine = frostLow * d4Sample(tex46, obj.xy * 1.25).x;
@@ -269,19 +318,35 @@ public struct HeroBloodFlow<D : IHeroDissolve> : ID4ActorGraph
         float roughWet = (wet * (metalness * 0.0840000138 - 0.280000031) + 1.0) * lerp(roughDetail, 0.100000001, blood);
         float metalSat = saturate(metalness * 1.20000005);
 
-        D4ActorSurface s;
-        s.albedo = lerp(lit, over.xyz, over.w * glowFinal);
-        s.roughness = lerp(roughWet, 0.800000012, frost);
-        s.metal = metalSat - metalSat * frost;
-        s.ao = mat(AOMultiplier) * ao;
-        s.viewNormal = nvf;
-        s.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
-                         (((mat(EmissiveTextureMultiplier) * (emMask + emMap)) * mat(EmissiveMultiplier)) *
-                              (1.0 - clamp(blood, 0.0, 1.0) * 0.920000017) +
-                          glow) +
-                             proximity * flashBoosted) / d4Exposure(tex151, exposureSampler) + glowFinal;
-        s.visible = i.color0().x >= d4DitherThreshold(i.position().xy);
-        s.alpha = D.alpha(albedoMap.w, d4BoundsAngle(obj), i);
+        HeroBloodParts r;
+        r.surface.albedo = lerp(lit, over.xyz, over.w * glowFinal);
+        r.surface.roughness = lerp(roughWet, 0.800000012, frost);
+        r.surface.metal = metalSat - metalSat * frost;
+        r.surface.ao = mat(AOMultiplier) * ao;
+        r.surface.viewNormal = nvf;
+        r.surface.emission = 0.0;
+        r.surface.visible = i.color0().x >= d4DitherThreshold(i.position().xy);
+        r.surface.alpha = D.alpha(albedoMap.w, d4BoundsAngle(obj), i);
+        r.viewDir = vd;
+        r.highlight = highlight;
+        r.emissive = ((mat(EmissiveTextureMultiplier) * (emMask + emMap)) * mat(EmissiveMultiplier)) *
+                     (1.0 - clamp(blood, 0.0, 1.0) * 0.920000017);
+        r.glow = glow;
+        r.glowFinal = glowFinal;
+        r.flash = proximity * flashBoosted;
+        return r;
+    }
+};
+
+public struct HeroBloodFlow<D : IHeroDissolve> : ID4ActorGraph
+{
+    public static D4ActorSurface evaluate(D4Interpolants i)
+    {
+        HeroBloodParts r = HeroBloodFlowBody<D, HeroBloodLayoutPlain>.evaluate(i);
+        D4ActorSurface s = r.surface;
+        s.emission = mad(d4LumaRec709(r.highlight), mat(ChrHighlightFresnelEmissiveMul), (r.emissive + r.glow) + r.flash) /
+                         d4Exposure(tex151, exposureSampler) +
+                     r.glowFinal;
         return s;
     }
 };

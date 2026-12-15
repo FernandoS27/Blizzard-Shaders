@@ -33,7 +33,7 @@ public struct EnvLayered2WorldBlend : ID4Graph
         float2 uv2 = d4LayerUv(mat(LayeredTileableUvSwitchLayer2), i.texcoord9().xy, i.texcoord9().zw) *
                      float2(mat(Layer2UScale), mat(Layer2VScale)) * mat(LayeredTiling2);
         float blend;
-        D4Surface s = d4EnvLayered2Faded(i, i.texcoord7().xy, uv1, uv2, d4WorldLineFade(i), false, blend).s;
+        D4Surface s = d4EnvLayered2Faded(i, i.texcoord7().xy, uv1, uv2, d4WorldLineFade(i), false, blend, false).s;
         s.albedo = d4Helltide(saturate(mat(EnvAlbedoBrightness) * s.albedo));
         return s;
     }

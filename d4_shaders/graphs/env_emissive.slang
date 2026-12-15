@@ -337,7 +337,9 @@ Texture2D<float4> tex14 : register(D4_T_tex14);
 /// EnvAlbedoDarkeningColor (squared where tex14 says), lays its colour along
 /// the gradient, and glows dithered over the exposure. @p darkening is the
 /// darkening's strength; the occlusion is the map's, the alpha the albedo's.
-D4Surface d4MultMask(D4Interpolants i, out float darkening)
+/// Its metal is 0: a program without the metalness map must not sample it, or
+/// WGSL keeps the dead sample on another map's binding.
+D4Surface d4MultMaskBare(D4Interpolants i, out float darkening)
 {
     float4 uv8 = i.texcoord8(), uv9 = i.texcoord9();
     float pulse = cos(d4Time() * 2.0) * 0.200000003 + 0.800000012;
@@ -373,12 +375,20 @@ D4Surface d4MultMask(D4Interpolants i, out float darkening)
     D4Surface s;
     s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
     s.roughness = d4RoughnessLerp(d4Sample(roughness, uv8.xy).x, mat(EnvRoughnessLerp));
-    s.metal = saturate(d4Sample(metal, uv8.xy).x * 1.20000005);
+    s.metal = 0.0;
     s.ao = occlusion;
     s.normal = n;
     s.emission = (1.0 / tex151.Sample(exposureSampler, float2(0.0, 0.0)).x) * glow;
     s.coverage = i.color1().x >= threshold ? 1.0 : 0.0;
     s.alpha = base.a;
+    return s;
+}
+
+/// d4MultMaskBare with the metalness map.
+D4Surface d4MultMask(D4Interpolants i, out float darkening)
+{
+    D4Surface s = d4MultMaskBare(i, darkening);
+    s.metal = saturate(d4Sample(metal, i.texcoord8().xy).x * 1.20000005);
     return s;
 }
 

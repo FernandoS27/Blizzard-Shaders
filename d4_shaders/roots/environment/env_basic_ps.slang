@@ -64,6 +64,12 @@ public struct HairFacingNone : IHairFacing
     public static float3 turn(float3 n, D4Interpolants i) { return n; }
 };
 
+/// Turned on every back face (the face read without CBAppearance's flag).
+public struct HairFacingAlways : IHairFacing
+{
+    public static float3 turn(float3 n, D4Interpolants i) { return i.isFrontFace() ? n : -n; }
+};
+
 /// The cinematics' hair: the actors' hair template (actor_hair_ps_main) with the
 /// environment's facing.
 [shader("fragment")]
@@ -114,5 +120,34 @@ public D4GBuffer env_aniso_ps_main<G : ID4AnisoGraph, A : IAlphaTest, F : IHairF
     g.rt1 = float4(d4Spheremap(nf), d4EncodeEmission(s.emission), 0.666666687);
     g.rt2 = float4(s.roughness, d4EncodeMetal(s.metal), s.ao, (o.y * r) / e + 0.5);
     g.rt3 = float4(s.albedo, f.z);
+    return g;
+}
+
+/// An anisotropic graph whose flow is a view-space direction of its own.
+public interface ID4AnisoViewGraph
+{
+    static D4Surface evaluate(D4Interpolants i);
+    /// xyz the flow, unnormalised; w the anisotropy's strength.
+    static float4 flow(D4Interpolants i);
+}
+
+/// env_aniso_ps_main for a flow the graph builds in view space.
+[shader("fragment")]
+public D4GBuffer env_aniso_view_ps_main<G : ID4AnisoViewGraph, A : IAlphaTest, F : IHairFacing>(D4Interpolants i)
+{
+    D4Surface s = G.evaluate(i);
+    d4Clip(s.coverage > 0.5 ? 1.0 : -1.0);
+    A.apply(s.alpha);
+    float3 nf = F.turn(normalize(d4TangentToView(s.normal, i)), i);
+    float4 f = G.flow(i);
+    float3 d = normalize(f.xyz);
+    float3 o = d - nf * dot(d, nf);
+    float r = rsqrt(dot(o, o));
+    float e = sqrt((r * 8.0) * o.z + 8.0);
+    D4GBuffer g;
+    g.rt0 = float4(d4EncodeVelocity(i.viewPosition(), i.prevClip()).xyz, (o.x * r) / e + 0.5);
+    g.rt1 = float4(d4Spheremap(nf), d4EncodeEmission(s.emission), 0.666666687);
+    g.rt2 = float4(s.roughness, d4EncodeMetal(s.metal), s.ao, (o.y * r) / e + 0.5);
+    g.rt3 = float4(s.albedo, f.w);
     return g;
 }

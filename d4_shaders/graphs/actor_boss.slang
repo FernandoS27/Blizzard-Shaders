@@ -32,14 +32,94 @@ public struct BossVampireLayout : IMonsterLayout
     }
 };
 
+/// The second, emissive layer: its map (at @p uvLayer's xy, or zw by the switch) masked,
+/// weighted by the mapped normal's fresnel; with the tint map it says where the albedo
+/// takes the tint colour (x). y is the layer's glow.
+float2 bossTintLayer(float3 v, float3 nv, float2 uvTint, float4 uvLayer, float2 uvMask)
+{
+    float layerFresnel = d4ActorFresnel(dot(v, normalize(nv)), mat(FresnelDoubleSided), mat(FresnelPower), mat(FresnelSlope));
+    layerFresnel = saturate(ceil(mat(FresnelInverse))) * (layerFresnel * -2.0 + 1.0) + layerFresnel;
+    float tintMap = saturate(d4SampleWith(tex11, dissolveSampler, uvTint).x * mat(ColorTintIntensity));
+    float layer = d4SampleWith(tex201, dissolveSampler, mat(ZSwitchUVsetsEmissive1) == 1.0 ? uvLayer.zw : uvLayer.xy).x;
+    float mask = d4SampleWith(tex86, dissolveSampler, uvMask).x;
+    float masked = mask * layer;
+    return float2((max(tintMap, masked) * mask) * mat(EmissiveToAlbedoLerp), (masked * layerFresnel) * mat(EmissiveMultiplier));
+}
+
+/// What sets a vampire program apart: its maps' UVs, the override colour and rim glow, and
+/// what its alpha test compares.
+public interface IBossVampireVariant
+{
+    static MonsterUvs uvs(D4Interpolants i);
+    static float2 tintUv(D4Interpolants i);
+    static float2 maskUv(D4Interpolants i);
+    static float3 albedo(float3 albedo, float4 over, float glow);
+    static float emission(float emission, float glow);
+    static float alpha(float albedoAlpha, D4Interpolants i);
+}
+
+public struct BossVampirePlain : IBossVampireVariant
+{
+    public static MonsterUvs uvs(D4Interpolants i) { return BossVampireLayout.uvs(i); }
+    public static float2 tintUv(D4Interpolants i)
+    {
+        return mat(ZSwitchUVsetsColor1) == 1.0 ? i.texcoord17().xy : i.texcoord16().xy;
+    }
+    public static float2 maskUv(D4Interpolants i)
+    {
+        return mat(ZSwitchUVsetsEmissive) == 1.0 ? i.texcoord19().zw : i.texcoord19().xy;
+    }
+    public static float3 albedo(float3 albedo, float4 over, float glow) { return lerp(albedo, over.xyz, over.w * glow); }
+    public static float emission(float emission, float glow) { return emission + glow; }
+    public static float alpha(float albedoAlpha, D4Interpolants i) { return albedoAlpha; }
+};
+
+/// `boss_vampire_vertAnim_dissolve`: its maps moved, no override colour or rim glow, and
+/// the alpha test passing where the dissolve map, raised by the dissolve, clears 1%.
+public struct BossVampireDissolve : IBossVampireVariant
+{
+    public static MonsterUvs uvs(D4Interpolants i)
+    {
+        MonsterUvs u = (MonsterUvs)0;
+        u.metal = i.texcoord11().zw;
+        u.albedo = i.texcoord12().xy;
+        u.normal = i.texcoord13().xy;
+        u.emissive = i.texcoord15().xy;
+        u.emissiveColor = i.texcoord16().xy;
+        u.ao = i.texcoord18().xy;
+        return u;
+    }
+    public static float2 tintUv(D4Interpolants i)
+    {
+        return mat(ZSwitchUVsetsColor1) == 1.0 ? i.texcoord16().zw : i.texcoord16().xy;
+    }
+    public static float2 maskUv(D4Interpolants i)
+    {
+        return mat(ZSwitchUVsetsEmissive) == 1.0 ? i.texcoord19().xy : i.texcoord18().zw;
+    }
+    public static float3 albedo(float3 albedo, float4 over, float glow) { return albedo; }
+    public static float emission(float emission, float glow) { return emission; }
+    public static float alpha(float albedoAlpha, D4Interpolants i)
+    {
+        float2 uv = mat(ZSwitchUVsetsUVDissolve) == 1.0 ? i.texcoord11().xy : i.texcoord19().zw;
+        float dissolve = min(max(d4Sample(tex94, uv).x, 0.0), 0.99000001);
+        return min(max((mat(AlphaDissolve) - 1.0) + dissolve, 0.0), 1.0) >= 0.00999999978 ? 1.0 : 0.0;
+    }
+};
+
+public struct BossVampire : ID4ActorGraph
+{
+    public static D4ActorSurface evaluate(D4Interpolants i) { return BossVampireWith<BossVampirePlain>.evaluate(i); }
+};
+
 /// `boss_vampire_vertAnim`: the albedo tinted where a tint map or the masked second
 /// emissive layer says, the layer's fresnel-weighted glow joining the emission; blood,
 /// the flash and wetness; the override colour last, its glow after the exposure.
-public struct BossVampire : ID4ActorGraph
+public struct BossVampireWith<V : IBossVampireVariant> : ID4ActorGraph
 {
     public static D4ActorSurface evaluate(D4Interpolants i)
     {
-        MonsterUvs uv = BossVampireLayout.uvs(i);
+        MonsterUvs uv = V.uvs(i);
         float3 p = i.viewPosition(), g = i.viewNormal();
         float4 t = i.viewTangent();
         float4 obj = i.texcoord7();
@@ -59,19 +139,8 @@ public struct BossVampire : ID4ActorGraph
         float3 flashN = (normalize(hn) - g) * mat(HitFlashNormalMapInfluence) + g;
         float flash = saturate(exp2(log2(abs(dot(vd, flashN))) * mat(HitFlashFresnelPower)) * mat(HitFlashFresnelSlope));
 
-        // The second layer: its map masked, weighted by the mapped normal's fresnel; with
-        // the tint map it says where the albedo takes the tint colour.
-        float layerFresnel = d4ActorFresnel(dot(v, normalize(nv)), mat(FresnelDoubleSided), mat(FresnelPower), mat(FresnelSlope));
-        layerFresnel = saturate(ceil(mat(FresnelInverse))) * (layerFresnel * -2.0 + 1.0) + layerFresnel;
-        float2 uvTint = mat(ZSwitchUVsetsColor1) == 1.0 ? i.texcoord17().xy : i.texcoord16().xy;
-        float tintMap = saturate(d4SampleWith(tex11, dissolveSampler, uvTint).x * mat(ColorTintIntensity));
-        float layer = d4SampleWith(tex201, dissolveSampler, mat(ZSwitchUVsetsEmissive1) == 1.0 ? i.texcoord15().zw
-                                                                                             : i.texcoord15().xy).x;
-        float mask = d4SampleWith(tex86, dissolveSampler, mat(ZSwitchUVsetsEmissive) == 1.0 ? i.texcoord19().zw
-                                                                                           : i.texcoord19().xy).x;
-        float masked = mask * layer;
-        float tint = (max(tintMap, masked) * mask) * mat(EmissiveToAlbedoLerp);
-        float layerGlow = (masked * layerFresnel) * mat(EmissiveMultiplier);
+        float2 tintGlow = bossTintLayer(v, nv, V.tintUv(i), i.texcoord15(), V.maskUv(i));
+        float tint = tintGlow.x, layerGlow = tintGlow.y;
 
         // Emission: the fresnel-weighted map and the colour.
         float emFresnel = d4ActorFresnel(gDotV, mat(FresnelDoubleSided), mat(FresnelPowerEmissive), mat(FresnelSlopeEmissive));
@@ -106,20 +175,20 @@ public struct BossVampire : ID4ActorGraph
         float death = d4DeathDarken(mat(DeathDarkenDuration), d4DeathDarkenHeld());
 
         D4ActorSurface s;
-        s.albedo = lerp(mad(0.25, highlight, lerp(color, mat(DeathDarkenMultiplier) * color, death)), over.xyz, over.w * glow);
+        s.albedo = V.albedo(mad(0.25, highlight, lerp(color, mat(DeathDarkenMultiplier) * color, death)), over, glow);
         s.roughness = lerp(max(d4Sample(roughness, i.texcoord20().xy).x, tint), 0.100000001, blood) *
                       (wet * (metalness * 0.108000003 - 0.360000014) + 1.0);
         s.metal = saturate(metalness * 1.20000005);
         s.ao = d4Sample(ao, uv.ao).x * mat(AOMultiplier);
         s.viewNormal = nv;
-        s.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
-                         ((mat(EmissiveTextureMultiplier) * (emMap + layerGlow)) * mat(EmissiveMultiplier)) *
-                                 (1.0 - clamp(blood, 0.0, 1.0) * 0.920000017) +
-                             proximity * flashBoosted) /
-                         d4Exposure(tex151, exposureSampler) +
-                     glow;
+        s.emission = V.emission(mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
+                                    ((mat(EmissiveTextureMultiplier) * (emMap + layerGlow)) * mat(EmissiveMultiplier)) *
+                                            (1.0 - clamp(blood, 0.0, 1.0) * 0.920000017) +
+                                        proximity * flashBoosted) /
+                                    d4Exposure(tex151, exposureSampler),
+                                glow);
         s.visible = i.color0().x >= d4DitherThreshold(i.position().xy);
-        s.alpha = d4Sample(albedo, uv.albedo).w;
+        s.alpha = V.alpha(d4Sample(albedo, uv.albedo).w, i);
         return s;
     }
 };

@@ -114,6 +114,21 @@ public D4GBuffer actor_cloth_ps_main<G : ID4ActorGraph, A : IAlphaTest, F : IFac
     return o;
 }
 
+/// Cloth on every pixel, metal or not (the treasure goblins).
+[shader("fragment")]
+public D4GBuffer actor_cloth_all_ps_main<G : ID4ActorGraph, A : IAlphaTest, F : IFacing, V : IClipVolume>(D4Interpolants i)
+{
+    D4ActorSurface s = G.evaluate(i);
+    d4Clip(s.visible ? 1.0 : -1.0);
+    A.apply(V.apply(s.alpha, i));
+    D4GBuffer o;
+    o.rt0 = float4(d4EncodeVelocity(i.viewPosition(), i.prevClip()).xyz, 0.5);
+    o.rt1 = float4(F.encode(s.viewNormal, i), d4EncodeEmission(s.emission), 0.666666687);
+    o.rt2 = float4(s.roughness, d4EncodeMetal(s.metal), s.ao, 0.5);
+    o.rt3 = float4(s.albedo, 0.0);
+    return o;
+}
+
 /// A subsurface graph's translucency: its colour (rgb, scaled) and where it is on.
 public interface IActorTranslucency
 {
@@ -140,6 +155,31 @@ public D4GBuffer actor_subsurface_ps_main<G : ID4ActorGraph, T : IActorTransluce
     {
         float3 g = pow(T.color(i), 0.454545438);
         o.rt0.w = round(g.x * 15.0) * 0.0627451017 + 0.0470588244;
+        o.rt2.w = g.y;
+        o.rt3.w = round(g.z * 15.0) * 0.0627451017 + 0.0156862754;
+    }
+    return o;
+}
+
+/// The subsurface root with 6/255 rather than 12/255 under RT0.w's packed x (the jelly
+/// treasure goblins').
+[shader("fragment")]
+public D4GBuffer actor_subsurface_flag6_ps_main<G : ID4ActorGraph, T : IActorTranslucency, A : IAlphaTest, F : IFacing,
+                                               V : IClipVolume>(D4Interpolants i)
+{
+    D4ActorSurface s = G.evaluate(i);
+    d4Clip(s.visible ? 1.0 : -1.0);
+    A.apply(V.apply(s.alpha, i));
+    bool translucent = T.on(i);
+    D4GBuffer o;
+    o.rt0 = d4EncodeVelocity(i.viewPosition(), i.prevClip());
+    o.rt1 = float4(F.encode(s.viewNormal, i), d4EncodeEmission(s.emission), float(translucent) * 0.333333343);
+    o.rt2 = float4(s.roughness, d4EncodeMetal(s.metal), s.ao, 0.0);
+    o.rt3 = float4(s.albedo, 0.0);
+    if (translucent)
+    {
+        float3 g = pow(T.color(i), 0.454545438);
+        o.rt0.w = round(g.x * 15.0) * 0.0627451017 + 0.0235294122;
         o.rt2.w = g.y;
         o.rt3.w = round(g.z * 15.0) * 0.0627451017 + 0.0156862754;
     }
@@ -195,7 +235,6 @@ public D4GBuffer actor_aniso_ps_main<G : ID4ActorAnisoGraph, A : IAlphaTest, V :
     D4ActorSurface s = G.evaluate(i);
     d4Clip(s.visible ? 1.0 : -1.0);
     A.apply(V.apply(s.alpha, i));
-    bool cloth = 1.0 - s.metal > 0.0;
     float3 n = normalize(s.viewNormal);
     float3 p = i.viewPosition();
     float2 uv = i.texcoord8().xy;
@@ -206,7 +245,28 @@ public D4GBuffer actor_aniso_ps_main<G : ID4ActorAnisoGraph, A : IAlphaTest, V :
     float3 b = dp1perp * duv2.y + dp2perp * duv1.y;
     float invMax = 1.0 / (sqrt(max(dot(t, t), dot(b, b))) + 0.00100000005);
     float3 f = G.flow(i);
-    float3 dir = normalize((b * f.y) * invMax + f.x * i.viewTangent().xyz);
+    return d4AnisoGBuffer(s, i, n, normalize((b * f.y) * invMax + f.x * i.viewTangent().xyz), f.z);
+}
+
+/// The flow along the vertex tangent and bitangent instead.
+[shader("fragment")]
+public D4GBuffer actor_aniso_tbn_ps_main<G : ID4ActorAnisoGraph, A : IAlphaTest, V : IClipVolume>(D4Interpolants i)
+{
+    D4ActorSurface s = G.evaluate(i);
+    d4Clip(s.visible ? 1.0 : -1.0);
+    A.apply(V.apply(s.alpha, i));
+    float3 f = G.flow(i);
+    float4 t = i.viewTangent();
+    float3 dir = normalize(f.x * t.xyz + (cross(i.viewNormal(), t.xyz) * t.w) * f.y);
+    return d4AnisoGBuffer(s, i, normalize(s.viewNormal), dir, f.z);
+}
+
+/// An anisotropic cloth pixel: the flow @p dir made tangent to the turned normal @p n,
+/// its strength @p flowStrength.
+D4GBuffer d4AnisoGBuffer(D4ActorSurface s, D4Interpolants i, float3 n, float3 dir, float flowStrength)
+{
+    bool cloth = 1.0 - s.metal > 0.0;
+    float3 p = i.viewPosition();
     bool front = i.isFrontFace() || (d4AppearanceFlags() & 2u) == 0u;
     float3 nf = front ? n : -n;
     float3 o = dir - nf * dot(dir, nf);
@@ -217,7 +277,7 @@ public D4GBuffer actor_aniso_ps_main<G : ID4ActorAnisoGraph, A : IAlphaTest, V :
     {
         float e = sqrt((r * 8.0) * o.z + 8.0);
         aniso = float2((o.x * r) / e + 0.5, (o.y * r) / e + 0.5);
-        strength = f.z;
+        strength = flowStrength;
     }
     D4GBuffer o4;
     o4.rt0 = float4(d4EncodeVelocity(p, i.prevClip()).xyz, aniso.x);
@@ -266,4 +326,37 @@ public D4GBuffer actor_hair_ps_main<G : ID4ActorHairGraph, A : IAlphaTest>(D4Int
     g.rt2 = float4(s.roughness, h.shading, s.ao, (o.y * r) / e + 0.5);
     g.rt3 = float4(s.albedo, h.shift);
     return g;
+}
+
+/// A graph that picks its own shading model, RT1.w's id (0 opaque, 1 translucent, 5 the
+/// frozen swipe's), and gives the translucency colour models 1 and 5 pack.
+public interface ID4ActorModelGraph
+{
+    static D4ActorSurface evaluate(D4Interpolants i, out uint model, out float3 translucency);
+}
+
+/// The subsurface root on the graph's shading model: RT1.w a third of an id below 4,
+/// else 0; model 5's RT2.w kept above 1/255.
+[shader("fragment")]
+public D4GBuffer actor_model_ps_main<G : ID4ActorModelGraph, A : IAlphaTest, F : IFacing, V : IClipVolume>(
+    D4Interpolants i)
+{
+    uint model;
+    float3 translucency;
+    D4ActorSurface s = G.evaluate(i, model, translucency);
+    d4Clip(s.visible ? 1.0 : -1.0);
+    A.apply(V.apply(s.alpha, i));
+    D4GBuffer o;
+    o.rt0 = d4EncodeVelocity(i.viewPosition(), i.prevClip());
+    o.rt1 = float4(F.encode(s.viewNormal, i), d4EncodeEmission(s.emission), model < 4u ? float(model) * 0.333333343 : 0.0);
+    o.rt2 = float4(s.roughness, d4EncodeMetal(s.metal), s.ao, 0.0);
+    o.rt3 = float4(s.albedo, 0.0);
+    if (model == 1u || model == 5u)
+    {
+        float3 g = pow(translucency, 0.454545438);
+        o.rt0.w = round(g.x * 15.0) * 0.0627451017 + 0.0470588244;
+        o.rt2.w = model == 1u ? g.y : max(0.00392156886, g.y);
+        o.rt3.w = round(g.z * 15.0) * 0.0627451017 + 0.0156862754;
+    }
+    return o;
 }
