@@ -7,43 +7,44 @@
 // edge. The glow's ramp takes rampSampler, the edge's gradient gradientSampler.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-public struct EnvPropNoiseDissolve : ID4Graph
+public struct EnvPropNoiseDissolve : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float2 uv = i.texcoord9().xy, uv7 = i.texcoord8().xy;
-        float fresnel = d4MapFresnel(uv, i);
+        float fresnel = env::mapFresnel(uv, i);
 
-        float t = d4Time() * mat(Speed1);
-        float n = d4Sample(tex19, uv7 - t * float2(0.899999976, 1.05299997)).x * 2.0 *
-                  d4Sample(tex19, t + uv7 * 1.10000002).x;
+        float t = scene::time() * mat(Speed1);
+        float n = sampleMap(tex19, uv7 - t * float2(0.899999976, 1.05299997)).x * 2.0 *
+                  sampleMap(tex19, t + uv7 * 1.10000002).x;
         float noise = saturate(pow(n, mat(Power)));
         float channel = 0.0;
-        if (mat(VertexColorChannel) == 0.0)
+        if (mat(VertexColorChannel) == ColorChannel.Red)
             channel = i.color0().x;
-        else if (mat(VertexColorChannel) == 1.0)
+        else if (mat(VertexColorChannel) == ColorChannel.Green)
             channel = i.color0().y;
-        else if (mat(VertexColorChannel) == 2.0)
+        else if (mat(VertexColorChannel) == ColorChannel.Blue)
             channel = i.color0().z;
         float add = clamp(mat(EmissiveAddMultiplier) * (mat(Bias) + (1.0 - channel) * 0.5), 0.0,
                           mat(EmissiveAddMultiplier));
         float glow = (mat(VertexColorEmissive) > 0.5 ? add : 0.0) +
-                     d4Sample(tex86, uv).x * (mat(EmissiveMin) + noise * fresnel) * mat(EmissiveMultiplier);
+                     sampleMap(tex86, uv).x * (mat(EmissiveMin) + noise * fresnel) * mat(EmissiveMultiplier);
 
         // The dissolve: the map, the direction through the bounds, the run.
-        float value = lerp(1.0, d4Sample(tex12, i.texcoord12().xy).x, mat(AlphaTextureDissolveContribution));
+        float value = lerp(1.0, sampleMap(tex12, i.texcoord12().xy).x, mat(AlphaTextureDissolveContribution));
         if (mat(EnvUseDirectionalDissolve) > 0.5)
         {
-            float3 p = (i.texcoord7().xyz - d4BoundsMin().xyz) / (d4BoundsMax().xyz - d4BoundsMin().xyz);
+            float3 p = (i.texcoord7().xyz - actor::boundsMin().xyz) / (actor::boundsMax().xyz - actor::boundsMin().xyz);
             float along = saturate(abs(dot(p, float3(mat(EnvDirX), mat(EnvDirY), mat(EnvDirZ)))));
             along = mat(EnvFlipDirection) > 0.5 ? 1.0 - along : along;
             value = lerp(1.0, along, mat(DirectionalDissolveContribution)) * value;
         }
-        float run = saturate(d4AppearanceAge() * mat(Speed));
-        if (mat(DissolveAnimationMethod) == 1.0)
+        float run = saturate(appearance::age() * mat(Speed));
+        if (mat(DissolveAnimationMethod) == DissolveDriver.Value)
             run = mat(AlphaDissolve);
         float progress = mat(EnvUseFadeIn) > 0.5 ? run : 1.0 - run;
         float keep = value < progress ? 1.0 : 0.0;
@@ -51,32 +52,32 @@ public struct EnvPropNoiseDissolve : ID4Graph
         bool edgeOn = mat(UseDissolveEdge) > 0.5;
 
         float2 at = float2(saturate(glow * mat(ColorGradientUScalar)), 0.0);
-        float3 ramp = d4SampleWith(tex89, rampSampler, at).xyz;
-        float3 color = lerp(d4Sample(albedo, uv).rgb, mat(EmissiveColor).xyz * ramp, saturate(glow) * mat(EmissiveColorLerp));
+        float3 ramp = sampleMapWith(tex89, rampSampler, at).xyz;
+        float3 color = lerp(sampleMap(albedo, uv).rgb, mat(EmissiveColor).xyz * ramp, saturate(glow) * mat(EmissiveColorLerp));
         color = saturate(mat(EnvAlbedoBrightness) * color);
-        color = d4HelltideDesaturate(color);
+        color = helltideDesaturate(color);
         float3 edgeColor = mat(AlphaDissolveEdgeColor).xyz;
-        if (mat(DissolveEdgeColorMode) == 1.0)
+        if (mat(DissolveEdgeColorMode) == EdgeColor.Gradient)
         {
             float2 e = float2(1.0 - edge, mat(AlphaDissolveEdgeColorGradientV));
-            edgeColor = d4SampleWith(tex89, gradientSampler, e).xyz;
+            edgeColor = sampleMapWith(tex89, gradientSampler, e).xyz;
         }
 
-        float threshold = d4DitherThreshold(i.position().xy);
-        float e = lerp(mat(EmissiveMultiplierNight), mat(EmissiveMultiplierDay), d4Wetness().x) * glow;
-        e = e > kD4GlowFloor ? e : (e * 200.0 >= threshold ? kD4GlowFloor : 0.0);
+        float threshold = ditherThreshold(i.position().xy);
+        float e = lerp(mat(EmissiveMultiplierNight), mat(EmissiveMultiplierDay), scene::wetness().x) * glow;
+        e = e > kGlowFloor ? e : (e * kInvGlowFloor >= threshold ? kGlowFloor : 0.0);
         e = edgeOn ? mat(DissolveEmissiveIntensity) * (1.0 - edge) + e : e;
 
-        D4Surface s;
+        Surface s;
         s.albedo = edgeOn ? lerp(edgeColor, color, edge) : color;
-        s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
-        s.ao = d4Sample(ao, uv).x;
-        s.normal = d4UnpackNormal(d4Sample(normal, uv).xy);
-        s.emission = d4Unexposed(e);
-        s.coverage = (d4FadeKept(i) ? 1.0 : 0.0) * keep;
+        s.roughness = roughnessLerp(sampleMap(roughness, uv).x, mat(EnvRoughnessLerp));
+        s.metal = boostedMetal(sampleMap(metal, uv).x);
+        s.ao = sampleMap(ao, uv).x;
+        s.normal = unpackNormal(sampleMap(normal, uv).xy);
+        s.emission = env::unexposed(e);
+        s.coverage = (fadeKept(i) ? 1.0 : 0.0) * keep;
         s.alpha = keep;
-        d4PropHitFlashWith(s, d4TangentToView(d4TangentToView(s.normal, i), i), i);
+        env::propHitFlashWith(s, tangentToView(tangentToView(s.normal, i), i), i);
         return s;
     }
 };

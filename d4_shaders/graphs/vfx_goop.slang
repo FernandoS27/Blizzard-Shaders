@@ -8,6 +8,7 @@
 // and the normal is built from the rim's slope, turned about the tube.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
@@ -15,7 +16,7 @@ implementing d4_shaders;
 /// is folded into the encode as (invLen * 8) * z.
 public struct VfxGoopFacing : IFacing
 {
-    public static float2 encode(float3 normal, D4Interpolants i)
+    public static float2 encode(float3 normal, Interpolants i)
     {
         float strength = mat(NormalIntensity);
         float3 scaled = float3(strength * normal.x, strength * normal.y, strength * (normal.z + -1.0) + 1.0);
@@ -24,9 +25,9 @@ public struct VfxGoopFacing : IFacing
     }
 };
 
-public struct VfxGoopRope : ID4Graph
+public struct VfxGoopRope : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float2 uv = i.texcoord7().xy;
         // Row 25's x of CBOther [inferred: the rope's length in V].
@@ -40,8 +41,8 @@ public struct VfxGoopRope : ID4Graph
         float logTip = log2(tip);
 
         // The wobble: texture 105 along the rope, fading toward the tip.
-        float2 distort = d4Sample(tex105, float2(mat(ShapeDistortionXScale) * uv.x,
-                                                 d4Time() * mat(ShapeDistortionSpeed) +
+        float2 distort = sampleMap(tex105, float2(mat(ShapeDistortionXScale) * uv.x,
+                                                 scene::time() * mat(ShapeDistortionSpeed) +
                                                      (vFlipped * len) * mat(ShapeDistortionYScale))).xy;
         float wobble = ((1.0 - saturate(exp2(logTip * mat(ShapeDissolveTipPower)))) * mat(ShapeDistortionAmount)) *
                        exp2(logTip * mat(ShapeDissolvePower));
@@ -55,26 +56,26 @@ public struct VfxGoopRope : ID4Graph
         float reveal = saturate((saturate(ceil(i.texcoord8().y * 2.0) - 1.0) + -1.0) +
                                 (mat(SahpeInverseReveal) > 0.5 ? 1.0 : 0.0));
         float vOffset = ((mat(ShapeVOffset) + 0.5) + offY) + (flip ? -centre : centre);
-        float sliceV = saturate(d4InvertBy(vOffset, reveal) / i.texcoord3().x);
+        float sliceV = saturate(invertBy(vOffset, reveal) / i.texcoord3().x);
         float span = len * i.texcoord3().x;
         float sliceX = ((uv.x - 0.5) + offX) * 2.0;
         float twiceSpan = span * 2.0;
         float sliceY = saturate(1.0 - twiceSpan * sliceV) - saturate(1.0 - saturate(twiceSpan * (1.0 - sliceV)));
         float radius = sqrt(sliceX * sliceX + sliceY * sliceY);
-        float angle = saturate(d4AngleTurns(sliceY, sliceX));
+        float angle = saturate(angleTurns(sliceY, sliceX));
 
         // The rim: a noise (texture 97) scrolled along the rope, pulled to 0.5 at the slice's
         // sides, scaled by the deform and the taper.
-        float along = d4Switch(sliceX) * 0.5 + sliceV * 2.0;
-        float sides = d4Pow(sin(abs((angle + -0.5) * 2.0) * kD4Pi), 5.0);
+        float along = asSwitch(sliceX) * 0.5 + sliceV * 2.0;
+        float sides = powExp2(sin(abs((angle + -0.5) * 2.0) * kPi), 5.0);
         bool taperInverse = mat(ShapeTaperInverse) > 0.5;
         float taper = taperInverse ? vMirrored : tip;
-        float scroll = -(d4Time() * mat(ShapeDeformBaseSpeed));
-        float3 noise = d4SampleWith(tex97, vfxNoiseSampler,
+        float scroll = -(scene::time() * mat(ShapeDeformBaseSpeed));
+        float3 noise = sampleMapWith(tex97, vfxNoiseSampler,
                                     float2((taperInverse ? -1.0 : 1.0) * scroll + along * mat(ShapeDeformScale),
                                            frac(scroll))).xyz;
         float minDeform = saturate((taper * taper) * 5.0 + mat(ShapeMinDeform));
-        float size = mat(ShapeSizeThreshold) * saturate(d4Pow(taper, mat(ShapeTaperPower)) + mat(ShapeMinThreshold));
+        float size = mat(ShapeSizeThreshold) * saturate(powExp2(taper, mat(ShapeTaperPower)) + mat(ShapeMinThreshold));
         float rimNoiseX = (0.5 - noise.x) * sides + noise.x;
         float rimNoiseZ = (0.5 - noise.z) * sides + noise.z;
         float deform = (mat(ShapeDeform) * minDeform) * (1.0 - size);
@@ -90,7 +91,7 @@ public struct VfxGoopRope : ID4Graph
         float slope = (0.0245436933 / mat(ShapeDeformScale)) * ((span + -1.0) * 1.27323949 + 1.0);
         float3 rimTangent = normalize(float3(slope, mid * deform, 0.0));
         float3 rimNormal = normalize(float3(-rimTangent.y, rimTangent.x, 0.0));
-        float tilt = rimSat * -kD4HalfPi, spin = (angle + 0.25) * -kD4TwoPi;
+        float tilt = rimSat * -kHalfPi, spin = (angle + 0.25) * -kTwoPi;
         float tiltY = mad(rimNormal.y, cos(tilt), 0.0), axisZ = mad(rimNormal.y, -sin(tilt), 0.0);
         float axisX = mad(tiltY, sin(spin), cos(spin) * rimNormal.x), axisY = mad(tiltY, cos(spin), -(rimNormal.x * sin(spin)));
         float3 tubeT = normalize(float3(0.0, axisZ, -axisY));
@@ -100,10 +101,10 @@ public struct VfxGoopRope : ID4Graph
         // The surface's detail (47), its depth (108) and glow (99), squashed toward the rim.
         float squash = (1.0 - mat(SurfaceElasticity)) * (1.0 - edge) + edge;
         float2 detailUv = float2((mat(DetailSurfaceScale) * ((uv.x - 0.5) / squash) + offX) +
-                                     d4Time() * mat(DetailSurfaceSpeedX),
-                                 ((len * uv.y) * mat(DetailSurfaceScale) + offY) + d4Time() * mat(DetailSurfaceSpeedY));
-        float up = saturate(d4Pow(1.0 - rimSat, 3.0) + mat(DetailNormalUPContribution));
-        float3 detailRaw = d4UnpackNormal(d4Sample(tex47, detailUv).xy);
+                                     scene::time() * mat(DetailSurfaceSpeedX),
+                                 ((len * uv.y) * mat(DetailSurfaceScale) + offY) + scene::time() * mat(DetailSurfaceSpeedY));
+        float up = saturate(powExp2(1.0 - rimSat, 3.0) + mat(DetailNormalUPContribution));
+        float3 detailRaw = unpackNormal(sampleMap(tex47, detailUv).xy);
         float3 detailN = normalize(float3((1.0 - up) * detailRaw.x, (1.0 - up) * detailRaw.y, up + detailRaw.z));
         float3 normalTs = float3(mad(detailN.z, axisX, (invLenB * detailN.x) * tubeB.x),
                                  mad(detailN.z, axisY, mad(detailN.y, tubeT.y, (invLenB * detailN.x) * tubeB.y)),
@@ -114,38 +115,38 @@ public struct VfxGoopRope : ID4Graph
         float depth = mat(ShapeDepth) + lengthMask * mat(ShapeDepthAlongLenght);
         float4 tangent = i.viewTangent();
         float3 bitangent = cross(i.viewNormal(), tangent.xyz) * tangent.w;
-        float3 nv = mul(normalTs, float3x3(tangent.xyz, bitangent, i.viewNormal()));
-        float facing = dot(nv, mul((float3x3)d4View(), normalize(-i.viewPosition())));
-        float deep = d4Pow(1.0 - d4Sample(tex108, detailUv).x, depth) * depth;
-        float cube = d4Pow(d4Sample(tex99, detailUv).x, 3.0) * 10.0;
+        float3 viewNormal = mul(normalTs, float3x3(tangent.xyz, bitangent, i.viewNormal()));
+        float facing = dot(viewNormal, mul((float3x3)scene::view(), normalize(-i.viewPosition())));
+        float deep = powExp2(1.0 - sampleMap(tex108, detailUv).x, depth) * depth;
+        float cube = powExp2(sampleMap(tex99, detailUv).x, 3.0) * 10.0;
         float edgeGlow = mat(FresnelOverLenght) > 0.5 ? cube * (1.0 - lengthMask) : cube;
-        float fresnel = ((mat(FresnelStrength) * d4Pow(abs(facing), mat(FresnelPower))) *
-                         d4Pow(1.0 - saturate(deep), 5.0)) *
+        float fresnel = ((mat(FresnelStrength) * powExp2(abs(facing), mat(FresnelPower))) *
+                         powExp2(1.0 - saturate(deep), 5.0)) *
                         saturate(edgeGlow);
-        float body = saturate(d4Pow(rim, (lengthMask * 1.5 + 0.5)) * deep) * (1.0 - lengthMask);
+        float body = saturate(powExp2(rim, (lengthMask * 1.5 + 0.5)) * deep) * (1.0 - lengthMask);
 
         float3 color = (mat(Color2).xyz - mat(Color).xyz) * body + mat(Color).xyz;
         color = ((mat(FresnelColor).xyz - color) * fresnel + color) * i.color0().xyz;
 
         // Saturation and intensity, the armour dye's first colour, the damage ramp.
-        float luma = d4LumaRec709(color);
+        float luma = lumaRec709(color);
         float3 base = saturate(saturate((color - luma) * mat(ColorSaturation) + luma) * mat(ColorIntensity));
-        float3 dyed = d4DyeRamp(uint(min(max(mat(VFXDyeGradient), 0.0), 1.0) + 8.5) * 3u).xyz;
-        float dyeLuma = d4LumaRec709(dyed);
+        float3 dyed = actor::dyeRamp(uint(min(max(mat(VFXDyeGradient), 0.0), 1.0) + 8.5) * 3u).xyz;
+        float dyeLuma = lumaRec709(dyed);
         float3 tinted = ((mat(VFXDyeColorSaturation) * (mat(VFXDyeColorIntensity) * dyed - dyeLuma) + dyeLuma) - base) *
                         ceil(dyeLuma) + base;
         base = mat(InheritArmorDyeColor) > 0.5 ? tinted : base;
-        float3 hsv = d4RgbToHsv(base);
-        float4 remap = d4SampleWith(tex91, rampSampler, float2(hsv.y, hsv.z));
+        float3 hsv = rgbToHsv(base);
+        float4 remap = sampleMapWith(tex91, rampSampler, float2(hsv.y, hsv.z));
         base = mat(EnableDamageRemap) > 0.5 ? (remap.xyz - base) * remap.w + base : base;
 
-        float exposure = d4Exposure(tex151, exposureSampler);
-        float ev = d4ExposureLevel(exposure);
+        float exposure = readExposure(tex151, exposureSampler);
+        float ev = exposureLevel(exposure);
         float alpha = saturate(((mat(HighEVAlpha) - mat(LowEVAlpha)) * ev + mat(LowEVAlpha)) * inside);
         alpha = saturate(alpha * mat(AlphaBrightnessGlobal)) * i.color0().w;
         alpha = (alpha < mat(AlphaTestThreshold) ? 0.0 : 1.0) * alpha;
 
-        D4Surface s;
+        Surface s;
         s.albedo = vfxHostileTint(base);
         s.roughness = 0.3;
         s.metal = 0.0;

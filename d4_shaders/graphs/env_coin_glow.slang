@@ -7,6 +7,7 @@
 // noises, read around the object's bounds, meet a light from above.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
@@ -22,40 +23,40 @@ implementing d4_shaders;
 /// the dye's mask on 10.zw, the emissive map on 11.xy.
 public struct PropSetsCoinStill : IPropSets
 {
-    static float4 set0(D4Interpolants i) { return float4(i.texcoord8().xy, i.texcoord9().xy); }
-    static float4 set1(D4Interpolants i) { return float4(i.texcoord9().zw, i.texcoord10().zw); }
-    static float4 set2(D4Interpolants i) { return i.texcoord11(); }
+    static float4 set0(Interpolants i) { return float4(i.texcoord8().xy, i.texcoord9().xy); }
+    static float4 set1(Interpolants i) { return float4(i.texcoord9().zw, i.texcoord10().zw); }
+    static float4 set2(Interpolants i) { return i.texcoord11(); }
 };
 
 /// The vertex animation's sets push the maps up: the albedo on TEXCOORD11, the
 /// occlusion's sets on 12.zw and 11.zw, the dye's mask on 14.xy, the emissive map on 13.zw.
 public struct PropSetsCoinAnimated : IPropSets
 {
-    static float4 set0(D4Interpolants i) { return i.texcoord11(); }
-    static float4 set1(D4Interpolants i) { return float4(i.texcoord12().zw, i.texcoord14().xy); }
-    static float4 set2(D4Interpolants i) { return float4(i.texcoord13().zw, 0.0, 0.0); }
+    static float4 set0(Interpolants i) { return i.texcoord11(); }
+    static float4 set1(Interpolants i) { return float4(i.texcoord12().zw, i.texcoord14().xy); }
+    static float4 set2(Interpolants i) { return float4(i.texcoord13().zw, 0.0, 0.0); }
 };
 
-public struct EnvPropCoinGlow<S : IPropSets> : ID4Graph
+public struct EnvPropCoinGlow<S : IPropSets> : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        float threshold = d4DitherThreshold(i.position().xy);
-        D4Surface s = d4DyedSurface<S>(i, threshold);
+        float threshold = ditherThreshold(i.position().xy);
+        Surface s = env::dyedSurface<S>(i, threshold);
 
         // The two noises around the bounds' z axis (TEXCOORD7 the object position).
-        float3 f = (i.texcoord7().xyz - d4BoundsMin().xyz) / (d4BoundsMax().xyz - d4BoundsMin().xyz);
-        float2 cyl = float2(d4AngleTurns(f.y * 2.0 - 1.0, f.x * 2.0 - 1.0), 1.0 - f.z);
-        float noise = pow(d4Sample(tex98, d4MatTexTransform(D4_MATTEX_COIN_NOISE1, cyl)).x *
-                          d4Sample(tex99, d4MatTexTransform(D4_MATTEX_COIN_NOISE2, cyl)).x,
+        float3 f = (i.texcoord7().xyz - actor::boundsMin().xyz) / (actor::boundsMax().xyz - actor::boundsMin().xyz);
+        float2 cyl = float2(angleTurns(f.y * 2.0 - 1.0, f.x * 2.0 - 1.0), 1.0 - f.z);
+        float noise = pow(sampleMap(tex98, matTexTransform(D4_MATTEX_COIN_NOISE1, cyl)).x *
+                          sampleMap(tex99, matTexTransform(D4_MATTEX_COIN_NOISE2, cyl)).x,
                           mat(NoiseMultiplyContrastFactor));
-        float light = pow(dot(d4ViewToWorld(d4TangentToView(s.normal, i)), float3(0.577350259, 0.577350259, -0.577350259)),
+        float light = pow(dot(viewToWorld(tangentToView(s.normal, i)), float3(0.577350259, 0.577350259, -0.577350259)),
                           mat(FresnelPower));
         float glint = saturate(noise * mat(Noise2EmissiveMultiply) * mat(FresnelSlope) * light);
         float strength = mat(FresnelStrength) * 3.0;
 
         s.albedo = lerp(s.albedo, strength * s.albedo * mat(FresnelColor).xyz, glint);
-        s.emission = max(glint * strength, d4PropGlow(S.set2(i).xy, threshold));
+        s.emission = max(glint * strength, env::propGlow(S.set2(i).xy, threshold));
         return s;
     }
 };

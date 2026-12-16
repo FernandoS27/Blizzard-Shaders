@@ -7,15 +7,19 @@
 // network written out, named after what it computes, in graphs/.
 
 implementing d4_shaders;
+using namespace diablo4;
 
-public interface ID4Graph
+namespace diablo4
 {
-    static D4Surface evaluate(D4Interpolants i);
+public interface IGraph
+{
+    static Surface evaluate(Interpolants i);
 }
 
 /// A graph that builds its normal in view space and packs RT2.y itself
-/// (`D4Surface.metal` is the byte as written; see d4WriteGBufferPacked).
-public interface ID4ViewGraph
+/// (`Surface.metal` is the byte as written; see gbuffer::writeGBufferPacked).
+public interface IViewGraph
 {
-    static D4Surface evaluate(D4Interpolants i);
+    static Surface evaluate(Interpolants i);
 }
+} // namespace diablo4

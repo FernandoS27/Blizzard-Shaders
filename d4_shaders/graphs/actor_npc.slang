@@ -8,84 +8,85 @@
 // its alpha test) as the monsters' skin, over a recoloured albedo.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
 /// One normal map, a skin mask, dyes; frost, blood, wetness, the hit flash and the
 /// highlight; darker once dead.
-public struct NpcOpaque : ID4ActorGraph
+public struct NpcOpaque : actor::IGraph
 {
-    public static D4ActorSurface evaluate(D4Interpolants i)
+    public static actor::Surface evaluate(Interpolants i)
     {
-        float3 p = i.viewPosition(), g = i.viewNormal();
-        float4 obj = i.texcoord7(), uv0 = float4(i.texcoord8().xy, i.texcoord9().xy);
+        float3 viewPos = i.viewPosition(), geomNormal = i.viewNormal();
+        float4 objectPos = i.texcoord7(), uv0 = float4(i.texcoord8().xy, i.texcoord9().xy);
         float4 uvA = i.texcoord12(), uvB = i.texcoord13(), uvC = i.texcoord14();
         float vertexMask = i.texcoord11().z;
 
-        float2 nbRaw = d4Sample(normal, uvC.xy).xy * 2.0;
-        float2 nb = nbRaw - 1.0;
-        float zb = d4NormalZ(nb);
+        float2 baseRaw = sampleMap(normal, uvC.xy).xy * 2.0;
+        float2 baseXy = baseRaw - 1.0;
+        float baseZ = normalZ(baseXy);
         float3x3 tbn = i.tangentFrame();
-        float3 nv = mul(float3(nb, zb), tbn);
+        float3 viewNormal = mul(float3(baseXy, baseZ), tbn);
 
-        float3 vd = normalize(-p);
-        float3 v = normalize(vd);
-        float nDotV = dot(v, normalize(nv));
+        float3 viewDir = normalize(-viewPos);
+        float3 viewVec = normalize(viewDir);
+        float nDotV = dot(viewVec, normalize(viewNormal));
 
         // The dye: as the hero's.
-        float3 albedoMap = d4Sample(albedo, uvA.zw).xyz;
-        D4Dye dye = D4Dye(uv0.xy, d4Sample(tex54, uvC.zw).x, albedoMap, d4Sample(roughness, uv0.xy).x);
+        float3 albedoMap = sampleMap(albedo, uvA.zw).xyz;
+        actor::Dye dye = actor::Dye(uv0.xy, sampleMap(tex54, uvC.zw).x, albedoMap, sampleMap(roughness, uv0.xy).x);
         float3 base = dye.over(albedoMap);
-        float chrFresnel = ((d4Sample(worldDyeMask, uv0.xy).x *
-                             d4ActorFresnel(nDotV, mat(FresnelDoubleSided), mat(FresnelPower), mat(FresnelSlope))) *
+        float chrFresnel = ((sampleMap(worldDyeMask, uv0.xy).x *
+                             actor::fresnel(nDotV, mat(FresnelDoubleSided), mat(FresnelPower), mat(FresnelSlope))) *
                             mat(FresnelStrength)) * dye.roughness;
         float3 color = saturate(base * chrFresnel * mat(CharacterFresnelToggle) + base);
 
         // The skin's recolour, in HSV, where the skin mask is set.
-        float4 skin = d4SkinRecolor();
-        float3 recolored = saturate(d4HsvToRgb(d4HsvShift(d4RgbToHsv(color), skin.x, skin.y, skin.z)) * skin.w);
-        color = lerp(color, recolored, d4Sample(tex145, uvB.zw).x);
+        float4 skin = actor::skinRecolor();
+        float3 recolored = saturate(hsvToRgb(hsvShift(rgbToHsv(color), skin.x, skin.y, skin.z)) * skin.w);
+        color = lerp(color, recolored, sampleMap(tex145, uvB.zw).x);
 
-        float flash = d4HitFlashFresnel(nv, g, vd);
-        D4ActorHitFlash hit = D4ActorHitFlash(flash, p);
+        float flash = actor::hitFlashFresnel(viewNormal, geomNormal, viewDir);
+        actor::HitFlash hit = actor::HitFlash(flash, viewPos);
 
-        float blood = d4ActorBlood(tex159, obj, mat(BloodinessBias), mat(BloodColor).w);
-        float height = d4BoundsHeight(obj);
-        float glow = d4ActorRimGlow(normalize(nv), height);
-        float4 over = d4ActorOverrideColor();
-        float metalMap = mat(UsesDyeOpacityPackedTexture) > 0.5 ? dye.tex.z : d4Sample(metal, uvA.xy).x;
-        float metalness = metalMap - metalMap * blood;
-        color = lerp(color, mat(BloodColor).xyz, blood);
+        actor::Blood blood = actor::Blood(tex159, objectPos, mat(BloodinessBias), mat(BloodColor).w);
+        float height = actor::boundsHeight(objectPos);
+        float glow = actor::rimGlow(normalize(viewNormal), height);
+        float4 over = actor::overrideColor();
+        float metalMap = mat(UsesDyeOpacityPackedTexture) > 0.5 ? dye.tex.z : sampleMap(metal, uvA.xy).x;
+        float metalness = metalMap - metalMap * blood.cover;
+        color = blood.albedo(color);
         color = lerp(color, over.xyz, over.w * glow);
         color = hit.over(color);
-        float wet = d4ActorWetness();
-        color = d4VertexColorTinted(color, i) * d4WetDarken(metalness, wet);
+        actor::Wetness wet = actor::Wetness(actor::WetResponse.Hero);
+        color = actor::vertexColorTinted(color, i) * wet.darkening(metalness);
 
         // Frost: as the hero's, an ice tint and normal.
-        float ao = d4Sample(ao, uvB.xy).x;
-        float frost = d4ActorSurfaceState().y * d4FrostCover(vertexMask, ao, obj, uv0.xy);
-        float3 nf = d4FrostNormalFromRaw(nbRaw, nb, zb, frost, obj);
+        float ao = sampleMap(ao, uvB.xy).x;
+        actor::Frost frost = actor::Frost(actor::surfaceState().y * actor::frostCover(vertexMask, ao, objectPos, uv0.xy));
+        float3 frostNormal = frost.normalFromRaw(baseRaw, baseXy, baseZ, objectPos);
 
-        float highlightFresnel = d4ActorHighlightFresnel(dot(v, normalize(g)));
-        float3 highlight = d4HighlightColor() * highlightFresnel;
-        color = d4Frosted(color, frost);
-        float death = d4DeathDarken(mat(DeathDarkenDuration), d4DeathDarkenHeld());
+        float highlightFresnel = actor::highlightFresnel(dot(viewVec, normalize(geomNormal)));
+        float3 highlight = actor::highlightColor() * highlightFresnel;
+        color = frost.albedo(color);
+        float death = actor::deathDarken(mat(DeathDarkenDuration), actor::deathDarkenHeld());
         float skinRough = mat(SkinRoughness) + dye.roughness;
-        float roughWet = d4BloodiedRoughness(skinRough, blood) * d4WetRoughness(metalness, wet);
+        float roughWet = blood.roughness(skinRough) * wet.smoothing(metalness);
 
-        D4ActorSurface s;
-        s.albedo = d4DarkenAndHighlight(color, death, highlight);
-        s.roughness = d4FrostedRoughness(roughWet, frost);
-        s.metal = d4FrostedMetal(metalness, frost);
+        actor::Surface s;
+        s.albedo = actor::darkenAndHighlight(color, death, highlight);
+        s.roughness = frost.roughness(roughWet);
+        s.metal = frost.metal(metalness);
         s.ao = mat(AOMultiplier) * ao;
-        s.viewNormal = mul(nf, tbn);
-        float2 uvEm = mat(ZSwitchUVsetsEmissive) == 1.0 ? uv0.zw : uv0.xy;
-        s.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
+        s.viewNormal = mul(frostNormal, tbn);
+        float2 uvEm = mat(ZSwitchUVsetsEmissive) == UvSet.Second ? uv0.zw : uv0.xy;
+        s.emission = mad(lumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
                          (hit.emission() + glow) +
-                             d4BloodEmissionScale(blood) * d4Sample(tex86, uvEm).x) /
-                     d4Exposure(tex151, exposureSampler);
-        s.visible = d4FadeKept(i);
-        s.alpha = d4Sample(albedo, uvA.zw).w;
+                             blood.emissionScale() * sampleMap(tex86, uvEm).x) /
+                     readExposure(tex151, exposureSampler);
+        s.visible = fadeKept(i);
+        s.alpha = sampleMap(albedo, uvA.zw).w;
         return s;
     }
 };
@@ -94,7 +95,7 @@ public struct NpcOpaque : ID4ActorGraph
 /// subsurface mask in 13, AO and the normal in 14.
 public struct NpcLayoutSkin : IMonsterLayout
 {
-    public static MonsterUvs uvs(D4Interpolants i)
+    public static MonsterUvs uvs(Interpolants i)
     {
         MonsterUvs u = (MonsterUvs)0;
         u.metal = i.texcoord12().xy;
@@ -109,62 +110,62 @@ public struct NpcLayoutSkin : IMonsterLayout
 
 /// `npc_opaque_skin`: the monster skin's order over a recoloured albedo, the emission
 /// the mask alone; the vertex fade on the first colour.
-public struct NpcSkin : ID4ActorGraph
+public struct NpcSkin : actor::IGraph
 {
-    public static D4ActorSurface evaluate(D4Interpolants i)
+    public static actor::Surface evaluate(Interpolants i)
     {
         MonsterUvs uv = NpcLayoutSkin.uvs(i);
-        float3 p = i.viewPosition(), g = i.viewNormal();
-        float4 obj = i.texcoord7(), uv0 = float4(i.texcoord8().xy, i.texcoord9().xy);
+        float3 viewPos = i.viewPosition(), geomNormal = i.viewNormal();
+        float4 objectPos = i.texcoord7(), uv0 = float4(i.texcoord8().xy, i.texcoord9().xy);
         float vertexMask = i.texcoord11().z;
 
-        float3 n = d4UnpackNormal(d4Sample(normal, uv.normal).xy);
+        float3 n = unpackNormal(sampleMap(normal, uv.normal).xy);
         float3x3 tbn = i.tangentFrame();
-        float3 nv = mul(n, tbn);
-        float3 vd = normalize(-p);
+        float3 viewNormal = mul(n, tbn);
+        float3 viewDir = normalize(-viewPos);
 
-        float flash = d4HitFlashFresnel(nv, g, vd);
-        D4ActorHitFlash hit = D4ActorHitFlash(flash, p);
+        float flash = actor::hitFlashFresnel(viewNormal, geomNormal, viewDir);
+        actor::HitFlash hit = actor::HitFlash(flash, viewPos);
 
         // The skin's recolour, in HSV, where the skin mask is set.
-        float3 albedoMap = d4Sample(albedo, uv.albedo).xyz;
-        float4 skin = d4SkinRecolor();
-        float subsurface = d4Sample(tex145, uv.subsurface).x;
-        float3 recolored = saturate(d4HsvToRgb(d4HsvShift(d4RgbToHsv(albedoMap), skin.x, skin.y, skin.z)) * skin.w);
+        float3 albedoMap = sampleMap(albedo, uv.albedo).xyz;
+        float4 skin = actor::skinRecolor();
+        float subsurface = sampleMap(tex145, uv.subsurface).x;
+        float3 recolored = saturate(hsvToRgb(hsvShift(rgbToHsv(albedoMap), skin.x, skin.y, skin.z)) * skin.w);
         float3 color = lerp(albedoMap, recolored, subsurface);
 
-        float blood = d4ActorBlood(tex159, obj, mat(BloodinessBias), mat(BloodColor).w);
-        float metalMap = d4Sample(metal, uv.metal).x;
-        float metalness = metalMap - metalMap * blood;
-        float glow = d4ActorRimGlow(normalize(nv), d4BoundsHeight(obj));
-        float4 over = d4ActorOverrideColor();
-        color = lerp(color, mat(BloodColor).xyz, blood);
+        actor::Blood blood = actor::Blood(tex159, objectPos, mat(BloodinessBias), mat(BloodColor).w);
+        float metalMap = sampleMap(metal, uv.metal).x;
+        float metalness = metalMap - metalMap * blood.cover;
+        float glow = actor::rimGlow(normalize(viewNormal), actor::boundsHeight(objectPos));
+        float4 over = actor::overrideColor();
+        color = blood.albedo(color);
         color = lerp(color, over.xyz, over.w * glow);
-        float wet = d4ActorWetness();
-        color = hit.over(color) * d4WetDarkenMonster(metalness, wet);
+        actor::Wetness wet = actor::Wetness(actor::WetResponse.Monster);
+        color = hit.over(color) * wet.darkening(metalness);
 
         // Frost: an ice tint where the frozen state and the vertex mask allow, off the
         // subsurface.
-        float frost = (d4FrostCoverFlat(vertexMask, obj, uv0.xy) * (1.0 - subsurface)) * d4ActorSurfaceState().y;
-        color = d4Frosted(color, frost);
-        float3 highlight = d4ActorHighlight(dot(normalize(vd), normalize(g)));
+        actor::Frost frost = actor::Frost((actor::frostCoverFlat(vertexMask, objectPos, uv0.xy) * (1.0 - subsurface)) * actor::surfaceState().y);
+        color = frost.albedo(color);
+        float3 highlight = actor::highlight(dot(normalize(viewDir), normalize(geomNormal)));
 
         // Dead: darker over the darkening's duration, unless held off.
-        float death = d4DeathDarken(mat(DeathDarkenDuration), d4DeathDarkenHeld());
-        float2 uvEm = mat(ZSwitchUVsetsEmissive) == 1.0 ? uv0.zw : uv0.xy;
+        float death = actor::deathDarken(mat(DeathDarkenDuration), actor::deathDarkenHeld());
+        float2 uvEm = mat(ZSwitchUVsetsEmissive) == UvSet.Second ? uv0.zw : uv0.xy;
 
-        D4ActorSurface s;
-        s.albedo = d4DarkenAndHighlight(color, death, highlight);
-        s.roughness = d4BloodiedRoughness(d4Sample(roughness, uv0.xy).x + mat(SkinRoughness), blood) *
-                      d4WetRoughnessMonster(metalness, wet);
-        s.metal = d4FrostedMetal(metalness, frost);
-        s.ao = d4Sample(ao, uv.ao).x * mat(AOMultiplier);
-        s.viewNormal = nv;
-        s.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
-                         (hit.emission() + glow) + d4BloodEmissionScale(blood) * d4Sample(tex86, uvEm).x) /
-                     d4Exposure(tex151, exposureSampler);
-        s.visible = d4FadeKept(i);
-        s.alpha = d4Sample(albedo, uv.albedo).w;
+        actor::Surface s;
+        s.albedo = actor::darkenAndHighlight(color, death, highlight);
+        s.roughness = blood.roughness(sampleMap(roughness, uv0.xy).x + mat(SkinRoughness)) *
+                      wet.smoothing(metalness);
+        s.metal = frost.metal(metalness);
+        s.ao = sampleMap(ao, uv.ao).x * mat(AOMultiplier);
+        s.viewNormal = viewNormal;
+        s.emission = mad(lumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
+                         (hit.emission() + glow) + blood.emissionScale() * sampleMap(tex86, uvEm).x) /
+                     readExposure(tex151, exposureSampler);
+        s.visible = fadeKept(i);
+        s.alpha = sampleMap(albedo, uv.albedo).w;
         return s;
     }
 };

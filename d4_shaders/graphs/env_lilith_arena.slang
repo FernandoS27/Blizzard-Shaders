@@ -8,23 +8,24 @@
 // colour fades it out.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
 /// The UV sets after the rigid body's six interpolants.
 public struct PropSetsAt11 : IPropSets
 {
-    static float4 set0(D4Interpolants i) { return i.texcoord11(); }
-    static float4 set1(D4Interpolants i) { return i.texcoord12(); }
-    static float4 set2(D4Interpolants i) { return i.texcoord13(); }
+    static float4 set0(Interpolants i) { return i.texcoord11(); }
+    static float4 set1(Interpolants i) { return i.texcoord12(); }
+    static float4 set2(Interpolants i) { return i.texcoord13(); }
 }
 
-public struct EnvPropLilithArena : ID4Graph
+public struct EnvPropLilithArena : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        float threshold = d4DitherThreshold(i.position().xy);
-        D4Surface s = d4DyedSurface<PropSetsAt11>(i, threshold);
+        float threshold = ditherThreshold(i.position().xy);
+        Surface s = env::dyedSurface<PropSetsAt11>(i, threshold);
         float3 tinted = mat(ColorTint).xyz * s.albedo;
         float3 color = lerp(s.albedo, tinted, mat(ColorTintIntensity));
 
@@ -33,7 +34,7 @@ public struct EnvPropLilithArena : ID4Graph
         float rim = pow(1.0 - band, mat(EdgeGlowMultiplier)) * i.color0().x * mat(EmissiveMultiplier);
 
         s.albedo = lerp(color, tinted, i.color0().x);
-        s.emission = max(d4PropGlow(PropSetsAt11.set2(i).xy, threshold), rim);
+        s.emission = max(env::propGlow(PropSetsAt11.set2(i).xy, threshold), rim);
         s.coverage = i.color1().x >= threshold ? 1.0 : 0.0;
         return s;
     }

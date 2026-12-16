@@ -7,6 +7,7 @@
 // the death darkening.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 // The CBMatTex row of the emissive colour map's transform (the translator's, as read).
@@ -24,14 +25,14 @@ public struct MonsterUvs
 
 public interface IMonsterLayout
 {
-    static MonsterUvs uvs(D4Interpolants i);
+    static MonsterUvs uvs(Interpolants i);
 }
 
 /// Metal and the subsurface mask in TEXCOORD12, albedo and AO in 13, the normal and
 /// the translucency in 14, the emissive maps in 15.
 public struct MonsterLayoutSkin : IMonsterLayout
 {
-    public static MonsterUvs uvs(D4Interpolants i)
+    public static MonsterUvs uvs(Interpolants i)
     {
         MonsterUvs u;
         u.metal = i.texcoord12().xy;
@@ -43,8 +44,8 @@ public struct MonsterLayoutSkin : IMonsterLayout
         u.emissive = i.texcoord15().xy;
         u.emissiveColor = i.texcoord15().zw;
         // The dissolve wraps around the bounds.
-        float4 obj = i.texcoord7();
-        u.dissolveNoise = float2(d4BoundsAngle(obj), 1.0 - d4BoundsAt(obj, 2));
+        float4 objectPos = i.texcoord7();
+        u.dissolveNoise = actor::boundsCylinderUv(objectPos);
         u.dissolveSwipe = u.dissolveNoise;
         return u;
     }
@@ -54,7 +55,7 @@ public struct MonsterLayoutSkin : IMonsterLayout
 /// TEXCOORD12's zw, so each map after moves up.
 public struct MonsterLayoutSkinUvDissolve : IMonsterLayout
 {
-    public static MonsterUvs uvs(D4Interpolants i)
+    public static MonsterUvs uvs(Interpolants i)
     {
         MonsterUvs u;
         u.metal = i.texcoord12().xy;
@@ -76,7 +77,7 @@ public struct MonsterLayoutSkinUvDissolve : IMonsterLayout
 /// maps in 16; the dissolve map on a UV set of the material's choice.
 public struct MonsterLayoutSkinLayered : IMonsterLayout
 {
-    public static MonsterUvs uvs(D4Interpolants i)
+    public static MonsterUvs uvs(Interpolants i)
     {
         MonsterUvs u;
         u.metal = i.texcoord12().zw;
@@ -88,11 +89,11 @@ public struct MonsterLayoutSkinLayered : IMonsterLayout
         u.translucency = i.texcoord15().zw;
         u.emissive = i.texcoord16().xy;
         u.emissiveColor = i.texcoord16().zw;
-        float4 obj = i.texcoord7();
+        float4 objectPos = i.texcoord7();
         float method = mat(DissolveUVMethod);
-        u.dissolveSwipe = method == 0.0 ? i.texcoord17().xy
-                        : method == 2.0 ? i.texcoord12().xy
-                                        : float2(d4BoundsAngle(obj), 1.0 - d4BoundsAt(obj, 2));
+        u.dissolveSwipe = method == LayerUv.First ? i.texcoord17().xy
+                        : method == LayerUv.Second ? i.texcoord12().xy
+                        : actor::boundsCylinderUv(objectPos);
         return u;
     }
 };
@@ -101,27 +102,27 @@ public struct MonsterLayoutSkinLayered : IMonsterLayout
 /// translucency colour where the subsurface mask is set.
 public struct MonsterTranslucency<L : IMonsterLayout> : IActorTranslucency
 {
-    public static float3 color(D4Interpolants i)
+    public static float3 color(Interpolants i)
     {
-        float t = saturate(max(d4Sample(tex104, L.uvs(i).translucency).x * mat(TranslucencyIntensity),
+        float t = saturate(max(sampleMap(tex104, L.uvs(i).translucency).x * mat(TranslucencyIntensity),
                                mat(TranslucencyMinimumBrightness)));
         return mat(TranslucencyColorHero).xyz * t;
     }
-    public override static bool on(D4Interpolants i) { return d4Sample(tex145, L.uvs(i).subsurface).x > 0.5; }
+    public override static bool on(Interpolants i) { return sampleMap(tex145, L.uvs(i).subsurface).x > 0.5; }
 };
 
 /// What a monster's alpha test compares, and what its dissolve lays over the bloodied
 /// colour and adds to the emission.
 public interface IMonsterOpacity
 {
-    static float alpha(float albedoAlpha, MonsterUvs uv, D4Interpolants i);
+    static float alpha(float albedoAlpha, MonsterUvs uv, Interpolants i);
     static float3 color(float3 bloodied, MonsterUvs uv);
     static float emission(float emission, MonsterUvs uv);
 }
 
 public struct MonsterOpacityAlbedo : IMonsterOpacity
 {
-    public static float alpha(float albedoAlpha, MonsterUvs uv, D4Interpolants i) { return albedoAlpha; }
+    public static float alpha(float albedoAlpha, MonsterUvs uv, Interpolants i) { return albedoAlpha; }
     public static float3 color(float3 bloodied, MonsterUvs uv) { return bloodied; }
     public static float emission(float emission, MonsterUvs uv) { return emission; }
 };
@@ -130,11 +131,11 @@ public struct MonsterOpacityAlbedo : IMonsterOpacity
 /// swipe map.
 public struct MonsterOpacityDissolve : IMonsterOpacity
 {
-    public static float alpha(float albedoAlpha, MonsterUvs uv, D4Interpolants i)
+    public static float alpha(float albedoAlpha, MonsterUvs uv, Interpolants i)
     {
-        float noise = d4SampleWith(tex46, dissolveNoiseSampler, uv.dissolveNoise).x;
+        float noise = sampleMapWith(tex46, dissolveNoiseSampler, uv.dissolveNoise).x;
         float eaten = saturate((mat(CharacterDissolve) * 2.0 - 1.0) + saturate(noise));
-        float swipe = d4SampleWith(tex94, dissolveSampler, uv.dissolveSwipe).x;
+        float swipe = sampleMapWith(tex94, dissolveSampler, uv.dissolveSwipe).x;
         return saturate((eaten * albedoAlpha) * saturate(swipe + mat(CharacterDissolveSwipe)));
     }
     public static float3 color(float3 bloodied, MonsterUvs uv) { return bloodied; }
@@ -148,26 +149,26 @@ public struct MonsterOpacityLayered : IMonsterOpacity
     static float dissolve(MonsterUvs uv)
     {
         return saturate((mat(AlphaDissolve) * 2.0 - 1.0) +
-                        d4Sample(tex94, uv.dissolveSwipe).x * d4Sample(tex97, uv.dissolveNoise).x);
+                        sampleMap(tex94, uv.dissolveSwipe).x * sampleMap(tex97, uv.dissolveNoise).x);
     }
     static float inner(MonsterUvs uv) { return dissolve(uv) + (mat(DissolveLayer1Thickness) + mat(DissolveLayer2Thickness)); }
 
-    public static float alpha(float albedoAlpha, MonsterUvs uv, D4Interpolants i)
+    public static float alpha(float albedoAlpha, MonsterUvs uv, Interpolants i)
     {
-        return d4Switch(dissolve(uv)) * albedoAlpha;
+        return asSwitch(dissolve(uv)) * albedoAlpha;
     }
     public static float3 color(float3 bloodied, MonsterUvs uv)
     {
-        float first = d4Switch(dissolve(uv) + mat(DissolveLayer1Thickness));
-        float second = d4Switch(inner(uv));
-        float skin = d4Switch(inner(uv) + mat(DissolveLayer3Thickness));
+        float first = asSwitch(dissolve(uv) + mat(DissolveLayer1Thickness));
+        float second = asSwitch(inner(uv));
+        float skin = asSwitch(inner(uv) + mat(DissolveLayer3Thickness));
         float3 band = lerp(lerp(mat(DissolveLayer1Color).xyz, mat(DissolveLayer2Color).xyz, first),
                            mat(DissolveLayer3Color).xyz, second);
         return lerp(band, bloodied, skin);
     }
     public static float emission(float emission, MonsterUvs uv)
     {
-        return emission + mat(DissolveEmissiveIntensity) * (1.0 - d4Switch(inner(uv)));
+        return emission + mat(DissolveEmissiveIntensity) * (1.0 - asSwitch(inner(uv)));
     }
 };
 
@@ -175,95 +176,95 @@ public struct MonsterOpacityLayered : IMonsterOpacity
 /// spares and the roughness map's UV.
 public interface IMonsterSkinVariant
 {
-    static float vertexMask(D4Interpolants i);
-    static float emissiveMask(float4 uv0, D4Interpolants i);
+    static float vertexMask(Interpolants i);
+    static float emissiveMask(float4 uv0, Interpolants i);
     static float frost(float frost, MonsterUvs uv);
-    static float2 roughnessUv(float4 uv0, D4Interpolants i);
+    static float2 roughnessUv(float4 uv0, Interpolants i);
 }
 
 /// The frost off the subsurface; the emissive mask on the material's choice of the first
 /// two UV sets.
 public struct MonsterSkinPlain : IMonsterSkinVariant
 {
-    public static float vertexMask(D4Interpolants i) { return i.texcoord11().z; }
-    public static float emissiveMask(float4 uv0, D4Interpolants i)
+    public static float vertexMask(Interpolants i) { return i.texcoord11().z; }
+    public static float emissiveMask(float4 uv0, Interpolants i)
     {
-        return d4Sample(tex86, mat(ZSwitchUVsetsEmissive) == 1.0 ? uv0.zw : uv0.xy).x;
+        return sampleMap(tex86, mat(ZSwitchUVsetsEmissive) == UvSet.Second ? uv0.zw : uv0.xy).x;
     }
-    public static float frost(float frost, MonsterUvs uv) { return frost * (1.0 - d4Sample(tex145, uv.subsurface).x); }
-    public static float2 roughnessUv(float4 uv0, D4Interpolants i) { return uv0.xy; }
+    public static float frost(float frost, MonsterUvs uv) { return frost * (1.0 - sampleMap(tex145, uv.subsurface).x); }
+    public static float2 roughnessUv(float4 uv0, Interpolants i) { return uv0.xy; }
 };
 
 /// Blood, frost (off the subsurface), wetness, the hit flash and the highlight over the
 /// albedo; the override colour on the rim before the flash; darker once dead.
-public struct MonsterSkin<L : IMonsterLayout, O : IMonsterOpacity> : ID4ActorGraph
+public struct MonsterSkin<L : IMonsterLayout, O : IMonsterOpacity> : actor::IGraph
 {
-    public static D4ActorSurface evaluate(D4Interpolants i) { return MonsterSkinWith<L, O, MonsterSkinPlain>.evaluate(i); }
+    public static actor::Surface evaluate(Interpolants i) { return MonsterSkinWith<L, O, MonsterSkinPlain>.evaluate(i); }
 };
 
 /// The skin on the variant @p X.
-public struct MonsterSkinWith<L : IMonsterLayout, O : IMonsterOpacity, X : IMonsterSkinVariant> : ID4ActorGraph
+public struct MonsterSkinWith<L : IMonsterLayout, O : IMonsterOpacity, X : IMonsterSkinVariant> : actor::IGraph
 {
-    public static D4ActorSurface evaluate(D4Interpolants i)
+    public static actor::Surface evaluate(Interpolants i)
     {
         MonsterUvs uv = L.uvs(i);
-        float3 p = i.viewPosition(), g = i.viewNormal();
-        float4 obj = i.texcoord7(), uv0 = float4(i.texcoord8().xy, i.texcoord9().xy);
+        float3 viewPos = i.viewPosition(), geomNormal = i.viewNormal();
+        float4 objectPos = i.texcoord7(), uv0 = float4(i.texcoord8().xy, i.texcoord9().xy);
         float vertexMask = X.vertexMask(i);
 
-        float3 n = d4UnpackNormal(d4Sample(normal, uv.normal).xy);
+        float3 n = unpackNormal(sampleMap(normal, uv.normal).xy);
         float3x3 tbn = i.tangentFrame();
-        float3 nv = mul(n, tbn);
+        float3 viewNormal = mul(n, tbn);
 
-        float3 vd = normalize(-p);
-        float3 v = normalize(vd);
-        float gDotV = dot(v, normalize(g));
+        float3 viewDir = normalize(-viewPos);
+        float3 viewVec = normalize(viewDir);
+        float gDotV = dot(viewVec, normalize(geomNormal));
 
-        float flash = d4HitFlashFresnel(nv, g, vd);
+        float flash = actor::hitFlashFresnel(viewNormal, geomNormal, viewDir);
 
         // Emission: the mask, the fresnel-weighted map and the colour.
         float mask = X.emissiveMask(uv0, i);
-        float emMap = d4ActorEmissiveMap(uv.emissive, gDotV);
+        float emMap = actor::emissiveMap(uv.emissive, gDotV);
         float emLerp = mat(EmissiveColorLerp) * mask + emMap;
-        float3 emColor = d4ActorEmissiveColor(obj, uv.emissiveColor, D4_MATTEX_EMISSIVE);
+        float3 emColor = actor::emissiveColor(objectPos, uv.emissiveColor, D4_MATTEX_EMISSIVE);
 
-        float blood = d4ActorBlood(tex159, obj, mat(BloodinessBias), mat(BloodColor).w);
-        D4ActorHitFlash hit = D4ActorHitFlash(flash, p);
-        float metalMap = d4Sample(metal, uv.metal).x;
-        float metalness = metalMap - metalMap * blood;
-        float height = d4BoundsHeight(obj);
-        float glow = d4ActorRimGlow(normalize(nv), height);
-        float4 over = d4ActorOverrideColor();
+        actor::Blood blood = actor::Blood(tex159, objectPos, mat(BloodinessBias), mat(BloodColor).w);
+        actor::HitFlash hit = actor::HitFlash(flash, viewPos);
+        float metalMap = sampleMap(metal, uv.metal).x;
+        float metalness = metalMap - metalMap * blood.cover;
+        float height = actor::boundsHeight(objectPos);
+        float glow = actor::rimGlow(normalize(viewNormal), height);
+        float4 over = actor::overrideColor();
 
         // Frost: an ice tint where the frozen state and the vertex mask allow.
-        float frost = X.frost(d4FrostCoverFlat(vertexMask, obj, uv0.xy), uv) * d4ActorSurfaceState().y;
+        actor::Frost frost = actor::Frost(X.frost(actor::frostCoverFlat(vertexMask, objectPos, uv0.xy), uv) * actor::surfaceState().y);
 
-        float3 color = lerp(d4Sample(albedo, uv.albedo).xyz, emColor, emLerp);
-        color = O.color(lerp(color, mat(BloodColor).xyz, blood), uv);
+        float3 color = lerp(sampleMap(albedo, uv.albedo).xyz, emColor, emLerp);
+        color = O.color(blood.albedo(color), uv);
         color = lerp(color, over.xyz, over.w * glow);
-        float wet = d4ActorWetness();
-        color = hit.over(color) * d4WetDarkenMonster(metalness, wet);
-        float highlightFresnel = d4ActorHighlightFresnel(gDotV);
-        color = d4Frosted(color, frost);
-        float3 highlight = d4HighlightColor() * highlightFresnel;
+        actor::Wetness wet = actor::Wetness(actor::WetResponse.Monster);
+        color = hit.over(color) * wet.darkening(metalness);
+        float highlightFresnel = actor::highlightFresnel(gDotV);
+        color = frost.albedo(color);
+        float3 highlight = actor::highlightColor() * highlightFresnel;
 
         // Dead: darker over the darkening's duration, unless held off.
-        float death = d4DeathDarken(mat(DeathDarkenDuration), d4DeathDarkenHeld());
+        float death = actor::deathDarken(mat(DeathDarkenDuration), actor::deathDarkenHeld());
 
-        D4ActorSurface s;
-        s.albedo = d4DarkenAndHighlight(color, death, highlight);
-        s.roughness = d4BloodiedRoughness(d4Sample(roughness, X.roughnessUv(uv0, i)).x, blood) *
-                      d4WetRoughnessMonster(metalness, wet);
-        s.metal = d4FrostedMetal(metalness, frost);
-        s.ao = d4Sample(ao, uv.ao).x * mat(AOMultiplier);
-        s.viewNormal = nv;
-        s.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
+        actor::Surface s;
+        s.albedo = actor::darkenAndHighlight(color, death, highlight);
+        s.roughness = blood.roughness(sampleMap(roughness, X.roughnessUv(uv0, i)).x) *
+                      wet.smoothing(metalness);
+        s.metal = frost.metal(metalness);
+        s.ao = sampleMap(ao, uv.ao).x * mat(AOMultiplier);
+        s.viewNormal = viewNormal;
+        s.emission = mad(lumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
                          O.emission((hit.emission() + glow) +
                                         ((mat(EmissiveTextureMultiplier) * (mask + emMap)) * mat(EmissiveMultiplier)) *
-                                            d4BloodEmissionScale(blood), uv)) /
-                     d4Exposure(tex151, exposureSampler);
-        s.visible = d4FadeKept(i);
-        s.alpha = O.alpha(d4Sample(albedo, uv.albedo).w, uv, i);
+                                            blood.emissionScale(), uv)) /
+                     readExposure(tex151, exposureSampler);
+        s.visible = fadeKept(i);
+        s.alpha = O.alpha(sampleMap(albedo, uv.albedo).w, uv, i);
         return s;
     }
 };

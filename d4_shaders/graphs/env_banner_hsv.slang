@@ -8,48 +8,52 @@
 // through takes the shifted colour.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
+namespace diablo4::env
+{
 /// The world-dyed colour, HSV-shifted: the albedo before its brightness, and
 /// what the light passing through takes.
-float3 d4BannerHsvColor(float4 base, D4Interpolants i)
+float3 bannerHsvColor(float4 base, Interpolants i)
 {
-    float3 dyed = d4WorldDye(base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), i.texcoord11().zw);
+    float3 dyed = worldDyed(base.rgb, worldPosition(i), viewToWorld(i.viewNormal()), i.texcoord11().zw);
     float3 color = mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb;
-    return d4HsvToRgb(d4HsvShift(d4RgbToHsv(color), mat(HSVHueShift), mat(HSVSaturation), mat(HSVValue)));
+    return hsvToRgb(hsvShift(rgbToHsv(color), mat(HSVHueShift), mat(HSVSaturation), mat(HSVValue)));
 }
+} // namespace diablo4::env
 
-public struct EnvBannerHsv : ID4TranslucentGraph
+public struct EnvBannerHsv : ITranslucentGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float2 uv = i.texcoord9().zw;
-        float4 base = d4Sample(albedo, uv);
-        float3 color = saturate(d4BannerHsvColor(base, i) * mat(EnvAlbedoBrightness));
-        color = d4HelltideDesaturate(color);
+        float4 base = sampleMap(albedo, uv);
+        float3 color = saturate(env::bannerHsvColor(base, i) * mat(EnvAlbedoBrightness));
+        color = helltideDesaturate(color);
 
-        float threshold = d4DitherThreshold(i.position().xy);
+        float threshold = ditherThreshold(i.position().xy);
         float4 aoSets = i.texcoord10();
 
-        D4Surface s;
+        Surface s;
         s.albedo = color;
-        s.roughness = d4RoughnessLerp(d4Sample(roughness, d4StandardUv(uv, i.texcoord12().xy)).x, mat(EnvRoughnessLerp));
-        s.metal = d4BoostedMetal(d4Sample(metal, d4StandardUv(uv, i.texcoord8().xy)).x);
-        s.ao = d4Sample(ao, d4AoUv(d4StandardUv(uv, i.texcoord8().zw), aoSets.xy, aoSets.zw)).x;
-        s.normal = d4UnpackNormal(d4Sample(normal, d4StandardUv(uv, i.texcoord11().xy)).xy);
-        s.emission = threshold <= 0.0 ? kD4GlowFloor : 0.0;
-        s.coverage = d4DitherVisible(i, threshold);
+        s.roughness = roughnessLerp(sampleMap(roughness, env::standardUv(uv, i.texcoord12().xy)).x, mat(EnvRoughnessLerp));
+        s.metal = boostedMetal(sampleMap(metal, env::standardUv(uv, i.texcoord8().xy)).x);
+        s.ao = sampleMap(ao, env::occlusionUv(env::standardUv(uv, i.texcoord8().zw), aoSets.xy, aoSets.zw)).x;
+        s.normal = unpackNormal(sampleMap(normal, env::standardUv(uv, i.texcoord11().xy)).xy);
+        s.emission = threshold <= 0.0 ? kGlowFloor : 0.0;
+        s.coverage = ditherVisible(i, threshold);
         s.alpha = mat(AlphaScalar) * base.a;
         return s;
     }
 
-    public static float4 translucency(D4Surface s, D4Interpolants i)
+    public static float4 translucency(Surface s, Interpolants i)
     {
-        // d4BannerTranslucency over the shifted colour.
+        // env::bannerTranslucency over the shifted colour.
         float2 uv = i.texcoord9().zw;
-        float3 color = d4BannerHsvColor(d4Sample(albedo, uv), i);
-        float4 t = d4Sample(tex104, uv);
-        return d4ThinTranslucency(t, t.a * color * d4TranslucencyTint(t));
+        float3 color = env::bannerHsvColor(sampleMap(albedo, uv), i);
+        float4 t = sampleMap(tex104, uv);
+        return env::thinTranslucency(t, t.a * color * env::translucencyTint(t));
     }
 };

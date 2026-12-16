@@ -7,6 +7,7 @@
 // player, the glow and its colour pushed by a force-sim map projected over the world.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
@@ -23,9 +24,11 @@ implementing d4_shaders;
 /// The force-sim map: a push in xy over the world, as CBOther 46-49 project it.
 D4_SPEEDTREE_EMISSIVE_ROLE(191)
 
+namespace diablo4::speedtree
+{
 /// The force sim's push at @p world: its length, faded out over the map's
 /// outer tenth, by EnvForceSimMultiplier; negative where EnvForceSimMaskInvert says.
-float d4ForceSim(float3 world)
+float forceSim(float3 world)
 {
     float4 q = mul(float4x4(gOther[46], gOther[47], gOther[48], gOther[49]), float4(world, 1.0));
     float2 uv = q.xy / q.w;
@@ -39,10 +42,10 @@ float d4ForceSim(float3 world)
 /// The glow's scale by the distance to the player: far to close intensity over
 /// EmissiveToPlayerDistance (reversed where EnvPlayerProximityMaskInvert says),
 /// by EmissiveDistanceToPlayer.
-float d4PlayerProximity(D4Interpolants i)
+float playerProximity(Interpolants i)
 {
-    float4x4 v = d4InverseView();
-    float3 d = (float3(v[0].w, v[1].w, v[2].w) - d4PlayerPosition()) + d4ViewToWorld(i.viewPosition());
+    float4x4 v = scene::inverseView();
+    float3 d = (float3(v[0].w, v[1].w, v[2].w) - vertex::playerPosition()) + viewToWorld(i.viewPosition());
     float near = min(sqrt(d.x * d.x + d.y * d.y + d.z * d.z) / mat(EmissiveToPlayerDistance), 1.0);
     float t = mat(EnvPlayerProximityMaskInvert) > 0.5 ? near : 1.0 - near;
     return mat(EmissiveDistanceToPlayer) *
@@ -54,59 +57,60 @@ float d4PlayerProximity(D4Interpolants i)
 /// Maps in TEXCOORD12.xy, the dye mask in TEXCOORD8.zw, the emissive colour map
 /// in TEXCOORD8.xy, the emissive mask in TEXCOORD9.xy, the pigment's projection in
 /// TEXCOORD10, the clutter fade in TEXCOORD11.x. The alpha as `speed_tree_9_alpha_pbr`'s.
-D4SpeedTreeSurface d4SpeedTreeEmissive(D4Interpolants i, bool blended)
+Surface emissive(Interpolants i, bool blended)
 {
     float2 uv = i.texcoord12().xy, maskUv = i.texcoord8().zw;
-    float4 pigment = d4PigmentAt(i.texcoord10());
+    float4 pigment = pigmentAt(i.texcoord10());
     float height = i.texcoord1().w;
-    float3 mapped = d4TangentToView(d4UnpackNormal(d4Sample(normal, uv).xy), i);
-    float2 rough = d4Sample(roughness, uv).xy;
+    float3 mapped = tangentToView(unpackNormal(sampleMap(normal, uv).xy), i);
+    float2 rough = sampleMap(roughness, uv).xy;
 
-    float4 base = d4Sample(albedo, uv);
-    float3 color = d4FoliageDye(base.rgb, i, maskUv);
+    float4 base = sampleMap(albedo, uv);
+    float3 color = foliageDye(base.rgb, i, maskUv);
     float roughnessValue = rough.x;
     if (blended)
     {
         float3 dir = float3(mat(EnvDirX), mat(EnvDirY), mat(EnvDirZ));
-        float blend = mat(EnvBlendOpacity) * d4Sample(worldDyeMask, maskUv).x *
-                      d4FacingMask(dir, d4ViewToWorld(mapped), mat(EnvBlendBias), mat(EnvBlendPower));
+        float blend = mat(EnvBlendOpacity) * sampleMap(worldDyeMask, maskUv).x *
+                      env::facingMask(dir, viewToWorld(mapped), mat(EnvBlendBias), mat(EnvBlendPower));
         color = lerp(color, mat(EnvBlendColor).xyz, blend);
         roughnessValue = lerp(rough.x, saturate(rough.x * mat(EnvRoughnessMultiplier)), blend);
     }
-    float weight = d4PigmentWeight(height);
+    float weight = pigmentWeight(height);
     color = lerp(color, pigment.rgb, weight);
-    color = d4FoliageHelltide(d4FoliageGradient(height) * lerp(color, float3(weight, weight, weight), mat(DebugPigment)));
+    color = foliageHelltide(foliageGradient(height) * lerp(color, float3(weight, weight, weight), mat(DebugPigment)));
 
-    float proximity = d4PlayerProximity(i);
-    float mask = d4Sample(tex86, i.texcoord9().xy).x;
+    float proximity = playerProximity(i);
+    float mask = sampleMap(tex86, i.texcoord9().xy).x;
     float glow = mask * mat(EmissiveTextureMultiplier) * mat(EmissiveMultiplier) * proximity;
     float colorShare = mat(EmissiveColorLerp) * mask * proximity;
     if (mat(EnvUseSpeedTreeEmissiveForceSim) > 0.5)
     {
-        float force = d4ForceSim(d4WorldPosition(i));
+        float force = forceSim(worldPosition(i));
         glow = max(force + glow, 0.0);
         colorShare = max(force + colorShare, 0.0);
     }
-    float3 sourced = d4Sample(tex11, i.texcoord8().xy).rgb;
-    float3 glowColor = mat(EmissiveColorSource) == 1.0 ? sourced : mat(EmissiveColor).xyz;
+    float3 sourced = sampleMap(tex11, i.texcoord8().xy).rgb;
+    float3 glowColor = mat(EmissiveColorSource) == ColorSource.Texture ? sourced : mat(EmissiveColor).xyz;
 
-    float alpha = d4FoliageFarAlpha(i, base.a);
+    float alpha = foliageFarAlpha(i, base.a);
 
-    D4SpeedTreeSurface t;
+    Surface t;
     t.surface.albedo = lerp(color, glowColor, colorShare);
     t.surface.roughness = roughnessValue;
     t.surface.metal = 0.0;
     t.surface.ao = lerp(1.0, rough.y, mat(EnvAOInfluence));
-    t.surface.normal = d4FoliageNormal(mapped);
+    t.surface.normal = foliageNormal(mapped);
     t.surface.emission = glow;
-    t.surface.coverage = d4ClutterCoverageAt(i, pigment, i.texcoord11().x);
-    t.surface.alpha = d4ThinnedFoliage(alpha);
-    t.translucency = d4Sample(tex104, uv).rgb * mat(TranslucencyScale);
+    t.surface.coverage = clutterCoverageAt(i, pigment, i.texcoord11().x);
+    t.surface.alpha = thinnedFoliage(alpha);
+    t.translucency = sampleMap(tex104, uv).rgb * mat(TranslucencyScale);
     t.translucent = true;
     return t;
 }
+} // namespace diablo4::speedtree
 
-public struct SpeedTreeEmissive<let kBlended : bool> : ID4SpeedTreeGraph
+public struct SpeedTreeEmissive<let kBlended : bool> : speedtree::IGraph
 {
-    public static D4SpeedTreeSurface evaluate(D4Interpolants i) { return d4SpeedTreeEmissive(i, kBlended); }
+    public static speedtree::Surface evaluate(Interpolants i) { return speedtree::emissive(i, kBlended); }
 };

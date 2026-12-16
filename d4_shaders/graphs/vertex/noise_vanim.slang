@@ -8,6 +8,7 @@
 // the VFX simulation baked to textures and the sub-objects turned by them.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
@@ -29,34 +30,34 @@ D4_POSE_ROLE(43)
 /// the object has no bones.
 public interface IWindNoiseFrame
 {
-    static float3 tangent(D4VertexIn v, bool last);
+    static float3 tangent(VertexIn v, bool last);
 }
 
 public struct WindNoiseSkinned : IWindNoiseFrame
 {
-    public static float3 tangent(D4VertexIn v, bool last)
+    public static float3 tangent(VertexIn v, bool last)
     {
         float3x4 skin;
         if (last)
-            skin = d4BlendBones(gTemporalBones, v.blendIndices(), v.blendWeight());
+            skin = vertex::blendBones(gTemporalBones, v.blendIndices(), v.blendWeight());
         else
-            skin = d4BlendBones(gBones, v.blendIndices(), v.blendWeight());
+            skin = vertex::blendBones(gBones, v.blendIndices(), v.blendWeight());
         return mul((float3x3)skin, v.tangent().xyz);
     }
 };
 
 public struct WindNoiseRest : IWindNoiseFrame
 {
-    public static float3 tangent(D4VertexIn v, bool last) { return v.tangent().xyz; }
+    public static float3 tangent(VertexIn v, bool last) { return v.tangent().xyz; }
 };
 
 /// Transform @p transform on the UV set a `zSwitch UVsets` value picks: 0 uv0, 1 uv1, any other none.
 [ForceInline]
-float2 windNoiseUv(D4VertexIn v, float set, int transform)
+float2 windNoiseUv(VertexIn v, float set, int transform)
 {
-    return set == 0.0 ? d4UvTransform(transform, v.texcoord0().xy)
-         : set == 1.0 ? d4UvTransform(transform, v.texcoord1().xy)
-                      : float2(0.0, 0.0);
+    return set == 0.0 ? uvTransform(transform, v.texcoord0().xy)
+         : set == 1.0 ? uvTransform(transform, v.texcoord1().xy)
+         : float2(0.0, 0.0);
 }
 
 /// The `_vertanim_noise` graph's wind. Two noises (texture 100 through
@@ -67,21 +68,21 @@ float2 windNoiseUv(D4VertexIn v, float set, int transform)
 /// 1) pushed downwind; the reach runs along the move direction: (1) the
 /// tangent, (2) the vertex colour, (0 and any other) the normal. "Clamp Min to
 /// 0" puts the low end at the vertex itself.
-public struct VertexWindNoise<F : IWindNoiseFrame, let kNoise4 : int, let kNoise3 : int, let kMask : int> : ID4VertexAnim
+public struct VertexWindNoise<F : IWindNoiseFrame, let kNoise4 : int, let kNoise3 : int, let kMask : int> : vertex::IAnim
 {
-    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
+    public static void displace(VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
-        float3x3 toObject = d4WorldToObject();
+        float3x3 toObject = vertex::worldToObject();
         float3 offset = float3(mat(WorldXOffsetVertexAnim), mat(WorldYOffsetVertexAnim), mat(WorldZOffsetVertexAnim));
-        offset = mat(ZSwitchActorOffsetSpace) == 1.0 ? offset : mul(toObject, offset);
-        float2 wind = normalize(mul(toObject, d4WorldWind()) + 0.00999999978).xy * mat(WindDirectionOffsetMetersVertexAnim);
+        offset = mat(ZSwitchActorOffsetSpace) == OffsetSpace.Object ? offset : mul(toObject, offset);
+        float2 wind = normalize(mul(toObject, vertex::worldWind()) + 0.00999999978).xy * mat(WindDirectionOffsetMetersVertexAnim);
         float3 centre = float3(offset.xy + wind, offset.z);
 
         float mode = mat(VertexMoveDirection);
-        float3 dir = mode == 0.0   ? normal
-                     : mode == 1.0 ? F.tangent(v, last)
-                     : mode == 2.0 ? v.color0().xyz * 2.0 - 1.0
-                                   : normal;
+        float3 dir = mode == MoveDirection.Normal ? normal
+                   : mode == MoveDirection.Tangent ? F.tangent(v, last)
+                   : mode == MoveDirection.VertexColor ? v.color0().xyz * 2.0 - 1.0
+                   : normal;
         float3 reach = dir * mat(VertexNormalOffsetIntensityVertexAnimation);
         float3 low = mat(VertexNormalClampMinTo0VertexAnim) > 0.5 ? float3(0.0, 0.0, 0.0) : centre - reach;
 
@@ -96,17 +97,19 @@ public struct VertexWindNoise<F : IWindNoiseFrame, let kNoise4 : int, let kNoise
 /// The wind, then the pulse (VertexPulse) on the moved vertex: the props' and
 /// the hollow shaders'.
 public struct VertexWindNoisePulse<F : IWindNoiseFrame, let kNoise4 : int, let kNoise3 : int, let kMask : int>
-    : ID4VertexAnim
+    : vertex::IAnim
 {
-    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
+    public static void displace(VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
         VertexWindNoise<F, kNoise4, kNoise3, kMask>.displace(v, last, position, normal);
         VertexPulse.displace(v, last, position, normal);
     }
 };
 
+/// The interpolants by index for the loops below. The case list (and its default) is
+/// these programs' own: where dxc keeps a loop rolled, the switch stays in the program.
 [ForceInline]
-void windNoiseSetTexcoord(inout D4Interpolants o, int index, float4 value)
+void windNoiseSetTexcoord(inout Interpolants o, int index, float4 value)
 {
     switch (index)
     {
@@ -131,17 +134,17 @@ void windNoiseSetTexcoord(inout D4Interpolants o, int index, float4 value)
 /// the k-th of them taking the transform in bits 5k.. of @p uv1Of; the others
 /// take the uv0 transforms in order.
 [ForceInline]
-float2 windNoisePair(D4VertexIn v, int pair, int uv1At, int uv1Of)
+float2 windNoisePair(VertexIn v, int pair, int uv1At, int uv1Of)
 {
     int before = int(countbits(uint(uv1At) & ((1u << uint(pair)) - 1u)));
     if (((uv1At >> pair) & 1) != 0)
-        return d4UvTransform((uv1Of >> (5 * before)) & 31, v.texcoord1().xy);
-    return d4UvTransform(pair - before, v.texcoord0().xy);
+        return uvTransform((uv1Of >> (5 * before)) & 31, v.texcoord1().xy);
+    return uvTransform(pair - before, v.texcoord0().xy);
 }
 
 /// @p count pairs, two to an interpolant from TEXCOORD @p first (an odd count's last lanes 0).
 [ForceInline]
-void windNoisePairs(D4VertexIn v, inout D4Interpolants o, int first, int count, int uv1At, int uv1Of)
+void windNoisePairs(VertexIn v, inout Interpolants o, int first, int count, int uv1At, int uv1Of)
 {
     for (int j = 0; j < count; j += 2)
     {
@@ -153,18 +156,18 @@ void windNoisePairs(D4VertexIn v, inout D4Interpolants o, int first, int count, 
 /// What a noise routing writes before its pairs.
 public interface IWindNoiseRaw
 {
-    static void raw(D4VertexIn v, inout D4Interpolants o);
+    static void raw(VertexIn v, inout Interpolants o);
 }
 
 /// The props and IGC: the vertex colour in linear on COLOR0 where the program
 /// carries it (the root's fade then on COLOR1), uv0 at TEXCOORD7.
 public struct WindNoiseUv0Raw : IWindNoiseRaw
 {
-    public static void raw(D4VertexIn v, inout D4Interpolants o)
+    public static void raw(VertexIn v, inout Interpolants o)
     {
 #ifdef D4_IO_AT_COLOR1
-        float4 c = v.color0();
-        o.setColor0(float4(d4GammaDecode(c.xyz), c.w));
+        float4 color = v.color0();
+        o.setColor0(float4(gammaDecode(color.xyz), color.w));
 #endif
         o.setTexcoord7(float4(v.texcoord0().xy, 0.0, 0.0));
     }
@@ -174,7 +177,7 @@ public struct WindNoiseUv0Raw : IWindNoiseRaw
 /// dissolve's centre) at TEXCOORD13.
 public struct WindNoiseUv0OriginRaw : IWindNoiseRaw
 {
-    public static void raw(D4VertexIn v, inout D4Interpolants o)
+    public static void raw(VertexIn v, inout Interpolants o)
     {
         WindNoiseUv0Raw.raw(v, o);
         o.setTexcoord13(float4(ObjectOrigin.origin(v), 0.0));
@@ -184,9 +187,9 @@ public struct WindNoiseUv0OriginRaw : IWindNoiseRaw
 /// The hollow shaders: the actors' raw halves and the raw normal at TEXCOORD10.
 public struct WindNoiseActorRaw : IWindNoiseRaw
 {
-    public static void raw(D4VertexIn v, inout D4Interpolants o)
+    public static void raw(VertexIn v, inout Interpolants o)
     {
-        d4ActorRaw(v, o);
+        vertex::actorRaw(v, o);
         o.setTexcoord10(float4(v.normal().xyz, 0.0));
     }
 };
@@ -194,9 +197,9 @@ public struct WindNoiseActorRaw : IWindNoiseRaw
 /// The noise shaders' sets: R's raw halves, then kCount pairs from TEXCOORD
 /// kFirst, packed as windNoisePair reads kUv1At and kUv1Of.
 public struct WindNoiseUvs<R : IWindNoiseRaw, let kFirst : int, let kCount : int, let kUv1At : int, let kUv1Of : int>
-    : ID4VertexGraph
+    : vertex::IGraph
 {
-    public static void vertex(D4VertexIn v, inout D4Interpolants o)
+    public static void vertex(VertexIn v, inout Interpolants o)
     {
         R.raw(v, o);
         windNoisePairs(v, o, kFirst, kCount, kUv1At, kUv1Of);
@@ -220,19 +223,19 @@ public struct VfxFresnelColorAlphaEmissive : IVfxVertexFresnel
 /// `vfx_actor_gbuffer_uber_lit_pbr_vertexAnim_skinEnabled`: the skinned VFX
 /// actor's raw halves, kCount pairs from TEXCOORD8, then the fresnel of the
 /// vertex as A moved it.
-public struct VfxWindNoiseUvs<A : ID4VertexAnim, let kCount : int, let kUv1At : int, let kUv1Of : int> : ID4VertexGraph
+public struct VfxWindNoiseUvs<A : vertex::IAnim, let kCount : int, let kUv1At : int, let kUv1Of : int> : vertex::IGraph
 {
-    public static void vertex(D4VertexIn v, inout D4Interpolants o)
+    public static void vertex(VertexIn v, inout Interpolants o)
     {
         vfxSetColor(v, o);
         VfxActorSkinnedSpace.raw(v, o);
         windNoisePairs(v, o, 8, kCount, kUv1At, kUv1Of);
-        float3x4 skin = d4BlendBones(gBones, v.blendIndices(), v.blendWeight());
+        float3x4 skin = vertex::blendBones(gBones, v.blendIndices(), v.blendWeight());
         float3 p = mul(skin, v.position());
         float3 n = mul((float3x3)skin, v.normal().xyz);
         A.displace(v, false, p, n);
-        windNoiseSetTexcoord(o, 8 + (kCount + 1) / 2,
-                             VfxFresnelColorAlphaEmissive.value(vfxVertexFacing(d4World(), p, n)));
+        o.setTexcoord(8 + (kCount + 1) / 2,
+                             VfxFresnelColorAlphaEmissive.value(vfxVertexFacing(draw::world(), p, n)));
     }
 };
 
@@ -242,18 +245,18 @@ public struct VfxWindNoiseUvs<A : ID4VertexAnim, let kCount : int, let kUv1At : 
 /// 5-bit halves of a 10-bit value, an equal-area map), both yxz; texture 13 the
 /// step to the next frame (×2−1, times vertAnim_scale), which takes last
 /// frame's position back. The tangent is the object's x.
-public struct VfxSimulationPose : ID4ObjectPose
+public struct VfxSimulationPose : vertex::IObjectPose
 {
     /// The first row of the frame at @p time, over CBAppearance 6.w [inferred:
     /// the frames]; this frame's time is 6.x, last frame's 7.x [inferred: 0..1].
     static float frameAt(float time) { return floor(gAppearance[6].w * time); }
-    static float frames() { return gAppearance[6].w + kD4FloatEpsilon; }
-    static float2 uv(D4VertexIn v)
+    static float frames() { return gAppearance[6].w + kFloatEpsilon; }
+    static float2 uv(VertexIn v)
     {
         return float2(v.texcoord0().x, frameAt(gAppearance[6].x) / frames() + v.texcoord0().y);
     }
 
-    public static void pose(D4VertexIn v, out float3 position, out float3 normal)
+    public static void pose(VertexIn v, out float3 position, out float3 normal)
     {
         float4 s = tex11.SampleLevel(d4Sampler0, uv(v), 0.0);
         float range = mat(VertAnimScale) - mat(VertAnimMin);
@@ -265,12 +268,12 @@ public struct VfxSimulationPose : ID4ObjectPose
         normal = clamp(float3(k * f.x, f.y * k, 1.0 - d * 0.5), -1.0, 1.0).yxz;
     }
 
-    public static float4 tangent(D4VertexIn v, float3x3 normalMatrix)
+    public static float4 tangent(VertexIn v, float3x3 normalMatrix)
     {
-        return d4TangentOut(float3(normalMatrix[0].x, normalMatrix[1].x, normalMatrix[2].x), 1.0);
+        return vertex::tangentOut(float3(normalMatrix[0].x, normalMatrix[1].x, normalMatrix[2].x), 1.0);
     }
 
-    public override static float3 lastPosition(D4VertexIn v, float3 position)
+    public override static float3 lastPosition(VertexIn v, float3 position)
     {
         float3 step = tex13.SampleLevel(d4Sampler0, uv(v), 0.0).xyz * 2.0 - 1.0;
         float back = (frameAt(gAppearance[6].x) - frameAt(gAppearance[7].x)) / frames();
@@ -281,14 +284,14 @@ public struct VfxSimulationPose : ID4ObjectPose
 /// The simulation's vertex half: the vertex colour in linear, and the
 /// fresnel's colour (x) and emissive (y) terms at TEXCOORD8, from the simulated
 /// position and the mesh's own normal.
-public struct VfxSimulationUvs : ID4VertexGraph
+public struct VfxSimulationUvs : vertex::IGraph
 {
-    public static void vertex(D4VertexIn v, inout D4Interpolants o)
+    public static void vertex(VertexIn v, inout Interpolants o)
     {
         vfxSetColor(v, o);
         float3 p, n;
         VfxSimulationPose.pose(v, p, n);
-        float l = log2(vfxVertexFacing(d4World(), p, v.normal().xyz));
+        float l = log2(vfxVertexFacing(draw::world(), p, v.normal().xyz));
         o.setTexcoord8(float4(vfxFresnelTerm(l, mat(FresnelPowerColor), mat(FresnelSlopeColor), mat(FresnelInverseColor)),
                               vfxFresnelTerm(l, mat(FresnelPowerEmissive), mat(FresnelSlopeEmissive),
                                              mat(FresnelInverseEmissive)),
@@ -301,12 +304,12 @@ public struct VfxSimulationUvs : ID4VertexGraph
 /// 6.x [inferred: the animation's row]): texture 45 its turn (a quaternion,
 /// ×2−1), texture 43 its move across BBOX Min1..Max1. The pivot is the vertex
 /// colour across BBOX Min..Max. The textures and the colour hold yxz.
-public struct SubObjectPose : ID4ObjectPose
+public struct SubObjectPose : vertex::IObjectPose
 {
-    static float2 uv(D4VertexIn v) { return float2(v.texcoord1().x, gAppearance[6].x + v.texcoord1().y); }
+    static float2 uv(VertexIn v) { return float2(v.texcoord1().x, gAppearance[6].x + v.texcoord1().y); }
 
     /// The turn: the quaternion's vector part in xyz, its scalar in w.
-    static float4 turn(D4VertexIn v)
+    static float4 turn(VertexIn v)
     {
         float4 q = normalize(tex45.SampleLevel(d4Sampler0, uv(v), 0.0) * 2.0 - 1.0);
         return float4(q.y, q.x, q.z, q.w);
@@ -315,7 +318,7 @@ public struct SubObjectPose : ID4ObjectPose
     /// How far @p vec moves when @p quat turns it about the origin.
     static float3 delta(float4 quat, float3 vec) { return cross(quat.xyz, cross(quat.xyz, vec) + quat.w * vec) * 2.0; }
 
-    public static void pose(D4VertexIn v, out float3 position, out float3 normal)
+    public static void pose(VertexIn v, out float3 position, out float3 normal)
     {
         float4 q = turn(v);
         float3 pos = v.position().xyz;
@@ -326,10 +329,10 @@ public struct SubObjectPose : ID4ObjectPose
         normal = normalize(delta(q, restNormal) + restNormal);
     }
 
-    public static float4 tangent(D4VertexIn v, float3x3 normalMatrix)
+    public static float4 tangent(VertexIn v, float3x3 normalMatrix)
     {
         float3 t = v.tangent().xyz;
-        return d4TangentOut(mul(normalMatrix, normalize(delta(turn(v), t) + t)), v.tangent().w);
+        return vertex::tangentOut(mul(normalMatrix, normalize(delta(turn(v), t) + t)), v.tangent().w);
     }
 
 };

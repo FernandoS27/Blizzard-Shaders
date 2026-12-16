@@ -8,6 +8,7 @@
 // all shaded by the albedo map's grey.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
@@ -20,13 +21,13 @@ implementing d4_shaders;
 #endif
 SamplerState heraldrySampler : register(D4_S_heraldrySampler);
 
-public struct EnvHeraldry : ID4Graph
+public struct EnvHeraldry : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float4 uv7 = i.texcoord7(), uv8 = i.texcoord8(), uv11 = i.texcoord11();
         float4 layers01 = i.texcoord13(), layers23 = i.texcoord14();
-        float4 m = d4Sample(tex93, uv11.zw);
+        float4 m = sampleMap(tex93, uv11.zw);
         float3 base = mat(HeraldryBaseColor01).xyz * m.x + mat(HeraldryBaseColor02).xyz * m.y +
                       mat(HeraldryBaseColor03).xyz * m.z;
         float bias = gStatic[107].w - 1.0;
@@ -35,20 +36,20 @@ public struct EnvHeraldry : ID4Graph
                       tex12.SampleBias(heraldrySampler, layers23.xy, bias).x +
                       tex19.SampleBias(heraldrySampler, layers23.zw, bias).x +
                       tex42.SampleBias(heraldrySampler, i.texcoord15().xy, bias).x;
-        float3 c = lerp(saturate(base), mat(HeraldryEmbroideryColor01).xyz, d4Sample(tex108, i.texcoord10().xy).x);
-        c = lerp(c, mat(HeraldryTrimColor01).xyz, d4Sample(worldDyeMask, uv11.xy).x);
-        float shade = d4Sample(albedo, uv7.zw).x;
+        float3 c = lerp(saturate(base), mat(HeraldryEmbroideryColor01).xyz, sampleMap(tex108, i.texcoord10().xy).x);
+        c = lerp(c, mat(HeraldryTrimColor01).xyz, sampleMap(worldDyeMask, uv11.xy).x);
+        float shade = sampleMap(albedo, uv7.zw).x;
         float k = saturate(icons);
 
-        D4Surface s;
+        Surface s;
         s.albedo = lerp(c, mat(HeraldryIconColor01).xyz, k) * lerp(shade, 1.0, k * 0.5);
-        s.roughness = d4Sample(roughness, i.texcoord12().zw).x;
+        s.roughness = sampleMap(roughness, i.texcoord12().zw).x;
         s.metal = 0.0;
         s.ao = 1.0;
-        s.normal = d4UnpackNormal(d4Sample(normal, uv8.zw).xy);
+        s.normal = unpackNormal(sampleMap(normal, uv8.zw).xy);
         s.emission = 0.0;
         s.coverage = 1.0;
-        s.alpha = d4Sample(tex103, i.texcoord9().xy).x;
+        s.alpha = sampleMap(tex103, i.texcoord9().xy).x;
         return s;
     }
 };

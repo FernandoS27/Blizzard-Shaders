@@ -7,24 +7,25 @@
 // albedo and add to the emission, one of them read through a bump offset.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
 /// Metal and albedo in TEXCOORD12, AO and the normal in 13, the dye mask and the emissive
 /// map in 14, the lightning map in 15.
-public struct MountLightning<O : IMountOpacity> : ID4ActorGraph
+public struct MountLightning<O : IMountOpacity> : actor::IGraph
 {
-    public static D4ActorSurface evaluate(D4Interpolants i)
+    public static actor::Surface evaluate(Interpolants i)
     {
-        float3 p = i.viewPosition(), g = i.viewNormal();
-        float4 t = i.viewTangent();
-        float4 obj = i.texcoord7(), uv0 = float4(i.texcoord8().xy, i.texcoord9().xy);
+        float3 viewPos = i.viewPosition(), geomNormal = i.viewNormal();
+        float4 tangent = i.viewTangent();
+        float4 objectPos = i.texcoord7(), uv0 = float4(i.texcoord8().xy, i.texcoord9().xy);
         float4 uvA = i.texcoord12(), uvB = i.texcoord13(), uvC = i.texcoord14();
         float2 uvLightning = i.texcoord15().xy;
         float vertexMask = i.texcoord11().z;
 
         // The bolts: the map's gradient moved, a sine falloff each; the second leads by 0.3.
-        float move = (1.0 - d4Sample(tex94, uvLightning).z) + mat(LightningHorseMovement);
+        float move = (1.0 - sampleMap(tex94, uvLightning).z) + mat(LightningHorseMovement);
         // Pi one ulp high, as the game spells it.
         float pi = asfloat(0x40490FDCu);
         float sine1 = abs(sin(saturate(move + 0.300000012) * pi));
@@ -32,60 +33,60 @@ public struct MountLightning<O : IMountOpacity> : ID4ActorGraph
         float falloff1 = saturate((0.5 / mat(LightningHorseFalloff1)) * ((mat(LightningHorseFalloff1) * 2.0 - 1.0) + sine1));
         float falloff2 = saturate((0.5 / mat(LightningHorseFalloff2)) * ((mat(LightningHorseFalloff2) * 2.0 - 1.0) + sine2));
 
-        float2 baseRaw = d4Sample(normal, uvB.zw).xy * 2.0;
+        float2 baseRaw = sampleMap(normal, uvB.zw).xy * 2.0;
         float2 baseXy = baseRaw - 1.0;
-        float baseZ = d4NormalZ(baseXy);
+        float baseZ = normalZ(baseXy);
         float3 n = float3(baseXy, baseZ);
         float3x3 tbn = i.tangentFrame();
-        float3 nv = mul(n, tbn);
+        float3 viewNormal = mul(n, tbn);
 
-        float3 tanView = d4TangentView(-p, g, t);
+        float3 tanView = tangentView(-viewPos, geomNormal, tangent);
         float invLenView = rsqrt(dot(tanView, tanView));
         float2 uvBump = float2(((mat(BumpOffsetHeightRatio) * -1.5) * tanView.x) * invLenView + uv0.x,
                                ((mat(BumpOffsetHeightRatio) * 1.5) * tanView.y) * invLenView + uv0.y);
-        float bolt2 = d4Sample(tex94, uvLightning).y * mat(LightningHorseIntensity2);
-        float bolt1 = (d4Sample(tex94, uvBump).x * falloff1) * mat(LightningHorseIntensity1);
+        float bolt2 = sampleMap(tex94, uvLightning).y * mat(LightningHorseIntensity2);
+        float bolt1 = (sampleMap(tex94, uvBump).x * falloff1) * mat(LightningHorseIntensity1);
         float bolt = saturate(bolt1 + falloff2 * bolt2);
 
-        float ao = d4Sample(ao, uvB.xy).x;
-        float3 vd = normalize(-p);
-        float3 v = normalize(vd);
-        float gDotV = dot(v, normalize(g));
-        float height = d4BoundsHeight(obj);
+        float ao = sampleMap(ao, uvB.xy).x;
+        float3 viewDir = normalize(-viewPos);
+        float3 viewVec = normalize(viewDir);
+        float gDotV = dot(viewVec, normalize(geomNormal));
+        float height = actor::boundsHeight(objectPos);
 
-        float4 albedoBase = d4Sample(albedo, uvA.zw);
+        float4 albedoBase = sampleMap(albedo, uvA.zw);
         float3 albedoMap = lerp(albedoBase.xyz, 1.0, bolt * falloff2);
-        D4Dye dye = D4Dye(uv0.xy, d4Sample(tex54, uvC.xy).x, albedoMap, d4Sample(roughness, uv0.xy).x);
-        float metalness = mat(UsesDyeOpacityPackedTexture) > 0.5 ? dye.tex.z : d4Sample(metal, uvA.xy).x;
+        actor::Dye dye = actor::Dye(uv0.xy, sampleMap(tex54, uvC.xy).x, albedoMap, sampleMap(roughness, uv0.xy).x);
+        float metalness = mat(UsesDyeOpacityPackedTexture) > 0.5 ? dye.tex.z : sampleMap(metal, uvA.xy).x;
 
-        float mask = d4Sample(tex86, mat(ZSwitchUVsetsEmissive) == 1.0 ? uv0.zw : uv0.xy).x;
-        float emMap = d4ActorEmissiveMap(uvC.zw, gDotV);
+        float mask = sampleMap(tex86, mat(ZSwitchUVsetsEmissive) == UvSet.Second ? uv0.zw : uv0.xy).x;
+        float emMap = actor::emissiveMap(uvC.zw, gDotV);
         float boltEmission = bolt1 + (bolt2 * 2.0) * falloff2;
 
-        float glow = d4ActorRimGlow(normalize(nv), height);
-        float4 overrideColor = d4ActorOverrideColor();
+        float glow = actor::rimGlow(normalize(viewNormal), height);
+        float4 overrideColor = actor::overrideColor();
         float3 color = dye.over(albedoMap);
         color = lerp(color, overrideColor.xyz, overrideColor.w * glow);
-        float wet = d4ActorWetness();
-        color = d4VertexColorTinted(color, i) * d4WetDarken(metalness, wet);
+        actor::Wetness wet = actor::Wetness(actor::WetResponse.Hero);
+        color = actor::vertexColorTinted(color, i) * wet.darkening(metalness);
 
-        float frost = d4ActorSurfaceState().y * d4FrostCover(vertexMask, ao, obj, uv0.xy);
-        color = d4Frosted(color, frost);
-        float3 highlight = d4ActorHighlight(gDotV);
-        float death = d4DeathDarken(mat(DeathDarkenDuration), d4Bloodiness());
+        actor::Frost frost = actor::Frost(actor::surfaceState().y * actor::frostCover(vertexMask, ao, objectPos, uv0.xy));
+        color = frost.albedo(color);
+        float3 highlight = actor::highlight(gDotV);
+        float death = actor::deathDarken(mat(DeathDarkenDuration), actor::bloodiness());
 
-        D4ActorSurface s;
-        s.albedo = d4DarkenAndHighlight(color, death, highlight);
-        s.roughness = d4FrostedRoughness(dye.roughness * d4WetRoughness(metalness, wet), frost);
-        s.metal = d4FrostedMetal(metalness, frost);
+        actor::Surface s;
+        s.albedo = actor::darkenAndHighlight(color, death, highlight);
+        s.roughness = frost.roughness(dye.roughness * wet.smoothing(metalness));
+        s.metal = frost.metal(metalness);
         s.ao = mat(AOMultiplier) * ao;
-        s.viewNormal = mul(d4FrostNormalFromRaw(baseRaw, baseXy, baseZ, frost, obj), tbn);
-        s.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
+        s.viewNormal = mul(frost.normalFromRaw(baseRaw, baseXy, baseZ, objectPos), tbn);
+        s.emission = mad(lumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
                          (mat(EmissiveTextureMultiplier) * ((emMap + mat(EmissiveAddMultiplier) * boltEmission) + mask)) *
                                  mat(EmissiveMultiplier) +
                              glow) /
-                     d4Exposure(tex151, exposureSampler);
-        s.visible = d4FadeKept(i);
+                     readExposure(tex151, exposureSampler);
+        s.visible = fadeKept(i);
         s.alpha = O.alpha(albedoBase.w, i);
         return s;
     }

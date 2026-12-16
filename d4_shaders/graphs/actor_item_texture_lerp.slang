@@ -6,6 +6,7 @@
 // laid over the mounts' parallax mirror (graphs/actor_mount_texture_lerp.slang).
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 #ifndef D4_MATTEX_EMISSIVE
@@ -20,13 +21,13 @@ implementing d4_shaders;
 /// tinted by the mirror's colour (the mounts', step for step).
 float3 itemMirror(float3 viewPos, float3 geomNormal, float4 tangent, float4 uv0, float2 uvHeight)
 {
-    float2 warp = d4SampleWith(tex105, uvNoiseSampler,
-                               d4MatTexTransform(D4_MATTEX_MIRROR_DISTORTION, float2(uv0.x, d4Time() * 0.100000001 + uv0.y)))
+    float2 warp = sampleMapWith(tex105, uvNoiseSampler,
+                               matTexTransform(D4_MATTEX_MIRROR_DISTORTION, float2(uv0.x, scene::time() * 0.100000001 + uv0.y)))
                       .xy;
     float2 uvMirror = float2((warp.x * 0.200000003 + -0.100000001) * mat(UVDistortionMirrorStrength) + uv0.z,
                              (warp.y * 0.200000003 + -0.100000001) * mat(UVDistortionMirrorStrength) + uv0.w);
-    float height = clamp(d4Sample(tex98, uvHeight).x, 0.0, 1.0) * 0.200000003;
-    float3 tanView = d4TangentView(-viewPos, geomNormal, tangent);
+    float height = clamp(sampleMap(tex98, uvHeight).x, 0.0, 1.0) * 0.200000003;
+    float3 tanView = tangentView(-viewPos, geomNormal, tangent);
     float invLenView = rsqrt(dot(tanView, tanView));
     float scale1 = mat(LerpTexture1UVCenterScale), centre1 = (scale1 + -1.0) * 0.5;
     float bump1 = (mat(LerpTexture1BumpHeight) + height) + -1.10000002;
@@ -36,12 +37,12 @@ float3 itemMirror(float3 viewPos, float3 geomNormal, float4 tangent, float4 uv0,
     float bump2 = (height + -1.10000002) + mat(LerpTexture2BumpHeight);
     float2 uv2 = float2((uvMirror.x * scale2 - centre2) + (tanView.x * bump2) * invLenView,
                         (uvMirror.y * scale2 - centre2) - (tanView.y * bump2) * invLenView);
-    float4 layer1 = d4SampleWith(tex43, lerpTextureSampler, uv1);
-    float4 layer2 = d4SampleWith(tex45, lerpTextureSampler, uv2);
-    float background = d4Sample(tex100, float2(uvMirror.x - (tanView.x * 1.5) * invLenView,
+    float4 layer1 = sampleMapWith(tex43, lerpTextureSampler, uv1);
+    float4 layer2 = sampleMapWith(tex45, lerpTextureSampler, uv2);
+    float background = sampleMap(tex100, float2(uvMirror.x - (tanView.x * 1.5) * invLenView,
                                                (tanView.y * 1.5) * invLenView + uvMirror.y)).x *
                        mat(BackgroundNoiseIntensity);
-    float dissolve = d4SampleWith(tex46, uvNoiseSampler, uvMirror).x;
+    float dissolve = sampleMapWith(tex46, uvNoiseSampler, uvMirror).x;
     float dissolveIn = mat(MirrorDissolveIn) * 2.0;
     float fadeIn = saturate((dissolveIn - 1.0) + dissolve);
     float fadeOut = saturate((dissolve - 1.0) + mat(MirrorDissolveOut) * 2.0);
@@ -56,72 +57,72 @@ float3 itemMirror(float3 viewPos, float3 geomNormal, float4 tangent, float4 uv0,
 /// first detail set in 12, the other two in 13, the dye mask in 14's xy, the emissive map
 /// and its colour in 15. No dither, no sharpened mask; the roughness takes the material's
 /// multiplier, and the colour, after the hostile tint, lies over the mirror by itself.
-public struct ItemParallaxTextureLerp : ID4ActorGraph
+public struct ItemParallaxTextureLerp : actor::IGraph
 {
-    public static D4ActorSurface evaluate(D4Interpolants i)
+    public static actor::Surface evaluate(Interpolants i)
     {
-        float3 p = i.viewPosition(), g = i.viewNormal();
-        float4 t = i.viewTangent();
-        float4 obj = i.texcoord7(), uv0 = float4(i.texcoord8().xy, i.texcoord9().xy);
+        float3 viewPos = i.viewPosition(), geomNormal = i.viewNormal();
+        float4 tangent = i.viewTangent();
+        float4 objectPos = i.texcoord7(), uv0 = float4(i.texcoord8().xy, i.texcoord9().xy);
         float4 uvBase = i.texcoord10(), uvAo = i.texcoord11(), uvDetails = i.texcoord12(), uvDetails2 = i.texcoord13();
         float4 uvEm = i.texcoord15();
 
-        D4DetailSets sets = D4DetailSets(i.texcoord14().xy, uvDetails.zw, uvDetails2.xy, uvDetails2.zw);
+        actor::DetailSets sets = actor::DetailSets(i.texcoord14().xy, uvDetails.zw, uvDetails2.xy, uvDetails2.zw);
 
         // Normal: the base map, then each detail set's map laid over it (the item's order).
-        float3 n = sets.laid(d4UnpackNormal(d4Sample(normal, uvDetails.xy).xy));
+        float3 n = sets.laid(unpackNormal(sampleMap(normal, uvDetails.xy).xy));
 
         float3x3 tbn = i.tangentFrame();
-        float3 nv = mul(n, tbn);
+        float3 viewNormal = mul(n, tbn);
 
-        float3 vd = normalize(-p);
-        float3 v = normalize(vd);
-        float gDotV = dot(v, normalize(g));
+        float3 viewDir = normalize(-viewPos);
+        float3 viewVec = normalize(viewDir);
+        float gDotV = dot(viewVec, normalize(geomNormal));
 
-        float flash = d4HitFlashFresnel(nv, g, vd);
+        float flash = actor::hitFlashFresnel(viewNormal, geomNormal, viewDir);
 
         // Emission: the mask, the fresnel-weighted map and the colour.
-        float mask = d4Sample(tex86, mat(ZSwitchUVsetsEmissive) == 1.0 ? uv0.zw : uv0.xy).x;
-        float emMap = d4ActorEmissiveMap(uvEm.xy, gDotV);
+        float mask = sampleMap(tex86, mat(ZSwitchUVsetsEmissive) == UvSet.Second ? uv0.zw : uv0.xy).x;
+        float emMap = actor::emissiveMap(uvEm.xy, gDotV);
         float emLerp = mat(EmissiveColorLerp) * mask + emMap;
-        float3 emColor = d4ActorEmissiveColor(obj, uvEm.zw, D4_MATTEX_EMISSIVE);
+        float3 emColor = actor::emissiveColor(objectPos, uvEm.zw, D4_MATTEX_EMISSIVE);
 
-        float blood = d4ActorBlood(tex159, obj, mat(BloodinessBias), mat(BloodColor).w);
-        float4 hitFlash = d4HitFlash();
-        D4ActorHitFlash hit = D4ActorHitFlash(flash, p);
-        float highlightFresnel = d4Pow(1.0 - gDotV, hitFlash.y);
-        float metalMap = d4Sample(metal, uvBase.xy).x;
-        float metalness = metalMap - metalMap * blood;
-        float3 nvUnit = normalize(nv);
-        float glow = d4ActorRimGlow(nvUnit, d4BoundsHeight(obj));
-        float4 overrideColor = d4ActorOverrideColor();
+        actor::Blood blood = actor::Blood(tex159, objectPos, mat(BloodinessBias), mat(BloodColor).w);
+        float4 hitFlash = actor::hitFlash();
+        actor::HitFlash hit = actor::HitFlash(flash, viewPos);
+        float highlightFresnel = powExp2(1.0 - gDotV, hitFlash.y);
+        float metalMap = sampleMap(metal, uvBase.xy).x;
+        float metalness = metalMap - metalMap * blood.cover;
+        float3 unitViewNormal = normalize(viewNormal);
+        float glow = actor::rimGlow(unitViewNormal, actor::boundsHeight(objectPos));
+        float4 overrideColor = actor::overrideColor();
 
         // Albedo: toward the emissive colour, then blood, the override colour on the rim,
         // the hit flash's tint and colour, and the highlight.
-        float3 color = lerp(d4Sample(albedo, uvBase.zw).xyz, emColor, emLerp);
-        color = lerp(color, mat(BloodColor).xyz, blood);
+        float3 color = lerp(sampleMap(albedo, uvBase.zw).xyz, emColor, emLerp);
+        color = blood.albedo(color);
         color = lerp(color, overrideColor.xyz, overrideColor.w * glow);
-        float emission = d4ItemEmission(mask + emMap, blood, glow, hit, highlightFresnel);
+        float emission = actor::itemEmission(mask + emMap, blood, glow, hit, highlightFresnel);
         float3 lit = hit.over(color) +
-                     (d4HighlightColor() * highlightFresnel) * d4HighlightAlbedoWeight();
+                     (actor::highlightColor() * highlightFresnel) * actor::highlightAlbedoWeight();
 
         // A hostile player's item: red toward the rim and with its glow.
         float rim = 1.0 - abs(gDotV);
         float rimSq = rim * rim;
-        float pvp = saturate(rimSq + emission * mat(PvPEmissiveTintFactor)) * d4PvpTint();
-        float3 hostile = d4PvpTinted(lit, pvp);
+        float pvp = saturate(rimSq + emission * mat(PvPEmissiveTintFactor)) * actor::pvpTint();
+        float3 hostile = actor::pvpTinted(lit, pvp);
 
-        float roughDetail = sets.roughness(d4Sample(roughness, uv0.xy).x);
-        float wet = d4ActorWetness();
+        float roughDetail = sets.roughness(sampleMap(roughness, uv0.xy).x);
+        actor::Wetness wet = actor::Wetness(actor::WetResponse.Item);
 
-        D4ActorSurface s;
-        s.metal = d4BoostedMetal(metalness);
-        s.albedo = lerp(itemMirror(p, g, t, uv0, uvAo.zw), hostile, hostile);
-        s.roughness = (d4BloodiedRoughness(roughDetail, blood) * d4WetRoughnessItem(metalness, wet)) *
+        actor::Surface s;
+        s.metal = boostedMetal(metalness);
+        s.albedo = lerp(itemMirror(viewPos, geomNormal, tangent, uv0, uvAo.zw), hostile, hostile);
+        s.roughness = (blood.roughness(roughDetail) * wet.smoothing(metalness)) *
                       mat(RoughnessIntensityMulitplyer);
-        s.ao = d4Sample(ao, uvAo.xy).x * mat(AOMultiplier);
-        s.viewNormal = nv;
-        s.emission = (d4PvpTint() * rimSq) * mat(PvPGlowIntensity) + emission;
+        s.ao = sampleMap(ao, uvAo.xy).x * mat(AOMultiplier);
+        s.viewNormal = viewNormal;
+        s.emission = (actor::pvpTint() * rimSq) * mat(PvPGlowIntensity) + emission;
         s.visible = true;
         s.alpha = 1.0;
         return s;

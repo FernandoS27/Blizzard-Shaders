@@ -8,6 +8,7 @@
 // Up Facing). Unskinned: object_pose_vs_main places it.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
@@ -42,7 +43,7 @@ struct VfxTendril
 float tendrilMix(float a, float b, float t) { return (b - a) * t + a; }
 
 [ForceInline]
-VfxTendril vfxTendril(D4VertexIn v)
+VfxTendril vfxTendril(VertexIn v)
 {
     float2 uv0 = v.texcoord0().xy;
     float2 uv1 = v.texcoord1().xy;
@@ -53,7 +54,7 @@ VfxTendril vfxTendril(D4VertexIn v)
     float phase = frac((seeds.x + seeds.w) * 3.75999999);
     float shift = (seeds.z + seeds.w) * 10.0;
     float life = (mat(TendrilLifeTimeMax) - mat(TendrilLifeTimeMin)) * phase + mat(TendrilLifeTimeMin);
-    float cycle = (shift + d4Time()) / life;
+    float cycle = (shift + scene::time()) / life;
     float wave = abs(frac(cycle) * 2.0 + -1.0);
     float grow = life / (life * (1.0 - mat(TendrilFullLenghtTime)));
     float alive = ceil(frac((cycle + 0.5) * 0.5) * 2.0 + -1.0);
@@ -72,12 +73,12 @@ VfxTendril vfxTendril(D4VertexIn v)
     float freq = reach * waves;
     float phase0 = seeds.w * 10.0;
     float pick = frac(seeds.w * 3000.0);
-    float turn = frac(seeds.w * 1278.90002) * kD4TwoPi;
-    float spin = (speed * kD4Pi) * d4Time();
+    float turn = frac(seeds.w * 1278.90002) * kTwoPi;
+    float spin = (speed * kPi) * scene::time();
     float vNext = uv0.y + 0.0625;
 
-    float3 eye = float3(d4ApplyRow(gCommon[52], vfxEyePosition()), d4ApplyRow(gCommon[53], vfxEyePosition()),
-                        d4ApplyRow(gCommon[54], vfxEyePosition()));
+    float3 eye = float3(vertex::applyRow(gCommon[52], vfxEyePosition()), vertex::applyRow(gCommon[53], vfxEyePosition()),
+                        vertex::applyRow(gCommon[54], vfxEyePosition()));
 
     // The coil: its sense and lean from the seed, its turns along v.
     float side = pick * 2.0 + -1.0;
@@ -85,13 +86,13 @@ VfxTendril vfxTendril(D4VertexIn v)
     float lean = abs(side);
     float bend = (mat(TendrilMaxAngle) * -1.27323949) * lean + 1.5915494;
     float coil = (len * sense) * bend;
-    float step = len / (coil * kD4TwoPi);
-    float angle0 = ((uv0.y * kD4TwoPi) * reach) * step;
-    float angle1 = ((vNext * kD4TwoPi) * reach) * step;
+    float step = len / (coil * kTwoPi);
+    float angle0 = ((uv0.y * kTwoPi) * reach) * step;
+    float angle1 = ((vNext * kTwoPi) * reach) * step;
 
     // Where the tendril roots: out from the axis, towards a seeded heading.
-    float rawHeadX = -(sense * cos(abs(lean * kD4HalfPi)));
-    float rawHeadY = sin(pick * 12.566371 + -kD4TwoPi);
+    float rawHeadX = -(sense * cos(abs(lean * kHalfPi)));
+    float rawHeadY = sin(pick * 12.566371 + -kTwoPi);
     float invLenHead = rsqrt(dot(float3(rawHeadX, rawHeadY, 0.0), float3(rawHeadX, rawHeadY, 0.0)));
     float headX = invLenHead * rawHeadX, headY = invLenHead * rawHeadY;
     float turnZ = pick * 0.100000001;
@@ -161,9 +162,9 @@ VfxTendril vfxTendril(D4VertexIn v)
 
 /// The tendril's place and its facing; last frame's is this frame's, worked
 /// out again in the listing's other order.
-public struct VfxTendrilPose : ID4ObjectPose
+public struct VfxTendrilPose : vertex::IObjectPose
 {
-    public static void pose(D4VertexIn v, out float3 position, out float3 normal)
+    public static void pose(VertexIn v, out float3 position, out float3 normal)
     {
         VfxTendril t = vfxTendril(v);
         float3 unit = float3(t.across.x * t.acrossInv, t.across.y * t.acrossInv, t.across.z * t.acrossInv);
@@ -171,14 +172,14 @@ public struct VfxTendrilPose : ID4ObjectPose
         normal = t.normal;
     }
 
-    public static float4 tangent(D4VertexIn v, float3x3 normalMatrix)
+    public static float4 tangent(VertexIn v, float3x3 normalMatrix)
     {
         VfxTendril t = vfxTendril(v);
         float3 unit = float3(t.across.x * t.acrossInv, t.across.y * t.acrossInv, t.across.z * t.acrossInv);
-        return d4TangentOut(mul(normalMatrix, -unit), v.tangent().w);
+        return vertex::tangentOut(mul(normalMatrix, -unit), v.tangent().w);
     }
 
-    public override static float3 lastPosition(D4VertexIn v, float3 position)
+    public override static float3 lastPosition(VertexIn v, float3 position)
     {
         VfxTendril t = vfxTendril(v);
         return t.position();
@@ -187,13 +188,13 @@ public struct VfxTendrilPose : ID4ObjectPose
 
 /// The pixel half's inputs: the actor's fade, the linear colour, uv0, and how
 /// grown the tendril is, its shift and its phase.
-public struct VfxTendrilUvs : ID4VertexGraph
+public struct VfxTendrilUvs : vertex::IGraph
 {
-    public static void vertex(D4VertexIn v, inout D4Interpolants o)
+    public static void vertex(VertexIn v, inout Interpolants o)
     {
         VfxTendril t = vfxTendril(v);
         float4 color = v.color0();
-        o.setColor0(float4(d4GammaDecode(color.xyz), color.w));
+        o.setColor0(float4(gammaDecode(color.xyz), color.w));
         o.setTexcoord3(float4(gActor[0].x, 0.0, 0.0, 0.0));
         o.setTexcoord7(float4(v.texcoord0().xy, 0.0, 0.0));
         o.setTexcoord9(float4(t.grown, frac(t.shift), t.phase, 0.0));

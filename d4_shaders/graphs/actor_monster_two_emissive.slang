@@ -6,6 +6,7 @@
 // dissolve's surface, translucent throughout, its frost off the subsurface.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
@@ -14,7 +15,7 @@ implementing d4_shaders;
 /// the emissive colour in 15.
 public struct MonsterLayoutTwoEmissive : IMonsterLayout
 {
-    public static MonsterUvs uvs(D4Interpolants i)
+    public static MonsterUvs uvs(Interpolants i)
     {
         MonsterUvs u = (MonsterUvs)0;
         u.metal = i.texcoord11().xy;
@@ -33,15 +34,15 @@ public struct MonsterLayoutTwoEmissive : IMonsterLayout
 /// two masks multiplied or added as the blend mode says, the first by the multiplier.
 public struct MonsterFrontTwoEmissive : IMonsterFront
 {
-    public static float vertexMask(D4Interpolants i) { return i.texcoord10().z; }
+    public static float vertexMask(Interpolants i) { return i.texcoord10().z; }
     public static float frost(float frost, MonsterUvs uv)
     {
-        return (frost * (1.0 - d4Sample(tex145, uv.subsurface).x)) * d4ActorSurfaceState().y;
+        return (frost * (1.0 - sampleMap(tex145, uv.subsurface).x)) * actor::surfaceState().y;
     }
-    public static float mask(D4Interpolants i)
+    public static float mask(Interpolants i)
     {
-        float first = mat(EmissiveMultiplier) * d4Sample(tex86, i.texcoord13().zw).x;
-        float second = d4Sample(tex202, i.texcoord15().xy).x * mat(EmissiveMultiplier2);
-        return mat(EmissiveBlendMode) == 1.0 ? first * second : first + second;
+        float first = mat(EmissiveMultiplier) * sampleMap(tex86, i.texcoord13().zw).x;
+        float second = sampleMap(tex202, i.texcoord15().xy).x * mat(EmissiveMultiplier2);
+        return mat(EmissiveBlendMode) == MaskBlend.Multiply ? first * second : first + second;
     }
 };

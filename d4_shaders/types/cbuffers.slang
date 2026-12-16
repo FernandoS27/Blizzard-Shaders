@@ -16,6 +16,7 @@
 // compiles for every slot and the behaviour check catches a wrong read.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #ifdef D4_TARGET_FLAKES
 
@@ -127,36 +128,38 @@ cbuffer CBLights : register(b7)
 
 #endif
 
+namespace diablo4::scene
+{
 /// The frame counter: animates the dither's blue noise.
-public float d4FrameCount() { return gStatic[10].x; }
+public float frameCount() { return gStatic[10].x; }
 
 /// Row 1.x [inferred: the time in seconds]: the layered char's edge glow pulses with cos(2t).
-public float d4Time() { return gStatic[1].x; }
+public float time() { return gStatic[1].x; }
 
-/// The view, rows as stored at 34..37: `mul(d4View(), p)` is world-space p in view space.
-public float4x4 d4View() { return float4x4(gStatic[34], gStatic[35], gStatic[36], gStatic[37]); }
+/// The view, rows as stored at 34..37: `mul(view(), p)` is world-space p in view space.
+public float4x4 view() { return float4x4(gStatic[34], gStatic[35], gStatic[36], gStatic[37]); }
 
-/// The inverse view, rows as stored at 42..45: `mul(d4InverseView(), p)` is p in world space.
-public float4x4 d4InverseView() { return float4x4(gStatic[42], gStatic[43], gStatic[44], gStatic[45]); }
+/// The inverse view, rows as stored at 42..45: `mul(inverseView(), p)` is p in world space.
+public float4x4 inverseView() { return float4x4(gStatic[42], gStatic[43], gStatic[44], gStatic[45]); }
 
 /// This frame's projection jitter in xy, last frame's in zw (NDC).
-public float4 d4Jitter() { return gStatic[52]; }
+public float4 jitter() { return gStatic[52]; }
 
 /// Row 54 [inferred: the weather's wetness]: .y darkens Remesh's albedo by up to a
 /// tenth; .x scales the props' wet darkening.
-public float4 d4Wetness() { return gStatic[54]; }
+public float4 wetness() { return gStatic[54]; }
 
 /// How far Helltide drains the world's colour, 0..1.
-public float d4HelltideDesaturation() { return gStatic[55].z; }
+public float helltideDesaturation() { return gStatic[55].z; }
 
 /// Row 55's x and row 56 [inferred: Helltide's water]: how wet the world is, and the
 /// water's colour, toward which the VFX uber turns an effect's albedo.
-public float d4HelltideWetness() { return gStatic[55].x; }
-public float3 d4HelltideWaterColor() { return gStatic[56].xyz; }
+public float helltideWetness() { return gStatic[55].x; }
+public float3 helltideWaterColor() { return gStatic[56].xyz; }
 
 /// Rows 108..109 [inferred: four named global values, row 109 their names'
 /// hashes]: the value named @p hash, 0 where none is.
-public float d4NamedGlobal(uint hash)
+public float namedGlobal(uint hash)
 {
     uint4 names = asuint(gStatic[109]);
     float4 values = gStatic[108];
@@ -166,74 +169,93 @@ public float d4NamedGlobal(uint hash)
 
 /// Row 111's y [inferred: a hostile player's colour, RGB8]: what a PvP-tinted actor's
 /// effects turn to.
-public float3 d4HostileColor() { return d4UnpackRgba8(asuint(gStatic[111].y)).xyz; }
+public float3 hostileColor() { return unpackRgba8(asuint(gStatic[111].y)).xyz; }
 
-/// The projection, rows as stored at 72..75: `mul(d4Projection(), p)` is p in clip space.
-public float4x4 d4Projection() { return float4x4(gStatic[72], gStatic[73], gStatic[74], gStatic[75]); }
+/// CBStatic 67 and 68: the sun's colour and its direction in view space; 62's w its
+/// strength [inferred from the crystal's highlight; writer not traced].
+public float3 sunColor() { return gStatic[67].xyz; }
+public float3 sunDirection() { return gStatic[68].xyz; }
+public float sunStrength() { return gStatic[62].w; }
+
+/// The projection, rows as stored at 72..75: `mul(projection(), p)` is p in clip space.
+public float4x4 projection() { return float4x4(gStatic[72], gStatic[73], gStatic[74], gStatic[75]); }
 
 /// Last frame's view, rows as stored at 38..41 [inferred from its use beside 34..37].
-public float4x4 d4PrevView() { return float4x4(gStatic[38], gStatic[39], gStatic[40], gStatic[41]); }
+public float4x4 prevView() { return float4x4(gStatic[38], gStatic[39], gStatic[40], gStatic[41]); }
 
 /// Last frame's projection, rows as stored at 80..83.
-public float4x4 d4PrevProjection() { return float4x4(gStatic[80], gStatic[81], gStatic[82], gStatic[83]); }
+public float4x4 prevProjection() { return float4x4(gStatic[80], gStatic[81], gStatic[82], gStatic[83]); }
 
+/// Every SampleGrad's gradient scale, x for ddx and y for ddy: 1 at full resolution.
+public float2 gradientScale() { return gStatic[107].xy; }
+
+/// The pigment map's projection, CBOther rows 66..69 [inferred: SpeedTree's
+/// pixel half reads x and y over the third row it is passed, row 69].
+public float4x4 pigmentProjection() { return float4x4(gOther[66], gOther[67], gOther[68], gOther[69]); }
+} // namespace diablo4::scene
+
+namespace diablo4
+{
 /// Texture UV slot k's affine transform: rows 4k and 4k + 1 of CBMatTex, each
 /// (scale u, scale v, -, offset).
-public float2 d4UvTransform(int transform, float2 uv)
+public float2 uvTransform(int transform, float2 uv)
 {
     float4 r0 = gMatTex[4 * transform], r1 = gMatTex[4 * transform + 1];
     return float2(mad(r0.y, uv.y, r0.x * uv.x) + r0.w, mad(r1.y, uv.y, r1.x * uv.x) + r1.w);
 }
+} // namespace diablo4
 
+namespace diablo4::appearance
+{
 /// The appearance's box [inferred: tilingScaleBB reads them as a centre and a
 /// radius]: its centre, local to the instance, and its radius.
-public float3 d4AppearanceCenter() { return gAppearance[7].yzw; }
-public float d4AppearanceRadius() { return gAppearance[6].z; }
+public float3 center() { return gAppearance[7].yzw; }
+public float radius() { return gAppearance[6].z; }
 
 /// The floor a scene instance's fade is raised to before it scales the dither [inferred].
-public float d4AppearanceFadeFloor() { return gAppearance[0].z; }
+public float fadeFloor() { return gAppearance[0].z; }
 
 /// CBAppearance 5.x [inferred: the appearance's age, in seconds]: a prop's
 /// dissolve runs at its Speed times it.
-public float d4AppearanceAge() { return gAppearance[5].x; }
+public float age() { return gAppearance[5].x; }
 
 /// CBAppearance 11, the terrain's virtual texture [inferred from the `_vtex` program]:
 /// xy its size in pages (the mip's scale), z a tile's size (low 16 bits) and border
 /// (high 16) in the cache, as a uint; w above 0 where the draw has one.
-public float4 d4VirtualTexture() { return gAppearance[11]; }
+public float4 virtualTexture() { return gAppearance[11]; }
 
 /// CBOther 42 and 43 [inferred]: a view-space position to the virtual texture's 0..1, u and v.
-public float4 d4VirtualTextureU() { return gOther[42]; }
-public float4 d4VirtualTextureV() { return gOther[43]; }
+public float4 virtualTextureU() { return gOther[42]; }
+public float4 virtualTextureV() { return gOther[43]; }
 
-/// Every SampleGrad's gradient scale, x for ddx and y for ddy: 1 at full resolution.
-public float2 d4GradientScale() { return gStatic[107].xy; }
+/// CBAppearance's flags (10.y): a two-sided draw, a mirrored one (the vertex programs
+/// flip the bitangent's sign).
+public static const uint kTwoSided = 2u;
+public static const uint kMirrored = 4u;
+public uint flags() { return asuint(gAppearance[10].y); }
+} // namespace diablo4::appearance
 
-/// The pigment map's projection, CBOther rows 66..69 [inferred: SpeedTree's
-/// pixel half reads x and y over the third row it is passed, row 69].
-public float4x4 d4PigmentProjection() { return float4x4(gOther[66], gOther[67], gOther[68], gOther[69]); }
-
+namespace diablo4::draw
+{
 /// The object's world, rows as stored at 2..4 [inferred: the dissolve's box is
 /// carried into world space by them].
-public float3x4 d4World() { return float3x4(gCommon[2], gCommon[3], gCommon[4]); }
+public float3x4 world() { return float3x4(gCommon[2], gCommon[3], gCommon[4]); }
 
 /// The object's view · world, rows as stored at 56..59; last frame's at 48..51.
-public float4x4 d4WorldView() { return float4x4(gCommon[56], gCommon[57], gCommon[58], gCommon[59]); }
-public float4x4 d4PrevWorldView() { return float4x4(gCommon[48], gCommon[49], gCommon[50], gCommon[51]); }
+public float4x4 worldView() { return float4x4(gCommon[56], gCommon[57], gCommon[58], gCommon[59]); }
+public float4x4 prevWorldView() { return float4x4(gCommon[48], gCommon[49], gCommon[50], gCommon[51]); }
 
 /// The rows of the inverse of view · world's 3×3, at 6..8: carries normals.
-public float3x3 d4NormalMatrix() { return float3x3(gCommon[6].xyz, gCommon[7].xyz, gCommon[8].xyz); }
+public float3x3 normalMatrix() { return float3x3(gCommon[6].xyz, gCommon[7].xyz, gCommon[8].xyz); }
 
 /// The draw's fade, 70.w: what the dither keeps (DrawItem_DrawMesh's).
-public float d4DrawFade() { return gCommon[70].w; }
+public float fade() { return gCommon[70].w; }
 
 /// The pass's alpha-test reference, alphaRef / 255.
-public float d4AlphaReference() { return gCommon[71].w; }
+public float alphaReference() { return gCommon[71].w; }
 
 /// Row 78 [inferred: the object's world position]: the layered world-position
 /// line measures the pixel's height from its .z.
-public float4 d4ObjectPosition() { return gCommon[78]; }
+public float4 objectPosition() { return gCommon[78]; }
+} // namespace diablo4::draw
 
-/// CBAppearance's flags: bit 1 is a two-sided draw, bit 2 a mirrored one (the
-/// vertex programs flip the bitangent's sign).
-public uint d4AppearanceFlags() { return asuint(gAppearance[10].y); }

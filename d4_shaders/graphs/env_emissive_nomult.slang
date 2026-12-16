@@ -6,35 +6,36 @@
 // that pulses inside a sphere, brightening the albedo it glows through.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-public struct EnvSceneEmissiveNoMultDoubleSided : ID4Graph
+public struct EnvSceneEmissiveNoMultDoubleSided : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float2 uv = i.texcoord9().xy;
         // TEXCOORD7 is the pixel's place in the object, TEXCOORD8.w its pulse's speed.
         float speed = i.texcoord8().w * 1.5 + 0.5;
         float3 d = float3(mat(SphereMaskX), mat(SphereMaskY), mat(SphereMaskZ)) - i.texcoord7().xyz;
         float dist = sqrt(d.y * d.y + d.z * d.z + d.x * d.x);
-        float pulse = cos(d4Time() * speed) * 0.3 + 0.6;
-        float glow = (1.0 - saturate(dist / mat(SphereMaskRadius))) * pulse * d4Sample(tex86, uv).x;
-        float3 base = d4Sample(albedo, uv).xyz;
+        float pulse = cos(scene::time() * speed) * 0.3 + 0.6;
+        float glow = (1.0 - saturate(dist / mat(SphereMaskRadius))) * pulse * sampleMap(tex86, uv).x;
+        float3 base = sampleMap(albedo, uv).xyz;
         float3 color = saturate(mat(EnvAlbedoBrightness) * lerp(base, saturate(base * 2.0), saturate(glow)));
 
         float emission = mat(EmissiveMultiplier) * glow;
-        float faint = emission * 200.0 >= d4DitherThreshold(i.position().xy) ? 0.00499999989 : 0.0;
-        emission = emission > 0.00499999989 ? emission : faint;
+        float faint = emission * kInvGlowFloor >= ditherThreshold(i.position().xy) ? kGlowFloor : 0.0;
+        emission = emission > kGlowFloor ? emission : faint;
 
-        D4Surface s;
-        s.albedo = d4HelltideDesaturate(color);
-        s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
-        s.ao = d4Sample(ao, uv).x;
-        s.normal = d4UnpackNormal(d4Sample(normal, uv).xy);
+        Surface s;
+        s.albedo = helltideDesaturate(color);
+        s.roughness = roughnessLerp(sampleMap(roughness, uv).x, mat(EnvRoughnessLerp));
+        s.metal = boostedMetal(sampleMap(metal, uv).x);
+        s.ao = sampleMap(ao, uv).x;
+        s.normal = unpackNormal(sampleMap(normal, uv).xy);
         s.emission = (1.0 / tex151.Sample(exposureSampler, float2(0.0, 0.0)).x) * emission;
-        s.coverage = d4DitherVisible(i, d4DitherThreshold(i.position().xy));
+        s.coverage = ditherVisible(i, ditherThreshold(i.position().xy));
         s.alpha = 1.0;
         return s;
     }

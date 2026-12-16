@@ -7,25 +7,26 @@
 // through the tangent frame twice (as the blue-noise props do).
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-public struct EnvPropPulsingBanner : ID4Graph
+public struct EnvPropPulsingBanner : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float2 uv = i.texcoord9().xy;
-        float4 base = d4Sample(albedo, uv);
-        float wave = d4PulseWave(d4FrostScroll());
-        float glow = d4SharpenedMask(d4Sample(tex86, uv).x) *
-                     (mat(EmissiveMin) + d4PulseNoise(i.texcoord7().xy) * wave) * mat(EmissiveMultiplier);
-        float threshold = d4DitherThreshold(i.position().xy);
+        float4 base = sampleMap(albedo, uv);
+        float wave = env::pulseWave(actor::frostScroll());
+        float glow = env::sharpenedMask(sampleMap(tex86, uv).x) *
+                     (mat(EmissiveMin) + env::pulseNoise(i.texcoord7().xy) * wave) * mat(EmissiveMultiplier);
+        float threshold = ditherThreshold(i.position().xy);
 
-        D4Surface s = d4PulseSurface(i, uv, threshold);
-        s.albedo = d4PulseColor(base.rgb, wave, saturate(glow));
-        s.emission = d4PulseEmission(glow, threshold);
+        Surface s = env::pulseSurface(i, uv, threshold);
+        s.albedo = env::pulseColor(base.rgb, wave, saturate(glow));
+        s.emission = env::pulseEmission(glow, threshold);
         s.alpha = base.a;
-        d4PropHitFlashWith(s, d4TangentToView(d4TangentToView(s.normal, i), i), i);
+        env::propHitFlashWith(s, tangentToView(tangentToView(s.normal, i), i), i);
         return s;
     }
 };

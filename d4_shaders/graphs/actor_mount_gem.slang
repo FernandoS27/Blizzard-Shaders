@@ -6,6 +6,7 @@
 // the item's gem over the mount's surface without detail sets.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 #ifndef D4_MATTEX_EMISSIVE
@@ -15,79 +16,79 @@ implementing d4_shaders;
 /// Metal and albedo in TEXCOORD12, AO and the normal in 13, the noises' UVs in 14, the dye
 /// mask and the distortion in 15, the emissive map and translucency in 16, the emissive
 /// colour and the gem mask in 17.
-public struct MountFlowGem<O : IMountOpacity> : ID4ActorGraph
+public struct MountFlowGem<O : IMountOpacity> : actor::IGraph
 {
-    public static D4ActorSurface evaluate(D4Interpolants i)
+    public static actor::Surface evaluate(Interpolants i)
     {
-        float3 p = i.viewPosition(), g = i.viewNormal();
-        float4 t = i.viewTangent();
-        float4 obj = i.texcoord7(), uv0 = float4(i.texcoord8().xy, i.texcoord9().xy);
+        float3 viewPos = i.viewPosition(), geomNormal = i.viewNormal();
+        float4 tangent = i.viewTangent();
+        float4 objectPos = i.texcoord7(), uv0 = float4(i.texcoord8().xy, i.texcoord9().xy);
         float vertexMask = i.texcoord11().z;
-        float2 bounds = float2(d4BoundsAngle(obj), 1.0 - d4BoundsAt(obj, 2));
-        bool uvSets = mat(FlowGemUVMethod) == 1.0;
+        float2 bounds = actor::boundsCylinderUv(objectPos);
+        bool uvSets = mat(FlowGemUVMethod) == GemUv.UvSets;
 
-        float3 vd = normalize(-p);
-        float3 v = normalize(vd);
-        float gDotV = dot(v, normalize(g));
+        float3 viewDir = normalize(-viewPos);
+        float3 viewVec = normalize(viewDir);
+        float gDotV = dot(viewVec, normalize(geomNormal));
         float alphaNoise = flowGemNoise(uvSets ? i.texcoord15().zw : bounds, uvSets ? i.texcoord14().xy : bounds,
-                                        uvSets ? i.texcoord14().zw : bounds, p, g, t, gDotV);
+                                        uvSets ? i.texcoord14().zw : bounds, viewPos, geomNormal, tangent, gDotV);
 
         // The base normal alone (the frost below folds its unpacking's offset).
-        float2 nb2 = d4Sample(normal, i.texcoord13().zw).xy * 2.0;
-        float2 nb = nb2 - 1.0;
-        float zb = d4NormalZ(nb);
+        float2 baseRaw = sampleMap(normal, i.texcoord13().zw).xy * 2.0;
+        float2 baseXy = baseRaw - 1.0;
+        float baseZ = normalZ(baseXy);
         float3x3 tbn = i.tangentFrame();
-        float3 nv = mul(float3(nb, zb), tbn);
-        float fresnel = d4ActorFresnel(dot(v, normalize(nv)), mat(FresnelDoubleSided), mat(FresnelPower), mat(FresnelSlope));
+        float3 viewNormal = mul(float3(baseXy, baseZ), tbn);
+        float fresnel = actor::fresnel(dot(viewVec, normalize(viewNormal)), mat(FresnelDoubleSided), mat(FresnelPower), mat(FresnelSlope));
 
-        float3 grad = flowGemGradient(alphaNoise, obj);
-        float4 albedoMap = d4Sample(albedo, i.texcoord12().zw);
-        float gemMask = d4Sample(tex93, i.texcoord17().zw).x;
-        float3 base = flowGemBase(albedoMap.xyz, gemMask, grad, d4Sample(tex203, i.texcoord16().zw).x, fresnel);
+        float3 grad = flowGemGradient(alphaNoise, objectPos);
+        float4 albedoMap = sampleMap(albedo, i.texcoord12().zw);
+        float gemMask = sampleMap(tex93, i.texcoord17().zw).x;
+        float3 base = flowGemBase(albedoMap.xyz, gemMask, grad, sampleMap(tex203, i.texcoord16().zw).x, fresnel);
 
-        float ao = d4Sample(ao, i.texcoord13().xy).x;
-        float height = d4BoundsHeight(obj);
+        float ao = sampleMap(ao, i.texcoord13().xy).x;
+        float height = actor::boundsHeight(objectPos);
 
         // The dye: as the mount's, over the gem.
-        float dyeMask = d4Sample(tex54, i.texcoord15().xy).x;
-        D4Dye dye = D4Dye(uv0.xy, dyeMask, base, d4Sample(roughness, uv0.xy).x);
-        float metalness = mat(UsesDyeOpacityPackedTexture) > 0.5 ? dye.tex.z : d4Sample(metal, i.texcoord12().xy).x;
+        float dyeMask = sampleMap(tex54, i.texcoord15().xy).x;
+        actor::Dye dye = actor::Dye(uv0.xy, dyeMask, base, sampleMap(roughness, uv0.xy).x);
+        float metalness = mat(UsesDyeOpacityPackedTexture) > 0.5 ? dye.tex.z : sampleMap(metal, i.texcoord12().xy).x;
 
         // Emission: the mask with the gradient added, the fresnel-weighted map and the colour.
         float mask = (mat(EmissiveAddMultiplier) * grad.x) * gemMask +
-                     d4Sample(tex86, mat(ZSwitchUVsetsEmissive) == 1.0 ? uv0.zw : uv0.xy).x;
-        float emMap = d4ActorEmissiveMap(i.texcoord16().xy, gDotV);
-        float2 uvColor = mat(EmissiveColorTextureUV) == 1.0 ? bounds : i.texcoord17().xy;
+                     sampleMap(tex86, mat(ZSwitchUVsetsEmissive) == UvSet.Second ? uv0.zw : uv0.xy).x;
+        float emMap = actor::emissiveMap(i.texcoord16().xy, gDotV);
+        float2 uvColor = mat(EmissiveColorTextureUV) == MapUv.BoundsCylinder ? bounds : i.texcoord17().xy;
         float emLerp = mat(EmissiveColorLerp) * mask + emMap;
-        float3 emColor = mat(EmissiveColorSource) == 1.0 ? d4Sample(tex11, d4MatTexTransform(D4_MATTEX_EMISSIVE, uvColor)).xyz
+        float3 emColor = mat(EmissiveColorSource) == ColorSource.Texture ? sampleMap(tex11, matTexTransform(D4_MATTEX_EMISSIVE, uvColor)).xyz
                                                          : mat(EmissiveColor).xyz;
 
         // The override colour on the rim, before the vertex colour and the wetness.
-        float glow = d4ActorRimGlow(normalize(nv), height);
-        float4 over = d4ActorOverrideColor();
+        float glow = actor::rimGlow(normalize(viewNormal), height);
+        float4 over = actor::overrideColor();
         float3 color = lerp(dye.over(base), emColor, emLerp);
         color = lerp(color, over.xyz, over.w * glow);
-        float wet = d4ActorWetness();
-        color = d4VertexColorTinted(color, i) * d4WetDarken(metalness, wet);
+        actor::Wetness wet = actor::Wetness(actor::WetResponse.Hero);
+        color = actor::vertexColorTinted(color, i) * wet.darkening(metalness);
 
         // Frost: as the mount's, an ice tint and normal.
-        float frost = d4ActorSurfaceState().y * d4FrostCover(vertexMask, ao, obj, uv0.xy);
-        float3 nf = d4FrostNormalFromRaw(nb2, nb, zb, frost, obj);
-        color = d4Frosted(color, frost);
-        float3 highlight = d4ActorHighlight(gDotV);
+        actor::Frost frost = actor::Frost(actor::surfaceState().y * actor::frostCover(vertexMask, ao, objectPos, uv0.xy));
+        float3 frostNormal = frost.normalFromRaw(baseRaw, baseXy, baseZ, objectPos);
+        color = frost.albedo(color);
+        float3 highlight = actor::highlight(gDotV);
 
-        float death = d4DeathDarken(mat(DeathDarkenDuration), d4Bloodiness());
+        float death = actor::deathDarken(mat(DeathDarkenDuration), actor::bloodiness());
 
-        D4ActorSurface s;
-        s.albedo = d4DarkenAndHighlight(color, death, highlight);
-        s.roughness = d4FrostedRoughness(dye.roughness * d4WetRoughness(metalness, wet), frost);
-        s.metal = d4FrostedMetal(metalness, frost);
+        actor::Surface s;
+        s.albedo = actor::darkenAndHighlight(color, death, highlight);
+        s.roughness = frost.roughness(dye.roughness * wet.smoothing(metalness));
+        s.metal = frost.metal(metalness);
         s.ao = mat(AOMultiplier) * ao;
-        s.viewNormal = mul(nf, tbn);
-        s.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
+        s.viewNormal = mul(frostNormal, tbn);
+        s.emission = mad(lumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
                          (mat(EmissiveTextureMultiplier) * (mask + emMap)) * mat(EmissiveMultiplier) + glow) /
-                     d4Exposure(tex151, exposureSampler);
-        s.visible = d4FadeKept(i);
+                     readExposure(tex151, exposureSampler);
+        s.visible = fadeKept(i);
         s.alpha = O.alpha(albedoMap.w, i);
         return s;
     }

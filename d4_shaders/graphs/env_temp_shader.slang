@@ -6,22 +6,23 @@
 // colour on the vertex normal, its alpha and an emissive mask from maps.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-public struct EnvTempShader : ID4ViewGraph
+public struct EnvTempShader : IViewGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        D4Surface s;
+        Surface s;
         s.albedo = mat(Color).xyz;
         s.roughness = mat(Roughness);
-        s.metal = d4EncodeMetal(mat(Metalness));
+        s.metal = gbuffer::encodeMetal(mat(Metalness));
         s.ao = 1.0;
         s.normal = i.viewNormal();
-        s.emission = d4Sample(tex86, i.texcoord7().zw).x * mat(EmissiveMultiplier);
-        s.coverage = d4DitherVisible(i, d4DitherThreshold(i.position().xy));
-        s.alpha = d4Sample(albedo, i.texcoord7().xy).a;
+        s.emission = sampleMap(tex86, i.texcoord7().zw).x * mat(EmissiveMultiplier);
+        s.coverage = ditherVisible(i, ditherThreshold(i.position().xy));
+        s.alpha = sampleMap(albedo, i.texcoord7().xy).a;
         return s;
     }
 };

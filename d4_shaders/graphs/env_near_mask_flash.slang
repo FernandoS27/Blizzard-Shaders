@@ -6,13 +6,14 @@
 // hit flash; the near mask and the dither go into the alpha.
 
 implementing d4_shaders;
+using namespace diablo4;
 
-public struct EnvPropNearMask : ID4Graph
+public struct EnvPropNearMask : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        D4Surface s = EnvPropDyedFlashTwice<PropSetsAt7>.evaluate(i);
-        s.alpha = d4NearMask(i, d4DitherNoise(i.position().xy)) * s.alpha * s.coverage;
+        Surface s = EnvPropDyedFlashTwice<PropSetsAt7>.evaluate(i);
+        s.alpha = env::nearMask(i, ditherNoise(i.position().xy)) * s.alpha * s.coverage;
         s.coverage = 1.0;
         return s;
     }

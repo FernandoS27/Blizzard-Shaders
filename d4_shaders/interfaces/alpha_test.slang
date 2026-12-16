@@ -5,6 +5,7 @@
 // The pass's alpha test, which a shader compiles in or not (`_alphatest`).
 
 implementing d4_shaders;
+using namespace diablo4;
 
 public interface IAlphaTest
 {
@@ -19,17 +20,17 @@ public struct AlphaTestOff : IAlphaTest
 /// Kept where alpha > the pass's reference.
 public struct AlphaTestGreater : IAlphaTest
 {
-    public static void apply(float alpha) { d4Clip(alpha > d4AlphaReference() ? 1.0 : -1.0); }
+    public static void apply(float alpha) { portableClip(alpha > draw::alphaReference() ? 1.0 : -1.0); }
 };
 
 /// Kept where alpha <= the pass's reference (the IGC erode's worn alpha).
 public struct AlphaTestLessEqual : IAlphaTest
 {
-    public static void apply(float alpha) { d4Clip(alpha <= d4AlphaReference() ? 1.0 : -1.0); }
+    public static void apply(float alpha) { portableClip(alpha <= draw::alphaReference() ? 1.0 : -1.0); }
 };
 
 /// Kept where alpha >= the pass's reference (the mounts' dithered blur).
 public struct AlphaTestGreaterEqual : IAlphaTest
 {
-    public static void apply(float alpha) { d4Clip(alpha >= d4AlphaReference() ? 1.0 : -1.0); }
+    public static void apply(float alpha) { portableClip(alpha >= draw::alphaReference() ? 1.0 : -1.0); }
 };

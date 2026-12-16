@@ -8,20 +8,21 @@
 // says, scaled by `value`.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-public struct EnvPropFresnelGlow : ID4Graph
+public struct EnvPropFresnelGlow : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        float threshold = d4DitherThreshold(i.position().xy);
-        D4Surface s = d4DyedSurface<PropSetsAt7>(i, threshold);
-        float3 rimNormal = max(d4UnpackNormal(d4Sample(normal, i.texcoord7().xy).xy), s.normal);
-        float f = saturate(pow(abs(dot(normalize(-i.viewPosition()), d4TangentToView(rimNormal, i))), mat(FresnelPower)));
+        float threshold = ditherThreshold(i.position().xy);
+        Surface s = env::dyedSurface<PropSetsAt7>(i, threshold);
+        float3 rimNormal = max(unpackNormal(sampleMap(normal, i.texcoord7().xy).xy), s.normal);
+        float f = saturate(pow(abs(dot(normalize(-i.viewPosition()), tangentToView(rimNormal, i))), mat(FresnelPower)));
         float shaped = pow(1.0 - f, mat(FresnelOut)) * pow(f, mat(FresnelIn));
         float glow = saturate(mat(Value) * (mat(FresnelInverse) > 0.5 ? shaped : 1.0 - shaped));
-        s.emission = d4DitheredGlow(glow, threshold);
+        s.emission = ditheredGlow(glow, threshold);
         return s;
     }
 };

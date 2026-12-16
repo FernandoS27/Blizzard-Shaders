@@ -6,69 +6,70 @@
 // fire mask (45) wobbled by a distortion map (107) burning where the dye mask is set.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
 /// Metal and AO in TEXCOORD12, albedo and normal in 13, the detail sets in 14 and 15.xy,
 /// the dye mask in 15.zw, the distortion and the fire in 16.
-public struct IgcTorchCloth : ID4ActorGraph
+public struct IgcTorchCloth : actor::IGraph
 {
-    public static D4ActorSurface evaluate(D4Interpolants i)
+    public static actor::Surface evaluate(Interpolants i)
     {
-        float3 p = i.viewPosition(), g = i.viewNormal();
+        float3 viewPos = i.viewPosition(), geomNormal = i.viewNormal();
         float4 uv0 = float4(i.texcoord8().xy, i.texcoord9().xy);
         float4 tc12 = i.texcoord12(), tc13 = i.texcoord13(), tc14 = i.texcoord14(), tc15 = i.texcoord15(),
                tc16 = i.texcoord16();
-        D4DetailSets sets = D4DetailSets(tc15.zw, tc14.xy, tc14.zw, tc15.xy);
-        float3 n = sets.laid(d4UnpackNormal(d4Sample(normal, tc13.zw).xy));
-        float3 nv = mul(n, i.tangentFrame());
-        float3 vd = normalize(-p);
-        float3 v = normalize(vd);
-        float flash = d4HitFlashFresnel(nv, g, vd);
-        float nDotV = dot(v, normalize(nv));
+        actor::DetailSets sets = actor::DetailSets(tc15.zw, tc14.xy, tc14.zw, tc15.xy);
+        float3 n = sets.laid(unpackNormal(sampleMap(normal, tc13.zw).xy));
+        float3 viewNormal = mul(n, i.tangentFrame());
+        float3 viewDir = normalize(-viewPos);
+        float3 viewVec = normalize(viewDir);
+        float flash = actor::hitFlashFresnel(viewNormal, geomNormal, viewDir);
+        float nDotV = dot(viewVec, normalize(viewNormal));
 
         // The dye: as the hero's.
-        float4 albedoMap = d4Sample(albedo, tc13.xy);
-        D4Dye dye = D4Dye(uv0.xy, sets.mask, albedoMap.xyz, d4Sample(roughness, uv0.xy).x);
+        float4 albedoMap = sampleMap(albedo, tc13.xy);
+        actor::Dye dye = actor::Dye(uv0.xy, sets.mask, albedoMap.xyz, sampleMap(roughness, uv0.xy).x);
         float roughDetail = sets.roughness(dye.roughness);
-        float chrFresnel = ((d4Sample(worldDyeMask, uv0.xy).x *
-                             d4ActorFresnel(nDotV, mat(FresnelDoubleSided), mat(FresnelPower), mat(FresnelSlope))) *
+        float chrFresnel = ((sampleMap(worldDyeMask, uv0.xy).x *
+                             actor::fresnel(nDotV, mat(FresnelDoubleSided), mat(FresnelPower), mat(FresnelSlope))) *
                             mat(FresnelStrength)) * roughDetail;
         float3 color = saturate(dye.color * chrFresnel * mat(CharacterFresnelToggle) + dye.color);
 
-        D4ActorHitFlash hit = D4ActorHitFlash(flash, p);
-        float metalness = mat(UsesDyeOpacityPackedTexture) > 0.5 ? 0.0 : d4Sample(metal, tc12.xy).x;
+        actor::HitFlash hit = actor::HitFlash(flash, viewPos);
+        float metalness = mat(UsesDyeOpacityPackedTexture) > 0.5 ? 0.0 : sampleMap(metal, tc12.xy).x;
         color = hit.over(color);
-        float wet = d4ActorWetness();
-        color = d4VertexColorTinted(color, i) * d4WetDarken(metalness, wet);
+        actor::Wetness wet = actor::Wetness(actor::WetResponse.Hero);
+        color = actor::vertexColorTinted(color, i) * wet.darkening(metalness);
 
-        float death = d4DeathDarken(mat(DeathDarkenDuration), gActor[59].x);
-        float3 highlight = d4ActorHighlight(dot(v, normalize(g)));
-        float2 uvEm = mat(ZSwitchUVsetsEmissive) == 1.0 ? uv0.zw : uv0.xy;
-        float3 lit = d4DarkenAndHighlight(color, death, highlight);
-        float glow = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
-                         d4Sample(tex86, uvEm).x + hit.emission()) /
-                     d4Exposure(tex151, exposureSampler);
+        float death = actor::deathDarken(mat(DeathDarkenDuration), gActor[59].x);
+        float3 highlight = actor::highlight(dot(viewVec, normalize(geomNormal)));
+        float2 uvEm = mat(ZSwitchUVsetsEmissive) == UvSet.Second ? uv0.zw : uv0.xy;
+        float3 lit = actor::darkenAndHighlight(color, death, highlight);
+        float glow = mad(lumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
+                         sampleMap(tex86, uvEm).x + hit.emission()) /
+                     readExposure(tex151, exposureSampler);
 
         // The fire: its mask, wobbled, to the fifth lifted; it burns orange where the dye
         // mask is, by the emissive multiplier.
-        float2 wobble = clamp(d4Sample(tex107, tc16.xy).xy, 0.0, 1.0);
-        float fire = d4Sample(tex45, (tc16.zw + -0.400000006) + wobble * 0.800000012).x;
-        fire = d4Pow(fire, 5.0) * 5.0 + fire;
-        float occlusion = d4Sample(ao, tc12.zw).x;
+        float2 wobble = clamp(sampleMap(tex107, tc16.xy).xy, 0.0, 1.0);
+        float fire = sampleMap(tex45, (tc16.zw + -0.400000006) + wobble * 0.800000012).x;
+        fire = powExp2(fire, 5.0) * 5.0 + fire;
+        float occlusion = sampleMap(ao, tc12.zw).x;
         float glowFire = (fire * 20.0) * glow;
         float burn = (mat(EmissiveMultiplier) * sets.mask) *
                      ((clamp(mat(EmissiveMultiplier), 0.0, 1.0) * fire) * occlusion + glowFire);
 
-        D4ActorSurface s;
+        actor::Surface s;
         s.albedo = lerp(lit, float3(sets.mask * 1.39999998, sets.mask * 0.349999994, sets.mask * 0.0350000001),
                         clamp(burn, 0.0, 1.0));
-        s.roughness = roughDetail * d4WetRoughness(metalness, wet);
-        s.metal = d4BoostedMetal(metalness);
+        s.roughness = roughDetail * wet.smoothing(metalness);
+        s.metal = boostedMetal(metalness);
         s.ao = occlusion;
-        s.viewNormal = nv;
+        s.viewNormal = viewNormal;
         s.emission = burn + glowFire;
-        s.visible = d4FadeKept(i);
+        s.visible = fadeKept(i);
         s.alpha = albedoMap.w;
         return s;
     }

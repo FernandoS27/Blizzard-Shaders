@@ -7,26 +7,27 @@
 // rim takes the normal through the tangent frame twice.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-public struct EnvPropDarken<S : IPropSets> : ID4Graph
+public struct EnvPropDarken<S : IPropSets> : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        D4Surface s = EnvPropDyed<S>.evaluate(i);
+        Surface s = EnvPropDyed<S>.evaluate(i);
         s.ao = min(s.ao, mat(AOBrightness));
-        d4PropHitFlashOn(s, i);
+        env::propHitFlashOn(s, i);
         return s;
     }
 };
 
-public struct EnvPropDyedFlashTwice<S : IPropSets> : ID4Graph
+public struct EnvPropDyedFlashTwice<S : IPropSets> : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        D4Surface s = EnvPropDyed<S>.evaluate(i);
-        d4PropHitFlashWith(s, d4TangentToView(d4TangentToView(s.normal, i), i), i);
+        Surface s = EnvPropDyed<S>.evaluate(i);
+        env::propHitFlashWith(s, tangentToView(tangentToView(s.normal, i), i), i);
         return s;
     }
 };

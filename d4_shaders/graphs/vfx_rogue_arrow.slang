@@ -6,6 +6,7 @@
 // gradient: its colour map, dissolve and PBR maps, and Helltide's water by the dissolve.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
@@ -34,14 +35,14 @@ implementing d4_shaders;
 /// The tested forms' tail from the dissolve @p d: the alpha (the vertex's, the switches',
 /// the druid's and the exposure's, then the threshold), the glow over the exposure,
 /// Helltide's water by the dissolve, and the normal map's intensity.
-D4Surface vfxDissolvedSurface(D4Interpolants i, float3 recolored, float d, float glow, float roughness, float metal,
+Surface vfxDissolvedSurface(Interpolants i, float3 recolored, float d, float glow, float roughness, float metal,
                               float ao, float3 normal)
 {
     float alpha = mat(UseVertexAlpha) > 0.5 ? d * i.color0().w : d;
     alpha = alpha * (mat(InvertSoftAlpha) > 0.5 ? 0.0 : 1.0);
     alpha = mat(UseAlphaSoftFadeOutDistance) > 0.5 ? 0.0 : alpha;
-    float exposure = d4Exposure(tex151, exposureSampler);
-    float ev = d4ExposureLevel(exposure);
+    float exposure = readExposure(tex151, exposureSampler);
+    float ev = exposureLevel(exposure);
     alpha = saturate((mat(AlphaBrightnessGlobal) * mat(DruidHumanFormAlpha)) * alpha);
     alpha = saturate((alpha * i.color1().x) * ((mat(HighEVAlpha) - mat(LowEVAlpha)) * ev + mat(LowEVAlpha)));
     alpha = (alpha < mat(AlphaTestThreshold) ? 0.0 : 1.0) * alpha;
@@ -52,9 +53,9 @@ D4Surface vfxDissolvedSurface(D4Interpolants i, float3 recolored, float d, float
     float wet = vfxWet();
     bool water = mat(RecolorForHelltideWater) > 0.5;
     float3 albedo = vfxHostileTint(recolored);
-    float3 sea = d4HelltideWaterColor();
+    float3 sea = scene::helltideWaterColor();
 
-    D4Surface s;
+    Surface s;
     s.albedo = water ? ((sea - albedo) + (sea * asfloat(0xBECCCCCCu)) * d) * wet + albedo : albedo;
     s.roughness = water ? wet * (0.100000001 - d) + d : roughness;
     s.metal = metal;
@@ -67,18 +68,18 @@ D4Surface vfxDissolvedSurface(D4Interpolants i, float3 recolored, float d, float
     return s;
 }
 
-public struct VfxRogueArrow : ID4Graph
+public struct VfxRogueArrow : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        float3 color = d4SampleWith(tex11, vfxNoiseSampler, vfxPair(i, D4_VFX_PAIR_color)).xyz;
+        float3 color = sampleMapWith(tex11, vfxNoiseSampler, vfxPair(i, D4_VFX_PAIR_color)).xyz;
         color = mat(UseVertexColor) > 0.5 ? color * i.color0().xyz : color;
         float3 recolored = vfxRecolor<VfxActorVertex>(color * mat(ColorGlobalTint).xyz);
-        float d = vfxDissolve(i, d4SampleWith(tex94, vfxNoiseSampler, vfxPair(i, D4_VFX_PAIR_dissolve)).x);
-        float glow = vfxGlow(vfxEmissiveMask(i, VfxActorVertex.values(i)), vfxTexcoord(i, D4_VFX_FRESNEL).x);
-        return vfxDissolvedSurface(i, recolored, d, glow, d4Sample(tex112, vfxPair(i, D4_VFX_PAIR_roughness)).x,
-                                   d4Sample(tex116, vfxPair(i, D4_VFX_PAIR_metal)).x,
-                                   d4SampleWith(tex120, vfxNoiseSampler, vfxPair(i, D4_VFX_PAIR_ao)).x,
-                                   d4UnpackNormal(d4Sample(tex47, vfxPair(i, D4_VFX_PAIR_normal)).xy));
+        float d = vfxDissolve(i, sampleMapWith(tex94, vfxNoiseSampler, vfxPair(i, D4_VFX_PAIR_dissolve)).x);
+        float glow = vfxGlow(vfxEmissiveMask(i, VfxActorVertex.values(i)), i.texcoord(D4_VFX_FRESNEL).x);
+        return vfxDissolvedSurface(i, recolored, d, glow, sampleMap(tex112, vfxPair(i, D4_VFX_PAIR_roughness)).x,
+                                   sampleMap(tex116, vfxPair(i, D4_VFX_PAIR_metal)).x,
+                                   sampleMapWith(tex120, vfxNoiseSampler, vfxPair(i, D4_VFX_PAIR_ao)).x,
+                                   unpackNormal(sampleMap(tex47, vfxPair(i, D4_VFX_PAIR_normal)).xy));
     }
 };

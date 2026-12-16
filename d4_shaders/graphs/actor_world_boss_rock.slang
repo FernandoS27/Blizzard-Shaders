@@ -8,6 +8,7 @@
 // tint layer, flash, glow and override colour (graphs/actor_world_boss.slang).
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 #ifndef D4_MATTEX_EMISSIVE
@@ -44,7 +45,7 @@ D4_ROCK_ROLE(123)
 /// subsurface mask in 16's xy.
 public struct WorldBossLayoutRock : IMonsterLayout
 {
-    public static MonsterUvs uvs(D4Interpolants i)
+    public static MonsterUvs uvs(Interpolants i)
     {
         MonsterUvs u = (MonsterUvs)0;
         u.translucency = i.texcoord11().xy;
@@ -60,66 +61,66 @@ float2 rockNormal(float2 texel)
     return texel * 2.0 - 1.0;
 }
 
-public struct WorldBossRock : ID4ActorGraph
+public struct WorldBossRock : actor::IGraph
 {
-    public static D4ActorSurface evaluate(D4Interpolants i)
+    public static actor::Surface evaluate(Interpolants i)
     {
         MonsterUvs uv = WorldBossLayoutRock.uvs(i);
-        float3 p = i.viewPosition(), g = i.viewNormal();
-        float4 obj = i.texcoord7(), rock = i.texcoord18();
+        float3 viewPos = i.viewPosition(), geomNormal = i.viewNormal();
+        float4 objectPos = i.texcoord7(), rock = i.texcoord18();
         float2 uvA = mat(LayeredTiling1) * i.texcoord15().xy, uvB = mat(LayeredTiling2) * i.texcoord15().zw;
 
         // The two rock layers, blended by rock.x.
-        float2 na = rockNormal(d4Sample(tex49, uvA).xy), nb = rockNormal(d4Sample(tex50, uvB).xy);
-        float3 n = lerp(float3(na, d4NormalZ(na)),
-                        float3(nb, d4NormalZ(nb)), rock.x);
-        float4 albedoMap = lerp(d4Sample(tex15, uvA), d4Sample(worldDye, uvB), rock.x);
-        float roughMap = lerp(d4Sample(tex114, uvA).x, d4Sample(tex115, uvB).x, rock.x);
-        float metalness = lerp(d4Sample(tex118, uvA).x, d4Sample(tex119, uvB).x, rock.x);
-        float aoMap = lerp(d4Sample(tex122, uvA).x, d4Sample(tex123, uvB).x, rock.x);
+        float2 na = rockNormal(sampleMap(tex49, uvA).xy), nb = rockNormal(sampleMap(tex50, uvB).xy);
+        float3 n = lerp(float3(na, normalZ(na)),
+                        float3(nb, normalZ(nb)), rock.x);
+        float4 albedoMap = lerp(sampleMap(tex15, uvA), sampleMap(worldDye, uvB), rock.x);
+        float roughMap = lerp(sampleMap(tex114, uvA).x, sampleMap(tex115, uvB).x, rock.x);
+        float metalness = lerp(sampleMap(tex118, uvA).x, sampleMap(tex119, uvB).x, rock.x);
+        float aoMap = lerp(sampleMap(tex122, uvA).x, sampleMap(tex123, uvB).x, rock.x);
 
         float3x3 tbn = i.tangentFrame();
-        float3 nv = mul(n, tbn);
+        float3 viewNormal = mul(n, tbn);
 
-        float3 vd = normalize(-p);
-        float3 v = normalize(vd);
-        float gDotV = dot(v, normalize(g));
+        float3 viewDir = normalize(-viewPos);
+        float3 viewVec = normalize(viewDir);
+        float gDotV = dot(viewVec, normalize(geomNormal));
 
-        float flash = d4HitFlashFresnel(nv, g, vd);
+        float flash = actor::hitFlashFresnel(viewNormal, geomNormal, viewDir);
 
         // Emission: the tint layer's mask, the fresnel-weighted map and the colour.
-        float2 layer = bossTintLayer(v, nv, mat(ZSwitchUVsetsColor1) == 1.0 ? i.texcoord13().zw : i.texcoord12().zw,
+        float2 layer = bossTintLayer(viewVec, viewNormal, mat(ZSwitchUVsetsColor1) == UvSet.Second ? i.texcoord13().zw : i.texcoord12().zw,
                                      float4(i.texcoord11().zw, i.texcoord12().xy),
-                                     mat(ZSwitchUVsetsEmissive) == 1.0 ? i.texcoord17().xy : i.texcoord16().zw);
+                                     mat(ZSwitchUVsetsEmissive) == UvSet.Second ? i.texcoord17().xy : i.texcoord16().zw);
         float mask = layer.y;
-        float emMap = d4ActorEmissiveMap(uv.emissive, gDotV);
+        float emMap = actor::emissiveMap(uv.emissive, gDotV);
         float emLerp = mat(EmissiveColorLerp) * mask + emMap;
-        float3 emColor = d4ActorEmissiveColor(obj, uv.emissiveColor, D4_MATTEX_EMISSIVE);
+        float3 emColor = actor::emissiveColor(objectPos, uv.emissiveColor, D4_MATTEX_EMISSIVE);
 
-        float4 hf = d4HitFlash();
-        D4ActorHitFlash hit = D4ActorHitFlash(flash, p);
-        float glow = d4ActorRimGlow(normalize(nv), d4BoundsHeight(obj));
-        float4 over = d4ActorOverrideColor();
+        float4 hitFlash = actor::hitFlash();
+        actor::HitFlash hit = actor::HitFlash(flash, viewPos);
+        float glow = actor::rimGlow(normalize(viewNormal), actor::boundsHeight(objectPos));
+        float4 over = actor::overrideColor();
 
         // The rock's albedo, darkened by rock.y and tinted toward grey-blue by rock.z.
         float3 stone = (albedoMap.xyz * (1.25 - rock.y * 0.600000024)) *
                        (rock.z * float3(0.852002025, 0.842719018, 0.753199995) + float3(0.147998005, 0.157280996, 0.246800005));
         float3 color = lerp(lerp(stone, mat(ColorTint).xyz, layer.x), emColor, emLerp);
-        float wet = d4ActorWetness();
-        color = hit.over(color) * d4WetDarkenMonster(metalness, wet);
-        float highlight = exp2((hf.y * mat(MouseOverFresnelMultiplier)) * log2(1.0 - abs(dot(v, normalize(nv)))));
+        actor::Wetness wet = actor::Wetness(actor::WetResponse.Monster);
+        color = hit.over(color) * wet.darkening(metalness);
+        float highlight = exp2((hitFlash.y * mat(MouseOverFresnelMultiplier)) * log2(1.0 - abs(dot(viewVec, normalize(viewNormal)))));
         float emission = hit.emission() + (mat(EmissiveTextureMultiplier) * (mask + emMap)) * mat(EmissiveMultiplier);
 
-        D4ActorSurface s;
-        s.albedo = lerp((highlight * 0.25) * d4HighlightColor() + color, over.xyz, over.w * glow);
-        s.roughness = max(roughMap, layer.x) * d4WetRoughnessMonster(metalness, wet);
-        s.metal = d4BoostedMetal(metalness);
+        actor::Surface s;
+        s.albedo = lerp((highlight * 0.25) * actor::highlightColor() + color, over.xyz, over.w * glow);
+        s.roughness = max(roughMap, layer.x) * wet.smoothing(metalness);
+        s.metal = boostedMetal(metalness);
         s.ao = (aoMap * rock.w) * mat(AOMultiplier);
-        s.viewNormal = nv;
-        s.emission = (emission + (highlight * (1.0 - emission)) * d4LumaRec709(d4HighlightColor())) /
-                         d4Exposure(tex151, exposureSampler) +
+        s.viewNormal = viewNormal;
+        s.emission = (emission + (highlight * (1.0 - emission)) * lumaRec709(actor::highlightColor())) /
+                         readExposure(tex151, exposureSampler) +
                      glow;
-        s.visible = d4FadeKept(i);
+        s.visible = fadeKept(i);
         s.alpha = saturate(mat(AlphaScalar) * albedoMap.w);
         return s;
     }

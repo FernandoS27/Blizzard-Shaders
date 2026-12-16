@@ -8,6 +8,7 @@
 // and, where EnableOverrideFalloff says, by the depth.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
@@ -27,41 +28,41 @@ Texture2D<float4> tex193 : register(D4_T_tex193);
 #endif
 Texture2D<float4> tex199 : register(D4_T_tex199);
 
-public struct EnvProcgenFireChain : ID4Graph
+public struct EnvProcgenFireChain : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float3 p = liquidAxes(i.texcoord7().xyz);
         p = mat(InvertCylindricalUVs) > 0.5 ? -p : p;
-        float3 lo = liquidAxes(d4BoundsMin().xyz), hi = liquidAxes(d4BoundsMax().xyz);
+        float3 lo = liquidAxes(actor::boundsMin().xyz), hi = liquidAxes(actor::boundsMax().xyz);
         float2 cyl = liquidCylinderUv(p, lo, hi);
         float2 q = (p.xy - lo.xy) / (hi.xy - lo.xy) - 0.5;
-        float t = d4Time();
-        float2 warp = d4SampleWith(tex199, vfxNoiseSampler, cyl).xy * 1.70000005;
-        float2 at = float2(cyl.x * 2.0 + -0.850000024 + warp.x, (cyl.y + t * 0.300000012) * 2.0 + -0.850000024 + warp.y);
-        float noise = d4SampleWith(tex197, vfxNoiseSampler, at).x *
-                      d4SampleWith(tex198, vfxNoiseSampler, float2(cyl.x * 3.0, (cyl.y + t * 0.200000003) * 3.0)).x;
+        float time = scene::time();
+        float2 warp = sampleMapWith(tex199, vfxNoiseSampler, cyl).xy * 1.70000005;
+        float2 at = float2(cyl.x * 2.0 + -0.850000024 + warp.x, (cyl.y + time * 0.300000012) * 2.0 + -0.850000024 + warp.y);
+        float noise = sampleMapWith(tex197, vfxNoiseSampler, at).x *
+                      sampleMapWith(tex198, vfxNoiseSampler, float2(cyl.x * 3.0, (cyl.y + time * 0.200000003) * 3.0)).x;
 
         float depth = (i.texcoord8().z - i.texcoord11().x) / i.texcoord8().w * 0.5 + 0.5;
         float bias = 1.0 - mat(OverrideFalloffBias);
         float f = saturate((depth - bias) / ((1.0 - mat(OverrideFalloffHeight)) - bias));
         float falloff = mat(EnableOverrideFalloff) > 0.5 ? saturate(1.0 - f * f * (3.0 - f * 2.0)) : 1.0;
         float ring = saturate(((1.0 - sqrt(q.y * q.y + q.x * q.x)) * i.texcoord11().y + -0.5) * 2.0);
-        float opacity = saturate(mat(OverrideOpacity) * (1.0 - d4SmoothCurve(ring)) * falloff);
-        float d = dot(normalize(normalize(-i.viewPosition())), normalize(i.viewNormal()));
-        float rim = saturate(d4Pow(1.0 - d, 1.75));
-        float glow = saturate(rim * 3.0 * d4Pow(noise, 1.5));
-        float2 uv = mat(StandardTextureUVType) == 0.0 ? i.texcoord9().xy : float2(0.0, 0.0);
+        float opacity = saturate(mat(OverrideOpacity) * (1.0 - smoothCurve(ring)) * falloff);
+        float nDotV = dot(normalize(normalize(-i.viewPosition())), normalize(i.viewNormal()));
+        float rim = saturate(powExp2(1.0 - nDotV, 1.75));
+        float glow = saturate(rim * 3.0 * powExp2(noise, 1.5));
+        float2 uv = mat(StandardTextureUVType) == UvSet.First ? i.texcoord9().xy : float2(0.0, 0.0);
 
-        D4Surface s;
-        s.albedo = d4SampleWith(tex193, gradientSampler, float2(d4BoostedMetal(noise), 0.99)).xyz;
-        s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
-        s.ao = d4Sample(ao, d4AoUv(uv, i.texcoord10().xy, i.texcoord9().zw)).x;
-        s.normal = d4UnpackNormal(d4Sample(normal, uv).xy);
+        Surface s;
+        s.albedo = sampleMapWith(tex193, gradientSampler, float2(boostedMetal(noise), 0.99)).xyz;
+        s.roughness = roughnessLerp(sampleMap(roughness, uv).x, mat(EnvRoughnessLerp));
+        s.metal = boostedMetal(sampleMap(metal, uv).x);
+        s.ao = sampleMap(ao, env::occlusionUv(uv, i.texcoord10().xy, i.texcoord9().zw)).x;
+        s.normal = unpackNormal(sampleMap(normal, uv).xy);
         s.emission = saturate(glow * opacity) * 5.0;
-        s.coverage = d4DitherVisible(i, d4DitherThreshold(i.position().xy));
-        s.alpha = d4Sample(albedo, i.texcoord9().xy).w;
+        s.coverage = ditherVisible(i, ditherThreshold(i.position().xy));
+        s.alpha = sampleMap(albedo, i.texcoord9().xy).w;
         return s;
     }
 };

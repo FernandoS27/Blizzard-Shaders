@@ -7,28 +7,29 @@
 // not the standard one.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-public struct EnvSceneDyedSway : ID4Graph
+public struct EnvSceneDyedSway : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float4 uv8 = i.texcoord8(), uv9 = i.texcoord9(), uv10 = i.texcoord10(), uv11 = i.texcoord11();
         float2 uv = uv8.zw;
-        float4 base = d4Sample(albedo, uv);
-        float3 dyed = d4WorldDye(base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), uv11.xy);
+        float4 base = sampleMap(albedo, uv);
+        float3 dyed = env::worldDyed(base.rgb, worldPosition(i), viewToWorld(i.viewNormal()), uv11.xy);
         float3 color = saturate((mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb) * mat(EnvAlbedoBrightness));
-        bool std = mat(StandardTextureUVType) == 0.0;
+        bool std = mat(StandardTextureUVType) == UvSet.First;
 
-        D4Surface s;
-        s.albedo = d4HelltideDesaturate(color);
-        s.roughness = d4RoughnessLerp(d4Sample(roughness, std ? uv : uv11.zw).x, mat(EnvRoughnessLerp));
-        s.metal = d4BoostedMetal(d4Sample(metal, std ? uv : uv8.xy).x);
-        s.ao = d4Sample(ao, d4AoUv(std ? uv : uv9.xy, uv10.xy, uv9.zw)).x;
-        s.normal = d4UnpackNormal(d4Sample(normal, std ? uv : uv10.zw).xy);
+        Surface s;
+        s.albedo = helltideDesaturate(color);
+        s.roughness = roughnessLerp(sampleMap(roughness, std ? uv : uv11.zw).x, mat(EnvRoughnessLerp));
+        s.metal = boostedMetal(sampleMap(metal, std ? uv : uv8.xy).x);
+        s.ao = sampleMap(ao, env::occlusionUv(std ? uv : uv9.xy, uv10.xy, uv9.zw)).x;
+        s.normal = unpackNormal(sampleMap(normal, std ? uv : uv10.zw).xy);
         s.emission = 0.0;
-        s.coverage = d4DitherVisible(i, d4DitherThreshold(i.position().xy));
+        s.coverage = ditherVisible(i, ditherThreshold(i.position().xy));
         s.alpha = base.a;
         return s;
     }

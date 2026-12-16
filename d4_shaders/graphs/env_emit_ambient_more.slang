@@ -6,19 +6,20 @@
 // on the vertex normal.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
 /// `_grad`: colour and glow run from the first pair to the second along V, eased by `Power`.
-public struct EnvSceneEmitAmbientGrad : ID4ViewGraph
+public struct EnvSceneEmitAmbientGrad : IViewGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float t = pow(i.texcoord7().y, mat(Power));
-        D4Surface s;
+        Surface s;
         s.albedo = (mat(Color2).xyz - mat(Color).xyz) * t + mat(Color).xyz;
         s.roughness = 1.0;
-        s.metal = d4EncodeMetal(0.0);
+        s.metal = gbuffer::encodeMetal(0.0);
         s.ao = 1.0;
         s.normal = i.viewNormal();
         s.emission = (mat(Emissive2) - mat(Emissive)) * t + mat(Emissive);
@@ -29,14 +30,14 @@ public struct EnvSceneEmitAmbientGrad : ID4ViewGraph
 };
 
 /// `_Sun`: the sun's colour, glowing at 1; the alpha test compares the sun row's w.
-public struct EnvSceneEmitAmbientSun : ID4ViewGraph
+public struct EnvSceneEmitAmbientSun : IViewGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        D4Surface s;
+        Surface s;
         s.albedo = gStatic[67].xyz;
         s.roughness = 1.0;
-        s.metal = d4EncodeMetal(0.0);
+        s.metal = gbuffer::encodeMetal(0.0);
         s.ao = 1.0;
         s.normal = i.viewNormal();
         s.emission = 1.0;

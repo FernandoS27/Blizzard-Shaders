@@ -8,6 +8,7 @@
 // hit flash, wetness, highlight or exposure.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 // The CBMatTex row of the emissive colour map's transform (the translator's, as read).
@@ -23,20 +24,20 @@ struct IgcNecGlow
     float mask, map;
     float3 color;
 
-    static IgcNecGlow make(D4Interpolants i, float2 uvMap, float2 uvColor)
+    static IgcNecGlow make(Interpolants i, float2 uvMap, float2 uvColor)
     {
-        float3 g = i.viewNormal();
-        float3 v = normalize(normalize(-i.viewPosition()));
-        float fresnel = d4ActorFresnel(dot(v, normalize(g)), mat(FresnelDoubleSided), mat(FresnelPowerEmissive),
+        float3 geomNormal = i.viewNormal();
+        float3 viewVec = normalize(normalize(-i.viewPosition()));
+        float fresnel = actor::fresnel(dot(viewVec, normalize(geomNormal)), mat(FresnelDoubleSided), mat(FresnelPowerEmissive),
                                        mat(FresnelSlopeEmissive));
-        float4 obj = i.texcoord7();
-        float2 uvEm = mat(ZSwitchUVsetsEmissive) == 1.0 ? i.texcoord9().xy : i.texcoord8().xy;
-        float2 uvC = mat(EmissiveColorTextureUV) == 1.0 ? float2(d4BoundsAngle(obj), 1.0 - d4BoundsAt(obj, 2)) : uvColor;
+        float4 objectPos = i.texcoord7();
+        float2 uvEm = mat(ZSwitchUVsetsEmissive) == UvSet.Second ? i.texcoord9().xy : i.texcoord8().xy;
+        float2 uvC = mat(EmissiveColorTextureUV) == MapUv.BoundsCylinder ? actor::boundsCylinderUv(objectPos) : uvColor;
         IgcNecGlow e;
-        e.map = d4Sample(tex201, uvMap).x * d4InvertBy(fresnel, mat(FresnelInverseEmissive));
-        e.mask = d4Sample(tex86, uvEm).x;
-        float3 mapped = d4Sample(tex11, d4MatTexTransform(D4_MATTEX_EMISSIVE, uvC)).xyz;
-        e.color = mat(EmissiveColorSource) == 1.0 ? mapped : mat(EmissiveColor).xyz;
+        e.map = sampleMap(tex201, uvMap).x * invertBy(fresnel, mat(FresnelInverseEmissive));
+        e.mask = sampleMap(tex86, uvEm).x;
+        float3 mapped = sampleMap(tex11, matTexTransform(D4_MATTEX_EMISSIVE, uvC)).xyz;
+        e.color = mat(EmissiveColorSource) == ColorSource.Texture ? mapped : mat(EmissiveColor).xyz;
         return e;
     }
 
@@ -45,27 +46,27 @@ struct IgcNecGlow
 };
 
 /// The summons' normal map at @p uv into view space.
-float3 igcNecNormal(D4Interpolants i, float2 uv)
+float3 igcNecNormal(Interpolants i, float2 uv)
 {
-    float3 n = d4UnpackNormal(d4Sample(normal, uv).xy);
+    float3 n = unpackNormal(sampleMap(normal, uv).xy);
     return mul(n, i.tangentFrame());
 }
 
 /// The skeleton: albedo and AO in TEXCOORD11, metal and the emissive map in 10, the
 /// emissive colour and the normal in 12; the lean scaled by IGCColorToEmissive.
-public struct IgcNecSkeleton : ID4ActorGraph
+public struct IgcNecSkeleton : actor::IGraph
 {
-    public static D4ActorSurface evaluate(D4Interpolants i)
+    public static actor::Surface evaluate(Interpolants i)
     {
         float4 tc10 = i.texcoord10(), tc11 = i.texcoord11(), tc12 = i.texcoord12();
         IgcNecGlow e = IgcNecGlow.make(i, tc10.zw, tc12.xy);
-        float4 albedoMap = d4Sample(albedo, tc11.xy);
+        float4 albedoMap = sampleMap(albedo, tc11.xy);
 
-        D4ActorSurface s;
+        actor::Surface s;
         s.albedo = ((e.color - albedoMap.xyz) * e.lean()) * mat(IGCColorToEmissive) + albedoMap.xyz;
-        s.roughness = d4Sample(roughness, i.texcoord8().xy).x;
-        s.metal = d4Sample(metal, tc10.xy).x;
-        s.ao = d4Sample(ao, tc11.zw).x;
+        s.roughness = sampleMap(roughness, i.texcoord8().xy).x;
+        s.metal = sampleMap(metal, tc10.xy).x;
+        s.ao = sampleMap(ao, tc11.zw).x;
         s.viewNormal = igcNecNormal(i, tc12.zw);
         s.emission = e.emission();
         s.visible = true;
@@ -78,7 +79,7 @@ public struct IgcNecSkeleton : ID4ActorGraph
 /// subsurface mask in 10.zw.
 public struct IgcNecGolemLayout : IMonsterLayout
 {
-    public static MonsterUvs uvs(D4Interpolants i)
+    public static MonsterUvs uvs(Interpolants i)
     {
         MonsterUvs u;
         u.metal = i.texcoord10().xy;
@@ -97,20 +98,20 @@ public struct IgcNecGolemLayout : IMonsterLayout
 
 /// The golem: the skeleton's surface on IgcNecGolemLayout, its albedo first lerped
 /// toward a second colour map (TEXCOORD14) by IGCColorLerp.
-public struct IgcNecGolem : ID4ActorGraph
+public struct IgcNecGolem : actor::IGraph
 {
-    public static D4ActorSurface evaluate(D4Interpolants i)
+    public static actor::Surface evaluate(Interpolants i)
     {
         MonsterUvs uv = IgcNecGolemLayout.uvs(i);
         IgcNecGlow e = IgcNecGlow.make(i, uv.emissive, uv.emissiveColor);
-        float4 albedoMap = d4Sample(albedo, uv.albedo);
-        float3 base = (d4Sample(tex13, i.texcoord14().xy).xyz - albedoMap.xyz) * mat(IGCColorLerp) + albedoMap.xyz;
+        float4 albedoMap = sampleMap(albedo, uv.albedo);
+        float3 base = (sampleMap(tex13, i.texcoord14().xy).xyz - albedoMap.xyz) * mat(IGCColorLerp) + albedoMap.xyz;
 
-        D4ActorSurface s;
+        actor::Surface s;
         s.albedo = (e.color - base) * e.lean() + base;
-        s.roughness = d4Sample(roughness, i.texcoord8().xy).x;
-        s.metal = d4Sample(metal, uv.metal).x;
-        s.ao = d4Sample(ao, uv.ao).x;
+        s.roughness = sampleMap(roughness, i.texcoord8().xy).x;
+        s.metal = sampleMap(metal, uv.metal).x;
+        s.ao = sampleMap(ao, uv.ao).x;
         s.viewNormal = igcNecNormal(i, uv.normal);
         s.emission = e.emission();
         s.visible = true;

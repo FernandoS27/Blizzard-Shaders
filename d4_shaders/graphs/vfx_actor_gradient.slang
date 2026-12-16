@@ -7,6 +7,7 @@
 // no colour mask, and the colour map laid over it by the vertex fresnel.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
@@ -34,19 +35,19 @@ implementing d4_shaders;
 
 /// vfxShape without the colour mask: the gradient's V is the actor's own. @p shaped
 /// is the shape's noise before the dissolve, which masks the glow.
-VfxShape vfxShapeUnmasked<N : IVfxNoise, D : IVfxDistortion>(D4Interpolants i, float3 values, float2 offset,
+VfxShape vfxShapeUnmasked<N : IVfxNoise, D : IVfxDistortion>(Interpolants i, float3 values, float2 offset,
                                                             out float shaped)
 {
     float2 dissolveUv = D.move(vfxPair(i, D4_VFX_PAIR_dissolve), offset, mat(UVDistortionDissolveStrength));
-    float dissolveMap = d4SampleWith(tex94, vfxNoiseSampler, dissolveUv).x;
+    float dissolveMap = sampleMapWith(tex94, vfxNoiseSampler, dissolveUv).x;
     float2 noise1Uv = D.move(vfxPair(i, D4_VFX_PAIR_noise1), offset, mat(UVDistortionNoise1Strength));
     VfxShape v;
-    v.noise1 = d4SampleWith(tex97, vfxNoiseSampler, noise1Uv).x;
+    v.noise1 = sampleMapWith(tex97, vfxNoiseSampler, noise1Uv).x;
     v.noise2 = N.second<D>(i, offset);
-    float2 shapeUv = mat(ZSwitchUVsetsAlpha1) == 1.0 ? vfxPair(i, D4_VFX_PAIR_shapeAlt) : vfxPair(i, D4_VFX_PAIR_shape);
+    float2 shapeUv = mat(ZSwitchUVsetsAlpha1) == UvSet.Second ? vfxPair(i, D4_VFX_PAIR_shapeAlt) : vfxPair(i, D4_VFX_PAIR_shape);
     shapeUv = D.move(shapeUv, offset, mat(UVDistortionShapeStrength));
     v.shape = tex12.SampleBias(vfxShapeSampler, shapeUv, gStatic[107].w - 2.0).x;
-    d4Clip(v.shape - 0.00100000005);
+    portableClip(v.shape - kShapeCutoff);
 
     v.dissolve = vfxDissolve(i, dissolveMap);
     float shapeNoise = mat(AlphaShapeNoiseMultiplier) * N.shape(v.noise1, v.noise2);
@@ -60,41 +61,41 @@ VfxShape vfxShapeUnmasked<N : IVfxNoise, D : IVfxDistortion>(D4Interpolants i, f
 /// Fresnel Toggle says), drives the emissive (y) and the alpha (z); Mask
 /// Emissive By Alpha dims the glow by the shape's noise. The normal's intensity
 /// and Helltide's water as VfxActorUberAnim's.
-public struct VfxActorUberGradientAnim<A : IVfxActor, N : IVfxNoise, D : IVfxDistortion, P : IVfxPbrSource> : ID4Graph
+public struct VfxActorUberGradientAnim<A : IVfxActor, N : IVfxNoise, D : IVfxDistortion, P : IVfxPbrSource> : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float3 values = A.values(i);
         float2 offset = D.offset<A>(i, values);
         float shaped;
         VfxShape v = vfxShapeUnmasked<N, D>(i, values, offset, shaped);
-        float4 vertexFresnel = vfxTexcoord(i, D4_VFX_FRESNEL);
+        float4 vertexFresnel = i.texcoord(D4_VFX_FRESNEL);
         float glow = vfxGlow(vfxEmissiveMask(i, values), vertexFresnel.y);
         glow = (saturate(shaped) * glow - glow) * mat(MaskEmissiveByAlpha) + glow;
 
         float2 colorUv = D.move(vfxPair(i, D4_VFX_PAIR_color), offset, mat(UVDistortionColorStrength));
-        float3 gradientColor = d4SampleWith(tex89, vfxShapeSampler, v.gradient).xyz;
-        float3 color = (d4SampleWith(tex11, vfxNoiseSampler, colorUv).xyz - gradientColor) *
+        float3 gradientColor = sampleMapWith(tex89, vfxShapeSampler, v.gradient).xyz;
+        float3 color = (sampleMapWith(tex11, vfxNoiseSampler, colorUv).xyz - gradientColor) *
                            (mat(FresnelToggle) > 0.5 ? vertexFresnel.x : 1.0) +
                        gradientColor;
         color = mat(UseVertexColor) > 0.5 ? color * i.color0().xyz : color;
         float3 recolored = vfxRecolor<A>(color * mat(ColorGlobalTint).xyz);
 
-        float fresnelAlpha = mat(ZSwitchActorFresnelAlphaMethod) == 0.0 ? 1.0 : vertexFresnel.z;
+        float fresnelAlpha = mat(ZSwitchActorFresnelAlphaMethod) == FresnelMethod.None ? 1.0 : vertexFresnel.z;
         float alpha = saturate(((saturate((v.shape * mat(AlphaShapeNoiseMultiplier)) * vfxAlphaNoise<N>(v)) * v.dissolve) *
                                 fresnelAlpha) * mat(AlphaBrightnessGlobal));
-        float threshold = d4DitherThreshold(i.position().xy);
+        float threshold = ditherThreshold(i.position().xy);
         float glowExposed = mat(EmissiveMultiplier) * glow;
-        float emission = mat(ExposureCompensationEnabled) > 0.5 ? glowExposed / d4Exposure(tex151, exposureSampler) :
+        float emission = mat(ExposureCompensationEnabled) > 0.5 ? glowExposed / readExposure(tex151, exposureSampler) :
                          glowExposed;
 
-        D4Surface s;
+        Surface s;
         s.albedo = vfxWaterAlbedo(vfxHostileTint(recolored));
         s.roughness = vfxWaterRoughness(P.roughness(i));
         s.metal = P.metal(i);
         s.ao = 1.0;
         float2 normalUv = D.move(vfxPair(i, D4_VFX_PAIR_normal), offset, mat(UVDistortionNormal1Strength));
-        s.normal = vfxNormalIntensity(d4UnpackNormal(d4Sample(tex47, normalUv).xy));
+        s.normal = vfxNormalIntensity(unpackNormal(sampleMap(tex47, normalUv).xy));
         s.emission = emission * mat(RemotePlayerAlphaFadeValue);
         s.coverage = 1.0;
         s.alpha = ((i.color1().x >= threshold ? 1.0 : 0.0) * alpha) *

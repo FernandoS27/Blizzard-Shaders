@@ -6,17 +6,18 @@
 // metal, on the vertex normal, glowing by `Emissive`.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-public struct EnvSceneEmitAmbient : ID4ViewGraph
+public struct EnvSceneEmitAmbient : IViewGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        D4Surface s;
+        Surface s;
         s.albedo = mat(Color).xyz;
         s.roughness = 1.0;
-        s.metal = d4EncodeMetal(0.0);
+        s.metal = gbuffer::encodeMetal(0.0);
         s.ao = 1.0;
         s.normal = i.viewNormal();
         s.emission = mat(Emissive);

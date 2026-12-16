@@ -8,49 +8,50 @@
 // night.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-public struct EnvPropHellcloth : ID4Graph
+public struct EnvPropHellcloth : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        float2 d = d4SampleWith(tex105, uvNoiseSampler, i.texcoord13().zw).xy * 2.0 - 1.0;
-        float vfx = d4ActorVfxValues().y;
+        float2 d = sampleMapWith(tex105, uvNoiseSampler, i.texcoord13().zw).xy * 2.0 - 1.0;
+        float vfx = actor::vfxValues().y;
         float2 shift = float2(((mat(UVDistortion1UStrength) * d.x) * mat(UVDistortionGlobalStrength)) * vfx,
                               ((mat(UVDistortion1VStrength) * d.y) * mat(UVDistortionGlobalStrength)) * vfx);
-        float noise2 = d4SampleWith(tex98, uvNoiseSampler, mat(UVDistortionNoise2Strength) * shift + i.texcoord10().xy).x;
-        float noise1 = d4SampleWith(tex97, uvNoiseSampler, mat(UVDistortionNoise1Strength) * shift + i.texcoord9().xy).x;
-        float map = d4SampleWith(tex94, uvNoiseSampler, mat(UVDistortionDissolveStrength) * shift + i.texcoord16().xy).x;
+        float noise2 = sampleMapWith(tex98, uvNoiseSampler, mat(UVDistortionNoise2Strength) * shift + i.texcoord10().xy).x;
+        float noise1 = sampleMapWith(tex97, uvNoiseSampler, mat(UVDistortionNoise1Strength) * shift + i.texcoord9().xy).x;
+        float map = sampleMapWith(tex94, uvNoiseSampler, mat(UVDistortionDissolveStrength) * shift + i.texcoord16().xy).x;
         float noise = saturate(max(noise1 * mat(Noise1AlphaMultiply), noise2 * mat(Noise2AlphaMultiply)));
-        float dissolve = saturate(d4Pow(map, mat(AlphaDissolvePowerMax)));
-        float height = (i.texcoord7().z - d4BoundsMin().z) / (d4BoundsMax().z - d4BoundsMin().z);
-        float g = d4Sample(tex103, float2(0.5, min(1.0 - height, 0.99000001))).x;
+        float dissolve = saturate(powExp2(map, mat(AlphaDissolvePowerMax)));
+        float height = (i.texcoord7().z - actor::boundsMin().z) / (actor::boundsMax().z - actor::boundsMin().z);
+        float g = sampleMap(tex103, float2(0.5, min(1.0 - height, 0.99000001))).x;
         float2 at = float2(lerp(noise, dissolve, mat(ColorDissolveInfluence)) * (1.0 - g),
-                           lerp(1.0 - mat(ColorGradientV) * d4ActorVfxValues().z, d4Sample(tex93, i.texcoord15().xy).x,
+                           lerp(1.0 - mat(ColorGradientV) * actor::vfxValues().z, sampleMap(tex93, i.texcoord15().xy).x,
                                 mat(ColorMaskAmountOnGradientV)));
-        float4 gradient = d4SampleWith(tex11, gradientSampler, at);
+        float4 gradient = sampleMapWith(tex11, gradientSampler, at);
 
-        float4 base = d4Sample(albedo, i.texcoord9().zw);
-        float3 dyed = d4WorldDye(base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), i.texcoord14().zw);
+        float4 base = sampleMap(albedo, i.texcoord9().zw);
+        float3 dyed = env::worldDyed(base.rgb, worldPosition(i), viewToWorld(i.viewNormal()), i.texcoord14().zw);
         float3 color = saturate((mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb) * mat(EnvAlbedoBrightness));
-        color = d4HelltideDesaturate(color);
+        color = helltideDesaturate(color);
 
-        float2 uv = mat(StandardTextureUVType) == 0.0 ? i.texcoord9().zw : float2(0.0, 0.0);
+        float2 uv = mat(StandardTextureUVType) == UvSet.First ? i.texcoord9().zw : float2(0.0, 0.0);
         float fade = saturate(saturate(height - mat(DitheredAlphaNoiseRangeScale)) *
                               (1.0 / (1.0 - mat(DitheredAlphaNoiseRangeScale))));
         float cut = (((g * 1.5) * dissolve) * noise) * mat(AlphaDissolveHarshness);
-        float shown = saturate(d4BlueNoiseAlphaCut(d4DitherNoise(i.position().xy)) + base.a);
+        float shown = saturate(blueNoiseAlphaCut(ditherNoise(i.position().xy)) + base.a);
 
-        D4Surface s;
+        Surface s;
         s.albedo = lerp(gradient.rgb, color, g);
-        s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
-        s.ao = d4Sample(ao, d4AoUv(uv, i.texcoord11().xy, i.texcoord10().zw)).x;
-        s.normal = d4UnpackNormal(d4Sample(normal, uv).xy);
+        s.roughness = roughnessLerp(sampleMap(roughness, uv).x, mat(EnvRoughnessLerp));
+        s.metal = boostedMetal(sampleMap(metal, uv).x);
+        s.ao = sampleMap(ao, env::occlusionUv(uv, i.texcoord11().xy, i.texcoord10().zw)).x;
+        s.normal = unpackNormal(sampleMap(normal, uv).xy);
         s.emission = (mat(EmissiveMultiplier) * gradient.x) *
-                     lerp(mat(EmissiveMultiplierNight), mat(EmissiveMultiplierDay), d4Wetness().x);
-        s.coverage = d4DitherVisible(i, d4DitherThreshold(i.position().xy));
+                     lerp(mat(EmissiveMultiplierNight), mat(EmissiveMultiplierDay), scene::wetness().x);
+        s.coverage = ditherVisible(i, ditherThreshold(i.position().xy));
         s.alpha = shown * (cut * (1.0 - fade) + fade);
         return s;
     }

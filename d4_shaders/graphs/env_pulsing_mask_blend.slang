@@ -8,37 +8,41 @@
 // read without its map transform.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-/// d4PulseNoise without the map transform.
-float d4PulseNoisePlain(float2 uv)
+namespace diablo4::env
 {
-    float t = d4Time() * mat(Speed1);
+/// pulseNoise without the map transform.
+float pulseNoisePlain(float2 uv)
+{
+    float t = scene::time() * mat(Speed1);
     float2 a = uv - t * float2(0.899999976, 1.05299997);
     float2 b = t + uv * 1.10000002;
-    return saturate(pow(d4Sample(tex19, a).x * 2.0 * d4Sample(tex19, b).x, mat(Power)));
+    return saturate(pow(sampleMap(tex19, a).x * 2.0 * sampleMap(tex19, b).x, mat(Power)));
 }
+} // namespace diablo4::env
 
-public struct EnvScenePulsingMaskBlend : ID4Graph
+public struct EnvScenePulsingMaskBlend : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float2 uv = i.texcoord7().xy;
-        float4 base = d4Sample(albedo, uv);
-        float4 mask = d4Sample(tex108, uv);
-        float wave = d4PulseWave(i.texcoord8().w);
-        float glow = mask.z * d4Sample(tex86, uv).x * (mat(EmissiveMin) + d4PulseNoisePlain(uv) * wave) *
+        float4 base = sampleMap(albedo, uv);
+        float4 mask = sampleMap(tex108, uv);
+        float wave = env::pulseWave(i.texcoord8().w);
+        float glow = mask.z * sampleMap(tex86, uv).x * (mat(EmissiveMin) + env::pulseNoisePlain(uv) * wave) *
                      mat(EmissiveMultiplier);
 
-        D4Surface s;
-        s.albedo = d4PulseColor(base.rgb, wave, saturate(glow));
-        s.roughness = d4RoughnessLerp(saturate(d4Sample(roughness, uv).x), mat(EnvRoughnessLerp));
-        s.metal = d4BoostedMetal(saturate(d4Sample(metal, uv).x));
+        Surface s;
+        s.albedo = env::pulseColor(base.rgb, wave, saturate(glow));
+        s.roughness = roughnessLerp(saturate(sampleMap(roughness, uv).x), mat(EnvRoughnessLerp));
+        s.metal = boostedMetal(saturate(sampleMap(metal, uv).x));
         s.ao = mask.y;
-        s.normal = d4UnpackNormal(d4Sample(normal, uv).xy) + d4UnpackNormal(d4Sample(tex212, uv).xy);
-        s.emission = d4PulseEmission(glow, d4DitherThreshold(i.position().xy));
-        s.coverage = d4DitherVisible(i, d4DitherThreshold(i.position().xy));
+        s.normal = unpackNormal(sampleMap(normal, uv).xy) + unpackNormal(sampleMap(tex212, uv).xy);
+        s.emission = env::pulseEmission(glow, ditherThreshold(i.position().xy));
+        s.coverage = ditherVisible(i, ditherThreshold(i.position().xy));
         s.alpha = base.a;
         return s;
     }

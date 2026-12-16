@@ -6,41 +6,42 @@
 // death darkening held by row 59's x.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-public struct ProcgenMonster : ID4ActorGraph
+public struct ProcgenMonster : actor::IGraph
 {
-    public static D4ActorSurface evaluate(D4Interpolants i)
+    public static actor::Surface evaluate(Interpolants i)
     {
         MonsterUvs uv = MonsterLayoutOpaque.uvs(i);
         MonsterOpaqueFront f = monsterFrontBare<MonsterFrontPlain>(i, uv);
-        float death = d4DeathDarken(mat(DeathDarkenDuration), d4Bloodiness());
+        float death = actor::deathDarken(mat(DeathDarkenDuration), actor::bloodiness());
 
-        float rough = d4Sample(roughness, i.texcoord8().xy).x;
-        float3 base = d4Sample(albedo, uv.albedo).xyz;
+        float rough = sampleMap(roughness, i.texcoord8().xy).x;
+        float3 base = sampleMap(albedo, uv.albedo).xyz;
         bool skin = mat(SkinEmissive) > 0.5;
         if (skin)
             base = lerp(base, mat(Color).xyz, mat(ColorLerp));
         float3 color = lerp(base, f.emColor, f.emLerp);
         color = monsterFlashWet(f, color, i);
-        color = d4Frosted(color, f.frost);
-        float3 highlight = d4ActorHighlight(f.gDotV);
-        float3 nvf = mul(f.nf, f.tbn);
-        float glow = d4ActorRimGlow(normalize(nvf), f.height);
-        float4 over = d4ActorOverrideColor();
-        float roughWet = rough * d4WetRoughness(f.metalness, f.wet);
+        color = f.frost.albedo(color);
+        float3 highlight = actor::highlight(f.gDotV);
+        float3 nvf = mul(f.frostNormal, f.tbn);
+        float glow = actor::rimGlow(normalize(nvf), f.height);
+        float4 over = actor::overrideColor();
+        float roughWet = rough * f.wet.smoothing(f.metalness);
         float em = (mat(EmissiveTextureMultiplier) * (f.mask + f.emMap)) * mat(EmissiveMultiplier);
 
-        D4ActorSurface s;
-        s.albedo = lerp(d4DarkenAndHighlight(color, death, highlight), over.xyz, over.w * glow);
-        s.roughness = d4FrostedRoughness(roughWet, f.frost);
-        s.metal = d4FrostedMetal(f.metalness, f.frost);
+        actor::Surface s;
+        s.albedo = lerp(actor::darkenAndHighlight(color, death, highlight), over.xyz, over.w * glow);
+        s.roughness = f.frost.roughness(roughWet);
+        s.metal = f.frost.metal(f.metalness);
         s.ao = mat(AOMultiplier) * f.ao;
         s.viewNormal = nvf;
-        s.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
+        s.emission = mad(lumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
                          (skin ? mat(EmissiveMin) * (1.0 - em) + em : em) + f.proximity * f.flashBoosted) /
-                         d4Exposure(tex151, exposureSampler) +
+                         readExposure(tex151, exposureSampler) +
                      glow;
         s.visible = true;
         s.alpha = 1.0;

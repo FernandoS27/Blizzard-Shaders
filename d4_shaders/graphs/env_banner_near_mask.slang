@@ -6,23 +6,24 @@
 // the near mask and the dither go into the alpha the test reads.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
 /// `scene_def_gbuff_basic_bluenoise_vertanim_banner_doubleSided_alphatest_masking_nearMask`:
 /// the blue-noise banner; its graph takes the dither's coverage twice.
-public struct EnvBannerBlueNoiseNearMask : ID4TranslucentGraph
+public struct EnvBannerBlueNoiseNearMask : ITranslucentGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        D4Surface s = EnvBannerBlueNoise<BannerNoisePlain>.evaluate(i);
+        Surface s = EnvBannerBlueNoise<BannerNoisePlain>.evaluate(i);
         float visible = s.coverage;
-        s.alpha = visible * visible * d4NearMask(i, d4DitherNoise(i.position().xy)) * s.alpha;
+        s.alpha = visible * visible * env::nearMask(i, ditherNoise(i.position().xy)) * s.alpha;
         s.coverage = 1.0;
         return s;
     }
 
-    public static float4 translucency(D4Surface s, D4Interpolants i)
+    public static float4 translucency(Surface s, Interpolants i)
     {
         return EnvBannerBlueNoise<BannerNoisePlain>.translucency(s, i);
     }
@@ -30,14 +31,14 @@ public struct EnvBannerBlueNoiseNearMask : ID4TranslucentGraph
 
 /// `scene_def_gbuff_basic_fuzzy_vertanim_banner_masking_nearMask`: the fuzzy
 /// banner on @p S's sets.
-public struct EnvSceneFuzzyNearMask<S : IPropSets> : ID4Graph
+public struct EnvSceneFuzzyNearMask<S : IPropSets> : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        float threshold = d4DitherThreshold(i.position().xy);
-        float visible = d4DitherVisible(i, threshold);
-        D4Surface s = d4SceneFuzzyOn<S>(i, threshold, visible);
-        s.alpha = s.alpha * d4NearMask(i, d4DitherNoise(i.position().xy)) * visible * s.coverage;
+        float threshold = ditherThreshold(i.position().xy);
+        float visible = ditherVisible(i, threshold);
+        Surface s = env::sceneFuzzyOn<S>(i, threshold, visible);
+        s.alpha = s.alpha * env::nearMask(i, ditherNoise(i.position().xy)) * visible * s.coverage;
         s.coverage = 1.0;
         return s;
     }

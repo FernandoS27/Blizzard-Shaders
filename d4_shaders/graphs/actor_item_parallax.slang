@@ -6,6 +6,7 @@
 // `_stone`): the item's surface under the hero's parallax iridescence.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
@@ -14,7 +15,7 @@ implementing d4_shaders;
 /// vertex fade's mask on 19.
 public struct ItemLayoutParallax : IItemLayout
 {
-    public static ItemUvs uvs(D4Interpolants i)
+    public static ItemUvs uvs(Interpolants i)
     {
         return itemUvs(float4(i.texcoord11().xy, i.texcoord12().xy), float4(i.texcoord16().zw, i.texcoord13().xy),
                        i.texcoord17(), float4(i.texcoord18().zw, i.texcoord18().xy), i.texcoord19().xy,
@@ -25,21 +26,21 @@ public struct ItemLayoutParallax : IItemLayout
 /// The hostile glow in the cloth's order.
 public struct ItemShadingParallax : IItemShading
 {
-    public static float3 albedo(float3 lit, float3 viewDir, float3 normal, float metal, D4Interpolants i) { return lit; }
-    public static float emission(float emission, float rim2) { return (d4PvpTint() * rim2) * mat(PvPGlowIntensity) + emission; }
+    public static float3 albedo(float3 lit, float3 viewDir, float3 normal, float metal, Interpolants i) { return lit; }
+    public static float emission(float emission, float rim2) { return (actor::pvpTint() * rim2) * mat(PvPGlowIntensity) + emission; }
 };
 
 /// The item, its iridescent layer's distortion on 13's zw, the alpha noises on 11's and
 /// 12's zw and the mask on 16's xy; the vertex fade weighed by a mask.
-public struct ItemParallax : ID4ActorGraph
+public struct ItemParallax : actor::IGraph
 {
-    public static D4ActorSurface evaluate(D4Interpolants i)
+    public static actor::Surface evaluate(Interpolants i)
     {
-        D4ActorSurface s = ItemOpaque<ItemLayoutParallax, ItemOpacityAlbedo, ItemShadingParallax>.evaluate(i);
-        float3 v = normalize(normalize(-i.viewPosition()));
-        d4ParallaxIridescence(s, s.albedo, v, s.viewNormal, normalize(s.viewNormal), i.texcoord13().zw,
+        actor::Surface s = ItemOpaque<ItemLayoutParallax, ItemOpacityAlbedo, ItemShadingParallax>.evaluate(i);
+        float3 viewVec = normalize(normalize(-i.viewPosition()));
+        actor::parallaxIridescence(s, s.albedo, viewVec, s.viewNormal, normalize(s.viewNormal), i.texcoord13().zw,
                               i.texcoord11().zw, i.texcoord12().zw, i.texcoord16().xy, i);
-        s.visible = d4Sample(tex87, i.texcoord19().xy).x * i.color0().x >= d4DitherThreshold(i.position().xy);
+        s.visible = sampleMap(tex87, i.texcoord19().xy).x * i.color0().x >= ditherThreshold(i.position().xy);
         return s;
     }
 };

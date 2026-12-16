@@ -7,6 +7,7 @@
 // a second set (121, 13, 113, 202, 48) with a vein-lit band at its edge.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
@@ -34,7 +35,7 @@ public struct IgcFxUvs
 
 public interface IIgcFxLayout
 {
-    static IgcFxUvs uvs(D4Interpolants i);
+    static IgcFxUvs uvs(Interpolants i);
     /// The alpha from the albedo map at the flow's two phases (@p phaseA, @p phaseB) and unmoved (@p unmoved).
     static float alpha(float4 phaseA, float4 phaseB, float4 unmoved, float phaseWeight);
 }
@@ -48,9 +49,9 @@ struct IgcFxFlow
 
     static IgcFxFlow make(float2 uvFlow, float2 uvStrength)
     {
-        float2 flow = d4Sample(tex88, uvFlow).xy * 2.0 - 1.0;
-        float strength = d4Sample(tex107, uvStrength).x;
-        float phase = d4Time() * mat(FlowSpeed);
+        float2 flow = sampleMap(tex88, uvFlow).xy * 2.0 - 1.0;
+        float strength = sampleMap(tex107, uvStrength).x;
+        float phase = scene::time() * mat(FlowSpeed);
         float phaseA = frac(phase), phaseB = frac(phase + 0.5);
         float2 offset = float2(-((flow.x * strength) * mat(UVDistortionGlobalStrength)),
                                (strength * flow.y) * mat(UVDistortionGlobalStrength));
@@ -61,13 +62,13 @@ struct IgcFxFlow
         return o;
     }
 
-    float4 sample(Texture2D<float4> map, float2 uv) { return lerp(d4Sample(map, offA + uv), d4Sample(map, offB + uv), w); }
+    float4 sample(Texture2D<float4> map, float2 uv) { return lerp(sampleMap(map, offA + uv), sampleMap(map, offB + uv), w); }
 };
 
 float3 igcFxUnpack(float4 texel)
 {
     float2 n = texel.xy * 2.0 - 1.0;
-    return float3(n, d4NormalZ(n));
+    return float3(n, normalZ(n));
 }
 
 /// The scalar map's swap: `mix` takes the first set (1) over the second, `band` lights
@@ -78,10 +79,10 @@ struct IgcFxScalar
 
     static IgcFxScalar make(IgcFxUvs uv)
     {
-        float2 scalarMap = d4Sample(tex16, uv.scalar).xy;
+        float2 scalarMap = sampleMap(tex16, uv.scalar).xy;
         float past = 1.0 - saturate(scalarMap.x / (mat(IGCScalarFrame) + mat(IGCScalarFrameOffset)));
-        float edge = saturate(d4Pow(past, 0.800000012) * 10.0);
-        float overdrive = saturate((mat(IGCScalarFrameOverDrive) * 2.0 - 1.0) + d4Sample(tex99, uv.overdrive).x);
+        float edge = saturate(powExp2(past, 0.800000012) * 10.0);
+        float overdrive = saturate((mat(IGCScalarFrameOverDrive) * 2.0 - 1.0) + sampleMap(tex99, uv.overdrive).x);
         IgcFxScalar o;
         o.mix = saturate(mat(IGCScalarFrameOverDriveToggle) > 0.5 ? overdrive + edge : edge);
         float near = saturate(saturate(past) * 6.66666651);
@@ -91,61 +92,61 @@ struct IgcFxScalar
 };
 
 /// The hero form: no hit flash; AO multiplied; the second set laid under the first.
-public struct IgcFxHero<L : IIgcFxLayout> : ID4ActorGraph
+public struct IgcFxHero<L : IIgcFxLayout> : actor::IGraph
 {
-    public static D4ActorSurface evaluate(D4Interpolants i)
+    public static actor::Surface evaluate(Interpolants i)
     {
         IgcFxUvs uv = L.uvs(i);
-        float3 p = i.viewPosition(), g = i.viewNormal();
+        float3 viewPos = i.viewPosition(), geomNormal = i.viewNormal();
         IgcFxScalar scalar = IgcFxScalar.make(uv);
         IgcFxFlow flow = IgcFxFlow.make(uv.flow, uv.strength);
 
-        float occlusion = mat(FunctionIGCToggleFlowAO) > 0.5 ? flow.sample(ao, uv.ao).x : d4Sample(ao, uv.ao).x;
-        occlusion = lerp(d4Sample(tex121, uv.ao2).x, occlusion, scalar.mix);
-        float metalness = mat(FunctionIGCToggleFlowMetalness) > 0.5 ? d4Sample(metal, flow.offA + uv.metal).x
-                                                                    : d4Sample(metal, uv.metal).x;
-        float4 albedoA = d4Sample(albedo, flow.offA + uv.albedo), albedoB = d4Sample(albedo, flow.offB + uv.albedo);
-        float4 albedoMap = d4Sample(albedo, uv.albedo);
+        float occlusion = mat(FunctionIGCToggleFlowAO) > 0.5 ? flow.sample(ao, uv.ao).x : sampleMap(ao, uv.ao).x;
+        occlusion = lerp(sampleMap(tex121, uv.ao2).x, occlusion, scalar.mix);
+        float metalness = mat(FunctionIGCToggleFlowMetalness) > 0.5 ? sampleMap(metal, flow.offA + uv.metal).x
+                                                                    : sampleMap(metal, uv.metal).x;
+        float4 albedoA = sampleMap(albedo, flow.offA + uv.albedo), albedoB = sampleMap(albedo, flow.offB + uv.albedo);
+        float4 albedoMap = sampleMap(albedo, uv.albedo);
         float3 base = mat(FunctionIGCToggleFlowColor) > 0.5 ? lerp(albedoA.xyz, albedoB.xyz, flow.w) : albedoMap.xyz;
-        float3 color = lerp(d4Sample(tex13, uv.albedo2).xyz, base, scalar.mix);
-        float vein = d4Sample(tex122, uv.vein).x;
+        float3 color = lerp(sampleMap(tex13, uv.albedo2).xyz, base, scalar.mix);
+        float vein = sampleMap(tex122, uv.vein).x;
         float glowMap = mat(FunctionIGCToggleFlowEmissive) > 0.5 ? flow.sample(tex86, uv.emissive).x
-                                                                 : d4Sample(tex86, uv.emissive).x;
-        float wet = d4ActorWetness();
+                                                                 : sampleMap(tex86, uv.emissive).x;
+        float wet = actor::wetness();
         float wetDarken = (saturate(1.0 - metalness * 0.300000012) * -0.649999976) * wet + 1.0;
-        color = d4VertexColorTinted(color, i);
+        color = actor::vertexColorTinted(color, i);
         glowMap = lerp(glowMap, (mat(FunctionIGCVeinEmissiveLeadingEdgeMult) * vein) * glowMap, scalar.band);
         color = color * wetDarken;
 
-        float3 nFlow = lerp(igcFxUnpack(d4Sample(normal, flow.offA + uv.normal)),
-                            igcFxUnpack(d4Sample(normal, flow.offB + uv.normal)), flow.w);
-        float dying = saturate(d4AppearanceAge() / mat(DeathDarkenDuration));
+        float3 nFlow = lerp(igcFxUnpack(sampleMap(normal, flow.offA + uv.normal)),
+                            igcFxUnpack(sampleMap(normal, flow.offB + uv.normal)), flow.w);
+        float dying = saturate(appearance::age() / mat(DeathDarkenDuration));
         float held = floor(saturate(gActor[59].x * 10000.0));
-        float glow = lerp(d4Sample(tex202, uv.emissive2).x, glowMap, scalar.mix) *
+        float glow = lerp(sampleMap(tex202, uv.emissive2).x, glowMap, scalar.mix) *
                      ((mat(IGCEmissiveMax) - mat(IGCEmissiveMin)) * vein + mat(IGCEmissiveMin));
-        float3 vd = normalize(-p);
-        float3 highlight = d4ActorHighlight(dot(normalize(vd), normalize(g)));
-        float3 n = mat(FunctionIGCToggleFlowNormal) > 0.5 ? nFlow : igcFxUnpack(d4Sample(normal, uv.normal));
-        float3 secondN = igcFxUnpack(d4Sample(tex48, uv.normal2));
+        float3 viewDir = normalize(-viewPos);
+        float3 highlight = actor::highlight(dot(normalize(viewDir), normalize(geomNormal)));
+        float3 n = mat(FunctionIGCToggleFlowNormal) > 0.5 ? nFlow : igcFxUnpack(sampleMap(normal, uv.normal));
+        float3 secondN = igcFxUnpack(sampleMap(tex48, uv.normal2));
         float rough = mat(FunctionIGCToggleFlowRoughness) > 0.5 ? flow.sample(roughness, uv.roughness).x
-                                                                : d4Sample(roughness, uv.roughness).x;
-        float death = saturate(d4SmoothCurve(dying)) * (1.0 - held);
+                                                                : sampleMap(roughness, uv.roughness).x;
+        float death = saturate(smoothCurve(dying)) * (1.0 - held);
         float firstWeight = scalar.mix + 0.100000001;
         float3 nDiff = n - secondN;
         float3 nMixed = float3(mat(IGCGlobalNormalIntensity) * (nDiff.x * firstWeight + secondN.x),
                                mat(IGCGlobalNormalIntensity) * (nDiff.y * firstWeight + secondN.y),
                                mat(IGCGlobalNormalIntensity) * ((secondN.z - 1.0) + nDiff.z * firstWeight) + 1.0);
 
-        D4ActorSurface s;
-        s.albedo = d4DarkenAndHighlight(color, death, highlight);
-        s.roughness = lerp(d4Sample(tex113, uv.roughness2).x, rough, scalar.mix) *
+        actor::Surface s;
+        s.albedo = actor::darkenAndHighlight(color, death, highlight);
+        s.roughness = lerp(sampleMap(tex113, uv.roughness2).x, rough, scalar.mix) *
                       (wet * (metalness * asfloat(0x3E75C290u) - 0.800000012) + 1.0);
-        s.metal = d4BoostedMetal(metalness);
+        s.metal = boostedMetal(metalness);
         s.ao = mat(AOMultiplier) * occlusion;
         s.viewNormal = mul(nMixed, i.tangentFrame());
-        s.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul), glow * mat(IGCEmissiveAnimMult)) /
-                     d4Exposure(tex151, exposureSampler);
-        s.visible = d4FadeKept(i);
+        s.emission = mad(lumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul), glow * mat(IGCEmissiveAnimMult)) /
+                     readExposure(tex151, exposureSampler);
+        s.visible = fadeKept(i);
         s.alpha = L.alpha(albedoA, albedoB, albedoMap, flow.w);
         return s;
     }
@@ -154,7 +155,7 @@ public struct IgcFxHero<L : IIgcFxLayout> : ID4ActorGraph
 /// `SLY_fxRnd_IGC_hero_opaque_pbr`'s TEXCOORDs.
 public struct IgcFxHeroLayout : IIgcFxLayout
 {
-    public static IgcFxUvs uvs(D4Interpolants i)
+    public static IgcFxUvs uvs(Interpolants i)
     {
         float4 tc11 = i.texcoord11(), tc12 = i.texcoord12(), tc13 = i.texcoord13(), tc14 = i.texcoord14(),
                tc15 = i.texcoord15(), tc16 = i.texcoord16(), tc17 = i.texcoord17(), tc18 = i.texcoord18();
@@ -188,21 +189,21 @@ public struct IgcFxHeroLayout : IIgcFxLayout
 /// other map, its strength tinting a colour map where the subsurface mask is set.
 public struct IgcFxTranslucency<L : IIgcFxLayout> : IActorTranslucency
 {
-    public static float3 color(D4Interpolants i)
+    public static float3 color(Interpolants i)
     {
         IgcFxUvs uv = L.uvs(i);
-        float thickness = lerp(d4Sample(tex104, uv.translucency2).x, d4Sample(tex118, uv.translucency).x,
+        float thickness = lerp(sampleMap(tex104, uv.translucency2).x, sampleMap(tex118, uv.translucency).x,
                                IgcFxScalar.make(uv).mix);
         float strength = saturate(max(mat(TranslucencyIntensity) * thickness, mat(TranslucencyMinimumBrightness)));
-        return d4Sample(tex11, uv.translucencyColor).xyz * strength;
+        return sampleMap(tex11, uv.translucencyColor).xyz * strength;
     }
-    public override static bool on(D4Interpolants i) { return d4Sample(tex145, L.uvs(i).subsurface).x > 0.5; }
+    public override static bool on(Interpolants i) { return sampleMap(tex145, L.uvs(i).subsurface).x > 0.5; }
 };
 
 /// `SLY_fxRnd_IGC_opaque_subsurface_pbr`'s TEXCOORDs.
 public struct IgcFxSubsurfaceLayout : IIgcFxLayout
 {
-    public static IgcFxUvs uvs(D4Interpolants i)
+    public static IgcFxUvs uvs(Interpolants i)
     {
         float4 tc11 = i.texcoord11(), tc12 = i.texcoord12(), tc13 = i.texcoord13(), tc14 = i.texcoord14(),
                tc15 = i.texcoord15(), tc16 = i.texcoord16(), tc17 = i.texcoord17(), tc18 = i.texcoord18(),

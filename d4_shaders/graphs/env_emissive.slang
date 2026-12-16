@@ -7,6 +7,7 @@
 // gradient, laid over a detail normal.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
@@ -15,27 +16,29 @@ implementing d4_shaders;
 #define D4_MATTEX_NOISE 0
 #endif
 
+namespace diablo4::env
+{
 /// The wave a glow pulses on, Min..Max: @p seed (each instance's or actor's
 /// own) sets its speed.
-float d4PulseWave(float seed)
+float pulseWave(float seed)
 {
-    float rate = d4Time() * (seed * 1.5 + 0.5) * mat(SpeedEmissivePulsing);
+    float rate = scene::time() * (seed * 1.5 + 0.5) * mat(SpeedEmissivePulsing);
     return (mat(Max) - mat(Min)) * 0.5 * (cos(rate) + 1.0) + mat(Min);
 }
 
 /// The pulse's noise: tex19 read twice, scrolling apart, multiplied and sharpened by Power.
-float d4PulseNoise(float2 uv)
+float pulseNoise(float2 uv)
 {
-    float scroll = d4Time() * mat(Speed1);
+    float scroll = scene::time() * mat(Speed1);
     float2 uvFirst = uv - scroll * float2(0.899999976, 1.05299997);
     float2 uvSecond = scroll + uv * 1.10000002;
-    float rawNoise = d4Sample(tex19, d4MatTexTransform(D4_MATTEX_NOISE, uvFirst)).x * 2.0 *
-                     d4Sample(tex19, d4MatTexTransform(D4_MATTEX_NOISE, uvSecond)).x;
+    float rawNoise = sampleMap(tex19, matTexTransform(D4_MATTEX_NOISE, uvFirst)).x * 2.0 *
+                     sampleMap(tex19, matTexTransform(D4_MATTEX_NOISE, uvSecond)).x;
     return saturate(pow(rawNoise, mat(Power)));
 }
 
 /// The emissive map, sharpened around SharpenMiddleValue where UseSharpen says.
-float d4SharpenedMask(float mask)
+float sharpenedMask(float mask)
 {
     float width = min(mat(SharpenMiddleValue), mat(SharpenWidth));
     float sharp = saturate(((width - mat(SharpenMiddleValue)) + mask) / (width * 2.0));
@@ -43,59 +46,178 @@ float d4SharpenedMask(float mask)
 }
 
 /// The normal map with a detail normal (tex212) laid over it.
-float3 d4DetailNormal(float3 normal, float3 detail)
+float3 detailNormal(float3 normal, float3 detail)
 {
     return normalize(float3(normal.xy * detail.z + normal.z * detail.xy, normal.z * detail.z));
 }
 
 /// The pulsing colour: the albedo towards `color` as the wave rises, then
 /// towards the gradient's colour (tex89 along @p glow) as the glow does.
-float3 d4PulseColor(float3 base, float wave, float glow)
+float3 pulseColor(float3 base, float wave, float glow)
 {
     float3 color = lerp(base, mat(Color).xyz, mat(ColorLerp) * wave);
     float2 at = float2(glow, 0.0);
-    float3 ramp = d4SampleWith(tex89, gradientSampler, at).xyz;
+    float3 ramp = sampleMapWith(tex89, gradientSampler, at).xyz;
     color = lerp(color, mat(EmissiveColor).xyz * ramp, mat(EmissiveColorLerp) * glow);
     color = saturate(color * mat(EnvAlbedoBrightness));
-    return d4HelltideDesaturate(color);
+    return helltideDesaturate(color);
 }
 
 /// The glow, day or night, its faint values dithered, divided by the exposure.
-float d4PulseEmission(float glow, float threshold)
+float pulseEmission(float glow, float threshold)
 {
-    glow = lerp(mat(EmissiveMultiplierNight), mat(EmissiveMultiplierDay), d4Wetness().x) * glow;
-    glow = d4DitheredGlow(glow, threshold);
+    glow = lerp(mat(EmissiveMultiplierNight), mat(EmissiveMultiplierDay), scene::wetness().x) * glow;
+    glow = ditheredGlow(glow, threshold);
     return (1.0 / tex151.Sample(exposureSampler, float2(0.0, 0.0)).x) * glow;
 }
 
 /// The pulsing surface without the glow's colour and emission.
-D4Surface d4PulseSurface(D4Interpolants i, float2 uv, float threshold)
+Surface pulseSurface(Interpolants i, float2 uv, float threshold)
 {
-    D4Surface s;
-    s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-    s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
-    s.ao = d4Sample(ao, uv).x;
-    s.normal = d4DetailNormal(d4UnpackNormal(d4Sample(normal, uv).xy),
-                              d4UnpackNormal(d4Sample(tex212, i.texcoord10().xy).xy));
-    s.coverage = d4DitherVisible(i, threshold);
+    Surface s;
+    s.roughness = roughnessLerp(sampleMap(roughness, uv).x, mat(EnvRoughnessLerp));
+    s.metal = boostedMetal(sampleMap(metal, uv).x);
+    s.ao = sampleMap(ao, uv).x;
+    s.normal = detailNormal(unpackNormal(sampleMap(normal, uv).xy),
+                              unpackNormal(sampleMap(tex212, i.texcoord10().xy).xy));
+    s.coverage = ditherVisible(i, threshold);
     return s;
 }
 
-/// `scene_def_gbuff_emissive_pulsing`: each instance pulses at its own speed (TEXCOORD8.w).
-public struct EnvScenePulsing : ID4Graph
+/// The flicker, EnvFlickerMin..EnvFlickerIntensity: two sines, the second
+/// shifted by each vertex's @p offset.
+float flicker(float offset)
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    float now = scene::time();
+    float waves = sin(now * mat(EnvFlickerSpeedFinalMult) * mat(EnvFlickerSpeed)) +
+                  sin(mat(EnvFlickerPositionalOffsetMult) * offset +
+                      mat(EnvFlickerSpeed2) * mat(EnvFlickerSpeedFinalMult) * now);
+    return (waves * 0.25 + 0.5) * (mat(EnvFlickerIntensity) - mat(EnvFlickerMin)) + mat(EnvFlickerMin);
+}
+
+/// The basic emissive surface: the world-dyed albedo with an emissive map
+/// (that may flicker), its colour read along the gradient. RT2.y carries the
+/// specular reflectance in its low bits; the normal stays in tangent space.
+Surface basicEmissive<G : IEmissiveGlow>(Interpolants i)
+{
+    float4 uv01 = i.texcoord7(), uv23 = i.texcoord8();
+    float4 base = sampleMap(albedo, uv01.xy);
+    float glow = G.glow(sharpenedMask(sampleMap(tex86, i.texcoord9().xy).x), i) *
+                 lerp(mat(EmissiveMultiplierNight), mat(EmissiveMultiplierDay), scene::wetness().x);
+
+    float3 dyed = worldDyed(base.rgb, worldPosition(i), viewToWorld(i.viewNormal()), uv23.zw);
+    float3 color = mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb;
+    float2 at = float2(saturate(glow), 0.0);
+    float3 ramp = sampleMapWith(tex89, gradientSampler, at).xyz;
+    color = lerp(color, mat(EmissiveColor).xyz * ramp, mat(EmissiveColorLerp) * saturate(glow));
+    color = saturate(color * mat(EnvAlbedoBrightness));
+
+    float threshold = ditherThreshold(i.position().xy);
+    glow = ditheredGlow(glow, threshold);
+    float2 uv = mat(StandardTextureUVType) == UvSet.First ? uv01.xy : float2(0.0, 0.0);
+    float visible = ditherVisible(i, threshold);
+    float alpha = saturate(mat(AlphaScalar) * base.a);
+
+    Surface s;
+    s.albedo = helltideDesaturate(color);
+    s.roughness = roughnessLerp(sampleMap(roughness, uv).x, mat(EnvRoughnessLerp));
+    s.metal = gbuffer::encodeMetalOver(boostedMetal(sampleMap(metal, uv).x), mat(SpecularReflectance));
+    s.ao = sampleMap(ao, occlusionUv(uv, uv23.xy, uv01.zw)).x;
+    s.normal = unpackNormal(sampleMap(normal, uv).xy);
+    s.emission = G.exposed(glow);
+    s.coverage = lerp(visible, visible * alpha, mat(EnvAlphaInfluence));
+    s.alpha = alpha;
+    return s;
+}
+
+/// The charred glow of `*_emissive_mult_mask`: an emissive map (scaled by the
+/// vertex colour's w) where a pulsing distance from a local point, the
+/// occlusion and the downward slope leave it. It darkens the albedo towards
+/// EnvAlbedoDarkeningColor (squared where tex14 says), lays its colour along
+/// the gradient, and glows dithered over the exposure. @p darkening is the
+/// darkening's strength; the occlusion is the map's, the alpha the albedo's.
+/// Its metal is 0: a program without the metalness map must not sample it, or
+/// WGSL keeps the dead sample on another map's binding.
+Surface multMaskBare(Interpolants i, out float darkening)
+{
+    float4 uv8 = i.texcoord8(), uv9 = i.texcoord9();
+    float pulse = cos(scene::time() * 2.0) * 0.200000003 + 0.800000012;
+    float3 pulsed = pulse * i.texcoord7().xyz * mat(EdgeGlowMultiplier);
+    float3 toPoint = float3(mat(LocalOffsetX), mat(LocalOffsetY), mat(LocalOffsetZ)) - pulsed;
+    float edge = 1.0 - saturate(sqrt((toPoint.z * toPoint.z + toPoint.y * toPoint.y) + toPoint.x * toPoint.x));
+    float occlusion = sampleMap(ao, uv8.xy).x;
+    float mask1bRaw = sampleMap(tex12, uv9.xy).x;
+    float mask1b = (1.0 - mask1bRaw) * mat(EnvEmissiveMask1BInfluence) + mask1bRaw;
+    float burn = saturate(mask1b * 2.0 * sampleMap(tex19, uv8.zw).x);
+    float aoTerm = mat(EnvStaticSimpleAO) > 0.5 ? 0.0 : (1.0 - occlusion) * 2.0 - 1.0;
+    float3 n = unpackNormal(sampleMap(normal, uv8.xy).xy);
+    float down = 1.0 - viewToWorld(tangentToView(n, i)).z;
+    float charred = mad(edge, burn * 2.0 - 1.0, aoTerm + edge) * 0.5 + 0.5;
+    float spread = saturate(charred * (mat(EnvEmissiveMask1BInfluence) * (occlusion - 1.0) + 1.0) *
+                            powExp2(down, 3.0));
+    float emissive = sampleMap(tex86, uv9.zw).x * i.color0().w;
+    float glow = pow(spread, mat(CharredPower)) * emissive;
+    darkening = downDarkening(down) * emissive;
+
+    float4 base = sampleMap(albedo, uv8.xy);
+    float3 dark = lerp(mat(EnvAlbedoDarkeningColor).xyz, base.rgb, darkening);
+    float2 at = float2(glow, 0.0);
+    float3 ramp = sampleMapWith(tex89, gradientSampler, at).xyz;
+    float3 color = lerp(base.rgb, dark * dark, sampleMap(tex14, uv8.xy).x);
+    color = saturate(lerp(color, mat(Color).xyz * ramp, glow) * mat(EnvAlbedoBrightness));
+
+    float threshold = ditherThreshold(i.position().xy);
+    glow = saturate(glow);
+    glow = glow > kGlowFloor ? glow : (glow * kInvGlowFloor >= threshold ? kGlowFloor : 0.0);
+
+    Surface s;
+    s.albedo = helltideDesaturate(color);
+    s.roughness = roughnessLerp(sampleMap(roughness, uv8.xy).x, mat(EnvRoughnessLerp));
+    s.metal = 0.0;
+    s.ao = occlusion;
+    s.normal = n;
+    s.emission = (1.0 / tex151.Sample(exposureSampler, float2(0.0, 0.0)).x) * glow;
+    s.coverage = i.color1().x >= threshold ? 1.0 : 0.0;
+    s.alpha = base.a;
+    return s;
+}
+
+/// multMaskBare with the metalness map.
+Surface multMask(Interpolants i, out float darkening)
+{
+    Surface s = multMaskBare(i, darkening);
+    s.metal = boostedMetal(sampleMap(metal, i.texcoord8().xy).x);
+    return s;
+}
+
+/// The fresnel the noise glows take, its normal the emissive map's colour (as
+/// the game reads it), both sides where FresnelDoubleSided, inverted where
+/// FresnelInverse.
+float mapFresnel(float2 uv, Interpolants i)
+{
+    float3 view = normalize(-i.viewPosition());
+    float nDotV = dot(normalize(view), normalize(tangentToView(sampleMap(tex86, uv).rgb, i)));
+    float doubleSided = mat(FresnelDoubleSided) < 0.5 ? 0.0 : 1.0;
+    float fresnel = saturate(pow((1.0 - nDotV) - (abs(nDotV) - nDotV) * doubleSided, mat(FresnelPower)) * mat(FresnelSlope));
+    return invertBy(fresnel, asSwitch(mat(FresnelInverse)));
+}
+} // namespace diablo4::env
+
+/// `scene_def_gbuff_emissive_pulsing`: each instance pulses at its own speed (TEXCOORD8.w).
+public struct EnvScenePulsing : IGraph
+{
+    public static Surface evaluate(Interpolants i)
     {
         float2 uv = i.texcoord9().xy;
-        float4 base = d4Sample(albedo, uv);
-        float wave = d4PulseWave(i.texcoord8().w);
-        float glow = mat(EmissiveMultiplier) * (mat(EmissiveMin) + d4PulseNoise(i.texcoord7().xy) * wave) *
-                     d4SharpenedMask(d4Sample(tex86, uv).x);
-        float threshold = d4DitherThreshold(i.position().xy);
+        float4 base = sampleMap(albedo, uv);
+        float wave = env::pulseWave(i.texcoord8().w);
+        float glow = mat(EmissiveMultiplier) * (mat(EmissiveMin) + env::pulseNoise(i.texcoord7().xy) * wave) *
+                     env::sharpenedMask(sampleMap(tex86, uv).x);
+        float threshold = ditherThreshold(i.position().xy);
 
-        D4Surface s = d4PulseSurface(i, uv, threshold);
-        s.albedo = d4PulseColor(base.rgb, wave, saturate(glow));
-        s.emission = d4PulseEmission(glow, threshold);
+        Surface s = env::pulseSurface(i, uv, threshold);
+        s.albedo = env::pulseColor(base.rgb, wave, saturate(glow));
+        s.emission = env::pulseEmission(glow, threshold);
         s.alpha = base.a;
         return s;
     }
@@ -103,126 +225,80 @@ public struct EnvScenePulsing : ID4Graph
 
 /// `prop_def_gbuff_emissive_pulsing` and its alpha-tested variant: each actor
 /// pulses at its own speed, and takes the props' hit flash.
-public struct EnvPropPulsing : ID4Graph
+public struct EnvPropPulsing : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float2 uv = i.texcoord9().xy;
-        float4 base = d4Sample(albedo, uv);
-        float wave = d4PulseWave(d4FrostScroll());
-        float glow = d4SharpenedMask(d4Sample(tex86, uv).x) *
-                     (mat(EmissiveMin) + d4PulseNoise(i.texcoord7().xy) * wave) * mat(EmissiveMultiplier);
-        float threshold = d4DitherThreshold(i.position().xy);
+        float4 base = sampleMap(albedo, uv);
+        float wave = env::pulseWave(actor::frostScroll());
+        float glow = env::sharpenedMask(sampleMap(tex86, uv).x) *
+                     (mat(EmissiveMin) + env::pulseNoise(i.texcoord7().xy) * wave) * mat(EmissiveMultiplier);
+        float threshold = ditherThreshold(i.position().xy);
 
-        D4Surface s = d4PulseSurface(i, uv, threshold);
-        s.albedo = d4PulseColor(base.rgb, wave, saturate(glow));
-        s.emission = d4PulseEmission(glow, threshold);
+        Surface s = env::pulseSurface(i, uv, threshold);
+        s.albedo = env::pulseColor(base.rgb, wave, saturate(glow));
+        s.emission = env::pulseEmission(glow, threshold);
         s.alpha = base.a;
-        d4PropHitFlashOn(s, i);
+        env::propHitFlashOn(s, i);
         return s;
     }
 };
-
-/// The flicker, EnvFlickerMin..EnvFlickerIntensity: two sines, the second
-/// shifted by each vertex's @p offset.
-float d4EnvFlicker(float offset)
-{
-    float now = d4Time();
-    float waves = sin(now * mat(EnvFlickerSpeedFinalMult) * mat(EnvFlickerSpeed)) +
-                  sin(mat(EnvFlickerPositionalOffsetMult) * offset +
-                      mat(EnvFlickerSpeed2) * mat(EnvFlickerSpeedFinalMult) * now);
-    return (waves * 0.25 + 0.5) * (mat(EnvFlickerIntensity) - mat(EnvFlickerMin)) + mat(EnvFlickerMin);
-}
 
 /// How a basic emissive surface's glow follows its mask and the flicker, and
 /// whether the exposure divides it.
 public interface IEmissiveGlow
 {
-    static float glow(float mask, D4Interpolants i);
+    static float glow(float mask, Interpolants i);
     static float exposed(float glow);
     /// The view normal the hit flash's rim reads.
-    static float3 hitNormal(float3 normal, D4Interpolants i);
+    static float3 hitNormal(float3 normal, Interpolants i);
 }
 
 /// The flicker where EnvStaticUseFlicker says, on the mask's square; the
 /// exposure where ENVEmissiveExposureCompensation says.
 public struct GlowStatic : IEmissiveGlow
 {
-    static float glow(float mask, D4Interpolants i)
+    static float glow(float mask, Interpolants i)
     {
-        float flicker = mat(EnvStaticUseFlicker) > 0.5 ? mask * mask * d4EnvFlicker(i.texcoord10().x) : 0.0;
+        float flicker = mat(EnvStaticUseFlicker) > 0.5 ? mask * mask * env::flicker(i.texcoord10().x) : 0.0;
         return flicker + mat(EnvEmissiveMultiplier) * mask;
     }
-    static float exposed(float glow) { return mat(ENVEmissiveExposureCompensation) > 0.5 ? d4Unexposed(glow) : glow; }
-    static float3 hitNormal(float3 normal, D4Interpolants i) { return d4TangentToView(normal, i); }
+    static float exposed(float glow) { return mat(ENVEmissiveExposureCompensation) > 0.5 ? env::unexposed(glow) : glow; }
+    static float3 hitNormal(float3 normal, Interpolants i) { return tangentToView(normal, i); }
 }
 
 /// `*_emissive_flicker`: the flicker always, no exposure; its hit flash takes
 /// the normal through the tangent frame twice.
 public struct GlowFlicker : IEmissiveGlow
 {
-    static float glow(float mask, D4Interpolants i)
+    static float glow(float mask, Interpolants i)
     {
-        return mask * (mat(EnvEmissiveMultiplier) + mask * d4EnvFlicker(i.texcoord10().x));
+        return mask * (mat(EnvEmissiveMultiplier) + mask * env::flicker(i.texcoord10().x));
     }
     static float exposed(float glow) { return glow; }
-    static float3 hitNormal(float3 normal, D4Interpolants i) { return d4TangentToView(d4TangentToView(normal, i), i); }
-}
-
-/// The basic emissive surface: the world-dyed albedo with an emissive map
-/// (that may flicker), its colour read along the gradient. RT2.y carries the
-/// specular reflectance in its low bits; the normal stays in tangent space.
-D4Surface d4BasicEmissive<G : IEmissiveGlow>(D4Interpolants i)
-{
-    float4 uv01 = i.texcoord7(), uv23 = i.texcoord8();
-    float4 base = d4Sample(albedo, uv01.xy);
-    float glow = G.glow(d4SharpenedMask(d4Sample(tex86, i.texcoord9().xy).x), i) *
-                 lerp(mat(EmissiveMultiplierNight), mat(EmissiveMultiplierDay), d4Wetness().x);
-
-    float3 dyed = d4WorldDye(base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), uv23.zw);
-    float3 color = mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb;
-    float2 at = float2(saturate(glow), 0.0);
-    float3 ramp = d4SampleWith(tex89, gradientSampler, at).xyz;
-    color = lerp(color, mat(EmissiveColor).xyz * ramp, mat(EmissiveColorLerp) * saturate(glow));
-    color = saturate(color * mat(EnvAlbedoBrightness));
-
-    float threshold = d4DitherThreshold(i.position().xy);
-    glow = d4DitheredGlow(glow, threshold);
-    float2 uv = mat(StandardTextureUVType) == 0.0 ? uv01.xy : float2(0.0, 0.0);
-    float visible = d4DitherVisible(i, threshold);
-    float alpha = saturate(mat(AlphaScalar) * base.a);
-
-    D4Surface s;
-    s.albedo = d4HelltideDesaturate(color);
-    s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-    s.metal = d4EncodeMetalOver(d4BoostedMetal(d4Sample(metal, uv).x), mat(SpecularReflectance));
-    s.ao = d4Sample(ao, d4AoUv(uv, uv23.xy, uv01.zw)).x;
-    s.normal = d4UnpackNormal(d4Sample(normal, uv).xy);
-    s.emission = G.exposed(glow);
-    s.coverage = lerp(visible, visible * alpha, mat(EnvAlphaInfluence));
-    s.alpha = alpha;
-    return s;
+    static float3 hitNormal(float3 normal, Interpolants i) { return tangentToView(tangentToView(normal, i), i); }
 }
 
 /// `scene_def_gbuff_basic_emissive` and its alpha-tested variant.
-public struct EnvSceneEmissive : ID4ViewGraph
+public struct EnvSceneEmissive : IViewGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        D4Surface s = d4BasicEmissive<GlowStatic>(i);
-        s.normal = d4TangentToView(s.normal, i);
+        Surface s = env::basicEmissive<GlowStatic>(i);
+        s.normal = tangentToView(s.normal, i);
         return s;
     }
 };
 
 /// `prop_def_gbuff_basic_emissive` and `_emissive_flicker`: the same with the props' hit flash.
-public struct EnvPropEmissive<G : IEmissiveGlow> : ID4ViewGraph
+public struct EnvPropEmissive<G : IEmissiveGlow> : IViewGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        D4Surface s = d4BasicEmissive<G>(i);
-        d4PropHitFlashWith(s, G.hitNormal(s.normal, i), i);
-        s.normal = d4TangentToView(s.normal, i);
+        Surface s = env::basicEmissive<G>(i);
+        env::propHitFlashWith(s, G.hitNormal(s.normal, i), i);
+        s.normal = tangentToView(s.normal, i);
         return s;
     }
 };
@@ -231,73 +307,73 @@ public struct EnvPropEmissive<G : IEmissiveGlow> : ID4ViewGraph
 /// virtual-texture blend (EnvLayered2Vtex) with layer 1 on the first UV sets,
 /// no HSV shift, and a glow where the second direction faces, its colour read
 /// along the gradient. Its exposure shares the page table's sampler.
-public struct EnvLayered2VtexEmissive : ID4ViewGraph
+public struct EnvLayered2VtexEmissive : IViewGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float2 uv = i.texcoord7().xy;
-        float4 mask = d4Sample(tex108, uv);
-        float3 baseNormal = d4UnpackNormal(d4Sample(normal, d4PaintstrokeUv(uv, mask.x)).xy);
+        float4 mask = sampleMap(tex108, uv);
+        float3 baseNormal = unpackNormal(sampleMap(normal, env::paintstrokeUv(uv, mask.x)).xy);
         float4 uv23 = i.texcoord8();
         float2 uv1 = mat(LayeredTiling1) * float2(mat(Layer1UScale), mat(Layer1VScale)) *
-                     d4LayerUv(mat(LayeredTileableUvSwitch), uv23.xy, uv23.zw);
+                     env::layerUv(mat(LayeredTileableUvSwitch), uv23.xy, uv23.zw);
 
         // The virtual texture: the mip from its UV's footprint, the two around it blended.
-        bool vtexOn = d4VirtualTexture().w > 0.0;
-        float2 vtUv = saturate(mul(float2x4(d4VirtualTextureU(), d4VirtualTextureV()), float4(i.viewPosition(), 1.0)));
-        float2 scaled = vtUv * d4VirtualTexture().xy;
-        float2 gradScale = d4GradientScale();
-        float2 dx = gradScale.x * d4DdxCoarse(scaled), dy = gradScale.y * d4DdyCoarse(scaled);
+        bool vtexOn = appearance::virtualTexture().w > 0.0;
+        float2 vtUv = saturate(mul(float2x4(appearance::virtualTextureU(), appearance::virtualTextureV()), float4(i.viewPosition(), 1.0)));
+        float2 scaled = vtUv * appearance::virtualTexture().xy;
+        float2 gradScale = scene::gradientScale();
+        float2 dx = gradScale.x * ddxCoarse(scaled), dy = gradScale.y * ddyCoarse(scaled);
         float lod = max(max(0.0, log2(min(dot(dx, dx), dot(dy, dy))) * 0.5), 0.0);
         float mipBlend = frac(lod);
-        D4VirtualTexel fine = d4VirtualTexel(vtUv, trunc(lod)), coarse = d4VirtualTexel(vtUv, trunc(lod) + 1.0);
+        env::VirtualTexel fine = env::virtualTexel(vtUv, trunc(lod)), coarse = env::virtualTexel(vtUv, trunc(lod) + 1.0);
 
         float height2 = mat(LayeredDirectionalHeightIntensity2);
-        float facing2 = d4Layer2Facing(d4ViewToWorld(d4TangentToView(baseNormal, i)));
-        float mask1B = d4DirectionalMask1B(mask.z);
-        float blend = d4Layer2Blend(facing2, height2) * mask1B;
+        float facing2 = env::layer2Facing(viewToWorld(tangentToView(baseNormal, i)));
+        float mask1B = env::directionalMask1B(mask.z);
+        float blend = env::layer2Blend(facing2, height2) * mask1B;
 
-        float3 vtexViewN = mul((float3x3)d4View(), d4CacheNormal(lerp(fine.normal, coarse.normal, mipBlend)));
-        float3 vtexTanN = d4ViewToTangent(vtexViewN, i);
-        float3 layer1N = d4UnpackNormal(d4Sample(tex47, uv1).xy);
+        float3 vtexViewN = mul((float3x3)scene::view(), env::cacheNormal(lerp(fine.normal, coarse.normal, mipBlend)));
+        float3 vtexTanN = viewToTangent(vtexViewN, i);
+        float3 layer1N = unpackNormal(sampleMap(tex47, uv1).xy);
         float strength = mat(EnvNormalBlendOverwriteStrength);
         float2 mixedXy = (layer1N.xy + baseNormal.xy) + blend * (vtexTanN.xy - layer1N.xy) - strength * baseNormal.xy;
         float mixedZ = ((layer1N.z - baseNormal.z) + blend * (vtexTanN.z - layer1N.z)) * strength + baseNormal.z;
-        float3 viewNormal = d4TangentToView(vtexOn ? normalize(float3(mixedXy, mixedZ)) : baseNormal, i);
+        float3 viewNormal = tangentToView(vtexOn ? normalize(float3(mixedXy, mixedZ)) : baseNormal, i);
 
         // The second direction: a colour and the glow.
-        float3 color1 = d4Sample(tex11, uv1).rgb;
-        float3 vtColor = lerp(d4CacheAlbedo(fine.albedo), d4CacheAlbedo(coarse.albedo), mipBlend);
+        float3 color1 = sampleMap(tex11, uv1).rgb;
+        float3 vtColor = lerp(env::cacheAlbedo(fine.albedo), env::cacheAlbedo(coarse.albedo), mipBlend);
         float3 color = vtexOn ? lerp(color1, vtColor, blend) : color1;
-        float directional = d4DirectionalAmount(d4ViewToWorld(viewNormal));
+        float directional = env::directionalAmount(viewToWorld(viewNormal));
         bool directionalOn = mat(EnvUseDirectionalColor) > 0.5;
         float glow = mat(EnvDirectionalEmissive) * (directionalOn ? directional : 0.0) *
                      (1.0 / tex151.Sample(pageSampler, float2(0.0, 0.0)).x);
         color = saturate(directionalOn ? lerp(color, mat(LayeredDirectionalColor).xyz, directional) : color);
         float2 at = float2(saturate(glow), 0.0);
-        float3 ramp = d4SampleWith(tex89, gradientSampler, at).xyz;
+        float3 ramp = sampleMapWith(tex89, gradientSampler, at).xyz;
         color = saturate(lerp(color, mat(EmissiveColor).xyz * ramp, mat(EmissiveColorLerp) * saturate(glow)) *
                          mat(EnvAlbedoBrightness));
-        color = d4HelltideDesaturate(color);
+        color = helltideDesaturate(color);
 
-        float rough1 = d4Sample(tex112, uv1).x;
+        float rough1 = sampleMap(tex112, uv1).x;
         float rough = vtexOn ? lerp(rough1, lerp(fine.roughMetal.x, coarse.roughMetal.x, mipBlend), blend) : rough1;
-        float metal1 = mat(EnvUseMetalnessTexture) > 0.5 ? d4Sample(metal, uv1).x : mat(Metalness);
+        float metal1 = mat(EnvUseMetalnessTexture) > 0.5 ? sampleMap(metal, uv1).x : mat(Metalness);
         float metalValue = (vtexOn ? lerp(metal1, lerp(fine.roughMetal.y, coarse.roughMetal.y, mipBlend), blend) : metal1) +
                            (mask.x < mat(LayeredEdgeMetalnessThreshold) ? 0.0 : 1.0);
         float flags = vtexOn ? blend * ((fine.flagsAo.x - 0.5) + mipBlend * (coarse.flagsAo.x - fine.flagsAo.x)) + 0.5 : 0.5;
         float ao = vtexOn ? blend * ((fine.flagsAo.y - mask.y) + mipBlend * (coarse.flagsAo.y - fine.flagsAo.y)) + mask.y
                           : mask.y;
 
-        float threshold = d4DitherThreshold(i.position().xy);
-        D4Surface s;
+        float threshold = ditherThreshold(i.position().xy);
+        Surface s;
         s.albedo = color;
-        s.roughness = d4RoughnessLerp(rough, mat(EnvRoughnessLerp));
-        s.metal = d4EncodeMetalOver(d4BoostedMetal(saturate(metalValue)), saturate(flags));
+        s.roughness = roughnessLerp(rough, mat(EnvRoughnessLerp));
+        s.metal = gbuffer::encodeMetalOver(boostedMetal(saturate(metalValue)), saturate(flags));
         s.ao = saturate(lerp(1.0, ao, mat(EnvAOFromMask1Influence)));
         s.normal = viewNormal;
-        s.emission = d4DitheredGlow(glow, threshold);
-        s.coverage = d4DitherVisible(i, threshold);
+        s.emission = ditheredGlow(glow, threshold);
+        s.coverage = ditherVisible(i, threshold);
         s.alpha = 0.0;
         return s;
     }
@@ -312,74 +388,14 @@ public struct EnvLayered2VtexEmissive : ID4ViewGraph
 #endif
 Texture2D<float4> tex14 : register(D4_T_tex14);
 
-/// The charred glow of `*_emissive_mult_mask`: an emissive map (scaled by the
-/// vertex colour's w) where a pulsing distance from a local point, the
-/// occlusion and the downward slope leave it. It darkens the albedo towards
-/// EnvAlbedoDarkeningColor (squared where tex14 says), lays its colour along
-/// the gradient, and glows dithered over the exposure. @p darkening is the
-/// darkening's strength; the occlusion is the map's, the alpha the albedo's.
-/// Its metal is 0: a program without the metalness map must not sample it, or
-/// WGSL keeps the dead sample on another map's binding.
-D4Surface d4MultMaskBare(D4Interpolants i, out float darkening)
-{
-    float4 uv8 = i.texcoord8(), uv9 = i.texcoord9();
-    float pulse = cos(d4Time() * 2.0) * 0.200000003 + 0.800000012;
-    float3 pulsed = pulse * i.texcoord7().xyz * mat(EdgeGlowMultiplier);
-    float3 toPoint = float3(mat(LocalOffsetX), mat(LocalOffsetY), mat(LocalOffsetZ)) - pulsed;
-    float edge = 1.0 - saturate(sqrt((toPoint.z * toPoint.z + toPoint.y * toPoint.y) + toPoint.x * toPoint.x));
-    float occlusion = d4Sample(ao, uv8.xy).x;
-    float mask1bRaw = d4Sample(tex12, uv9.xy).x;
-    float mask1b = (1.0 - mask1bRaw) * mat(EnvEmissiveMask1BInfluence) + mask1bRaw;
-    float burn = saturate(mask1b * 2.0 * d4Sample(tex19, uv8.zw).x);
-    float aoTerm = mat(EnvStaticSimpleAO) > 0.5 ? 0.0 : (1.0 - occlusion) * 2.0 - 1.0;
-    float3 n = d4UnpackNormal(d4Sample(normal, uv8.xy).xy);
-    float down = 1.0 - d4ViewToWorld(d4TangentToView(n, i)).z;
-    float charred = mad(edge, burn * 2.0 - 1.0, aoTerm + edge) * 0.5 + 0.5;
-    float spread = saturate(charred * (mat(EnvEmissiveMask1BInfluence) * (occlusion - 1.0) + 1.0) *
-                            d4Pow(down, 3.0));
-    float emissive = d4Sample(tex86, uv9.zw).x * i.color0().w;
-    float glow = pow(spread, mat(CharredPower)) * emissive;
-    darkening = d4DownDarkening(down) * emissive;
-
-    float4 base = d4Sample(albedo, uv8.xy);
-    float3 dark = lerp(mat(EnvAlbedoDarkeningColor).xyz, base.rgb, darkening);
-    float2 at = float2(glow, 0.0);
-    float3 ramp = d4SampleWith(tex89, gradientSampler, at).xyz;
-    float3 color = lerp(base.rgb, dark * dark, d4Sample(tex14, uv8.xy).x);
-    color = saturate(lerp(color, mat(Color).xyz * ramp, glow) * mat(EnvAlbedoBrightness));
-
-    float threshold = d4DitherThreshold(i.position().xy);
-    glow = saturate(glow);
-    glow = glow > kD4GlowFloor ? glow : (glow * 200.0 >= threshold ? kD4GlowFloor : 0.0);
-
-    D4Surface s;
-    s.albedo = d4HelltideDesaturate(color);
-    s.roughness = d4RoughnessLerp(d4Sample(roughness, uv8.xy).x, mat(EnvRoughnessLerp));
-    s.metal = 0.0;
-    s.ao = occlusion;
-    s.normal = n;
-    s.emission = (1.0 / tex151.Sample(exposureSampler, float2(0.0, 0.0)).x) * glow;
-    s.coverage = i.color1().x >= threshold ? 1.0 : 0.0;
-    s.alpha = base.a;
-    return s;
-}
-
-/// d4MultMaskBare with the metalness map.
-D4Surface d4MultMask(D4Interpolants i, out float darkening)
-{
-    D4Surface s = d4MultMaskBare(i, darkening);
-    s.metal = d4BoostedMetal(d4Sample(metal, i.texcoord8().xy).x);
-    return s;
-}
-
 /// `scene_def_gbuff_emissive_mult_mask`: the occlusion, unless EnvStaticSimpleAO,
 /// where the darkening is; the alpha scaled.
-public struct EnvSceneMultMask : ID4Graph
+public struct EnvSceneMultMask : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float darkening;
-        D4Surface s = d4MultMask(i, darkening);
+        Surface s = env::multMask(i, darkening);
         s.ao = mat(EnvStaticSimpleAO) > 0.5 ? s.ao : saturate(darkening * 50.0 + 0.25);
         s.alpha = mat(AlphaMultipler) * s.alpha;
         return s;
@@ -387,75 +403,63 @@ public struct EnvSceneMultMask : ID4Graph
 };
 
 /// `prop_def_gbuff_emissive_mult_mask` and its alpha test: with the hit flash.
-public struct EnvPropMultMask : ID4Graph
+public struct EnvPropMultMask : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float darkening;
-        D4Surface s = d4MultMask(i, darkening);
-        d4PropHitFlashOn(s, i);
+        Surface s = env::multMask(i, darkening);
+        env::propHitFlashOn(s, i);
         return s;
     }
 };
-
-/// The fresnel the noise glows take, its normal the emissive map's colour (as
-/// the game reads it), both sides where FresnelDoubleSided, inverted where
-/// FresnelInverse.
-float d4MapFresnel(float2 uv, D4Interpolants i)
-{
-    float3 view = normalize(-i.viewPosition());
-    float nDotV = dot(normalize(view), normalize(d4TangentToView(d4Sample(tex86, uv).rgb, i)));
-    float doubleSided = mat(FresnelDoubleSided) < 0.5 ? 0.0 : 1.0;
-    float fresnel = saturate(pow((1.0 - nDotV) - (abs(nDotV) - nDotV) * doubleSided, mat(FresnelPower)) * mat(FresnelSlope));
-    return d4InvertBy(fresnel, d4Switch(mat(FresnelInverse)));
-}
 
 /// `prop_def_gbuff_basic_vertanim_noise`: a fresnel glow (the emissive map's
 /// colour taken as its normal, inverted where FresnelInverse says) broken by a
 /// scrolling noise, raised by a vertex colour channel, its colour read along
 /// the gradient and its day/night strength over the exposure; the hit flash over it.
-public struct EnvPropFresnelNoise : ID4Graph
+public struct EnvPropFresnelNoise : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float2 uv = i.texcoord8().xy, uv7 = i.texcoord7().xy;
-        float fresnel = d4MapFresnel(uv, i);
+        float fresnel = env::mapFresnel(uv, i);
 
-        float scroll = d4Time() * mat(Speed1);
-        float rawNoise = d4Sample(tex19, uv7 - scroll * float2(0.899999976, 1.05299997)).x * 2.0 *
-                         d4Sample(tex19, scroll + uv7 * 1.10000002).x;
+        float scroll = scene::time() * mat(Speed1);
+        float rawNoise = sampleMap(tex19, uv7 - scroll * float2(0.899999976, 1.05299997)).x * 2.0 *
+                         sampleMap(tex19, scroll + uv7 * 1.10000002).x;
         float noise = saturate(pow(rawNoise, mat(Power)));
         float channel = 0.0;
-        if (mat(VertexColorChannel) == 0.0)
+        if (mat(VertexColorChannel) == ColorChannel.Red)
             channel = i.color0().x;
-        else if (mat(VertexColorChannel) == 1.0)
+        else if (mat(VertexColorChannel) == ColorChannel.Green)
             channel = i.color0().y;
-        else if (mat(VertexColorChannel) == 2.0)
+        else if (mat(VertexColorChannel) == ColorChannel.Blue)
             channel = i.color0().z;
         float add = clamp(mat(EmissiveAddMultiplier) * (mat(Bias) + (1.0 - channel) * 0.5), 0.0,
                           mat(EmissiveAddMultiplier));
         float glow = (mat(VertexColorEmissive) > 0.5 ? add : 0.0) +
-                     d4Sample(tex86, uv).x * (mat(EmissiveMin) + noise * fresnel) * mat(EmissiveMultiplier);
+                     sampleMap(tex86, uv).x * (mat(EmissiveMin) + noise * fresnel) * mat(EmissiveMultiplier);
 
         float2 at = float2(saturate(glow * mat(ColorGradientUScalar)), 0.0);
-        float3 ramp = d4SampleWith(tex89, gradientSampler, at).xyz;
-        float3 color = lerp(d4Sample(albedo, uv).rgb, mat(EmissiveColor).xyz * ramp, saturate(glow) * mat(EmissiveColorLerp));
+        float3 ramp = sampleMapWith(tex89, gradientSampler, at).xyz;
+        float3 color = lerp(sampleMap(albedo, uv).rgb, mat(EmissiveColor).xyz * ramp, saturate(glow) * mat(EmissiveColorLerp));
         color = saturate(mat(EnvAlbedoBrightness) * color);
 
-        float threshold = d4DitherThreshold(i.position().xy);
-        float emission = lerp(mat(EmissiveMultiplierNight), mat(EmissiveMultiplierDay), d4Wetness().x) * glow;
-        emission = emission > kD4GlowFloor ? emission : (emission * 200.0 >= threshold ? kD4GlowFloor : 0.0);
+        float threshold = ditherThreshold(i.position().xy);
+        float emission = lerp(mat(EmissiveMultiplierNight), mat(EmissiveMultiplierDay), scene::wetness().x) * glow;
+        emission = emission > kGlowFloor ? emission : (emission * kInvGlowFloor >= threshold ? kGlowFloor : 0.0);
 
-        D4Surface s;
-        s.albedo = d4HelltideDesaturate(color);
-        s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
-        s.ao = d4Sample(ao, uv).x;
-        s.normal = d4UnpackNormal(d4Sample(normal, uv).xy);
-        s.emission = d4Unexposed(emission);
+        Surface s;
+        s.albedo = helltideDesaturate(color);
+        s.roughness = roughnessLerp(sampleMap(roughness, uv).x, mat(EnvRoughnessLerp));
+        s.metal = boostedMetal(sampleMap(metal, uv).x);
+        s.ao = sampleMap(ao, uv).x;
+        s.normal = unpackNormal(sampleMap(normal, uv).xy);
+        s.emission = env::unexposed(emission);
         s.coverage = i.color1().x >= threshold ? 1.0 : 0.0;
         s.alpha = 1.0;
-        d4PropHitFlashOn(s, i);
+        env::propHitFlashOn(s, i);
         return s;
     }
 };
@@ -465,49 +469,49 @@ public struct EnvPropFresnelNoise : ID4Graph
 /// pivot) as the appearance ages, broken by a world-space map: where it has
 /// passed the surface goes (or stays, EnvGradientInvertMask) and its edge
 /// glows. A detail normal map on TEXCOORD10.zw.
-public struct EnvRadialDissolve : ID4Graph
+public struct EnvRadialDissolve : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float2 uv = i.texcoord8().xy;
-        float fresnel = d4MapFresnel(uv, i);
-        float glow = d4SharpenedMask(d4Sample(tex86, uv).x) *
-                     (mat(EmissiveMin) + d4PulseNoise(i.texcoord7().xy) * fresnel) * mat(EmissiveMultiplier);
+        float fresnel = env::mapFresnel(uv, i);
+        float glow = env::sharpenedMask(sampleMap(tex86, uv).x) *
+                     (mat(EmissiveMin) + env::pulseNoise(i.texcoord7().xy) * fresnel) * mat(EmissiveMultiplier);
 
-        float3 world = d4WorldPosition(i);
+        float3 world = worldPosition(i);
         float3 target = mat(EnvGradientUseObjectPivot) > 0.5 ? i.texcoord13().xyz
             : float3(mat(EnvGradientTargetPositionX), mat(EnvGradientTargetPositionY), mat(EnvGradientTargetPositionZ));
         float3 toTarget = world - target;
         float ring = frac(sqrt((toTarget.x * toTarget.x + toTarget.y * toTarget.y) + toTarget.z * toTarget.z) /
                           max(mat(EnvGradientMaxDistance), 0.100000001));
         float front = clamp(abs(mat(EnvGradientTransitionSpeed) *
-                                (d4AppearanceAge() - i.color0().x + mat(EnvGradientSpeedBias))), 0.0, 1.0);
+                                (appearance::age() - i.color0().x + mat(EnvGradientSpeedBias))), 0.0, 1.0);
         float lo = max(ring - mat(EnvGradientTransitionWidth), 0.0);
         float progress = saturate((front - lo) / (ring - lo));
-        float edge = d4SmoothCurve(progress);
-        float worldMap = d4Sample(tex97, world.xy * mat(WorldSpaceTextureScale)).x;
+        float edge = smoothCurve(progress);
+        float worldMap = sampleMap(tex97, world.xy * mat(WorldSpaceTextureScale)).x;
         float passed = ((1.0 - worldMap) * edge + worldMap) * edge;
 
-        float3 color = lerp(d4Sample(albedo, uv).rgb, mat(Color).xyz, mat(ColorLerp) * fresnel);
+        float3 color = lerp(sampleMap(albedo, uv).rgb, mat(Color).xyz, mat(ColorLerp) * fresnel);
         float2 at = float2(saturate(glow), 0.0);
-        float3 ramp = d4SampleWith(tex89, gradientSampler, at).xyz;
+        float3 ramp = sampleMapWith(tex89, gradientSampler, at).xyz;
         color = lerp(color, mat(EmissiveColor).xyz * ramp, mat(EmissiveColorLerp) * saturate(glow));
         color = saturate(mat(EnvAlbedoBrightness) * color);
 
         float shown = mat(EnvGradientInvertMask) > 0.5 ? 1.0 - passed : passed;
-        float emission = max(lerp(mat(EmissiveMultiplierNight), mat(EmissiveMultiplierDay), d4Wetness().x) * glow,
+        float emission = max(lerp(mat(EmissiveMultiplierNight), mat(EmissiveMultiplierDay), scene::wetness().x) * glow,
                              pow(shown, mat(EnvGradientEmisPower)) * mat(EnvGradientEmisStrength));
-        float threshold = d4DitherThreshold(i.position().xy);
+        float threshold = ditherThreshold(i.position().xy);
         float visible = i.color1().x >= threshold ? 1.0 : 0.0;
 
-        D4Surface s;
-        s.albedo = d4HelltideDesaturate(color);
-        s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
-        s.ao = d4Sample(ao, uv).x;
-        s.normal = d4DetailNormal(d4UnpackNormal(d4Sample(normal, uv).xy),
-                                  d4UnpackNormal(d4Sample(tex212, i.texcoord10().zw).xy));
-        s.emission = d4DitheredGlow(emission, threshold);
+        Surface s;
+        s.albedo = helltideDesaturate(color);
+        s.roughness = roughnessLerp(sampleMap(roughness, uv).x, mat(EnvRoughnessLerp));
+        s.metal = boostedMetal(sampleMap(metal, uv).x);
+        s.ao = sampleMap(ao, uv).x;
+        s.normal = env::detailNormal(unpackNormal(sampleMap(normal, uv).xy),
+                                  unpackNormal(sampleMap(tex212, i.texcoord10().zw).xy));
+        s.emission = ditheredGlow(emission, threshold);
         s.coverage = 1.0;
         s.alpha = visible * (mat(EnvGradientInvertMask) > 0.5 ? passed : 1.0 - passed);
         return s;

@@ -5,6 +5,7 @@
 // `item_opaque_twitch`: an item whose maps blend toward a second, twitching UV set.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 #ifndef D4_MATTEX_EMISSIVE
@@ -14,66 +15,66 @@ implementing d4_shaders;
 /// The item surface without detail sets: the normal, albedo, emissive mask and roughness
 /// each blend their base sample toward one at TEXCOORD13's twitch UV by its weight (x),
 /// and the opacity mask scales the vertex dither.
-public struct ItemTwitch : ID4ActorGraph
+public struct ItemTwitch : actor::IGraph
 {
-    public static D4ActorSurface evaluate(D4Interpolants i)
+    public static actor::Surface evaluate(Interpolants i)
     {
-        float3 p = i.viewPosition(), g = i.viewNormal();
-        float4 obj = i.texcoord7();
+        float3 viewPos = i.viewPosition(), geomNormal = i.viewNormal();
+        float4 objectPos = i.texcoord7();
         float2 uv0 = i.texcoord8().xy;
         float w = i.texcoord13().x, iw = 1.0 - w;
         float2 tuv = i.texcoord13().yz;
 
-        float3 n = d4UnpackNormal(d4Sample(normal, tuv).xy) * w + d4UnpackNormal(d4Sample(normal, i.texcoord10().zw).xy) * iw;
+        float3 n = unpackNormal(sampleMap(normal, tuv).xy) * w + unpackNormal(sampleMap(normal, i.texcoord10().zw).xy) * iw;
 
         float3x3 tbn = i.tangentFrame();
-        float3 nv = mul(n, tbn);
+        float3 viewNormal = mul(n, tbn);
 
-        float3 vd = normalize(-p);
-        float3 v = normalize(vd);
-        float gDotV = dot(v, normalize(g));
+        float3 viewDir = normalize(-viewPos);
+        float3 viewVec = normalize(viewDir);
+        float gDotV = dot(viewVec, normalize(geomNormal));
 
-        float flash = d4HitFlashFresnel(nv, g, vd);
+        float flash = actor::hitFlashFresnel(viewNormal, geomNormal, viewDir);
 
-        float mask = d4Sample(tex86, tuv).x * w + d4Sample(tex86, uv0).x * iw;
-        float emMap = d4ActorEmissiveMap(i.texcoord11().zw, gDotV);
+        float mask = sampleMap(tex86, tuv).x * w + sampleMap(tex86, uv0).x * iw;
+        float emMap = actor::emissiveMap(i.texcoord11().zw, gDotV);
         float emLerp = mat(EmissiveColorLerp) * mask + emMap;
-        float3 emColor = d4ActorEmissiveColor(obj, i.texcoord12().xy, D4_MATTEX_EMISSIVE);
+        float3 emColor = actor::emissiveColor(objectPos, i.texcoord12().xy, D4_MATTEX_EMISSIVE);
 
-        float blood = d4ActorBlood(tex159, obj, mat(BloodinessBias), mat(BloodColor).w);
-        float4 hf = d4HitFlash();
-        D4ActorHitFlash hit = D4ActorHitFlash(flash, p);
-        float highlightFresnel = d4Pow(1.0 - gDotV, hf.y);
-        float metalMap = d4Sample(metal, i.texcoord9().xy).x;
-        float metalness = metalMap - metalMap * blood;
-        float3 nfin = normalize(nv);
-        float glow = d4ActorRimGlow(nfin, d4BoundsHeight(obj));
-        float4 over = d4ActorOverrideColor();
+        actor::Blood blood = actor::Blood(tex159, objectPos, mat(BloodinessBias), mat(BloodColor).w);
+        float4 hitFlash = actor::hitFlash();
+        actor::HitFlash hit = actor::HitFlash(flash, viewPos);
+        float highlightFresnel = powExp2(1.0 - gDotV, hitFlash.y);
+        float metalMap = sampleMap(metal, i.texcoord9().xy).x;
+        float metalness = metalMap - metalMap * blood.cover;
+        float3 nfin = normalize(viewNormal);
+        float glow = actor::rimGlow(nfin, actor::boundsHeight(objectPos));
+        float4 over = actor::overrideColor();
 
-        float4 albedoBase = d4Sample(albedo, i.texcoord10().xy);
-        float3 albedoMix = d4Sample(albedo, tuv).xyz * w + albedoBase.xyz * iw;
+        float4 albedoBase = sampleMap(albedo, i.texcoord10().xy);
+        float3 albedoMix = sampleMap(albedo, tuv).xyz * w + albedoBase.xyz * iw;
         float3 color = lerp(albedoMix, emColor, emLerp);
-        color = lerp(color, mat(BloodColor).xyz, blood);
+        color = blood.albedo(color);
         color = lerp(color, over.xyz, over.w * glow);
-        float emission = d4ItemEmission(mask + emMap, blood, glow, hit, highlightFresnel);
+        float emission = actor::itemEmission(mask + emMap, blood, glow, hit, highlightFresnel);
         float3 lit = hit.over(color) +
-                     (d4HighlightColor() * highlightFresnel) * d4HighlightAlbedoWeight();
+                     (actor::highlightColor() * highlightFresnel) * actor::highlightAlbedoWeight();
 
         float rim = 1.0 - abs(gDotV);
         float rim2 = rim * rim;
-        float pvp = saturate(rim2 + emission * mat(PvPEmissiveTintFactor)) * d4PvpTint();
+        float pvp = saturate(rim2 + emission * mat(PvPEmissiveTintFactor)) * actor::pvpTint();
 
-        float rough = d4Sample(roughness, tuv).x * w + d4Sample(roughness, uv0).x * iw;
-        float wet = d4ActorWetness();
+        float rough = sampleMap(roughness, tuv).x * w + sampleMap(roughness, uv0).x * iw;
+        actor::Wetness wet = actor::Wetness(actor::WetResponse.Item);
 
-        D4ActorSurface s;
-        s.metal = d4BoostedMetal(metalness);
-        s.albedo = d4PvpTinted(lit, pvp);
-        s.roughness = d4BloodiedRoughness(rough, blood) * d4WetRoughnessItem(metalness, wet);
-        s.ao = d4Sample(ao, i.texcoord9().zw).x * mat(AOMultiplier);
-        s.viewNormal = nv;
-        s.emission = mat(PvPGlowIntensity) * rim2 * d4PvpTint() + emission;
-        s.visible = d4Sample(tex87, i.texcoord11().xy).x * i.color0().x >= d4DitherThreshold(i.position().xy);
+        actor::Surface s;
+        s.metal = boostedMetal(metalness);
+        s.albedo = actor::pvpTinted(lit, pvp);
+        s.roughness = blood.roughness(rough) * wet.smoothing(metalness);
+        s.ao = sampleMap(ao, i.texcoord9().zw).x * mat(AOMultiplier);
+        s.viewNormal = viewNormal;
+        s.emission = mat(PvPGlowIntensity) * rim2 * actor::pvpTint() + emission;
+        s.visible = sampleMap(tex87, i.texcoord11().xy).x * i.color0().x >= ditherThreshold(i.position().xy);
         s.alpha = albedoBase.w;
         return s;
     }

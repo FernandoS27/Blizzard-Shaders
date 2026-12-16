@@ -7,20 +7,23 @@
 // physical translucency does.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-/// d4DissolveDirection with the sphere's corner summed from the translation.
-float d4DissolveDirectionCentred(D4Interpolants i)
+namespace diablo4::env
+{
+/// dissolveDirection with the sphere's corner summed from the translation.
+float dissolveDirectionCentred(Interpolants i)
 {
     float3 p = float3(0.0, 0.0, 0.0);
-    if (mat(DirectionalDissolveSpace) == 0.0)
+    if (mat(DirectionalDissolveSpace) == DissolveSpace.Bounds)
     {
-        p = (i.texcoord7().xyz - d4BoundsMin().xyz) / (d4BoundsMax().xyz - d4BoundsMin().xyz);
+        p = (i.texcoord7().xyz - actor::boundsMin().xyz) / (actor::boundsMax().xyz - actor::boundsMin().xyz);
     }
-    else if (mat(DirectionalDissolveSpace) == 1.0)
+    else if (mat(DirectionalDissolveSpace) == DissolveSpace.Sphere)
     {
-        float4x4 m = d4InverseView();
+        float4x4 m = scene::inverseView();
         float4 sphere = i.texcoord8();
         float3 translation = float3(m[0].w, m[1].w, m[2].w);
         p = (translation + sphere.w + mul((float3x3)m, i.viewPosition()) - sphere.xyz) / (sphere.w * 2.0);
@@ -29,71 +32,72 @@ float d4DissolveDirectionCentred(D4Interpolants i)
     return saturate(abs(dot(p, dir)));
 }
 
-D4Dissolve d4DissolveCentred(D4Interpolants i, float2 mapUv)
+Dissolve dissolveCentred(Interpolants i, float2 mapUv)
 {
-    D4Dissolve d;
-    d.value = lerp(1.0, d4Sample(tex19, mapUv).x, mat(AlphaTextureDissolveContribution));
+    Dissolve d;
+    d.value = lerp(1.0, sampleMap(tex19, mapUv).x, mat(AlphaTextureDissolveContribution));
     if (mat(EnvUseDirectionalDissolve) > 0.5)
     {
-        float along = d4DissolveDirectionCentred(i);
+        float along = dissolveDirectionCentred(i);
         along = mat(EnvFlipDirection) > 0.5 ? 1.0 - along : along;
         d.value = lerp(1.0, along, mat(DirectionalDissolveContribution)) * d.value;
     }
-    float run = saturate(d4AppearanceAge() * mat(Speed));
-    if (mat(DissolveAnimationMethod) == 1.0)
+    float run = saturate(appearance::age() * mat(Speed));
+    if (mat(DissolveAnimationMethod) == DissolveDriver.Value)
         run = mat(AlphaDissolve);
     d.progress = mat(EnvUseFadeIn) > 0.5 ? run : 1.0 - run;
     return d;
 }
 
 /// The world-dyed colour, brightened, with Helltide's desaturation.
-float3 d4TranslucencyDissolveColor(D4Interpolants i)
+float3 translucencyDissolveColor(Interpolants i)
 {
-    float3 base = d4Sample(albedo, i.texcoord9().zw).rgb;
-    float3 dyed = d4WorldDye(base, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), i.texcoord11().zw);
+    float3 base = sampleMap(albedo, i.texcoord9().zw).rgb;
+    float3 dyed = worldDyed(base, worldPosition(i), viewToWorld(i.viewNormal()), i.texcoord11().zw);
     float3 color = saturate((mat(EnvWorldDyeActive) > 0.5 ? dyed : base) * mat(EnvAlbedoBrightness));
-    return d4HelltideDesaturate(color);
+    return helltideDesaturate(color);
 }
+} // namespace diablo4::env
 
-public struct EnvPropTranslucencyDissolve : ID4TranslucentGraph
+public struct EnvPropTranslucencyDissolve : ITranslucentGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float4 uv01 = i.texcoord9(), uv23 = i.texcoord10();
-        D4Dissolve d = d4DissolveCentred(i, i.texcoord11().xy);
+        env::Dissolve d = env::dissolveCentred(i, i.texcoord11().xy);
         float keep = d.value < d.progress ? 1.0 : 0.0;
-        float4 base = d4Sample(albedo, uv01.zw);
-        float threshold = d4DitherThreshold(i.position().xy);
-        float2 uv = mat(StandardTextureUVType) == 0.0 ? uv01.zw : float2(0.0, 0.0);
-        float3 n = d4UnpackNormal(d4Sample(normal, uv).xy);
+        float4 base = sampleMap(albedo, uv01.zw);
+        float threshold = ditherThreshold(i.position().xy);
+        float2 uv = mat(StandardTextureUVType) == UvSet.First ? uv01.zw : float2(0.0, 0.0);
+        float3 n = unpackNormal(sampleMap(normal, uv).xy);
 
         bool edgeOn = mat(UseDissolveEdge) > 0.5;
         float edge = saturate(mat(DissolveEdgeHarshness) * (d.progress - d.value));
-        float glow = d4PropGlow(i.texcoord12().xy, threshold);
+        float glow = env::propGlow(i.texcoord12().xy, threshold);
         float emission = edgeOn ? mat(DissolveEmissiveIntensity) * (1.0 - edge) + glow : glow;
-        emission = mat(ExposureCompensationEnabled) > 0.5 ? d4Unexposed(emission) : emission;
+        emission = mat(ExposureCompensationEnabled) > 0.5 ? env::unexposed(emission) : emission;
 
-        float3 color = d4TranslucencyDissolveColor(i);
-        float3 edgeColor = d4DissolveEdgeColor(edge);
+        float3 color = env::translucencyDissolveColor(i);
+        float3 edgeColor = env::dissolveEdgeColor(edge);
 
-        D4Surface s;
+        Surface s;
         s.albedo = edgeOn ? lerp(edgeColor, color, edge) : color;
-        s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
-        s.ao = d4Sample(ao, d4AoUv(uv, uv23.zw, uv23.xy)).x;
+        s.roughness = roughnessLerp(sampleMap(roughness, uv).x, mat(EnvRoughnessLerp));
+        s.metal = boostedMetal(sampleMap(metal, uv).x);
+        s.ao = sampleMap(ao, env::occlusionUv(uv, uv23.zw, uv23.xy)).x;
         s.normal = n;
         s.emission = emission;
         s.coverage = 1.0;
-        s.alpha = keep * keep * lerp(1.0, base.a, mat(EnvColorTextureAlphaInfluence)) * d4DitherVisible(i, threshold);
-        d4PropHitFlashOn(s, i);
+        s.alpha = keep * keep * lerp(1.0, base.a, mat(EnvColorTextureAlphaInfluence)) * ditherVisible(i, threshold);
+        env::propHitFlashOn(s, i);
         return s;
     }
 
     /// Coloured by the albedo before the edge and the hit flash.
-    public static float4 translucency(D4Surface s, D4Interpolants i)
+    public static float4 translucency(Surface s, Interpolants i)
     {
-        D4Surface plain = s;
-        plain.albedo = d4TranslucencyDissolveColor(i);
-        return d4Layered2Translucency(plain, i.texcoord9().xy);
+        Surface plain = s;
+        plain.albedo = env::translucencyDissolveColor(i);
+        return env::layered2Translucency(plain, i.texcoord9().xy);
     }
 };

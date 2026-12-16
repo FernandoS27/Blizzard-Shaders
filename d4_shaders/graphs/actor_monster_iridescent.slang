@@ -7,6 +7,7 @@
 // where a mask allows, and the metal taken away by that fresnel.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 // The CBMatTex row of the emissive colour map's transform (the translator's, as read).
@@ -18,7 +19,7 @@ implementing d4_shaders;
 /// in 14; the iridescence mask in 15.
 public struct MonsterLayoutIridescent : IMonsterLayout
 {
-    public static MonsterUvs uvs(D4Interpolants i)
+    public static MonsterUvs uvs(Interpolants i)
     {
         MonsterUvs u = (MonsterUvs)0;
         u.metal = i.texcoord12().xy;
@@ -27,55 +28,55 @@ public struct MonsterLayoutIridescent : IMonsterLayout
         u.normal = i.texcoord13().zw;
         u.emissive = i.texcoord14().xy;
         u.emissiveColor = i.texcoord14().zw;
-        float4 obj = i.texcoord7();
-        u.dissolveNoise = float2(d4BoundsAngle(obj), 1.0 - d4BoundsAt(obj, 2));
+        float4 objectPos = i.texcoord7();
+        u.dissolveNoise = actor::boundsCylinderUv(objectPos);
         u.dissolveSwipe = u.dissolveNoise;
         return u;
     }
 };
 
-public struct MonsterIridescent<L : IMonsterLayout, O : IMonsterOpacity> : ID4ActorGraph
+public struct MonsterIridescent<L : IMonsterLayout, O : IMonsterOpacity> : actor::IGraph
 {
-    public static D4ActorSurface evaluate(D4Interpolants i)
+    public static actor::Surface evaluate(Interpolants i)
     {
         MonsterUvs uv = L.uvs(i);
         MonsterOpaqueFront f = monsterOpaqueFront(i, uv);
         float2 uv0 = i.texcoord8().xy;
 
         // The ramp's coordinate: the view on the unnormalised geometric normal.
-        float irid = saturate(d4Pow(dot(f.vd, i.viewNormal()), mat(FresnelPower)));
-        float metalMap = d4Sample(metal, uv.metal).x * (1.0 - irid);
-        f.metalness = metalMap - metalMap * f.blood;
+        float irid = saturate(powExp2(dot(f.viewDir, i.viewNormal()), mat(FresnelPower)));
+        float metalMap = sampleMap(metal, uv.metal).x * (1.0 - irid);
+        f.metalness = metalMap - metalMap * f.blood.cover;
 
-        float glow = d4ActorRimGlow(normalize(f.nv), f.height);
-        float4 over = d4ActorOverrideColor();
-        float3 color = lerp(d4Sample(albedo, uv.albedo).xyz, f.emColor, f.emLerp);
-        float irMask = saturate((mat(IridescentStrenght) * irid) * d4Sample(tex108, i.texcoord15().xy).x);
-        color = lerp(color, d4SampleWith(tex11, rampSampler, float2(irid, 0.125)).xyz, irMask);
-        color = lerp(color, mat(BloodColor).xyz, f.blood);
+        float glow = actor::rimGlow(normalize(f.viewNormal), f.height);
+        float4 over = actor::overrideColor();
+        float3 color = lerp(sampleMap(albedo, uv.albedo).xyz, f.emColor, f.emLerp);
+        float irMask = saturate((mat(IridescentStrenght) * irid) * sampleMap(tex108, i.texcoord15().xy).x);
+        color = lerp(color, sampleMapWith(tex11, rampSampler, float2(irid, 0.125)).xyz, irMask);
+        color = f.blood.albedo(color);
         color = lerp(color, over.xyz, over.w * glow);
         // The flash and the vertex colour; no wet darkening.
-        float3 tinted = saturate((d4HitFlashTint() - 1.0) * f.tintWeight + 1.0) * color;
+        float3 tinted = saturate((actor::hitFlashTint() - 1.0) * f.tintWeight + 1.0) * color;
         color = f.proximity * ((tinted - color) + (f.flashColor - tinted) * saturate(f.flashBoosted)) + color;
-        color = d4VertexColorTinted(color, i);
-        color = d4Frosted(color, f.frost);
-        float3 highlight = d4ActorHighlight(f.gDotV);
-        float roughWet = d4BloodiedRoughness(d4Sample(roughness, uv0).x, f.blood) *
-                         d4WetRoughnessItem(f.metalness, f.wet);
+        color = actor::vertexColorTinted(color, i);
+        color = f.frost.albedo(color);
+        float3 highlight = actor::highlight(f.gDotV);
+        float roughWet = f.blood.roughness(sampleMap(roughness, uv0).x) *
+                         f.wet.answering(actor::WetResponse.Item).smoothing(f.metalness);
 
-        D4ActorSurface s;
-        s.albedo = d4DarkenAndHighlight(color, f.death, highlight);
-        s.roughness = d4FrostedRoughness(roughWet, f.frost);
-        s.metal = d4FrostedMetal(f.metalness, f.frost);
+        actor::Surface s;
+        s.albedo = actor::darkenAndHighlight(color, f.death, highlight);
+        s.roughness = f.frost.roughness(roughWet);
+        s.metal = f.frost.metal(f.metalness);
         s.ao = mat(AOMultiplier) * f.ao;
-        s.viewNormal = mul(f.nf, f.tbn);
-        s.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
+        s.viewNormal = mul(f.frostNormal, f.tbn);
+        s.emission = mad(lumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
                          (f.proximity * f.flashBoosted + glow) +
                              ((mat(EmissiveTextureMultiplier) * (f.mask + f.emMap)) * mat(EmissiveMultiplier)) *
-                                 d4BloodEmissionScale(f.blood)) /
-                     d4Exposure(tex151, exposureSampler);
-        s.visible = d4FadeKept(i);
-        s.alpha = O.alpha(d4Sample(albedo, uv.albedo).w, uv, i);
+                                 f.blood.emissionScale()) /
+                     readExposure(tex151, exposureSampler);
+        s.visible = fadeKept(i);
+        s.alpha = O.alpha(sampleMap(albedo, uv.albedo).w, uv, i);
         return s;
     }
 };

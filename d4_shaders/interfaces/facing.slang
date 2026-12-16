@@ -10,40 +10,44 @@
 // apart; the two round differently, so each is its own policy.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 public interface IFacing
 {
     /// RT1.xy of the unnormalised view-space normal @p normal.
-    static float2 encode(float3 normal, D4Interpolants i);
+    static float2 encode(float3 normal, Interpolants i);
 }
 
-float2 d4Spheremap(float3 normal) { return normal.xy / sqrt(normal.z * 8.0 + 8.0) + 0.5; }
+namespace diablo4
+{
+float2 spheremap(float3 normal) { return normal.xy / sqrt(normal.z * 8.0 + 8.0) + 0.5; }
+} // namespace diablo4
 
 /// A back face is turned when the draw is two-sided (CBAppearance's flag).
 public struct FacingTwoSided : IFacing
 {
-    public static float2 encode(float3 normal, D4Interpolants i)
+    public static float2 encode(float3 normal, Interpolants i)
     {
         float3 v = normalize(normal);
-        bool front = i.isFrontFace() || (d4AppearanceFlags() & 2u) == 0u;
-        return d4Spheremap(front ? v : -v);
+        bool front = i.isFrontFace() || (appearance::flags() & appearance::kTwoSided) == 0u;
+        return spheremap(front ? v : -v);
     }
 };
 
 /// A back face is always turned (`_doublesided`).
 public struct FacingAlways : IFacing
 {
-    public static float2 encode(float3 normal, D4Interpolants i)
+    public static float2 encode(float3 normal, Interpolants i)
     {
         float3 v = normalize(normal);
-        return d4Spheremap(i.isFrontFace() ? v : -v);
+        return spheremap(i.isFrontFace() ? v : -v);
     }
 };
 
 /// No back face is turned.
 public struct FacingNone : IFacing
 {
-    public static float2 encode(float3 normal, D4Interpolants i)
+    public static float2 encode(float3 normal, Interpolants i)
     {
         float r = rsqrt(dot(normal, normal));
         return float2(normal.x * r, normal.y * r) / sqrt(normal.z * 8.0 * r + 8.0) + 0.5;

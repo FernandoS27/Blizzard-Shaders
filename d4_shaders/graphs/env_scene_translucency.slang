@@ -7,21 +7,22 @@
 // the map's luma on a flat colour) where that map is bright enough.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-public struct EnvSceneTranslucency : ID4TranslucentGraph
+public struct EnvSceneTranslucency : ITranslucentGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float4 uv01 = i.texcoord7(), uv23 = i.texcoord8(), uv45 = i.texcoord9();
-        return d4VaSubSurface(i, uv23.xy, uv01.zw, uv23.zw, uv45.xy, uv45.zw, i.texcoord11().xy, uv01.xy,
+        return env::vaSubSurface(i, uv23.xy, uv01.zw, uv23.zw, uv45.xy, uv45.zw, i.texcoord11().xy, uv01.xy,
                               i.texcoord10().zw);
     }
 
-    public static float4 translucency(D4Surface s, D4Interpolants i)
+    public static float4 translucency(Surface s, Interpolants i)
     {
-        float4 t = d4Sample(tex104, i.texcoord10().xy);
-        return d4ThinTranslucency(t, d4TranslucencyTint(t) * t.a);
+        float4 t = sampleMap(tex104, i.texcoord10().xy);
+        return env::thinTranslucency(t, env::translucencyTint(t) * t.a);
     }
 };

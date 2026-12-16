@@ -7,59 +7,65 @@
 // position) instead of a cosine.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
+namespace diablo4::env
+{
 /// The band, Env Pulse Mask Width wide, sweeping the bounds' axis
 /// (Gradient Masking Direction) at Speed, sharpened by Env Pulse Mask Power.
-float d4VerticalPulse(float4 objectPos)
+float verticalPulse(float4 objectPos)
 {
     float width = mat(EnvPulseMaskWidth);
-    float front = frac(d4Time() * mat(Speed)) * (width * 2.0 + 1.0) - width;
+    float front = frac(scene::time() * mat(Speed)) * (width * 2.0 + 1.0) - width;
     float axis = mat(GradientMaskingDirection);
-    float h = axis == 0.0 ? d4BoundsAt(objectPos, 0) : (axis == 1.0 ? d4BoundsAt(objectPos, 1) : d4BoundsAt(objectPos, 2));
+    float h = axis == 0.0 ? actor::boundsAt(objectPos, 0)
+            : axis == 1.0 ? actor::boundsAt(objectPos, 1)
+            : actor::boundsAt(objectPos, 2);
     float lead = saturate((h - front) / width);
     float trail = saturate(((width - front) + h) / width);
-    float band = d4SmoothCurve(trail) - d4SmoothCurve(lead);
+    float band = smoothCurve(trail) - smoothCurve(lead);
     return pow(band, mat(EnvPulseMaskPower));
 }
+} // namespace diablo4::env
 
-public struct EnvPropPulseVertical : ID4Graph
+public struct EnvPropPulseVertical : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float2 uv = i.texcoord9().xy;
-        float4 base = d4Sample(albedo, uv);
-        float wave = d4VerticalPulse(i.texcoord7());
-        float glow = d4SharpenedMask(d4Sample(tex86, uv).x) *
-                     (mat(EmissiveMin) + wave * d4PulseNoise(i.texcoord8().xy)) * mat(EmissiveMultiplier);
-        float threshold = d4DitherThreshold(i.position().xy);
+        float4 base = sampleMap(albedo, uv);
+        float wave = env::verticalPulse(i.texcoord7());
+        float glow = env::sharpenedMask(sampleMap(tex86, uv).x) *
+                     (mat(EmissiveMin) + wave * env::pulseNoise(i.texcoord8().xy)) * mat(EmissiveMultiplier);
+        float threshold = ditherThreshold(i.position().xy);
 
-        D4Surface s = d4PulseSurface(i, uv, threshold);
-        s.albedo = d4PulseColor(base.rgb, wave, saturate(glow));
-        s.emission = d4PulseEmission(glow, threshold);
+        Surface s = env::pulseSurface(i, uv, threshold);
+        s.albedo = env::pulseColor(base.rgb, wave, saturate(glow));
+        s.emission = env::pulseEmission(glow, threshold);
         s.alpha = base.a;
-        d4PropHitFlashOn(s, i);
+        env::propHitFlashOn(s, i);
         return s;
     }
 };
 
 /// `scene_def_gbuff_emissive_pulseVertically`: the same band without the hit
 /// flash, the glow's factors in the scene's order.
-public struct EnvScenePulseVertical : ID4Graph
+public struct EnvScenePulseVertical : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float2 uv = i.texcoord9().xy;
-        float4 base = d4Sample(albedo, uv);
-        float wave = d4VerticalPulse(i.texcoord7());
-        float glow = mat(EmissiveMultiplier) * (mat(EmissiveMin) + wave * d4PulseNoise(i.texcoord8().xy)) *
-                     d4SharpenedMask(d4Sample(tex86, uv).x);
-        float threshold = d4DitherThreshold(i.position().xy);
+        float4 base = sampleMap(albedo, uv);
+        float wave = env::verticalPulse(i.texcoord7());
+        float glow = mat(EmissiveMultiplier) * (mat(EmissiveMin) + wave * env::pulseNoise(i.texcoord8().xy)) *
+                     env::sharpenedMask(sampleMap(tex86, uv).x);
+        float threshold = ditherThreshold(i.position().xy);
 
-        D4Surface s = d4PulseSurface(i, uv, threshold);
-        s.albedo = d4PulseColor(base.rgb, wave, saturate(glow));
-        s.emission = d4PulseEmission(glow, threshold);
+        Surface s = env::pulseSurface(i, uv, threshold);
+        s.albedo = env::pulseColor(base.rgb, wave, saturate(glow));
+        s.emission = env::pulseEmission(glow, threshold);
         s.alpha = base.a;
         return s;
     }

@@ -6,6 +6,7 @@
 // sets moved by the vertex animation's interpolants.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
@@ -13,8 +14,8 @@ implementing d4_shaders;
 /// set and the dye mask swapped in 19; the emissive map in 15's zw, its colour in 16's xy.
 public struct HeroClothVertAnimLayout : IHeroVariant
 {
-    public override static float4 aoNormalUvs(D4Interpolants i) { return float4(i.texcoord17().zw, i.texcoord13().zw); }
-    public override static float4 detailUvs(D4Interpolants i) { return i.texcoord18(); }
-    public override static float4 detailUvs2(D4Interpolants i) { return i.texcoord19().zwxy; }
-    public override static float4 emissiveUvs(D4Interpolants i) { return float4(i.texcoord15().zw, i.texcoord16().xy); }
+    public override static float4 aoNormalUvs(Interpolants i) { return float4(i.texcoord17().zw, i.texcoord13().zw); }
+    public override static float4 detailUvs(Interpolants i) { return i.texcoord18(); }
+    public override static float4 detailUvs2(Interpolants i) { return i.texcoord19().zwxy; }
+    public override static float4 emissiveUvs(Interpolants i) { return float4(i.texcoord15().zw, i.texcoord16().xy); }
 };

@@ -7,15 +7,16 @@
 // metalness) one over the other.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-public struct EnvSceneMultiMat : ID4Graph
+public struct EnvSceneMultiMat : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float4 uv01 = i.texcoord7();
-        float4 m = d4Sample(albedo, uv01.xy);
+        float4 m = sampleMap(albedo, uv01.xy);
         float r = lerp(mat(MultiMatRoughness00), mat(MultiMatRoughness01), m.x);
         float k = lerp(mat(MultiMatMetallic00), mat(MultiMatMetallic01), m.x);
         float3 c = lerp(mat(MultiMatAlbedo00).xyz, mat(MultiMatAlbedo01).xyz, m.x);
@@ -26,14 +27,14 @@ public struct EnvSceneMultiMat : ID4Graph
         k = lerp(k, mat(MultiMatMetallic03), m.z);
         c = lerp(c, mat(MultiMatAlbedo03).xyz, m.z);
 
-        D4Surface s;
+        Surface s;
         s.albedo = lerp(c, mat(MultiMatAlbedo04).xyz, m.w);
         s.roughness = lerp(r, mat(MultiMatRoughness04), m.w);
         s.metal = lerp(k, mat(MultiMatMetallic04), m.w);
-        s.ao = d4Sample(ao, uv01.zw).x;
-        s.normal = d4UnpackNormal(d4Sample(normal, i.texcoord8().xy).xy);
+        s.ao = sampleMap(ao, uv01.zw).x;
+        s.normal = unpackNormal(sampleMap(normal, i.texcoord8().xy).xy);
         s.emission = 0.0;
-        s.coverage = d4DitherVisible(i, d4DitherThreshold(i.position().xy));
+        s.coverage = ditherVisible(i, ditherThreshold(i.position().xy));
         s.alpha = 1.0;
         return s;
     }

@@ -7,31 +7,32 @@
 // where the mapped normal faces the directional vector.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-public struct EnvSceneDirectionalBlend : ID4Graph
+public struct EnvSceneDirectionalBlend : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float4 uv01 = i.texcoord7(), uv23 = i.texcoord8(), uv45 = i.texcoord9(), uv67 = i.texcoord10();
-        bool standard = mat(StandardTextureUVType) == 0.0;
+        bool standard = mat(StandardTextureUVType) == UvSet.First;
         float2 uv = uv01.zw;
-        float4 base = d4Sample(albedo, uv);
-        float3 n = d4UnpackNormal(d4Sample(normal, standard ? uv : uv45.zw).xy);
-        float3 dyed = d4WorldDye(base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), uv67.xy);
+        float4 base = sampleMap(albedo, uv);
+        float3 n = unpackNormal(sampleMap(normal, standard ? uv : uv45.zw).xy);
+        float3 dyed = env::worldDyed(base.rgb, worldPosition(i), viewToWorld(i.viewNormal()), uv67.xy);
         float3 color = mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb;
-        float w = d4DirectionalAmount(d4ViewToWorld(d4TangentToView(n, i)));
+        float w = env::directionalAmount(viewToWorld(tangentToView(n, i)));
         color = saturate(lerp(color, mat(LayeredDirectionalColor).xyz, w) * mat(EnvAlbedoBrightness));
 
-        D4Surface s;
-        s.albedo = d4HelltideDesaturate(color);
-        s.roughness = d4RoughnessLerp(d4Sample(roughness, standard ? uv : uv67.zw).x, mat(EnvRoughnessLerp));
-        s.metal = d4BoostedMetal(d4Sample(metal, standard ? uv : uv01.xy).x);
-        s.ao = d4Sample(ao, d4AoUv(standard ? uv : uv23.xy, uv45.xy, uv23.zw)).x;
+        Surface s;
+        s.albedo = helltideDesaturate(color);
+        s.roughness = roughnessLerp(sampleMap(roughness, standard ? uv : uv67.zw).x, mat(EnvRoughnessLerp));
+        s.metal = boostedMetal(sampleMap(metal, standard ? uv : uv01.xy).x);
+        s.ao = sampleMap(ao, env::occlusionUv(standard ? uv : uv23.xy, uv45.xy, uv23.zw)).x;
         s.normal = n;
         s.emission = 0.0;
-        s.coverage = d4DitherVisible(i, d4DitherThreshold(i.position().xy));
+        s.coverage = ditherVisible(i, ditherThreshold(i.position().xy));
         s.alpha = base.a;
         return s;
     }

@@ -8,35 +8,39 @@
 // root's do.
 
 implementing d4_shaders;
+using namespace diablo4;
 
+namespace diablo4::vertex
+{
 /// Where an unskinned vertex sits.
-public interface ID4ObjectPose
+public interface IObjectPose
 {
     /// This frame's object-space position and (unnormalised) normal.
-    static void pose(D4VertexIn v, out float3 position, out float3 normal);
+    static void pose(VertexIn v, out float3 position, out float3 normal);
     /// The tangent the pixel half reads (TEXCOORD2), through @p normalMatrix.
-    static float4 tangent(D4VertexIn v, float3x3 normalMatrix);
+    static float4 tangent(VertexIn v, float3x3 normalMatrix);
     /// Last frame's object-space position, this frame's being @p position.
-    static float3 lastPosition(D4VertexIn v, float3 position) { return position; }
+    static float3 lastPosition(VertexIn v, float3 position) { return position; }
 }
+} // namespace diablo4::vertex
 
 /// The vertex as it comes, moved by A; last frame's is the same rest pose,
 /// moved by A as last frame's where A.lastPose() holds.
-public struct ObjectRestPose<A : ID4VertexAnim> : ID4ObjectPose
+public struct ObjectRestPose<A : vertex::IAnim> : vertex::IObjectPose
 {
-    public static void pose(D4VertexIn v, out float3 position, out float3 normal)
+    public static void pose(VertexIn v, out float3 position, out float3 normal)
     {
         position = v.position().xyz;
         normal = v.normal().xyz;
         A.displace(v, false, position, normal);
     }
 
-    public static float4 tangent(D4VertexIn v, float3x3 normalMatrix)
+    public static float4 tangent(VertexIn v, float3x3 normalMatrix)
     {
-        return d4TangentOut(mul(normalMatrix, v.tangent().xyz), v.tangent().w);
+        return vertex::tangentOut(mul(normalMatrix, v.tangent().xyz), v.tangent().w);
     }
 
-    public override static float3 lastPosition(D4VertexIn v, float3 position)
+    public override static float3 lastPosition(VertexIn v, float3 position)
     {
         if (!A.lastPose())
             return position;
@@ -48,26 +52,26 @@ public struct ObjectRestPose<A : ID4VertexAnim> : ID4ObjectPose
 };
 
 [shader("vertex")]
-public D4Interpolants object_pose_vs_main<G : ID4VertexGraph, P : ID4ObjectPose>(D4VertexIn v)
+public Interpolants object_pose_vs_main<G : vertex::IGraph, P : vertex::IObjectPose>(VertexIn v)
 {
     float3 p, n;
     P.pose(v, p, n);
-    float4x4 worldView = d4WorldView();
-    float4 viewPos = float4(d4ApplyRow(worldView[0], p), d4ApplyRow(worldView[1], p), d4ApplyRow(worldView[2], p),
-                            d4ApplyRow(worldView[3], p));
+    float4x4 worldView = draw::worldView();
+    float4 viewPos = float4(vertex::applyRow(worldView[0], p), vertex::applyRow(worldView[1], p), vertex::applyRow(worldView[2], p),
+                            vertex::applyRow(worldView[3], p));
 
-    D4Interpolants o;
-    o.setPosition(mul(d4Projection(), viewPos));
+    Interpolants o;
+    o.setPosition(mul(scene::projection(), viewPos));
     o.setTexcoord0(float4(viewPos.xyz, 0.0));
-    float3x3 normalMatrix = d4NormalMatrix();
+    float3x3 normalMatrix = draw::normalMatrix();
     o.setTexcoord1(float4(normalize(mul(normalMatrix, n)), 0.0));
     o.setTexcoord2(P.tangent(v, normalMatrix));
 
     float3 prevP = P.lastPosition(v, p);
-    float4x4 prevWorldView = d4PrevWorldView();
-    o.setTexcoord4(d4PrevClip(float3(d4ApplyRow(prevWorldView[0], prevP), d4ApplyRow(prevWorldView[1], prevP),
-                                     d4ApplyRow(prevWorldView[2], prevP))));
-    d4SetFade(o, d4DrawFade());
+    float4x4 prevWorldView = draw::prevWorldView();
+    o.setTexcoord4(vertex::prevClip(float3(vertex::applyRow(prevWorldView[0], prevP), vertex::applyRow(prevWorldView[1], prevP),
+                                     vertex::applyRow(prevWorldView[2], prevP))));
+    vertex::setFade(o, draw::fade());
 
     G.vertex(v, o);
     return o;

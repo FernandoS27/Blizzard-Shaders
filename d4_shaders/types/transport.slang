@@ -28,23 +28,7 @@
 // the 16 locations every device has.
 
 implementing d4_shaders;
-
-/// Placeholder for a semantic the current slot does not declare.
-public struct D4Absent {};
-
-public float4 d4_widen(float v)    { return float4(v, 0, 0, 0); }
-public float4 d4_widen(float2 v)   { return float4(v, 0, 0); }
-public float4 d4_widen(float3 viewDir)   { return float4(viewDir, 0); }
-public float4 d4_widen(float4 v)   { return v; }
-public float4 d4_widen(D4Absent v) { return float4(0, 0, 0, 0); }
-
-public float  d4_narrow(float like, float4 v)  { return v.x; }
-public float2 d4_narrow(float2 like, float4 v) { return v.xy; }
-public float3 d4_narrow(float3 like, float4 v) { return v.xyz; }
-public float4 d4_narrow(float4 like, float4 v) { return v; }
-
-public bool d4_front(bool v)     { return v; }
-public bool d4_front(D4Absent v) { return true; }
+using namespace diablo4;
 
 #ifdef D4_IO_AT_SV_POSITION0
 #define D4_HAS_SV_POSITION0 1
@@ -122,82 +106,82 @@ public bool d4_front(D4Absent v) { return true; }
 #define D4_HAS_TEXCOORD21 1
 #endif
 #ifndef D4_IO_AT_SV_POSITION0
-#define D4_IO_AT_SV_POSITION0 D4Absent()
+#define D4_IO_AT_SV_POSITION0 Absent()
 #endif
 #ifndef D4_IO_AT_COLOR0
-#define D4_IO_AT_COLOR0 D4Absent()
+#define D4_IO_AT_COLOR0 Absent()
 #endif
 #ifndef D4_IO_AT_COLOR1
-#define D4_IO_AT_COLOR1 D4Absent()
+#define D4_IO_AT_COLOR1 Absent()
 #endif
 #ifndef D4_IO_AT_TEXCOORD0
-#define D4_IO_AT_TEXCOORD0 D4Absent()
+#define D4_IO_AT_TEXCOORD0 Absent()
 #endif
 #ifndef D4_IO_AT_TEXCOORD1
-#define D4_IO_AT_TEXCOORD1 D4Absent()
+#define D4_IO_AT_TEXCOORD1 Absent()
 #endif
 #ifndef D4_IO_AT_TEXCOORD2
-#define D4_IO_AT_TEXCOORD2 D4Absent()
+#define D4_IO_AT_TEXCOORD2 Absent()
 #endif
 #ifndef D4_IO_AT_TEXCOORD3
-#define D4_IO_AT_TEXCOORD3 D4Absent()
+#define D4_IO_AT_TEXCOORD3 Absent()
 #endif
 #ifndef D4_IO_AT_TEXCOORD4
-#define D4_IO_AT_TEXCOORD4 D4Absent()
+#define D4_IO_AT_TEXCOORD4 Absent()
 #endif
 #ifndef D4_IO_AT_TEXCOORD5
-#define D4_IO_AT_TEXCOORD5 D4Absent()
+#define D4_IO_AT_TEXCOORD5 Absent()
 #endif
 #ifndef D4_IO_AT_TEXCOORD6
-#define D4_IO_AT_TEXCOORD6 D4Absent()
+#define D4_IO_AT_TEXCOORD6 Absent()
 #endif
 #ifndef D4_IO_AT_TEXCOORD7
-#define D4_IO_AT_TEXCOORD7 D4Absent()
+#define D4_IO_AT_TEXCOORD7 Absent()
 #endif
 #ifndef D4_IO_AT_TEXCOORD8
-#define D4_IO_AT_TEXCOORD8 D4Absent()
+#define D4_IO_AT_TEXCOORD8 Absent()
 #endif
 #ifndef D4_IO_AT_TEXCOORD9
-#define D4_IO_AT_TEXCOORD9 D4Absent()
+#define D4_IO_AT_TEXCOORD9 Absent()
 #endif
 #ifndef D4_IO_AT_TEXCOORD10
-#define D4_IO_AT_TEXCOORD10 D4Absent()
+#define D4_IO_AT_TEXCOORD10 Absent()
 #endif
 #ifndef D4_IO_AT_TEXCOORD11
-#define D4_IO_AT_TEXCOORD11 D4Absent()
+#define D4_IO_AT_TEXCOORD11 Absent()
 #endif
 #ifndef D4_IO_AT_TEXCOORD12
-#define D4_IO_AT_TEXCOORD12 D4Absent()
+#define D4_IO_AT_TEXCOORD12 Absent()
 #endif
 #ifndef D4_IO_AT_TEXCOORD13
-#define D4_IO_AT_TEXCOORD13 D4Absent()
+#define D4_IO_AT_TEXCOORD13 Absent()
 #endif
 #ifndef D4_IO_AT_TEXCOORD14
-#define D4_IO_AT_TEXCOORD14 D4Absent()
+#define D4_IO_AT_TEXCOORD14 Absent()
 #endif
 #ifndef D4_IO_AT_TEXCOORD15
-#define D4_IO_AT_TEXCOORD15 D4Absent()
+#define D4_IO_AT_TEXCOORD15 Absent()
 #endif
 #ifndef D4_IO_AT_TEXCOORD16
-#define D4_IO_AT_TEXCOORD16 D4Absent()
+#define D4_IO_AT_TEXCOORD16 Absent()
 #endif
 #ifndef D4_IO_AT_TEXCOORD17
-#define D4_IO_AT_TEXCOORD17 D4Absent()
+#define D4_IO_AT_TEXCOORD17 Absent()
 #endif
 #ifndef D4_IO_AT_TEXCOORD18
-#define D4_IO_AT_TEXCOORD18 D4Absent()
+#define D4_IO_AT_TEXCOORD18 Absent()
 #endif
 #ifndef D4_IO_AT_TEXCOORD19
-#define D4_IO_AT_TEXCOORD19 D4Absent()
+#define D4_IO_AT_TEXCOORD19 Absent()
 #endif
 #ifndef D4_IO_AT_TEXCOORD20
-#define D4_IO_AT_TEXCOORD20 D4Absent()
+#define D4_IO_AT_TEXCOORD20 Absent()
 #endif
 #ifndef D4_IO_AT_TEXCOORD21
-#define D4_IO_AT_TEXCOORD21 D4Absent()
+#define D4_IO_AT_TEXCOORD21 Absent()
 #endif
 #ifndef D4_IO_AT_SV_ISFRONTFACE0
-#define D4_IO_AT_SV_ISFRONTFACE0 D4Absent()
+#define D4_IO_AT_SV_ISFRONTFACE0 Absent()
 #endif
 
 #ifndef D4_IO_0_INTERP
@@ -273,7 +257,26 @@ public bool d4_front(D4Absent v) { return true; }
 #define D4_IO_23_INTERP
 #endif
 
-public struct D4Interpolants
+namespace diablo4
+{
+/// Placeholder for a semantic the current slot does not declare.
+public struct Absent {};
+
+public float4 widen(float v)    { return float4(v, 0, 0, 0); }
+public float4 widen(float2 v)   { return float4(v, 0, 0); }
+public float4 widen(float3 v)   { return float4(v, 0); }
+public float4 widen(float4 v)   { return v; }
+public float4 widen(Absent v) { return float4(0, 0, 0, 0); }
+
+public float  narrow(float like, float4 v)  { return v.x; }
+public float2 narrow(float2 like, float4 v) { return v.xy; }
+public float3 narrow(float3 like, float4 v) { return v.xyz; }
+public float4 narrow(float4 like, float4 v) { return v; }
+
+public bool front(bool v)     { return v; }
+public bool front(Absent v) { return true; }
+
+public struct Interpolants
 {
 #if defined(D4_TARGET_FLAKES) && defined(D4_IO_0_LOC)
     [[vk::location(D4_IO_0_LOC)]] D4_IO_0_INTERP D4_IO_0_TYPE io0 : D4_IO_0_SEM;
@@ -396,182 +399,243 @@ public struct D4Interpolants
     D4_IO_23_INTERP D4_IO_23_TYPE io23 : D4_IO_23_SEM;
 #endif
 
-    public float4 position() { return d4_widen(D4_IO_AT_SV_POSITION0); }
-    public bool isFrontFace() { return d4_front(D4_IO_AT_SV_ISFRONTFACE0); }
-    public float4 color0() { return d4_widen(D4_IO_AT_COLOR0); }
-    public float4 color1() { return d4_widen(D4_IO_AT_COLOR1); }
-    public float4 texcoord0() { return d4_widen(D4_IO_AT_TEXCOORD0); }
-    public float4 texcoord1() { return d4_widen(D4_IO_AT_TEXCOORD1); }
-    public float4 texcoord2() { return d4_widen(D4_IO_AT_TEXCOORD2); }
-    public float4 texcoord3() { return d4_widen(D4_IO_AT_TEXCOORD3); }
-    public float4 texcoord4() { return d4_widen(D4_IO_AT_TEXCOORD4); }
-    public float4 texcoord5() { return d4_widen(D4_IO_AT_TEXCOORD5); }
-    public float4 texcoord6() { return d4_widen(D4_IO_AT_TEXCOORD6); }
-    public float4 texcoord7() { return d4_widen(D4_IO_AT_TEXCOORD7); }
-    public float4 texcoord8() { return d4_widen(D4_IO_AT_TEXCOORD8); }
-    public float4 texcoord9() { return d4_widen(D4_IO_AT_TEXCOORD9); }
-    public float4 texcoord10() { return d4_widen(D4_IO_AT_TEXCOORD10); }
-    public float4 texcoord11() { return d4_widen(D4_IO_AT_TEXCOORD11); }
-    public float4 texcoord12() { return d4_widen(D4_IO_AT_TEXCOORD12); }
-    public float4 texcoord13() { return d4_widen(D4_IO_AT_TEXCOORD13); }
-    public float4 texcoord14() { return d4_widen(D4_IO_AT_TEXCOORD14); }
-    public float4 texcoord15() { return d4_widen(D4_IO_AT_TEXCOORD15); }
-    public float4 texcoord16() { return d4_widen(D4_IO_AT_TEXCOORD16); }
-    public float4 texcoord17() { return d4_widen(D4_IO_AT_TEXCOORD17); }
-    public float4 texcoord18() { return d4_widen(D4_IO_AT_TEXCOORD18); }
-    public float4 texcoord19() { return d4_widen(D4_IO_AT_TEXCOORD19); }
-    public float4 texcoord20() { return d4_widen(D4_IO_AT_TEXCOORD20); }
-    public float4 texcoord21() { return d4_widen(D4_IO_AT_TEXCOORD21); }
+    public float4 position() { return widen(D4_IO_AT_SV_POSITION0); }
+    public bool isFrontFace() { return front(D4_IO_AT_SV_ISFRONTFACE0); }
+    public float4 color0() { return widen(D4_IO_AT_COLOR0); }
+    public float4 color1() { return widen(D4_IO_AT_COLOR1); }
+    public float4 texcoord0() { return widen(D4_IO_AT_TEXCOORD0); }
+    public float4 texcoord1() { return widen(D4_IO_AT_TEXCOORD1); }
+    public float4 texcoord2() { return widen(D4_IO_AT_TEXCOORD2); }
+    public float4 texcoord3() { return widen(D4_IO_AT_TEXCOORD3); }
+    public float4 texcoord4() { return widen(D4_IO_AT_TEXCOORD4); }
+    public float4 texcoord5() { return widen(D4_IO_AT_TEXCOORD5); }
+    public float4 texcoord6() { return widen(D4_IO_AT_TEXCOORD6); }
+    public float4 texcoord7() { return widen(D4_IO_AT_TEXCOORD7); }
+    public float4 texcoord8() { return widen(D4_IO_AT_TEXCOORD8); }
+    public float4 texcoord9() { return widen(D4_IO_AT_TEXCOORD9); }
+    public float4 texcoord10() { return widen(D4_IO_AT_TEXCOORD10); }
+    public float4 texcoord11() { return widen(D4_IO_AT_TEXCOORD11); }
+    public float4 texcoord12() { return widen(D4_IO_AT_TEXCOORD12); }
+    public float4 texcoord13() { return widen(D4_IO_AT_TEXCOORD13); }
+    public float4 texcoord14() { return widen(D4_IO_AT_TEXCOORD14); }
+    public float4 texcoord15() { return widen(D4_IO_AT_TEXCOORD15); }
+    public float4 texcoord16() { return widen(D4_IO_AT_TEXCOORD16); }
+    public float4 texcoord17() { return widen(D4_IO_AT_TEXCOORD17); }
+    public float4 texcoord18() { return widen(D4_IO_AT_TEXCOORD18); }
+    public float4 texcoord19() { return widen(D4_IO_AT_TEXCOORD19); }
+    public float4 texcoord20() { return widen(D4_IO_AT_TEXCOORD20); }
+    public float4 texcoord21() { return widen(D4_IO_AT_TEXCOORD21); }
 
     [mutating] public void setPosition(float4 v)
     {
 #ifdef D4_HAS_SV_POSITION0
-        D4_IO_AT_SV_POSITION0 = d4_narrow(D4_IO_AT_SV_POSITION0, v);
+        D4_IO_AT_SV_POSITION0 = narrow(D4_IO_AT_SV_POSITION0, v);
 #endif
     }
     [mutating] public void setColor0(float4 v)
     {
 #ifdef D4_HAS_COLOR0
-        D4_IO_AT_COLOR0 = d4_narrow(D4_IO_AT_COLOR0, v);
+        D4_IO_AT_COLOR0 = narrow(D4_IO_AT_COLOR0, v);
 #endif
     }
     [mutating] public void setColor1(float4 v)
     {
 #ifdef D4_HAS_COLOR1
-        D4_IO_AT_COLOR1 = d4_narrow(D4_IO_AT_COLOR1, v);
+        D4_IO_AT_COLOR1 = narrow(D4_IO_AT_COLOR1, v);
 #endif
     }
     [mutating] public void setTexcoord0(float4 v)
     {
 #ifdef D4_HAS_TEXCOORD0
-        D4_IO_AT_TEXCOORD0 = d4_narrow(D4_IO_AT_TEXCOORD0, v);
+        D4_IO_AT_TEXCOORD0 = narrow(D4_IO_AT_TEXCOORD0, v);
 #endif
     }
     [mutating] public void setTexcoord1(float4 v)
     {
 #ifdef D4_HAS_TEXCOORD1
-        D4_IO_AT_TEXCOORD1 = d4_narrow(D4_IO_AT_TEXCOORD1, v);
+        D4_IO_AT_TEXCOORD1 = narrow(D4_IO_AT_TEXCOORD1, v);
 #endif
     }
     [mutating] public void setTexcoord2(float4 v)
     {
 #ifdef D4_HAS_TEXCOORD2
-        D4_IO_AT_TEXCOORD2 = d4_narrow(D4_IO_AT_TEXCOORD2, v);
+        D4_IO_AT_TEXCOORD2 = narrow(D4_IO_AT_TEXCOORD2, v);
 #endif
     }
     [mutating] public void setTexcoord3(float4 v)
     {
 #ifdef D4_HAS_TEXCOORD3
-        D4_IO_AT_TEXCOORD3 = d4_narrow(D4_IO_AT_TEXCOORD3, v);
+        D4_IO_AT_TEXCOORD3 = narrow(D4_IO_AT_TEXCOORD3, v);
 #endif
     }
     [mutating] public void setTexcoord4(float4 v)
     {
 #ifdef D4_HAS_TEXCOORD4
-        D4_IO_AT_TEXCOORD4 = d4_narrow(D4_IO_AT_TEXCOORD4, v);
+        D4_IO_AT_TEXCOORD4 = narrow(D4_IO_AT_TEXCOORD4, v);
 #endif
     }
     [mutating] public void setTexcoord5(float4 v)
     {
 #ifdef D4_HAS_TEXCOORD5
-        D4_IO_AT_TEXCOORD5 = d4_narrow(D4_IO_AT_TEXCOORD5, v);
+        D4_IO_AT_TEXCOORD5 = narrow(D4_IO_AT_TEXCOORD5, v);
 #endif
     }
     [mutating] public void setTexcoord6(float4 v)
     {
 #ifdef D4_HAS_TEXCOORD6
-        D4_IO_AT_TEXCOORD6 = d4_narrow(D4_IO_AT_TEXCOORD6, v);
+        D4_IO_AT_TEXCOORD6 = narrow(D4_IO_AT_TEXCOORD6, v);
 #endif
     }
     [mutating] public void setTexcoord7(float4 v)
     {
 #ifdef D4_HAS_TEXCOORD7
-        D4_IO_AT_TEXCOORD7 = d4_narrow(D4_IO_AT_TEXCOORD7, v);
+        D4_IO_AT_TEXCOORD7 = narrow(D4_IO_AT_TEXCOORD7, v);
 #endif
     }
     [mutating] public void setTexcoord8(float4 v)
     {
 #ifdef D4_HAS_TEXCOORD8
-        D4_IO_AT_TEXCOORD8 = d4_narrow(D4_IO_AT_TEXCOORD8, v);
+        D4_IO_AT_TEXCOORD8 = narrow(D4_IO_AT_TEXCOORD8, v);
 #endif
     }
     [mutating] public void setTexcoord9(float4 v)
     {
 #ifdef D4_HAS_TEXCOORD9
-        D4_IO_AT_TEXCOORD9 = d4_narrow(D4_IO_AT_TEXCOORD9, v);
+        D4_IO_AT_TEXCOORD9 = narrow(D4_IO_AT_TEXCOORD9, v);
 #endif
     }
     [mutating] public void setTexcoord10(float4 v)
     {
 #ifdef D4_HAS_TEXCOORD10
-        D4_IO_AT_TEXCOORD10 = d4_narrow(D4_IO_AT_TEXCOORD10, v);
+        D4_IO_AT_TEXCOORD10 = narrow(D4_IO_AT_TEXCOORD10, v);
 #endif
     }
     [mutating] public void setTexcoord11(float4 v)
     {
 #ifdef D4_HAS_TEXCOORD11
-        D4_IO_AT_TEXCOORD11 = d4_narrow(D4_IO_AT_TEXCOORD11, v);
+        D4_IO_AT_TEXCOORD11 = narrow(D4_IO_AT_TEXCOORD11, v);
 #endif
     }
     [mutating] public void setTexcoord12(float4 v)
     {
 #ifdef D4_HAS_TEXCOORD12
-        D4_IO_AT_TEXCOORD12 = d4_narrow(D4_IO_AT_TEXCOORD12, v);
+        D4_IO_AT_TEXCOORD12 = narrow(D4_IO_AT_TEXCOORD12, v);
 #endif
     }
     [mutating] public void setTexcoord13(float4 v)
     {
 #ifdef D4_HAS_TEXCOORD13
-        D4_IO_AT_TEXCOORD13 = d4_narrow(D4_IO_AT_TEXCOORD13, v);
+        D4_IO_AT_TEXCOORD13 = narrow(D4_IO_AT_TEXCOORD13, v);
 #endif
     }
     [mutating] public void setTexcoord14(float4 v)
     {
 #ifdef D4_HAS_TEXCOORD14
-        D4_IO_AT_TEXCOORD14 = d4_narrow(D4_IO_AT_TEXCOORD14, v);
+        D4_IO_AT_TEXCOORD14 = narrow(D4_IO_AT_TEXCOORD14, v);
 #endif
     }
     [mutating] public void setTexcoord15(float4 v)
     {
 #ifdef D4_HAS_TEXCOORD15
-        D4_IO_AT_TEXCOORD15 = d4_narrow(D4_IO_AT_TEXCOORD15, v);
+        D4_IO_AT_TEXCOORD15 = narrow(D4_IO_AT_TEXCOORD15, v);
 #endif
     }
     [mutating] public void setTexcoord16(float4 v)
     {
 #ifdef D4_HAS_TEXCOORD16
-        D4_IO_AT_TEXCOORD16 = d4_narrow(D4_IO_AT_TEXCOORD16, v);
+        D4_IO_AT_TEXCOORD16 = narrow(D4_IO_AT_TEXCOORD16, v);
 #endif
     }
     [mutating] public void setTexcoord17(float4 v)
     {
 #ifdef D4_HAS_TEXCOORD17
-        D4_IO_AT_TEXCOORD17 = d4_narrow(D4_IO_AT_TEXCOORD17, v);
+        D4_IO_AT_TEXCOORD17 = narrow(D4_IO_AT_TEXCOORD17, v);
 #endif
     }
     [mutating] public void setTexcoord18(float4 v)
     {
 #ifdef D4_HAS_TEXCOORD18
-        D4_IO_AT_TEXCOORD18 = d4_narrow(D4_IO_AT_TEXCOORD18, v);
+        D4_IO_AT_TEXCOORD18 = narrow(D4_IO_AT_TEXCOORD18, v);
 #endif
     }
     [mutating] public void setTexcoord19(float4 v)
     {
 #ifdef D4_HAS_TEXCOORD19
-        D4_IO_AT_TEXCOORD19 = d4_narrow(D4_IO_AT_TEXCOORD19, v);
+        D4_IO_AT_TEXCOORD19 = narrow(D4_IO_AT_TEXCOORD19, v);
 #endif
     }
     [mutating] public void setTexcoord20(float4 v)
     {
 #ifdef D4_HAS_TEXCOORD20
-        D4_IO_AT_TEXCOORD20 = d4_narrow(D4_IO_AT_TEXCOORD20, v);
+        D4_IO_AT_TEXCOORD20 = narrow(D4_IO_AT_TEXCOORD20, v);
 #endif
     }
     [mutating] public void setTexcoord21(float4 v)
     {
 #ifdef D4_HAS_TEXCOORD21
-        D4_IO_AT_TEXCOORD21 = d4_narrow(D4_IO_AT_TEXCOORD21, v);
+        D4_IO_AT_TEXCOORD21 = narrow(D4_IO_AT_TEXCOORD21, v);
 #endif
+    }
+
+    /// TEXCOORD @p index, for the graphs that lay their sets out by a counter; the
+    /// switch folds away once the index is a constant.
+    [ForceInline] public float4 texcoord(int index)
+    {
+        switch (index)
+        {
+        case 0: return texcoord0();
+        case 1: return texcoord1();
+        case 2: return texcoord2();
+        case 3: return texcoord3();
+        case 4: return texcoord4();
+        case 5: return texcoord5();
+        case 6: return texcoord6();
+        case 7: return texcoord7();
+        case 8: return texcoord8();
+        case 9: return texcoord9();
+        case 10: return texcoord10();
+        case 11: return texcoord11();
+        case 12: return texcoord12();
+        case 13: return texcoord13();
+        case 14: return texcoord14();
+        case 15: return texcoord15();
+        case 16: return texcoord16();
+        case 17: return texcoord17();
+        case 18: return texcoord18();
+        case 19: return texcoord19();
+        case 20: return texcoord20();
+        case 21: return texcoord21();
+        default: return float4(0.0, 0.0, 0.0, 0.0);
+        }
+    }
+    [ForceInline] [mutating] public void setTexcoord(int index, float4 value)
+    {
+        switch (index)
+        {
+        case 0: setTexcoord0(value); break;
+        case 1: setTexcoord1(value); break;
+        case 2: setTexcoord2(value); break;
+        case 3: setTexcoord3(value); break;
+        case 4: setTexcoord4(value); break;
+        case 5: setTexcoord5(value); break;
+        case 6: setTexcoord6(value); break;
+        case 7: setTexcoord7(value); break;
+        case 8: setTexcoord8(value); break;
+        case 9: setTexcoord9(value); break;
+        case 10: setTexcoord10(value); break;
+        case 11: setTexcoord11(value); break;
+        case 12: setTexcoord12(value); break;
+        case 13: setTexcoord13(value); break;
+        case 14: setTexcoord14(value); break;
+        case 15: setTexcoord15(value); break;
+        case 16: setTexcoord16(value); break;
+        case 17: setTexcoord17(value); break;
+        case 18: setTexcoord18(value); break;
+        case 19: setTexcoord19(value); break;
+        case 20: setTexcoord20(value); break;
+        case 21: setTexcoord21(value); break;
+        default: break;
+        }
     }
 
     // The engine template's roles, the same in every G-buffer program.
@@ -583,7 +647,7 @@ public struct D4Interpolants
     public float3 prevClip() { return texcoord4().xyz; }
 
     /// The draw's fade: COLOR1's x where the slot declares it (its graph passes the
-    /// vertex colour in COLOR0), else COLOR0's, as d4SetFade writes it.
+    /// vertex colour in COLOR0), else COLOR0's, as vertex::setFade writes it.
     public float fade()
     {
 #ifdef D4_HAS_COLOR1
@@ -602,3 +666,4 @@ public struct D4Interpolants
         return float3x3(t.xyz, cross(viewNormal(), t.xyz) * t.w, viewNormal());
     }
 };
+} // namespace diablo4

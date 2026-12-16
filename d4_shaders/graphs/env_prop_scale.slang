@@ -6,6 +6,7 @@
 // (tex108, through a sampler of its own) is what the test cuts.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #ifndef D4_S_scaleAlphaSampler
 #define D4_S_scaleAlphaSampler s0
@@ -15,21 +16,21 @@ implementing d4_shaders;
 #endif
 SamplerState scaleAlphaSampler : register(D4_S_scaleAlphaSampler);
 
-public struct EnvPropScaleVertAnim : ID4Graph
+public struct EnvPropScaleVertAnim : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float4 uv7 = i.texcoord7(), uv8 = i.texcoord8();
 
-        D4Surface s;
-        s.albedo = d4Sample(albedo, uv7.xy).rgb;
-        s.roughness = d4Sample(roughness, uv8.zw).x;
+        Surface s;
+        s.albedo = sampleMap(albedo, uv7.xy).rgb;
+        s.roughness = sampleMap(roughness, uv8.zw).x;
         s.metal = 0.0;
         s.ao = 1.0;
-        s.normal = d4UnpackNormal(d4Sample(normal, uv7.zw).xy);
+        s.normal = unpackNormal(sampleMap(normal, uv7.zw).xy);
         s.emission = 0.0;
         s.coverage = 1.0;
-        s.alpha = d4SampleWith(tex108, scaleAlphaSampler, uv8.xy).x;
+        s.alpha = sampleMapWith(tex108, scaleAlphaSampler, uv8.xy).x;
         return s;
     }
 };

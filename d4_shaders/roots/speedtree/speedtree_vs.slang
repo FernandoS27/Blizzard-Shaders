@@ -12,9 +12,12 @@
 // tree's axes span about its up axis; SpeedTree 8 and 9 differ in the wind alone.
 
 implementing d4_shaders;
+using namespace diablo4;
 
+namespace diablo4::speedtree
+{
 /// Point @p i of the 256-point Fibonacci sphere SpeedTree packs a direction as.
-float3 d4FibonacciDirection(float i)
+float3 fibonacciDirection(float i)
 {
     float z = 0.99609375 - i * 0.0078125;
     float r = sqrt(1.0 - z * z);
@@ -24,7 +27,7 @@ float3 d4FibonacciDirection(float i)
 
 /// The tree's frame: its axes, and the two directions of the plane across its
 /// up axis the wind is worked out in.
-public struct D4TreeFrame
+public struct Frame
 {
     public float3 up, forward, side;
     public float2 e1, e2;
@@ -41,9 +44,9 @@ public struct D4TreeFrame
     }
 };
 
-D4TreeFrame d4TreeFrame(D4VertexIn v)
+Frame frame(VertexIn v)
 {
-    D4TreeFrame f;
+    Frame f;
     f.up = v.texcoord9().xyz;
     f.forward = v.texcoord10().xyz;
     f.side = normalize(cross(f.up, f.forward));
@@ -62,7 +65,7 @@ D4TreeFrame d4TreeFrame(D4VertexIn v)
 
 /// The vertex between its two LODs, by this frame's (low) or last frame's
 /// (high) nibble of TEXCOORD8.x.
-float3 d4TreeLodPosition(D4VertexIn v, bool last)
+float3 lodPosition(VertexIn v, bool last)
 {
     uint lods = uint(v.texcoord8().x * 255.0);
     float lod = float(last ? lods >> 4 : lods & 15u) * 0.06666667;
@@ -72,22 +75,31 @@ float3 d4TreeLodPosition(D4VertexIn v, bool last)
 
 /// One run of the wind: the point displaced in the wind's frame, the normal it
 /// bends (this frame's run alone), and the height factor (TEXCOORD1.w).
-public struct D4TreeWind
+public struct Wind
 {
     public float3 position, normal;
     public float height;
 };
 
-public interface ID4TreeWind
+public interface IWind
 {
     /// @p last runs on last frame's rows.
-    static D4TreeWind wind(D4VertexIn v, D4TreeFrame frame, bool last);
+    static Wind wind(VertexIn v, Frame frame, bool last);
 }
 
-/// SpeedTree 8's wind, from CBWind8's 13 rows a run.
-public struct Tree8Wind : ID4TreeWind
+/// The tree's point in world space.
+float3 toWorld(VertexIn v, Frame frame, float3 position)
 {
-    public static D4TreeWind wind(D4VertexIn v, D4TreeFrame frame, bool last)
+    float4 at = v.texcoord11();
+    float3 t = frame.toTree(position);
+    return float3(t.x * at.w + at.x, t.y * at.w + at.y, t.z * at.w + at.z);
+}
+} // namespace diablo4::speedtree
+
+/// SpeedTree 8's wind, from CBWind8's 13 rows a run.
+public struct Tree8Wind : speedtree::IWind
+{
+    public static speedtree::Wind wind(VertexIn v, speedtree::Frame frame, bool last)
     {
         int b = last ? 13 : 0;
         float4 w0 = gWind8[b], w1 = gWind8[b + 1], w2 = gWind8[b + 2], w3 = gWind8[b + 3], w4 = gWind8[b + 4],
@@ -96,13 +108,13 @@ public struct Tree8Wind : ID4TreeWind
         float4 t2 = v.texcoord2(), t8 = v.texcoord8(), t12 = v.texcoord12();
         float4 packed = v.texcoord1();
         float2 anchor = v.texcoord11().xy;
-        float3 p = d4TreeLodPosition(v, last);
+        float3 p = speedtree::lodPosition(v, last);
         float2 lp = frame.into(p.xy);
         float pz = p.z;
-        float3 n1 = d4FibonacciDirection(packed.x);
+        float3 n1 = speedtree::fibonacciDirection(packed.x);
         float2 ln1 = frame.into(n1.xy);
 
-        D4TreeWind o;
+        speedtree::Wind o;
         o.height = max(min(w1.x * pz, 2.0), -1.0);
 
         // The cell of the 6x6 atlas TEXCOORD2.z names.
@@ -138,7 +150,7 @@ public struct Tree8Wind : ID4TreeWind
         o.normal = normalize(float3(bw * w0.x * w11.w + ln1.x, bw * w0.y * w11.w + ln1.y, n1.z));
 
         // The leaves: a flutter along the wind turned off their own direction.
-        float3 n3 = normalize(d4FibonacciDirection(packed.w));
+        float3 n3 = normalize(speedtree::fibonacciDirection(packed.w));
         float ad = abs(dot(n3, w0.xyz));
         float f1 = (w10.w * ad + -1.0) * (1.0 - w2.w) + 1.0;
         float2 uv3 = float2(cell.x * w6.w + anchor.x + w7.z * sz + w6.x, cell.y * w6.w + anchor.y + w6.y);
@@ -163,7 +175,7 @@ public struct Tree8Wind : ID4TreeWind
 };
 
 /// SpeedTree 9's wind, from CBWind9's 12 rows a run.
-public struct Tree9Wind : ID4TreeWind
+public struct Tree9Wind : speedtree::IWind
 {
     /// The cell of the 9x9 atlas @p packed names, scaled by the run's rows 2 - 1.
     static float2 cell(float packed, float4 w1, float4 w2)
@@ -197,7 +209,7 @@ public struct Tree9Wind : ID4TreeWind
         return float3(position.x - o.x + scale * e.x, position.y - o.y + scale * e.y, position.z - o.z + scale * e.z);
     }
 
-    public static D4TreeWind wind(D4VertexIn v, D4TreeFrame frame, bool last)
+    public static speedtree::Wind wind(VertexIn v, speedtree::Frame frame, bool last)
     {
         int b = last ? 12 : 0;
         float4 w0 = gWind9[b], w1 = gWind9[b + 1], w2 = gWind9[b + 2], w3 = gWind9[b + 3], w4 = gWind9[b + 4],
@@ -205,12 +217,12 @@ public struct Tree9Wind : ID4TreeWind
                w10 = gWind9[b + 10], w11 = gWind9[b + 11];
         float4 t2 = v.texcoord2(), t3 = v.texcoord3(), t12 = v.texcoord12();
         float2 anchor = v.texcoord11().xy;
-        float3 p = d4TreeLodPosition(v, last);
+        float3 p = speedtree::lodPosition(v, last);
         float2 lp = frame.into(p.xy);
-        float3 n1 = d4FibonacciDirection(v.texcoord1().x);
+        float3 n1 = speedtree::fibonacciDirection(v.texcoord1().x);
         float2 ln1 = frame.into(n1.xy);
 
-        D4TreeWind o;
+        speedtree::Wind o;
         o.height = max(min((1.0 / w2.z) * p.z, 2.0), -1.0);
 
         // The whole tree's bend.
@@ -225,10 +237,10 @@ public struct Tree9Wind : ID4TreeWind
         // Two levels of branches, each where it has weight.
         float k1 = w11.x * t3.x;
         if (k1 > 0.0)
-            q = branch(q, k1, t3.x, d4FibonacciDirection(t3.y), cell(t3.z, w1, w2), w0, w7, w8, anchor, false);
+            q = branch(q, k1, t3.x, speedtree::fibonacciDirection(t3.y), cell(t3.z, w1, w2), w0, w7, w8, anchor, false);
         float k2 = w2.w * t2.x;
         if (k2 > 0.0)
-            q = branch(q, k2, t2.x, d4FibonacciDirection(t2.y), cell(t2.z, w1, w2), w0, w5, w6, anchor, true);
+            q = branch(q, k2, t2.x, speedtree::fibonacciDirection(t2.y), cell(t2.z, w1, w2), w0, w5, w6, anchor, true);
 
         // Gusts, growing with the height above the trunk's start, kept to the length they found.
         float len = sqrt(q.x * q.x + q.y * q.y + q.z * q.z);
@@ -257,40 +269,32 @@ public struct Tree9Wind : ID4TreeWind
     }
 };
 
-/// The tree's point in world space.
-float3 d4TreeToWorld(D4VertexIn v, D4TreeFrame frame, float3 position)
-{
-    float4 at = v.texcoord11();
-    float3 t = frame.toTree(position);
-    return float3(t.x * at.w + at.x, t.y * at.w + at.y, t.z * at.w + at.z);
-}
-
 [shader("vertex")]
-public D4Interpolants speedtree_vs_main<G : ID4TreeUvs, W : ID4TreeWind>(D4VertexIn v)
+public Interpolants speedtree_vs_main<G : speedtree::IUvs, W : speedtree::IWind>(VertexIn v)
 {
-    D4TreeFrame f = d4TreeFrame(v);
-    D4TreeWind now = W.wind(v, f, false);
-    float3 wp = d4TreeToWorld(v, f, now.position);
-    float4x4 view = d4View();
-    float4 viewPos = float4(d4ApplyRow(view[0], wp), d4ApplyRow(view[1], wp), d4ApplyRow(view[2], wp),
-                            d4ApplyRow(view[3], wp));
+    speedtree::Frame f = speedtree::frame(v);
+    speedtree::Wind now = W.wind(v, f, false);
+    float3 wp = speedtree::toWorld(v, f, now.position);
+    float4x4 view = scene::view();
+    float4 viewPos = float4(vertex::applyRow(view[0], wp), vertex::applyRow(view[1], wp), vertex::applyRow(view[2], wp),
+                            vertex::applyRow(view[3], wp));
 
-    D4Interpolants o;
-    o.setPosition(mul(d4Projection(), viewPos));
+    Interpolants o;
+    o.setPosition(mul(scene::projection(), viewPos));
     o.setTexcoord0(float4(viewPos.xyz, 0.0));
     o.setTexcoord1(float4(normalize(mul((float3x3)view, f.toTree(now.normal))), now.height));
-    float3 tangent = d4FibonacciDirection(v.texcoord1().z);
+    float3 tangent = speedtree::fibonacciDirection(v.texcoord1().z);
     float3 t = f.toTree(float3(f.into(tangent.xy), tangent.z));
-    o.setTexcoord2(float4(d4UnitOrZero(mul((float3x3)view, t)), 1.0));
+    o.setTexcoord2(float4(vertex::unitOrZero(mul((float3x3)view, t)), 1.0));
 
-    float3 pwp = d4TreeToWorld(v, f, W.wind(v, f, true).position);
-    float4x4 prevView = d4PrevView();
-    o.setTexcoord4(d4PrevClip(float3(d4ApplyRow(prevView[0], pwp), d4ApplyRow(prevView[1], pwp),
-                                     d4ApplyRow(prevView[2], pwp))));
+    float3 pwp = speedtree::toWorld(v, f, W.wind(v, f, true).position);
+    float4x4 prevView = scene::prevView();
+    o.setTexcoord4(vertex::prevClip(float3(vertex::applyRow(prevView[0], pwp), vertex::applyRow(prevView[1], pwp),
+                                     vertex::applyRow(prevView[2], pwp))));
 
-    float4x4 pigment = d4PigmentProjection();
+    float4x4 pigment = scene::pigmentProjection();
     uint fades = uint(v.texcoord8().w * 255.0);
-    G.vertex(v, float3(d4ApplyRow(pigment[0], wp), d4ApplyRow(pigment[1], wp), d4ApplyRow(pigment[3], wp)),
-             float(fades >> 4) * 0.06666667 * max(d4AppearanceFadeFloor(), float(fades & 15u) * 0.06666667), o);
+    G.vertex(v, float3(vertex::applyRow(pigment[0], wp), vertex::applyRow(pigment[1], wp), vertex::applyRow(pigment[3], wp)),
+             float(fades >> 4) * 0.06666667 * max(appearance::fadeFloor(), float(fades & 15u) * 0.06666667), o);
     return o;
 }

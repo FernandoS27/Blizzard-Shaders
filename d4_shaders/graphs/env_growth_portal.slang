@@ -8,40 +8,41 @@
 // vertex's TEXCOORD3 dissolves.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-public struct EnvGrowthPortal : ID4Graph
+public struct EnvGrowthPortal : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float4 uv = i.texcoord11();
-        float3 n = d4UnpackNormal(d4Sample(normal, uv.zw).xy);
-        float3 v = normalize(normalize(-i.viewPosition()));
-        float f = d4ActorFresnel(dot(v, normalize(d4TangentToView(n, i))), mat(FresnelDoubleSided), mat(FresnelPower),
+        float3 n = unpackNormal(sampleMap(normal, uv.zw).xy);
+        float3 viewVec = normalize(normalize(-i.viewPosition()));
+        float f = actor::fresnel(dot(viewVec, normalize(tangentToView(n, i))), mat(FresnelDoubleSided), mat(FresnelPower),
                                  mat(FresnelSlope));
-        f = d4InvertBy(f, d4Switch(mat(FresnelInverse)));
+        f = invertBy(f, asSwitch(mat(FresnelInverse)));
 
-        float4 base = d4Sample(albedo, uv.xy);
-        float wet = d4ActorWetness();
+        float4 base = sampleMap(albedo, uv.xy);
+        float wet = actor::wetness();
         float3 color = lerp(base.xyz, mat(EmissiveColor).xyz, mat(EmissiveColorLerp) * f);
         color = color * ((saturate(1.0 - mat(Metalness) * 0.300000012) * -0.649999976) * wet + 1.0);
-        float death = d4DeathDarken(mat(DeathDarkenDuration), gActor[59].x);
-        float3 highlight = d4ActorHighlight(dot(v, normalize(i.viewNormal())));
+        float death = actor::deathDarken(mat(DeathDarkenDuration), gActor[59].x);
+        float3 highlight = actor::highlight(dot(viewVec, normalize(i.viewNormal())));
 
         float grown = saturate((i.texcoord7().z - mat(GrowthHeightCutoffMin)) /
                                (mat(GrowthHeightCutoffMax) - mat(GrowthHeightCutoffMin)));
         float dissolved = saturate((i.texcoord3().x * 2.0) * mat(AlphaDissolve) - 1.0 +
-                                   d4Sample(tex94, i.texcoord12().zw).x);
+                                   sampleMap(tex94, i.texcoord12().zw).x);
 
-        D4Surface s;
-        s.albedo = d4DarkenAndHighlight(color, death, highlight);
+        Surface s;
+        s.albedo = actor::darkenAndHighlight(color, death, highlight);
         s.roughness = mat(Roughness) * (wet * (mat(Metalness) * 0.24000001 - 0.800000012) + 1.0);
         s.metal = 0.0;
         s.ao = 1.0;
         s.normal = n;
-        s.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul), mat(EmissiveMultiplier) * f) /
-                     d4Exposure(tex151, exposureSampler);
+        s.emission = mad(lumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul), mat(EmissiveMultiplier) * f) /
+                     readExposure(tex151, exposureSampler);
         s.coverage = 1.0;
         s.alpha = grown * dissolved;
         return s;

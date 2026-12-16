@@ -8,8 +8,11 @@
 // choice there as D3D's ddx is.
 
 implementing d4_shaders;
+using namespace diablo4;
 
-public void d4Clip(float x)
+namespace diablo4
+{
+public void portableClip(float x)
 {
 #ifdef D4_FL_PORTABLE
     if (x < 0.0)
@@ -19,7 +22,7 @@ public void d4Clip(float x)
 #endif
 }
 
-public float d4DdxCoarse(float v)
+public float ddxCoarse(float v)
 {
 #ifdef D4_FL_PORTABLE
     return ddx(v);
@@ -28,7 +31,7 @@ public float d4DdxCoarse(float v)
 #endif
 }
 
-public float d4DdyCoarse(float v)
+public float ddyCoarse(float v)
 {
 #ifdef D4_FL_PORTABLE
     return ddy(v);
@@ -37,7 +40,7 @@ public float d4DdyCoarse(float v)
 #endif
 }
 
-public vector<float, N> d4DdxCoarse<let N : int>(vector<float, N> v)
+public vector<float, N> ddxCoarse<let N : int>(vector<float, N> v)
 {
 #ifdef D4_FL_PORTABLE
     return ddx(v);
@@ -46,7 +49,7 @@ public vector<float, N> d4DdxCoarse<let N : int>(vector<float, N> v)
 #endif
 }
 
-public vector<float, N> d4DdyCoarse<let N : int>(vector<float, N> v)
+public vector<float, N> ddyCoarse<let N : int>(vector<float, N> v)
 {
 #ifdef D4_FL_PORTABLE
     return ddy(v);
@@ -54,3 +57,4 @@ public vector<float, N> d4DdyCoarse<let N : int>(vector<float, N> v)
     return ddy_coarse(v);
 #endif
 }
+} // namespace diablo4

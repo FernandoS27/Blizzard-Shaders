@@ -6,14 +6,15 @@
 // dithered away near the camera.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 /// The vertex fade and the near mask go into the alpha; nothing else discards.
-public struct EnvSceneMultiMatNearMask : ID4Graph
+public struct EnvSceneMultiMatNearMask : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        D4Surface s = EnvSceneMultiMat.evaluate(i);
-        s.alpha = s.coverage * d4NearMask(i, d4DitherNoise(i.position().xy));
+        Surface s = EnvSceneMultiMat.evaluate(i);
+        s.alpha = s.coverage * env::nearMask(i, ditherNoise(i.position().xy));
         s.coverage = 1.0;
         return s;
     }

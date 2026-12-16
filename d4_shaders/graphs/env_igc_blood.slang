@@ -6,25 +6,26 @@
 // colours and two translucency colours, each pair blended by a fresnel.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-public struct EnvIgcBlood : ID4ViewTranslucentGraph
+public struct EnvIgcBlood : IViewTranslucentGraph
 {
     /// The fresnel, its half-lambert form scaled by FresnelPower.
-    static float fresnel(D4Interpolants i)
+    static float fresnel(Interpolants i)
     {
         float3 view = normalize(-i.viewPosition());
         float d = dot(normalize(view), normalize(i.viewNormal()));
         return clamp((pow(1.0 - d, 1.0) * 0.5 + 0.5) * mat(FresnelPower), 0.0, 1.0);
     }
 
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        D4Surface s;
+        Surface s;
         s.albedo = lerp(mat(IGCBloodColor1).xyz, mat(IGCBloodColor2).xyz, fresnel(i));
         s.roughness = mat(Roughness);
-        s.metal = d4EncodeMetalOver(mat(Metalness), mat(IGCSpecularIntensity));
+        s.metal = gbuffer::encodeMetalOver(mat(Metalness), mat(IGCSpecularIntensity));
         s.ao = 1.0;
         s.normal = i.viewNormal();
         s.emission = mat(Emissive);
@@ -34,8 +35,8 @@ public struct EnvIgcBlood : ID4ViewTranslucentGraph
     }
 
     /// The translucency colour (gamma 1/2.2, x and z in 4 bits), RT1.w left 0.
-    public static float4 translucency(D4Surface s, D4Interpolants i)
+    public static float4 translucency(Surface s, Interpolants i)
     {
-        return d4TranslucencyLanesLit(lerp(mat(TranslucencyMin).xyz, mat(TranslucencyMax).xyz, fresnel(i)));
+        return gbuffer::translucencyLanesLit(lerp(mat(TranslucencyMin).xyz, mat(TranslucencyMax).xyz, fresnel(i)));
     }
 };

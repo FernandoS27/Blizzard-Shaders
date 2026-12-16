@@ -1,0 +1,220 @@
+// SPDX-License-Identifier: BSD-3-Clause
+// Copyright (c) 2026, Fernando Sahmkow
+// See LICENSE in the repository root for full terms.
+//
+// The options of the material switches. A switch is a float the material sets to
+// one of a few values; these enums name the values the graphs branch on, so a graph
+// writes mat(ZSwitchUVsetsEmissive) == UvSet.Second. A value no graph tells apart
+// from the switch's default is not named.
+
+implementing d4_shaders;
+using namespace diablo4;
+
+namespace diablo4
+{
+/// A switch against one of its options: its float against the option's value.
+[ForceInline] public bool operator==<E : __EnumType>(float materialSwitch, E option) { return materialSwitch == float(int(option)); }
+[ForceInline] public bool operator!=<E : __EnumType>(float materialSwitch, E option) { return materialSwitch != float(int(option)); }
+[ForceInline] public bool operator> <E : __EnumType>(float materialSwitch, E option) { return materialSwitch > float(int(option)); }
+
+/// Which of a map's two UV sets it reads: the ZSwitchUVsets* switches and
+/// StandardTextureUVType.
+public enum UvSet
+{
+    First = 0,
+    Second = 1,
+}
+
+/// Where a character layer's UV comes from: ChrGlobalUVType, ChrNoiseUVType and
+/// DissolveUVMethod.
+public enum LayerUv
+{
+    First = 0,
+    BoundsCylinder = 1,
+    Second = 2,
+}
+
+/// A map's UV on the mesh or around the bounds' cylinder: EmissiveColorTextureUV and
+/// CustomGradientIridescentUVType.
+public enum MapUv
+{
+    Mesh = 0,
+    BoundsCylinder = 1,
+}
+
+/// FlowGemUVMethod: the gem's maps around the bounds' cylinder or on their UV sets.
+public enum GemUv
+{
+    BoundsCylinder = 0,
+    UvSets = 1,
+}
+
+/// OverrideAOUVSet: the AO map on the base colour's UV, or on the third or second set.
+public enum AoUvSet
+{
+    Base = 0,
+    Third = 1,
+    Second = 2,
+}
+
+/// EmissiveColorSource: the material's colour or its colour map's.
+public enum ColorSource
+{
+    Constant = 0,
+    Texture = 1,
+}
+
+/// ZSwitchActorColorMethod and ChrColorMethod: the colour from its map or from the
+/// gradient.
+public enum ColorMethod
+{
+    Map = 0,
+    Gradient = 2,
+}
+
+/// IridescentColorType: the iridescence's colour by a hue shift or from its ramp.
+public enum IridescentColor
+{
+    Hue = 0,
+    Ramp = 1,
+}
+
+/// VertexColorChannel: the vertex colour's channel a mask reads.
+public enum ColorChannel
+{
+    Red = 0,
+    Green = 1,
+    Blue = 2,
+}
+
+/// ColorBlendMode: how a gradient (the backdrop) blends with the albedo.
+public enum ColorBlend
+{
+    HardLight = 0,
+    SoftLight = 1,
+    Overlay = 2,
+}
+
+/// EmissiveBlendMode: how two emissive masks join.
+public enum MaskBlend
+{
+    Add = 0,
+    Multiply = 1,
+}
+
+/// FresnelEmissiveBlendMode: how the fresnel joins the emissive mask.
+public enum FresnelBlend
+{
+    Multiply = 0,
+    Add = 1,
+}
+
+/// The ZSwitch*Fresnel*Method switches: no fresnel, or the fresnel (blended, for the
+/// emissive one).
+public enum FresnelMethod
+{
+    None = 0,
+    Fresnel = 2,
+}
+
+/// FresnelContributionMethods: how the fresnel weighs the emissive mask.
+public enum FresnelContribution
+{
+    None = 0,
+    Inverse = 1,
+    Fresnel = 2,
+}
+
+/// DissolveAnimationMethod: a dissolve run by the appearance's age (times Speed), or
+/// set by the material's own value.
+public enum DissolveDriver
+{
+    Age = 0,
+    Value = 1,
+}
+
+/// DissolveEdgeColorMode: the dissolve edge's colour, the material's or its gradient's.
+public enum EdgeColor
+{
+    Constant = 0,
+    Gradient = 1,
+}
+
+/// DirectionalDissolveSpace: a directional dissolve across the appearance's bounds or
+/// across its sphere (TEXCOORD8).
+public enum DissolveSpace
+{
+    Bounds = 0,
+    Sphere = 1,
+}
+
+/// DissolveDirectionalMethods: the dissolve's direction, along its axis or down the UV.
+public enum DissolveDirection
+{
+    None = 0,
+    Axis = 1,
+    UvDown = 2,
+}
+
+/// DistanceType: the distance fade's distance, in the world or on the screen.
+public enum FadeDistance
+{
+    World = 0,
+    Screen = 1,
+}
+
+/// ZSwitchActorOffsetSpace: a vertex offset already in the object's space (else turned
+/// into it).
+public enum OffsetSpace
+{
+    Object = 1,
+}
+
+/// OverrideDruidForm: the druid's form shown by its shapeshift's dissolve, or always.
+public enum DruidForm
+{
+    Shapeshift = 0,
+    Shown = 1,
+}
+/// VertAnimNoiseDirection: what a vertex noise pushes along.
+public enum NoiseDirection
+{
+    Position = 0,
+    Normal = 1,
+    VertexColor = 2,
+    Material = 3, ///< VertAnimNoiseDirectionX..Z
+}
+
+/// VertexMoveDirection: what a vertex move pushes along.
+public enum MoveDirection
+{
+    Normal = 0,
+    Tangent = 1,
+    VertexColor = 2,
+}
+
+/// PivotSwingMethod: a pivot's swing angle by its own swing, its curve (with noise) or
+/// its phase.
+public enum PivotSwing
+{
+    Swing = 0,
+    Curve = 1,
+    Phase = 2,
+}
+
+/// VertexAnimationPushNoiseOrPushNormal: a vertex push along its noise or along the
+/// model-space normal.
+public enum PushDirection
+{
+    Noise = 0,
+    Normal = 1,
+}
+
+/// NoiseUberBlendMode: how two noises' alphas join (else multiplied).
+public enum NoiseBlend
+{
+    Add = 0,
+    Subtract = 2,
+    Overlay = 4,
+}
+} // namespace diablo4

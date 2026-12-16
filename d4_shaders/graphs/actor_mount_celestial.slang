@@ -8,6 +8,7 @@
 // albedo; the sky glows by a fresnel and lays the emissive colour.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 #ifndef D4_MATTEX_EMISSIVE
@@ -25,107 +26,107 @@ implementing d4_shaders;
 /// 14's zw, the dye mask in 15's xy, the emissive map in 16's zw and its colour in 17's xy.
 public struct MountCelestialLayout : IHeroVariant
 {
-    public override static float4 baseUvs(D4Interpolants i) { return float4(i.texcoord11().xy, i.texcoord12().xy); }
-    public override static float4 aoNormalUvs(D4Interpolants i) { return float4(i.texcoord11().zw, i.texcoord12().zw); }
-    public override static float2 emissiveMaskUv(float4 uv0, D4Interpolants i) { return uv0.xy; }
-    public override static float frostMask(D4Interpolants i) { return i.texcoord10().z; }
-    public override static float4 detailUvs(D4Interpolants i) { return i.texcoord13(); }
-    public override static float4 detailUvs2(D4Interpolants i) { return float4(i.texcoord14().zw, i.texcoord15().xy); }
-    public override static float4 emissiveUvs(D4Interpolants i) { return float4(i.texcoord16().zw, i.texcoord17().xy); }
+    public override static float4 baseUvs(Interpolants i) { return float4(i.texcoord11().xy, i.texcoord12().xy); }
+    public override static float4 aoNormalUvs(Interpolants i) { return float4(i.texcoord11().zw, i.texcoord12().zw); }
+    public override static float2 emissiveMaskUv(float4 uv0, Interpolants i) { return uv0.xy; }
+    public override static float frostMask(Interpolants i) { return i.texcoord10().z; }
+    public override static float4 detailUvs(Interpolants i) { return i.texcoord13(); }
+    public override static float4 detailUvs2(Interpolants i) { return float4(i.texcoord14().zw, i.texcoord15().xy); }
+    public override static float4 emissiveUvs(Interpolants i) { return float4(i.texcoord16().zw, i.texcoord17().xy); }
 };
 
-public struct MountCelestial : ID4ActorGraph
+public struct MountCelestial : actor::IGraph
 {
-    public static D4ActorSurface evaluate(D4Interpolants i)
+    public static actor::Surface evaluate(Interpolants i)
     {
-        float3 p = i.viewPosition(), g = i.viewNormal();
-        float4 t = i.viewTangent();
-        float4 obj = i.texcoord7(), uv0 = float4(i.texcoord8().xy, i.texcoord9().xy);
+        float3 viewPos = i.viewPosition(), geomNormal = i.viewNormal();
+        float4 tangent = i.viewTangent();
+        float4 objectPos = i.texcoord7(), uv0 = float4(i.texcoord8().xy, i.texcoord9().xy);
         float4 uvA = MountCelestialLayout.baseUvs(i), uvB = MountCelestialLayout.aoNormalUvs(i);
         float4 uvC = MountCelestialLayout.detailUvs(i), uvD = MountCelestialLayout.detailUvs2(i);
         float4 uvE = MountCelestialLayout.emissiveUvs(i);
         float vertexMask = MountCelestialLayout.frostMask(i);
 
-        D4DetailSets sets = D4DetailSets(uvD.zw, uvC.xy, uvC.zw, uvD.xy);
+        actor::DetailSets sets = actor::DetailSets(uvD.zw, uvC.xy, uvC.zw, uvD.xy);
 
-        float2 baseXy = d4Sample(normal, uvB.zw).xy * 2.0 - 1.0;
-        float baseZ = d4NormalZ(baseXy);
+        float2 baseXy = sampleMap(normal, uvB.zw).xy * 2.0 - 1.0;
+        float baseZ = normalZ(baseXy);
         float3 n = sets.laid(float3(baseXy, baseZ));
 
-        float3 bitangent = cross(g, t.xyz) * t.w;
-        float3x3 tbn = float3x3(t.xyz, bitangent, g);
-        float3 nv = mul(n, tbn);
+        float3 bitangent = cross(geomNormal, tangent.xyz) * tangent.w;
+        float3x3 tbn = float3x3(tangent.xyz, bitangent, geomNormal);
+        float3 viewNormal = mul(n, tbn);
 
         // The sky's UVs: around the actor's centre on screen (TEXCOORD18), the nebula's
         // distorted; both parallaxed by the tangent-space view where the sky mask allows.
-        float radius = length(d4BoundsMin().xyz - d4BoundsMax().xyz) * 0.5;
-        float2 centred = (p.xy - i.texcoord18().xy) / radius + float2(0.5, -0.5);
-        float2 distort = d4Sample(tex105, d4MatTexTransform(D4_MATTEX_SKY_DISTORTION, centred)).xy;
-        float depth = saturate(i.texcoord18().w) * (1.0 - d4Sample(tex87, i.texcoord15().zw).x);
-        float3 vdRaw = -p;
-        float3 tanView = d4TangentView(vdRaw, g, t);
+        float radius = length(actor::boundsMin().xyz - actor::boundsMax().xyz) * 0.5;
+        float2 centred = (viewPos.xy - i.texcoord18().xy) / radius + float2(0.5, -0.5);
+        float2 distort = sampleMap(tex105, matTexTransform(D4_MATTEX_SKY_DISTORTION, centred)).xy;
+        float depth = saturate(i.texcoord18().w) * (1.0 - sampleMap(tex87, i.texcoord15().zw).x);
+        float3 vdRaw = -viewPos;
+        float3 tanView = tangentView(vdRaw, geomNormal, tangent);
         float invLenView = rsqrt(dot(tanView, tanView));
         float constOffset = mat(CelestialConstellationBumpOffset) * depth, nebulaOffset = mat(CelestialNebularBumpOffset) * depth;
         float2 uvConst = float2(((constOffset * -1.5) * tanView.x) * invLenView + uv0.x,
                                 ((constOffset * 1.5) * tanView.y) * invLenView + uv0.y);
-        float2 uvNebula = d4MatTexTransform(D4_MATTEX_NEBULA, mat(UVDistortionColorStrength) * distort + centred) +
+        float2 uvNebula = matTexTransform(D4_MATTEX_NEBULA, mat(UVDistortionColorStrength) * distort + centred) +
                           float2(((nebulaOffset * -1.5) * tanView.x) * invLenView,
                                  ((nebulaOffset * 1.5) * tanView.y) * invLenView);
 
-        float ao = d4Sample(ao, uvB.xy).x;
-        float3 vd = normalize(-p);
-        float3 v = normalize(vd);
-        float gDotV = dot(v, normalize(g));
-        float height = d4BoundsHeight(obj);
+        float ao = sampleMap(ao, uvB.xy).x;
+        float3 viewDir = normalize(-viewPos);
+        float3 viewVec = normalize(viewDir);
+        float gDotV = dot(viewVec, normalize(geomNormal));
+        float height = actor::boundsHeight(objectPos);
 
         // The sky's fresnel, on the base normal leant toward the vertex normal.
-        float fresnel = d4Pow(1.0 - d4HoloFacing(v, mul(float3(baseXy, baseZ), tbn), g), mat(FresnelPower)) *
+        float fresnel = powExp2(1.0 - actor::holoFacing(viewVec, mul(float3(baseXy, baseZ), tbn), geomNormal), mat(FresnelPower)) *
                          (1.0 - mat(FresnelBias)) + mat(FresnelBias);
-        float skyFresnel = mat(FresnelStrength) * d4InvertBy(fresnel, d4Switch(mat(FresnelInverse)));
-        float3 stars = d4Sample(tex201, uvE.xy).xyz * d4Sample(tex108, i.texcoord17().zw).x;
-        float3 constellation = d4Sample(tex13, uvConst).xyz;
-        float nebula = d4Sample(tex86, uvNebula).x;
+        float skyFresnel = mat(FresnelStrength) * invertBy(fresnel, asSwitch(mat(FresnelInverse)));
+        float3 stars = sampleMap(tex201, uvE.xy).xyz * sampleMap(tex108, i.texcoord17().zw).x;
+        float3 constellation = sampleMap(tex13, uvConst).xyz;
+        float nebula = sampleMap(tex86, uvNebula).x;
 
-        float4 albedoTex = d4Sample(albedo, uvA.zw);
+        float4 albedoTex = sampleMap(albedo, uvA.zw);
         float3 albedoMap = ((albedoTex.xyz + mat(CelestialConstellationColorIntensity) * constellation) + albedoTex.xyz * nebula) +
                            mat(CelestialStarColorIntensity) * stars;
-        D4Dye dye = D4Dye(uv0.xy, sets.mask, albedoMap, d4Sample(roughness, uv0.xy).x);
-        float metalness = mat(UsesDyeOpacityPackedTexture) > 0.5 ? MountCelestialLayout.packedMetal(dye.tex) : d4Sample(metal, uvA.xy).x;
+        actor::Dye dye = actor::Dye(uv0.xy, sets.mask, albedoMap, sampleMap(roughness, uv0.xy).x);
+        float metalness = mat(UsesDyeOpacityPackedTexture) > 0.5 ? MountCelestialLayout.packedMetal(dye.tex) : sampleMap(metal, uvA.xy).x;
 
         // Emission: the sky's glow by its fresnel is the mask.
         float skyGlow = (mat(CelestialNebularEmissiveMultiplier) * nebula + mat(CelestialConstellationEmissiveMultiplier) * constellation.x) +
                         mat(CelestialStarEmissiveIntensity) * stars.x;
         float mask = (skyFresnel * skyGlow) * mat(CelestialFresnelEmissiveMultiplier);
-        float emMap = d4ActorEmissiveMap(uvE.xy, gDotV);
+        float emMap = actor::emissiveMap(uvE.xy, gDotV);
         float emLerp = mat(EmissiveColorLerp) * mask + emMap;
-        float3 emColor = d4ActorEmissiveColor(obj, uvE.zw, D4_MATTEX_EMISSIVE);
+        float3 emColor = actor::emissiveColor(objectPos, uvE.zw, D4_MATTEX_EMISSIVE);
 
-        float glow = d4ActorRimGlow(normalize(nv), height);
-        float4 overrideColor = d4ActorOverrideColor();
+        float glow = actor::rimGlow(normalize(viewNormal), height);
+        float4 overrideColor = actor::overrideColor();
         float3 base = MountCelestialLayout.dye(albedoMap, dye);
         float3 color = lerp(base, emColor, emLerp);
         color = lerp(color, overrideColor.xyz, overrideColor.w * glow);
-        float wet = d4ActorWetness();
-        color = d4VertexColorTinted(color, i) * d4WetDarken(metalness, wet);
+        actor::Wetness wet = actor::Wetness(actor::WetResponse.Hero);
+        color = actor::vertexColorTinted(color, i) * wet.darkening(metalness);
 
-        float frost = d4ActorSurfaceState().y * d4FrostCover(vertexMask, ao, obj, uv0.xy);
-        float3 nFrost = d4FrostNormal(n, frost, obj);
-        color = d4Frosted(color, frost);
-        float3 highlight = d4ActorHighlight(gDotV);
+        actor::Frost frost = actor::Frost(actor::surfaceState().y * actor::frostCover(vertexMask, ao, objectPos, uv0.xy));
+        float3 nFrost = frost.normal(n, objectPos);
+        color = frost.albedo(color);
+        float3 highlight = actor::highlight(gDotV);
 
-        float death = d4DeathDarken(mat(DeathDarkenDuration), d4Bloodiness());
+        float death = actor::deathDarken(mat(DeathDarkenDuration), actor::bloodiness());
         float roughDetail = sets.roughnessMount(dye.roughness);
 
-        D4ActorSurface s;
-        s.albedo = d4DarkenAndHighlight(color, death, highlight);
-        s.roughness = d4FrostedRoughness(roughDetail * d4WetRoughness(metalness, wet), frost);
-        s.metal = d4FrostedMetal(metalness, frost);
+        actor::Surface s;
+        s.albedo = actor::darkenAndHighlight(color, death, highlight);
+        s.roughness = frost.roughness(roughDetail * wet.smoothing(metalness));
+        s.metal = frost.metal(metalness);
         s.ao = mat(AOMultiplier) * ao;
         s.viewNormal = mul(nFrost, tbn);
-        s.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
+        s.emission = mad(lumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
                          (mat(EmissiveTextureMultiplier) * (mask + emMap)) * mat(EmissiveMultiplier) + glow) /
-                     d4Exposure(tex151, exposureSampler);
-        s.visible = d4FadeKept(i);
+                     readExposure(tex151, exposureSampler);
+        s.visible = fadeKept(i);
         // Every other pixel in a checker, the albedo's alpha by its influence.
         s.alpha = (mat(AlphaTextureInfluence) * (albedoTex.w - 1.0) + 1.0) * MountOpacityChecker.alpha(albedoTex.w, i);
         return s;

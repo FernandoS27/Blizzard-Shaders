@@ -6,6 +6,7 @@
 // template that writes it.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 public struct D4GBuffer
 {
@@ -19,8 +20,10 @@ public struct D4GBuffer
     public float4 rt3 : SV_Target3;
 };
 
+namespace diablo4
+{
 /// What a graph computes for a pixel.
-public struct D4Surface
+public struct Surface
 {
     public float3 albedo;
     public float roughness;
@@ -35,3 +38,4 @@ public struct D4Surface
     /// What the pass's alpha test compares.
     public float alpha;
 };
+} // namespace diablo4

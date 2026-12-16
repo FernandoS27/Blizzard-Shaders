@@ -7,28 +7,29 @@
 // the dye's mask on BlendDirUvScaleUvs' TEXCOORD9.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-public struct EnvBlendDirUvScale : ID4Graph
+public struct EnvBlendDirUvScale : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float4 uv01 = i.texcoord7(), uv23 = i.texcoord8();
-        float4 base = d4Sample(albedo, uv01.xy);
-        float3 n = d4UnpackNormal(d4Sample(normal, uv01.xy).xy);
-        D4BlendLayer layer = d4BlendLayer(uv23.zw);
-        float blend = d4BlendDirWeight(n, layer.albedo.w, i);
-        float3 dyed = d4WorldDye(base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), i.texcoord9().xy);
+        float4 base = sampleMap(albedo, uv01.xy);
+        float3 n = unpackNormal(sampleMap(normal, uv01.xy).xy);
+        env::BlendLayer layer = env::blendLayer(uv23.zw);
+        float blend = env::blendDirWeight(n, layer.albedo.w, i);
+        float3 dyed = env::worldDyed(base.rgb, worldPosition(i), viewToWorld(i.viewNormal()), i.texcoord9().xy);
 
-        D4Surface s;
+        Surface s;
         s.albedo = lerp(mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb, layer.albedo.rgb, blend);
-        s.roughness = lerp(d4Sample(roughness, uv01.xy).x, layer.roughness, blend);
-        s.metal = lerp(d4Sample(metal, uv01.xy).x, layer.metal, blend);
-        s.ao = lerp(d4Sample(ao, d4AoUv(uv01.xy, uv23.xy, uv01.zw)).x, layer.ao, blend);
+        s.roughness = lerp(sampleMap(roughness, uv01.xy).x, layer.roughness, blend);
+        s.metal = lerp(sampleMap(metal, uv01.xy).x, layer.metal, blend);
+        s.ao = lerp(sampleMap(ao, env::occlusionUv(uv01.xy, uv23.xy, uv01.zw)).x, layer.ao, blend);
         s.normal = lerp(n, layer.normal, blend);
         s.emission = 0.0;
-        s.coverage = d4DitherVisible(i, d4DitherThreshold(i.position().xy));
+        s.coverage = ditherVisible(i, ditherThreshold(i.position().xy));
         s.alpha = base.a;
         return s;
     }

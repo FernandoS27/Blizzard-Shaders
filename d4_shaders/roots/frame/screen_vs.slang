@@ -8,16 +8,17 @@
 // semantic keeps the lanes its slot declares.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 [shader("vertex")]
-public D4Interpolants frame_screen_vs_main(D4VertexIn v)
+public Interpolants frame_screen_vs_main(VertexIn v)
 {
     uint id = v.vertexId().x;
     float x = float((id << 1) & 2);
     float y = float(id & 2);
     float4 uv = float4(x, 1.0 - y, 0.0, 1.0);
 
-    D4Interpolants o;
+    Interpolants o;
     o.setPosition(float4(x * 2.0 - 1.0, y * 2.0 - 1.0, 0.0, 1.0));
     o.setColor0(float4(1.0, 1.0, 1.0, 0.0));
     o.setTexcoord0(uv);

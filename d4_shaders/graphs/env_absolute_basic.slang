@@ -5,19 +5,20 @@
 // `scene_absoluteBasic`: no maps, every channel a material value.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
 /// RT2.y holds the metalness in its top three bits and the specular
 /// reflectance in the five below.
-public struct EnvSceneAbsoluteBasic : ID4ViewGraph
+public struct EnvSceneAbsoluteBasic : IViewGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        D4Surface s;
+        Surface s;
         s.albedo = mat(Color).xyz;
         s.roughness = mat(Roughness);
-        s.metal = d4EncodeMetalOver(mat(Metalness), mat(SpecularReflectance));
+        s.metal = gbuffer::encodeMetalOver(mat(Metalness), mat(SpecularReflectance));
         s.ao = 1.0;
         s.normal = i.viewNormal();
         s.emission = mat(EnvEmissive);

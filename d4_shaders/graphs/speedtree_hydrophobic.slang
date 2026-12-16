@@ -9,52 +9,56 @@
 // up and a drop sits, the normal bends towards the sun and the leaf smooths.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-/// 1 where @p x is above 0, else 0.
-float d4StepAbove(float x) { return max(float(sign(x)), 0.0); }
-
-public struct SpeedTreeAlphaHydrophobic : ID4SpeedTreeGraph
+namespace diablo4::speedtree
 {
-    public static D4SpeedTreeSurface evaluate(D4Interpolants i)
-    {
-        D4SpeedTreeSurface t = d4SpeedTreeAlpha(i, true);
-        float3 mapped = d4TangentToView(d4UnpackNormal(d4Sample(normal, i.texcoord11().xy).xy), i);
+/// 1 where @p x is above 0, else 0.
+float stepAbove(float x) { return max(float(sign(x)), 0.0); }
+} // namespace diablo4::speedtree
 
-        float3 world = d4WorldPosition(i);
+public struct SpeedTreeAlphaHydrophobic : speedtree::IGraph
+{
+    public static speedtree::Surface evaluate(Interpolants i)
+    {
+        speedtree::Surface t = speedtree::alpha(i, true);
+        float3 mapped = tangentToView(unpackNormal(sampleMap(normal, i.texcoord11().xy).xy), i);
+
+        float3 world = worldPosition(i);
         float size = mat(EnvWetnessHydrophobicDropSize);
         float2 w = float2(size * world.y, size * world.x);
-        float2 jitter = mad(d4Sample(tex106, w * 4.0).xy, 2.0, -1.0);
-        float2 scatter = mad(d4Sample(tex106, w * 0.100000001).xy, 2.0, -1.0);
+        float2 jitter = mad(sampleMap(tex106, w * 4.0).xy, 2.0, -1.0);
+        float2 scatter = mad(sampleMap(tex106, w * 0.100000001).xy, 2.0, -1.0);
         float2 p = ((jitter * mat(EnvWetnessHydrophobicDropIrregularity) + w) +
                     scatter * mat(EnvWetnessHydrophobicDropScattering)) * 12.0 +
-                   d4Time() * mat(EnvWetnessHydrophobicFallingSpeed);
+                   scene::time() * mat(EnvWetnessHydrophobicFallingSpeed);
         // Degrees to radians, a float above the nearest to pi/180.
-        float angle = ((ceil(p.y) * 30.0 + d4Time() * mat(EnvWetnessHydrophobicRotationSpeed)) +
+        float angle = ((ceil(p.y) * 30.0 + scene::time() * mat(EnvWetnessHydrophobicRotationSpeed)) +
                        mat(EnvWetnessHydrophobicRotationScattering)) * 0.0174532942;
         float s = sin(angle), c = cos(angle);
         float2 cell = float2(fmod(p.x, 1.0), fmod(p.y, 1.0)) - 0.5;
         float2 dropUv = float2(dot(cell, float2(c, -s)), dot(cell, float2(s, c))) + 0.5;
-        float3 drop = d4UnpackNormal(d4Sample(tex52, dropUv).xy);
-        float3 dropWorld = d4ViewToWorld(d4TangentToView(drop, i));
+        float3 drop = unpackNormal(sampleMap(tex52, dropUv).xy);
+        float3 dropWorld = viewToWorld(tangentToView(drop, i));
 
         float3 bent = normalize(float3(dropWorld.z * mapped.xy + dropWorld.xy * mapped.z, dropWorld.z * mapped.z));
-        float lit = exp2(log2(max(dot(mapped, d4ViewToWorld(d4SunDirection())), 0.100000001)));
+        float lit = exp2(log2(max(dot(mapped, viewToWorld(scene::sunDirection())), 0.100000001)));
         float3 bead = (-mapped - bent) + bent * 2.0 * lit;
 
         float amount = mat(EnvWetnessHydrophobicAmount);
-        float tile = d4StepAbove(fmod(abs(dropUv.y), amount) - (amount - 1.0)) *
-                     d4StepAbove(fmod(abs(dropUv.x), amount) - (amount - 1.0));
-        float upright = d4StepAbove(d4ViewToWorld(i.viewNormal()).z -
+        float tile = speedtree::stepAbove(fmod(abs(dropUv.y), amount) - (amount - 1.0)) *
+                     speedtree::stepAbove(fmod(abs(dropUv.x), amount) - (amount - 1.0));
+        float upright = speedtree::stepAbove(viewToWorld(i.viewNormal()).z -
                                     mat(EnvWetnessHydrophobicVerticalSlopeThreshold));
-        float wet = d4StepAbove(d4Wetness().y - mat(EnvWetnessHydrophobicWetnessThreshold));
-        float rim = d4StepAbove(0.100000001 - pow(drop.z, 70.0));
-        float shiny = d4StepAbove(0.100000001 - pow(drop.z, 25.0));
+        float wet = speedtree::stepAbove(scene::wetness().y - mat(EnvWetnessHydrophobicWetnessThreshold));
+        float rim = speedtree::stepAbove(0.100000001 - pow(drop.z, 70.0));
+        float shiny = speedtree::stepAbove(0.100000001 - pow(drop.z, 25.0));
 
         float rough = t.surface.roughness;
         t.surface.roughness = (((upright * (0.200000003 - rough)) * wet) * tile) * shiny + rough;
-        t.surface.normal = d4FoliageNormal(bead * 0.699999988 * rim * upright * wet * tile + mapped);
+        t.surface.normal = speedtree::foliageNormal(bead * 0.699999988 * rim * upright * wet * tile + mapped);
         return t;
     }
 };

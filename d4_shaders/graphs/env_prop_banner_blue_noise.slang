@@ -8,19 +8,20 @@
 // noise eats into.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-public struct EnvPropBannerBlueNoise : ID4Graph
+public struct EnvPropBannerBlueNoise : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        float threshold = d4DitherThreshold(i.position().xy);
-        D4Surface s = d4DyedSurface<PropSetsAt8>(i, threshold);
-        float glow = d4PropGlow(PropSetsAt8.set2(i).xy, threshold);
-        s.emission = mat(ENVEmissiveExposureCompensation) > 0.5 ? d4Unexposed(glow) : glow;
-        s.alpha = saturate(d4BlueNoiseAlphaCut(d4DitherNoise(i.position().xy)) + s.alpha);
-        d4PropHitFlashOn(s, i);
+        float threshold = ditherThreshold(i.position().xy);
+        Surface s = env::dyedSurface<PropSetsAt8>(i, threshold);
+        float glow = env::propGlow(PropSetsAt8.set2(i).xy, threshold);
+        s.emission = mat(ENVEmissiveExposureCompensation) > 0.5 ? env::unexposed(glow) : glow;
+        s.alpha = saturate(blueNoiseAlphaCut(ditherNoise(i.position().xy)) + s.alpha);
+        env::propHitFlashOn(s, i);
         return s;
     }
 };

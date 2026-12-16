@@ -6,17 +6,18 @@
 // emission's complement.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-public struct EnvPropVaFlat : ID4ViewGraph
+public struct EnvPropVaFlat : IViewGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        D4Surface s;
+        Surface s;
         s.albedo = mat(FluidAlbedo).xyz;
         s.roughness = mat(FluidRoughness);
-        s.metal = d4EncodeMetal(mat(FluidMetalness));
+        s.metal = gbuffer::encodeMetal(mat(FluidMetalness));
         s.ao = 1.0;
         s.normal = i.viewNormal();
         s.emission = 1.0 - mat(FluidAlbedo).w;

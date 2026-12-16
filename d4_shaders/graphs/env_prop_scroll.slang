@@ -6,19 +6,20 @@
 // EnvGlassScroll's highlight swept across the bounds over its glow.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-public struct EnvPropScrollEmissive<S : IPropSets> : ID4Graph
+public struct EnvPropScrollEmissive<S : IPropSets> : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        float threshold = d4DitherThreshold(i.position().xy);
-        D4Surface s = d4DyedSurface<S>(i, threshold);
-        float glow = d4PropGlow(S.set2(i).xy, threshold);
-        float2 at = (i.texcoord7().yz - d4BoundsMin().yz) / (d4BoundsMax().yz - d4BoundsMin().yz);
-        float highlight = mat(EmissiveAddMultiplier) * glow * d4Sample(tex204, d4GlassScrollUv(at)).x;
-        s.albedo += d4Sample(tex89, at).xyz * highlight;
+        float threshold = ditherThreshold(i.position().xy);
+        Surface s = env::dyedSurface<S>(i, threshold);
+        float glow = env::propGlow(S.set2(i).xy, threshold);
+        float2 at = (i.texcoord7().yz - actor::boundsMin().yz) / (actor::boundsMax().yz - actor::boundsMin().yz);
+        float highlight = mat(EmissiveAddMultiplier) * glow * sampleMap(tex204, env::glassScrollUv(at)).x;
+        s.albedo += sampleMap(tex89, at).xyz * highlight;
         s.emission = (1.0 / tex151.Sample(exposureSampler, float2(0.0, 0.0)).x) * (highlight + glow);
         return s;
     }

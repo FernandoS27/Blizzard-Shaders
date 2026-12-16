@@ -6,6 +6,7 @@
 // iridescent cloth without its flow map, its alpha against the frame's blue noise.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
@@ -15,7 +16,7 @@ public struct HeroIridescentNoFlow : IHeroVariant
 };
 
 /// A cloth graph drawn without its anisotropy: the flow is never read.
-public struct HeroClothNoAniso<G : ID4ActorAnisoGraph> : ID4ActorGraph
+public struct HeroClothNoAniso<G : actor::IAnisoGraph> : actor::IGraph
 {
-    public static D4ActorSurface evaluate(D4Interpolants i) { return G.evaluate(i); }
+    public static actor::Surface evaluate(Interpolants i) { return G.evaluate(i); }
 };

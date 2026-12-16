@@ -6,42 +6,43 @@
 // basics (wobble, breathing, rotate), the golden image's and the box-tiled one.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
 /// `_tilingScaleBB`: the first set tiled by the bounding box's scale (TEXCOORD7.w).
 public struct PropSetsTiledBB : IPropSets
 {
-    static float4 set0(D4Interpolants i)
+    static float4 set0(Interpolants i)
     {
         float4 uv = i.texcoord8();
         return float4((i.texcoord7().w * 0.170940176) * uv.xy, uv.zw);
     }
-    static float4 set1(D4Interpolants i) { return i.texcoord9(); }
-    static float4 set2(D4Interpolants i) { return i.texcoord10(); }
+    static float4 set1(Interpolants i) { return i.texcoord9(); }
+    static float4 set2(Interpolants i) { return i.texcoord10(); }
 }
 
 /// EnvWorldDyeHsv's surface without its HSV shift, on @p S's sets.
-public struct EnvSceneNoHsv<S : IPropSets> : ID4Graph
+public struct EnvSceneNoHsv<S : IPropSets> : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float4 set0 = S.set0(i), set1 = S.set1(i);
-        float4 base = d4Sample(albedo, set0.xy);
-        float3 dyed = d4WorldDye(base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), set1.zw);
+        float4 base = sampleMap(albedo, set0.xy);
+        float3 dyed = env::worldDyed(base.rgb, worldPosition(i), viewToWorld(i.viewNormal()), set1.zw);
         float3 color = saturate((mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb) * mat(EnvAlbedoBrightness));
-        float2 uv = mat(StandardTextureUVType) == 0.0 ? set0.xy : float2(0.0, 0.0);
-        float threshold = d4DitherThreshold(i.position().xy);
-        float visible = d4DitherVisible(i, threshold);
+        float2 uv = mat(StandardTextureUVType) == UvSet.First ? set0.xy : float2(0.0, 0.0);
+        float threshold = ditherThreshold(i.position().xy);
+        float visible = ditherVisible(i, threshold);
         float alpha = saturate(mat(AlphaScalar) * base.a);
 
-        D4Surface s;
-        s.albedo = d4HelltideDesaturate(color);
-        s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
-        s.ao = d4Sample(ao, d4AoUv(uv, set1.xy, set0.zw)).x;
-        s.normal = d4UnpackNormal(d4Sample(normal, uv).xy);
-        s.emission = threshold <= 0.0 ? kD4GlowFloor : 0.0;
+        Surface s;
+        s.albedo = helltideDesaturate(color);
+        s.roughness = roughnessLerp(sampleMap(roughness, uv).x, mat(EnvRoughnessLerp));
+        s.metal = boostedMetal(sampleMap(metal, uv).x);
+        s.ao = sampleMap(ao, env::occlusionUv(uv, set1.xy, set0.zw)).x;
+        s.normal = unpackNormal(sampleMap(normal, uv).xy);
+        s.emission = threshold <= 0.0 ? kGlowFloor : 0.0;
         s.coverage = lerp(visible, visible * alpha, mat(EnvAlphaInfluence));
         s.alpha = alpha;
         return s;
@@ -50,11 +51,11 @@ public struct EnvSceneNoHsv<S : IPropSets> : ID4Graph
 
 /// `scene_def_gbuff_basic_vertanim_rotate_z_alphatest_doublesided`: the same, passing
 /// light through in the material's translucency colour.
-public struct EnvSceneNoHsvTranslucent<S : IPropSets> : ID4TranslucentGraph
+public struct EnvSceneNoHsvTranslucent<S : IPropSets> : ITranslucentGraph
 {
-    public static D4Surface evaluate(D4Interpolants i) { return EnvSceneNoHsv<S>.evaluate(i); }
-    public static float4 translucency(D4Surface s, D4Interpolants i)
+    public static Surface evaluate(Interpolants i) { return EnvSceneNoHsv<S>.evaluate(i); }
+    public static float4 translucency(Surface s, Interpolants i)
     {
-        return d4ThinTranslucency(true, mat(TranslucencyColor).xyz);
+        return env::thinTranslucency(true, mat(TranslucencyColor).xyz);
     }
 };

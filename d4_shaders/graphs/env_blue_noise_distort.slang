@@ -6,6 +6,7 @@
 // a UV a distortion map (tex105) bends, its alpha eaten by the blue noise.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
@@ -13,29 +14,29 @@ implementing d4_shaders;
 /// TEXCOORD7.xy; the occlusion's sets and the dye's mask follow.
 public struct PropSetsDistort : IPropSets
 {
-    static float4 set0(D4Interpolants i)
+    static float4 set0(Interpolants i)
     {
         float4 uv = i.texcoord7();
-        float2 d = (d4SampleWith(tex105, uvNoiseSampler, uv.xy).xy - 0.5) * mat(UVDistortionGlobalStrength) + 0.5;
+        float2 d = (sampleMapWith(tex105, uvNoiseSampler, uv.xy).xy - 0.5) * mat(UVDistortionGlobalStrength) + 0.5;
         return float4(uv.z * 2.0 * d.x, uv.w * 2.0 * d.y, i.texcoord8().xy);
     }
-    static float4 set1(D4Interpolants i) { return float4(i.texcoord8().zw, i.texcoord9().xy); }
-    static float4 set2(D4Interpolants i) { return float4(0.0, 0.0, 0.0, 0.0); }
+    static float4 set1(Interpolants i) { return float4(i.texcoord8().zw, i.texcoord9().xy); }
+    static float4 set2(Interpolants i) { return float4(0.0, 0.0, 0.0, 0.0); }
 }
 
 /// The vertex fade weighs the coverage as EnvAlphaInfluence says.
-public struct EnvSceneBlueNoiseDistort : ID4Graph
+public struct EnvSceneBlueNoiseDistort : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        float noise = d4DitherNoise(i.position().xy);
-        float threshold = d4DitherThreshold(i.position().xy);
-        D4Surface s = d4DyedSurface<PropSetsDistort>(i, threshold);
+        float noise = ditherNoise(i.position().xy);
+        float threshold = ditherThreshold(i.position().xy);
+        Surface s = env::dyedSurface<PropSetsDistort>(i, threshold);
         float alpha = saturate(mat(AlphaScalar) * s.alpha);
         float visible = s.coverage;
-        s.emission = threshold <= 0.0 ? kD4GlowFloor : 0.0;
+        s.emission = threshold <= 0.0 ? kGlowFloor : 0.0;
         s.coverage = lerp(visible, visible * alpha, mat(EnvAlphaInfluence));
-        s.alpha = saturate(alpha + d4BlueNoiseAlphaCut(noise));
+        s.alpha = saturate(alpha + blueNoiseAlphaCut(noise));
         return s;
     }
 };

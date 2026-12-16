@@ -15,20 +15,96 @@
 // and the depth (slot 39) with whichever sampler its pass gives it.
 
 implementing d4_shaders;
+using namespace diablo4;
 
-/// The shading models RT1.w selects.
-public static const int kD4ShadingStandard = 0;
-/// F0 fixed at 0.028; the lights wrap its n.l by CBStatic 3.y.
-public static const int kD4ShadingSkin = 1;
-/// GGX stretched along a tangent by RT3.w.
-public static const int kD4ShadingAnisotropic = 2;
-/// Marschner-style hair along a tangent, shifted by RT3.w; its metalness bits
-/// hold the multiple-scattering strength instead.
-public static const int kD4ShadingHair = 3;
-/// A standard surface with a profile in its extra channels: 4 where RT2.w is 0,
-/// whose specular a light may scale by a factor of its own; 5 otherwise.
-public static const int kD4ShadingProfiled = 4;
-public static const int kD4ShadingProfiledFull = 5;
+namespace diablo4::gbuffer
+{
+/// The shading models RT1.w selects (a third of the id, below 4) and the profiled
+/// ones a standard surface's extra channels make.
+public enum ShadingModel : uint
+{
+    Standard = 0,
+    /// F0 fixed at 0.028; the lights wrap its n.l by CBStatic 3.y.
+    Skin = 1,
+    /// GGX stretched along a tangent by RT3.w.
+    Anisotropic = 2,
+    /// Marschner-style hair along a tangent, shifted by RT3.w; its metalness bits
+    /// hold the multiple-scattering strength instead.
+    Hair = 3,
+    /// A standard surface with a profile in its extra channels: Profiled where RT2.w
+    /// is 0, whose specular a light may scale by a factor of its own; ProfiledFull
+    /// otherwise.
+    Profiled = 4,
+    ProfiledFull = 5,
+}
+
+/// RT1.xy's spheremap back to a unit vector.
+public float3 decodeSpheremap(float2 encoded)
+{
+    float2 e = encoded * 4.0 - 2.0;
+    float f = dot(e, e);
+    float s = sqrt(max(1.0 - f * 0.25, 0.0));
+    return float3(s * e.x, s * e.y, 1.0 - f * 0.5);
+}
+
+/// The top nibble of an 8-bit channel, 0..15.
+public float topNibble(float channel) { return floor(channel * kByteToNibble); }
+
+public D4GBufferPixel decodeGBuffer(float4 rt0, float4 rt1, float4 rt2, float4 rt3)
+{
+    D4GBufferPixel px;
+    px.albedo = rt3.rgb;
+    px.normal = decodeSpheremap(rt1.xy);
+    px.roughness = rt2.x;
+    px.occlusion = rt2.z;
+    px.extras = float3(rt0.w, rt2.w, rt3.w);
+
+    // A standard surface carrying anything in its extra channels is a profiled one.
+    px.model = ShadingModel(uint(int(rt1.w * 3.0)));
+    float profile = (topNibble(rt3.w) + topNibble(rt0.w)) * kNibbleStep + rt2.w;
+    if (px.model == ShadingModel.Standard && profile > 0.0)
+        px.model = rt2.w == 0.0 ? ShadingModel.Profiled : ShadingModel.ProfiledFull;
+
+    // RT2.y's byte: the top three bits over 7, the low five over 32 (255 / 32 = 7.96875).
+    float bits = rt2.y * 7.96875;
+    px.metal = floor(bits) * 0.142857149;
+    px.reflectance = frac(bits);
+
+    px.tangent = float3(0.0, 0.0, 0.0);
+    px.tangentParameter = 0.0;
+    if (px.model == ShadingModel.Anisotropic || px.model == ShadingModel.Hair)
+    {
+        px.tangent = decodeSpheremap(float2(rt0.w, rt2.w));
+        px.tangentParameter = rt3.w;
+    }
+
+    // The dielectric's F0 is 0.16 reflectance², its five bits read as n / 31.
+    float dielectric = px.model == ShadingModel.Skin ? 0.0280000009 : px.reflectance * px.reflectance * 0.170489058;
+    float metal = px.model == ShadingModel.Hair ? 0.0 : px.metal;
+    px.diffuseColor = px.albedo - metal * px.albedo;
+    px.specularColor = (px.albedo - dielectric) * metal + dielectric;
+    return px;
+}
+
+/// The four targets at @p uv, decoded.
+public D4GBufferPixel readGBuffer(float2 uv)
+{
+    return decodeGBuffer(pass1.Sample(passSampler0, uv), pass6.Sample(passSampler0, uv),
+                           pass4.Sample(passSampler0, uv), pass5.Sample(passSampler0, uv));
+}
+
+/// The view-space position of the pixel at @p uv with device depth @p depth.
+/// CBStatic 49 and 50 carry the projection's depth terms and its inverse focal
+/// lengths: (-P32 s, -P22, 1/P00, 1/P11) and (P23, P33 s, P20, P21).
+public float3 viewPositionFromDepth(float2 uv, float depth)
+{
+    float4 r49 = gStatic[49], r50 = gStatic[50];
+    float z = (-r49.x - r50.y * depth) / (r50.x * depth + r49.y);
+    float2 ndc = float2(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0);
+    float w = -z;
+    return float3((ndc.x * w - r50.z * z) * r49.z, (ndc.y * w - r50.w * z) * r49.w, z);
+}
+} // namespace diablo4::gbuffer
 
 /// What a frame program reads of one G-buffer pixel.
 public struct D4GBufferPixel
@@ -42,7 +118,7 @@ public struct D4GBufferPixel
     /// RT2.y's low five bits as a fraction of 32.
     public float reflectance;
     public float occlusion;
-    public int model;
+    public gbuffer::ShadingModel model;
     /// The raw extra channels (RT0.w, RT2.w, RT3.w).
     public float3 extras;
     /// Anisotropic and hair: the tangent in view space, from (RT0.w, RT2.w), and
@@ -55,69 +131,3 @@ public struct D4GBufferPixel
     public float3 specularColor;
 };
 
-/// RT1.xy's spheremap back to a unit vector.
-public float3 d4DecodeSpheremap(float2 encoded)
-{
-    float2 e = encoded * 4.0 - 2.0;
-    float f = dot(e, e);
-    float s = sqrt(max(1.0 - f * 0.25, 0.0));
-    return float3(s * e.x, s * e.y, 1.0 - f * 0.5);
-}
-
-/// The top nibble of an 8-bit channel, 0..15 (255 / 16 = 15.9375).
-public float d4TopNibble(float channel) { return floor(channel * 15.9375); }
-
-public D4GBufferPixel d4DecodeGBuffer(float4 rt0, float4 rt1, float4 rt2, float4 rt3)
-{
-    D4GBufferPixel px;
-    px.albedo = rt3.rgb;
-    px.normal = d4DecodeSpheremap(rt1.xy);
-    px.roughness = rt2.x;
-    px.occlusion = rt2.z;
-    px.extras = float3(rt0.w, rt2.w, rt3.w);
-
-    // A standard surface carrying anything in its extra channels is a profiled one.
-    px.model = int(rt1.w * 3.0);
-    float profile = (d4TopNibble(rt3.w) + d4TopNibble(rt0.w)) * 0.0666666701 + rt2.w;
-    if (px.model == kD4ShadingStandard && profile > 0.0)
-        px.model = rt2.w == 0.0 ? kD4ShadingProfiled : kD4ShadingProfiledFull;
-
-    // RT2.y's byte: the top three bits over 7, the low five over 32 (255 / 32 = 7.96875).
-    float bits = rt2.y * 7.96875;
-    px.metal = floor(bits) * 0.142857149;
-    px.reflectance = frac(bits);
-
-    px.tangent = float3(0.0, 0.0, 0.0);
-    px.tangentParameter = 0.0;
-    if (px.model == kD4ShadingAnisotropic || px.model == kD4ShadingHair)
-    {
-        px.tangent = d4DecodeSpheremap(float2(rt0.w, rt2.w));
-        px.tangentParameter = rt3.w;
-    }
-
-    // The dielectric's F0 is 0.16 reflectance², its five bits read as n / 31.
-    float dielectric = px.model == kD4ShadingSkin ? 0.0280000009 : px.reflectance * px.reflectance * 0.170489058;
-    float metal = px.model == kD4ShadingHair ? 0.0 : px.metal;
-    px.diffuseColor = px.albedo - metal * px.albedo;
-    px.specularColor = (px.albedo - dielectric) * metal + dielectric;
-    return px;
-}
-
-/// The four targets at @p uv, decoded.
-public D4GBufferPixel d4ReadGBuffer(float2 uv)
-{
-    return d4DecodeGBuffer(pass1.Sample(passSampler0, uv), pass6.Sample(passSampler0, uv),
-                           pass4.Sample(passSampler0, uv), pass5.Sample(passSampler0, uv));
-}
-
-/// The view-space position of the pixel at @p uv with device depth @p depth.
-/// CBStatic 49 and 50 carry the projection's depth terms and its inverse focal
-/// lengths: (-P32 s, -P22, 1/P00, 1/P11) and (P23, P33 s, P20, P21).
-public float3 d4ViewPositionFromDepth(float2 uv, float depth)
-{
-    float4 r49 = gStatic[49], r50 = gStatic[50];
-    float z = (-r49.x - r50.y * depth) / (r50.x * depth + r49.y);
-    float2 ndc = float2(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0);
-    float w = -z;
-    return float3((ndc.x * w - r50.z * z) * r49.z, (ndc.y * w - r50.w * z) * r49.w, z);
-}

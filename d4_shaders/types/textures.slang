@@ -19,6 +19,7 @@
 // D4_VK_S_<role> (tools/d4_flakes.py): slangc's WGSL ignores register spaces.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #ifdef D4_VK_BINDINGS
 #define D4_ROLE(role) \

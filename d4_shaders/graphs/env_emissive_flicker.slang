@@ -6,13 +6,14 @@
 // with the flicker always on and no exposure.
 
 implementing d4_shaders;
+using namespace diablo4;
 
-public struct EnvSceneEmissiveFlicker : ID4ViewGraph
+public struct EnvSceneEmissiveFlicker : IViewGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        D4Surface s = d4BasicEmissive<GlowFlicker>(i);
-        s.normal = d4TangentToView(s.normal, i);
+        Surface s = env::basicEmissive<GlowFlicker>(i);
+        s.normal = tangentToView(s.normal, i);
         return s;
     }
 };

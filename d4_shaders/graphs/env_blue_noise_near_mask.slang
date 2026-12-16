@@ -6,21 +6,22 @@
 // surface, its alpha also eaten by the blue noise.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-public struct EnvSceneBlueNoiseNearMask : ID4Graph
+public struct EnvSceneBlueNoiseNearMask : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        float noise = d4DitherNoise(i.position().xy);
-        float threshold = d4DitherThreshold(i.position().xy);
-        D4Surface s = d4DyedSurface<PropSetsAt7>(i, threshold);
+        float noise = ditherNoise(i.position().xy);
+        float threshold = ditherThreshold(i.position().xy);
+        Surface s = env::dyedSurface<PropSetsAt7>(i, threshold);
         float alpha = saturate(mat(AlphaScalar) * s.alpha);
         float visible = s.coverage;
-        s.emission = threshold <= 0.0 ? kD4GlowFloor : 0.0;
-        s.alpha = visible * d4NearMask(i, noise) * lerp(visible, visible * alpha, mat(EnvAlphaInfluence)) *
-                  saturate(d4BlueNoiseAlphaCut(noise) + alpha);
+        s.emission = threshold <= 0.0 ? kGlowFloor : 0.0;
+        s.alpha = visible * env::nearMask(i, noise) * lerp(visible, visible * alpha, mat(EnvAlphaInfluence)) *
+                  saturate(blueNoiseAlphaCut(noise) + alpha);
         s.coverage = 1.0;
         return s;
     }

@@ -7,94 +7,95 @@
 // props' dissolve (graphs/env_translucency_dissolve.slang) with its coloured, glowing edge.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
 /// Which UV set each map reads, and the emissive map's glow.
 public interface IIgcDissolveLayout
 {
-    static float2 roughnessUv(D4Interpolants i);
-    static float2 metalUv(D4Interpolants i);
-    static float2 aoUv(D4Interpolants i);
-    static float2 maskUv(D4Interpolants i);
-    static float2 albedoUv(D4Interpolants i);
-    static float2 normalUv(D4Interpolants i);
-    static float2 dissolveUv(D4Interpolants i);
-    static float2 thicknessUv(D4Interpolants i);
-    static float2 translucencyUv(D4Interpolants i);
-    static float glow(D4Interpolants i);
+    static float2 roughnessUv(Interpolants i);
+    static float2 metalUv(Interpolants i);
+    static float2 aoUv(Interpolants i);
+    static float2 maskUv(Interpolants i);
+    static float2 albedoUv(Interpolants i);
+    static float2 normalUv(Interpolants i);
+    static float2 dissolveUv(Interpolants i);
+    static float2 thicknessUv(Interpolants i);
+    static float2 translucencyUv(Interpolants i);
+    static float glow(Interpolants i);
 }
 
 /// The shield wing: the emissive map scaled by EmissiveMultiplier.
 public struct IgcDissolveShieldWing : IIgcDissolveLayout
 {
-    public static float2 roughnessUv(D4Interpolants i) { return i.texcoord9().xy; }
-    public static float2 metalUv(D4Interpolants i) { return i.texcoord10().xy; }
-    public static float2 aoUv(D4Interpolants i) { return i.texcoord10().zw; }
-    public static float2 maskUv(D4Interpolants i) { return i.texcoord11().xy; }
-    public static float2 albedoUv(D4Interpolants i) { return i.texcoord11().zw; }
-    public static float2 normalUv(D4Interpolants i) { return i.texcoord12().xy; }
-    public static float2 dissolveUv(D4Interpolants i) { return i.texcoord12().zw; }
-    public static float2 thicknessUv(D4Interpolants i) { return i.texcoord13().zw; }
-    public static float2 translucencyUv(D4Interpolants i) { return i.texcoord14().xy; }
-    public static float glow(D4Interpolants i) { return d4Sample(tex86, i.texcoord13().xy).x * mat(EmissiveMultiplier); }
+    public static float2 roughnessUv(Interpolants i) { return i.texcoord9().xy; }
+    public static float2 metalUv(Interpolants i) { return i.texcoord10().xy; }
+    public static float2 aoUv(Interpolants i) { return i.texcoord10().zw; }
+    public static float2 maskUv(Interpolants i) { return i.texcoord11().xy; }
+    public static float2 albedoUv(Interpolants i) { return i.texcoord11().zw; }
+    public static float2 normalUv(Interpolants i) { return i.texcoord12().xy; }
+    public static float2 dissolveUv(Interpolants i) { return i.texcoord12().zw; }
+    public static float2 thicknessUv(Interpolants i) { return i.texcoord13().zw; }
+    public static float2 translucencyUv(Interpolants i) { return i.texcoord14().xy; }
+    public static float glow(Interpolants i) { return sampleMap(tex86, i.texcoord13().xy).x * mat(EmissiveMultiplier); }
 };
 
 /// The dagger formation: the emissive map as it is, on the set ZSwitchUVsetsEmissive picks.
 public struct IgcDissolveDaggers : IIgcDissolveLayout
 {
-    public static float2 roughnessUv(D4Interpolants i) { return i.texcoord9().xy; }
-    public static float2 metalUv(D4Interpolants i) { return i.texcoord11().xy; }
-    public static float2 aoUv(D4Interpolants i) { return i.texcoord11().zw; }
-    public static float2 maskUv(D4Interpolants i) { return i.texcoord12().xy; }
-    public static float2 albedoUv(D4Interpolants i) { return i.texcoord12().zw; }
-    public static float2 normalUv(D4Interpolants i) { return i.texcoord13().xy; }
-    public static float2 dissolveUv(D4Interpolants i) { return i.texcoord13().zw; }
-    public static float2 thicknessUv(D4Interpolants i) { return i.texcoord14().xy; }
-    public static float2 translucencyUv(D4Interpolants i) { return i.texcoord14().zw; }
-    public static float glow(D4Interpolants i)
+    public static float2 roughnessUv(Interpolants i) { return i.texcoord9().xy; }
+    public static float2 metalUv(Interpolants i) { return i.texcoord11().xy; }
+    public static float2 aoUv(Interpolants i) { return i.texcoord11().zw; }
+    public static float2 maskUv(Interpolants i) { return i.texcoord12().xy; }
+    public static float2 albedoUv(Interpolants i) { return i.texcoord12().zw; }
+    public static float2 normalUv(Interpolants i) { return i.texcoord13().xy; }
+    public static float2 dissolveUv(Interpolants i) { return i.texcoord13().zw; }
+    public static float2 thicknessUv(Interpolants i) { return i.texcoord14().xy; }
+    public static float2 translucencyUv(Interpolants i) { return i.texcoord14().zw; }
+    public static float glow(Interpolants i)
     {
-        return d4Sample(tex86, mat(ZSwitchUVsetsEmissive) == 1.0 ? i.texcoord10().xy : i.texcoord9().xy).x;
+        return sampleMap(tex86, mat(ZSwitchUVsetsEmissive) == UvSet.Second ? i.texcoord10().xy : i.texcoord9().xy).x;
     }
 };
 
 /// The dissolve keeps a pixel twice over: once in its alpha, and again, with the vertex
 /// fade's dither, in both its alpha and its glow.
-public struct EnvIgcDissolve<L : IIgcDissolveLayout> : ID4TranslucentGraph
+public struct EnvIgcDissolve<L : IIgcDissolveLayout> : ITranslucentGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        D4Dissolve d = d4DissolveCentred(i, L.dissolveUv(i));
+        env::Dissolve d = env::dissolveCentred(i, L.dissolveUv(i));
         float keep = d.value < d.progress ? 1.0 : 0.0;
         float edge = saturate(mat(DissolveEdgeHarshness) * (d.progress - d.value));
         bool edgeOn = mat(UseDissolveEdge) > 0.5;
         float glow = L.glow(i);
         float emission = edgeOn ? glow + mat(DissolveEmissiveIntensity) * (1.0 - edge) : glow;
-        emission = mat(ExposureCompensationEnabled) > 0.5 ? d4Unexposed(emission) : emission;
-        float4 base = d4Sample(albedo, L.albedoUv(i));
+        emission = mat(ExposureCompensationEnabled) > 0.5 ? env::unexposed(emission) : emission;
+        float4 base = sampleMap(albedo, L.albedoUv(i));
 
-        float3 edgeColor = d4DissolveEdgeColor(edge);
-        float visible = d4DitherVisible(i, d4DitherThreshold(i.position().xy));
+        float3 edgeColor = env::dissolveEdgeColor(edge);
+        float visible = ditherVisible(i, ditherThreshold(i.position().xy));
         float shown = visible * keep;
 
-        D4Surface s;
+        Surface s;
         s.albedo = edgeOn ? lerp(edgeColor, base.rgb, edge) : base.rgb;
-        s.roughness = d4IgcRoughness(L.roughnessUv(i));
-        s.metal = d4Sample(metal, L.metalUv(i)).x;
-        s.ao = d4Sample(ao, L.aoUv(i)).x;
-        s.normal = d4IgcNormal(L.normalUv(i));
+        s.roughness = env::igcRoughness(L.roughnessUv(i));
+        s.metal = sampleMap(metal, L.metalUv(i)).x;
+        s.ao = sampleMap(ao, L.aoUv(i)).x;
+        s.normal = env::igcNormal(L.normalUv(i));
         s.emission = emission * shown;
         s.coverage = visible;
         s.alpha = (lerp(1.0, base.a, mat(EnvColorTextureAlphaInfluence)) * keep) * shown;
         return s;
     }
 
-    public static float4 translucency(D4Surface s, D4Interpolants i)
+    public static float4 translucency(Surface s, Interpolants i)
     {
-        float noise = 0.0299999993 - d4DitherNoise(i.position().xy) * 0.119999997;
-        float strength = saturate(max(mat(TranslucencyIntensity) * (noise + d4Sample(tex104, L.thicknessUv(i)).x),
+        float noise = 0.0299999993 - ditherNoise(i.position().xy) * 0.119999997;
+        float strength = saturate(max(mat(TranslucencyIntensity) * (noise + sampleMap(tex104, L.thicknessUv(i)).x),
                                       mat(TranslucencyMinimumBrightness)));
-        bool on = d4Sample(tex145, L.maskUv(i)).x > 0.5;
-        return d4ThinTranslucency(on, d4Sample(tex11, L.translucencyUv(i)).rgb * strength);
+        bool on = sampleMap(tex145, L.maskUv(i)).x > 0.5;
+        return env::thinTranslucency(on, sampleMap(tex11, L.translucencyUv(i)).rgb * strength);
     }
 };

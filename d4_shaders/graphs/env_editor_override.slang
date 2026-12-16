@@ -6,17 +6,18 @@
 // vertex normal.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 /// `OVERRIDE_invisibleWithShadows`: black and dark; the alpha test sees 0, so only
 /// a negative reference keeps it.
-public struct EnvInvisibleWithShadows : ID4ViewGraph
+public struct EnvInvisibleWithShadows : IViewGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        D4Surface s;
+        Surface s;
         s.albedo = 0.0;
         s.roughness = 1.0;
-        s.metal = d4EncodeMetal(0.0);
+        s.metal = gbuffer::encodeMetal(0.0);
         s.ao = 1.0;
         s.normal = i.viewNormal();
         s.emission = 0.0;
@@ -28,20 +29,20 @@ public struct EnvInvisibleWithShadows : ID4ViewGraph
 
 /// `editor_portal_dither`: the albedo, cut by the blue noise stepped each frame
 /// (unclamped, unlike the fade's dither).
-public struct EnvEditorPortalDither : ID4ViewGraph
+public struct EnvEditorPortalDither : IViewGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        float noise = d4BlueNoise(i.position().xy);
-        D4Surface s;
-        s.albedo = d4Sample(albedo, i.texcoord7().xy).xyz;
+        float noise = blueNoiseAt(i.position().xy);
+        Surface s;
+        s.albedo = sampleMap(albedo, i.texcoord7().xy).xyz;
         s.roughness = 1.0;
-        s.metal = d4EncodeMetal(0.0);
+        s.metal = gbuffer::encodeMetal(0.0);
         s.ao = 1.0;
         s.normal = i.viewNormal();
         s.emission = 0.0;
         s.coverage = 1.0;
-        s.alpha = frac(d4FrameCount() * kD4GoldenRatio + noise);
+        s.alpha = frac(scene::frameCount() * kGoldenRatio + noise);
         return s;
     }
 };

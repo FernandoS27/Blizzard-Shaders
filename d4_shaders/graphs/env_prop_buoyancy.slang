@@ -7,13 +7,14 @@
 // program writes no glow.
 
 implementing d4_shaders;
+using namespace diablo4;
 
-public struct EnvPropDyedFlashPlain<S : IPropSets> : ID4Graph
+public struct EnvPropDyedFlashPlain<S : IPropSets> : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        D4Surface s = d4DyedSurface<S>(i, d4DitherThreshold(i.position().xy));
-        d4PropHitFlashOn(s, i, false);
+        Surface s = env::dyedSurface<S>(i, ditherThreshold(i.position().xy));
+        env::propHitFlashOn(s, i, false);
         return s;
     }
 };

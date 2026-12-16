@@ -6,20 +6,23 @@
 // HSV shift, no hit flash) under the props' dissolve and its edge.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-/// d4DissolveDirection, its world sphere summed in this program's order.
-float d4DissolveDirectionSummed(D4Interpolants i)
+namespace diablo4::env
+{
+/// dissolveDirection, its world sphere summed in this program's order.
+float dissolveDirectionSummed(Interpolants i)
 {
     float3 p = float3(0.0, 0.0, 0.0);
-    if (mat(DirectionalDissolveSpace) == 0.0)
+    if (mat(DirectionalDissolveSpace) == DissolveSpace.Bounds)
     {
-        p = (i.texcoord7().xyz - d4BoundsMin().xyz) / (d4BoundsMax().xyz - d4BoundsMin().xyz);
+        p = (i.texcoord7().xyz - actor::boundsMin().xyz) / (actor::boundsMax().xyz - actor::boundsMin().xyz);
     }
-    else if (mat(DirectionalDissolveSpace) == 1.0)
+    else if (mat(DirectionalDissolveSpace) == DissolveSpace.Sphere)
     {
-        float4x4 m = d4InverseView();
+        float4x4 m = scene::inverseView();
         float4 sphere = i.texcoord8();
         float3 translation = float3(m[0].w, m[1].w, m[2].w);
         p = (((translation + sphere.w) + mul((float3x3)m, i.viewPosition())) - sphere.xyz) / (sphere.w * 2.0);
@@ -28,56 +31,57 @@ float d4DissolveDirectionSummed(D4Interpolants i)
     return saturate(abs(dot(p, dir)));
 }
 
-/// d4Dissolve over d4DissolveDirectionSummed.
-D4Dissolve d4DissolveSummed(D4Interpolants i, float2 mapUv)
+/// dissolve over dissolveDirectionSummed.
+Dissolve dissolveSummed(Interpolants i, float2 mapUv)
 {
-    D4Dissolve d;
-    d.value = lerp(1.0, d4Sample(tex19, mapUv).x, mat(AlphaTextureDissolveContribution));
+    Dissolve d;
+    d.value = lerp(1.0, sampleMap(tex19, mapUv).x, mat(AlphaTextureDissolveContribution));
     if (mat(EnvUseDirectionalDissolve) > 0.5)
     {
-        float along = d4DissolveDirectionSummed(i);
+        float along = dissolveDirectionSummed(i);
         along = mat(EnvFlipDirection) > 0.5 ? 1.0 - along : along;
         d.value = lerp(1.0, along, mat(DirectionalDissolveContribution)) * d.value;
     }
-    float run = saturate(d4AppearanceAge() * mat(Speed));
-    if (mat(DissolveAnimationMethod) == 1.0)
+    float run = saturate(appearance::age() * mat(Speed));
+    if (mat(DissolveAnimationMethod) == DissolveDriver.Value)
         run = mat(AlphaDissolve);
     d.progress = mat(EnvUseFadeIn) > 0.5 ? run : 1.0 - run;
     return d;
 }
+} // namespace diablo4::env
 
-public struct EnvPropBlendDirDissolve : ID4Graph
+public struct EnvPropBlendDirDissolve : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float4 uv01 = i.texcoord9(), uv23 = i.texcoord10(), uv45 = i.texcoord11();
-        float4 base = d4Sample(albedo, uv01.xy);
-        float3 n = d4UnpackNormal(d4Sample(normal, uv01.xy).xy);
-        D4BlendLayer layer = d4BlendLayer(uv23.zw);
-        float blend = d4BlendDirWeight(n, layer.albedo.w, i);
-        D4Dissolve d = d4DissolveSummed(i, uv45.xy);
+        float4 base = sampleMap(albedo, uv01.xy);
+        float3 n = unpackNormal(sampleMap(normal, uv01.xy).xy);
+        env::BlendLayer layer = env::blendLayer(uv23.zw);
+        float blend = env::blendDirWeight(n, layer.albedo.w, i);
+        env::Dissolve d = env::dissolveSummed(i, uv45.xy);
         float keep = d.value < d.progress ? 1.0 : 0.0;
         float edge = saturate((d.progress - d.value) * mat(DissolveEdgeHarshness));
 
-        float3 dyed = d4WorldDye(base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), uv45.zw);
+        float3 dyed = env::worldDyed(base.rgb, worldPosition(i), viewToWorld(i.viewNormal()), uv45.zw);
         float3 color = mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb;
         color = saturate(lerp(color, layer.albedo.rgb, blend) * mat(EnvAlbedoBrightness));
-        color = d4HelltideDesaturate(color);
-        float3 edgeColor = d4DissolveEdgeColor(edge);
+        color = helltideDesaturate(color);
+        float3 edgeColor = env::dissolveEdgeColor(edge);
 
         bool edgeOn = mat(UseDissolveEdge) > 0.5;
-        float threshold = d4DitherThreshold(i.position().xy);
-        float faint = threshold <= 0.0 ? kD4GlowFloor : 0.0;
+        float threshold = ditherThreshold(i.position().xy);
+        float faint = threshold <= 0.0 ? kGlowFloor : 0.0;
         float emission = edgeOn ? mat(DissolveEmissiveIntensity) * (1.0 - edge) + faint : faint;
 
-        D4Surface s;
+        Surface s;
         s.albedo = edgeOn ? lerp(edgeColor, color, edge) : color;
-        s.roughness = d4RoughnessLerp(lerp(d4Sample(roughness, uv01.xy).x, layer.roughness, blend), mat(EnvRoughnessLerp));
-        s.metal = d4BoostedMetal(lerp(d4Sample(metal, uv01.xy).x, layer.metal, blend));
-        s.ao = lerp(d4Sample(ao, d4AoUv(uv01.xy, uv23.xy, uv01.zw)).x, layer.ao, blend);
+        s.roughness = roughnessLerp(lerp(sampleMap(roughness, uv01.xy).x, layer.roughness, blend), mat(EnvRoughnessLerp));
+        s.metal = boostedMetal(lerp(sampleMap(metal, uv01.xy).x, layer.metal, blend));
+        s.ao = lerp(sampleMap(ao, env::occlusionUv(uv01.xy, uv23.xy, uv01.zw)).x, layer.ao, blend);
         s.normal = lerp(n, layer.normal, blend);
-        s.emission = mat(ExposureCompensationEnabled) > 0.5 ? d4Unexposed(emission) : emission;
-        s.coverage = d4DitherVisible(i, threshold) * keep;
+        s.emission = mat(ExposureCompensationEnabled) > 0.5 ? env::unexposed(emission) : emission;
+        s.coverage = ditherVisible(i, threshold) * keep;
         s.alpha = lerp(1.0, base.a, mat(EnvColorTextureAlphaInfluence)) * keep;
         return s;
     }

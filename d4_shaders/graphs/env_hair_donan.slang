@@ -7,69 +7,74 @@
 // towards dried blood by the vertex colour, and takes its coverage from the second.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
 public interface IDonanHairStage
 {
     /// The vertex colour the coverage is scaled by.
-    static float coverageColor(D4Interpolants i);
-    static float3 albedo(float3 albedo, D4Interpolants i);
-    static float roughness(float rough, D4Interpolants i);
+    static float coverageColor(Interpolants i);
+    static float3 albedo(float3 albedo, Interpolants i);
+    static float roughness(float rough, Interpolants i);
 }
 
 public struct DonanHairAlive : IDonanHairStage
 {
-    public static float coverageColor(D4Interpolants i) { return i.color0().x; }
-    public static float3 albedo(float3 albedo, D4Interpolants i) { return albedo; }
-    public static float roughness(float rough, D4Interpolants i) { return rough; }
+    public static float coverageColor(Interpolants i) { return i.color0().x; }
+    public static float3 albedo(float3 albedo, Interpolants i) { return albedo; }
+    public static float roughness(float rough, Interpolants i) { return rough; }
 };
 
 /// COLOR0.x (times 10) takes it to dark red and smooth.
 public struct DonanHairDeathStage : IDonanHairStage
 {
-    static float death(D4Interpolants i) { return saturate(exp2(log2(i.color0().x)) * 10.0); }
-    public static float coverageColor(D4Interpolants i) { return i.color1().x; }
-    public static float3 albedo(float3 albedo, D4Interpolants i)
+    static float death(Interpolants i) { return saturate(exp2(log2(i.color0().x)) * 10.0); }
+    public static float coverageColor(Interpolants i) { return i.color1().x; }
+    public static float3 albedo(float3 albedo, Interpolants i)
     {
         float d = death(i);
         return float3(d * (0.0253710002 - albedo.x) + albedo.x, albedo.y - d * albedo.y, albedo.z - d * albedo.z);
     }
-    public static float roughness(float rough, D4Interpolants i) { return rough - rough * death(i); }
+    public static float roughness(float rough, Interpolants i) { return rough - rough * death(i); }
 };
 
-public struct EnvHairDonan<S : IDonanHairStage> : ID4ActorHairGraph
+public struct EnvHairDonan<S : IDonanHairStage> : actor::IHairGraph
 {
-    public static D4ActorHair evaluate(D4Interpolants i)
+    public static actor::Hair evaluate(Interpolants i)
     {
-        float3 g = i.viewNormal();
-        float4 t = i.viewTangent();
-        float grad = d4Sample(tex96, i.texcoord7().xy).x;
-        float4 albedoMap = d4Sample(albedo, i.texcoord9().xy);
+        float3 geomNormal = i.viewNormal();
+        float4 tangent = i.viewTangent();
+        float grad = sampleMap(tex96, i.texcoord7().xy).x;
+        float4 albedoMap = sampleMap(albedo, i.texcoord9().xy);
 
         float sw = mat(ZSwitchUVsetsColor1);
-        float2 color1Uv = sw == 0.0 ? i.texcoord11().xy : (sw == 1.0 ? i.texcoord11().zw : i.texcoord11().xy);
-        float3 color1 = d4Sample(tex11, color1Uv).xyz;
-        float3 colorMap = sw == 0.0 ? albedoMap.xyz : (sw == 1.0 ? color1 : float3(0.0, 0.0, 0.0));
-        float3 hair = lerp(mat(HairRootColor).xyz, mat(HairMidColor).xyz, d4SmoothCurve(saturate(grad * 2.0)));
-        hair = lerp(hair, mat(HairTipColor).xyz, d4SmoothCurve(saturate((grad - 0.5) * 2.0)));
+        float2 color1Uv = sw == UvSet.First ? i.texcoord11().xy
+                        : sw == UvSet.Second ? i.texcoord11().zw
+                        : i.texcoord11().xy;
+        float3 color1 = sampleMap(tex11, color1Uv).xyz;
+        float3 colorMap = sw == UvSet.First ? albedoMap.xyz
+                        : sw == UvSet.Second ? color1
+                        : float3(0.0, 0.0, 0.0);
+        float3 hair = lerp(mat(HairRootColor).xyz, mat(HairMidColor).xyz, smoothCurve(saturate(grad * 2.0)));
+        hair = lerp(hair, mat(HairTipColor).xyz, smoothCurve(saturate((grad - 0.5) * 2.0)));
         float3 n = envHairNormal(i.texcoord9().zw);
-        float3 bitangent = cross(g, t.xyz) * t.w;
+        float3 bitangent = cross(geomNormal, tangent.xyz) * tangent.w;
 
-        D4ActorHair h;
+        actor::Hair h;
         h.surface.albedo = S.albedo(colorMap * hair, i);
         // The roughness source's map (1) is absent: 0.
         h.surface.roughness = S.roughness(hairRoughness(0.0), i);
         h.surface.metal = 0.0;
-        h.surface.ao = d4Sample(ao, i.texcoord8().zw).x * d4Sample(tex120, i.texcoord10().zw).x;
-        h.surface.viewNormal = mul(n, float3x3(t.xyz, bitangent, g));
+        h.surface.ao = sampleMap(ao, i.texcoord8().zw).x * sampleMap(tex120, i.texcoord10().zw).x;
+        h.surface.viewNormal = mul(n, float3x3(tangent.xyz, bitangent, geomNormal));
         h.surface.emission = 0.0;
         h.surface.visible = true;
         h.surface.alpha = hairDither((albedoMap.w * S.coverageColor(i)) * mat(AlphaBrightnessGlobal), i.position().xy);
         float2 w = hairStrandWeights(i.texcoord8().xy, i.texcoord10().xy);
-        h.strand = w.x * t.xyz + bitangent * w.y;
+        h.strand = w.x * tangent.xyz + bitangent * w.y;
         h.shading = hairShading(hairReflectance());
-        h.shift = d4HairShift();
+        h.shift = actor::hairShift();
         return h;
     }
 };

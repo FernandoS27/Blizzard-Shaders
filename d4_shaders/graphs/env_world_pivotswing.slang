@@ -6,12 +6,13 @@
 // cut where the vertex animation's last interpolant says (its x past its y).
 
 implementing d4_shaders;
+using namespace diablo4;
 
-public struct EnvSceneWorldPivotSwing<S : IPropSets> : ID4Graph
+public struct EnvSceneWorldPivotSwing<S : IPropSets> : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        D4Surface s = EnvSceneNoHsv<S>.evaluate(i);
+        Surface s = EnvSceneNoHsv<S>.evaluate(i);
         float4 cut = S.set2(i);
         s.coverage = min(s.coverage, cut.x >= cut.y ? 0.0 : 1.0);
         return s;

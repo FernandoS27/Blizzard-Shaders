@@ -5,6 +5,7 @@
 // The monsters' other surfaces: the vertex-animated layered dissolve's layout.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
@@ -13,7 +14,7 @@ implementing d4_shaders;
 /// the emissive maps in 17, the subsurface mask and AO in 19, the swipe's first set in 20.
 public struct MonsterLayoutSkinLayeredVertAnim : IMonsterLayout
 {
-    public static MonsterUvs uvs(D4Interpolants i)
+    public static MonsterUvs uvs(Interpolants i)
     {
         MonsterUvs u = (MonsterUvs)0;
         u.metal = i.texcoord12().xy;
@@ -25,11 +26,11 @@ public struct MonsterLayoutSkinLayeredVertAnim : IMonsterLayout
         u.emissiveColor = i.texcoord17().zw;
         u.subsurface = i.texcoord19().xy;
         u.ao = i.texcoord19().zw;
-        float4 obj = i.texcoord7();
+        float4 objectPos = i.texcoord7();
         float method = mat(DissolveUVMethod);
-        u.dissolveSwipe = method == 0.0 ? i.texcoord20().xy
-                        : method == 2.0 ? i.texcoord12().zw
-                                        : float2(d4BoundsAngle(obj), 1.0 - d4BoundsAt(obj, 2));
+        u.dissolveSwipe = method == LayerUv.First ? i.texcoord20().xy
+                        : method == LayerUv.Second ? i.texcoord12().zw
+                        : actor::boundsCylinderUv(objectPos);
         return u;
     }
 };

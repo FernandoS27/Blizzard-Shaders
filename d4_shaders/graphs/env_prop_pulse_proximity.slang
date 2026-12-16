@@ -6,13 +6,14 @@
 // vertex's proximity fade (TEXCOORD10.x) dithers the alpha the test reads.
 
 implementing d4_shaders;
+using namespace diablo4;
 
-public struct EnvPropDyedProximity<S : IPropSets> : ID4Graph
+public struct EnvPropDyedProximity<S : IPropSets> : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        D4Surface s = EnvPropDyed<S>.evaluate(i);
-        s.alpha = (i.texcoord10().x >= d4DitherThreshold(i.position().xy) ? 1.0 : 0.0) * s.alpha;
+        Surface s = EnvPropDyed<S>.evaluate(i);
+        s.alpha = (i.texcoord10().x >= ditherThreshold(i.position().xy) ? 1.0 : 0.0) * s.alpha;
         return s;
     }
 };

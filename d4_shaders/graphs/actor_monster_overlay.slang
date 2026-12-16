@@ -7,6 +7,7 @@
 // a distorted noise and a mask say; no blood and no frost.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 // The CBMatTex rows of the emissive colour map's and the distortion's transforms.
@@ -34,85 +35,85 @@ D4_OVERLAY_ROLE(115)
 /// its colour (tex43, tex45), normal (tex52), emissive (tex99) and roughness (tex115)
 /// averaged or summed over the two; its mask the noise (tex97, distorted by tex105)
 /// times tex93.
-public struct MonsterEffectOverlay : ID4ActorGraph
+public struct MonsterEffectOverlay : actor::IGraph
 {
-    public static D4ActorSurface evaluate(D4Interpolants i)
+    public static actor::Surface evaluate(Interpolants i)
     {
-        float3 p = i.viewPosition(), g = i.viewNormal();
-        float4 obj = i.texcoord7(), uv0 = float4(i.texcoord8().xy, i.texcoord9().xy);
+        float3 viewPos = i.viewPosition(), geomNormal = i.viewNormal();
+        float4 objectPos = i.texcoord7(), uv0 = float4(i.texcoord8().xy, i.texcoord9().xy);
         float2 uvO = i.texcoord15().xy;
 
         // The overlay's UVs: the distortion map's and the noise's, by the noise UV type.
         float type = mat(ChrNoiseUVType);
-        float2 uvD = type == 0.0 ? uv0.xy
-                   : type == 2.0 ? uv0.zw
-                   : type == 1.0 ? float2(d4BoundsAngle(obj), 1.0 - d4BoundsAt(obj, 2))
-                                 : uv0.xy;
-        float2 d = d4SampleWith(tex105, uvNoiseSampler, d4MatTexTransform(D4_MATTEX_OVERLAY_DISTORTION, uvD)).xy * 2.0 - 1.0;
+        float2 uvD = type == LayerUv.First ? uv0.xy
+                   : type == LayerUv.Second ? uv0.zw
+                   : type == LayerUv.BoundsCylinder ? actor::boundsCylinderUv(objectPos)
+                   : uv0.xy;
+        float2 d = sampleMapWith(tex105, uvNoiseSampler, matTexTransform(D4_MATTEX_OVERLAY_DISTORTION, uvD)).xy * 2.0 - 1.0;
         float2 lean = float2((mat(UVDistortion1UStrength) * d.x) * mat(UVDistortionGlobalStrength),
                              (mat(UVDistortion1VStrength) * d.y) * mat(UVDistortionGlobalStrength));
-        float2 uvN = type == 0.0 ? i.texcoord16().zw
-                   : type == 2.0 ? i.texcoord17().xy
-                   : type == 1.0 ? heroCylinderUv(obj.xyz)
-                                 : float2(0.0, 0.0);
-        float overlay = ((d4SampleWith(tex97, uvNoiseSampler, uvN + lean).x * mat(NoiseMultiplyContrastFactor)) *
-                         d4SampleWith(tex97, uvNoiseSampler, lean + uvO).x) *
-                        d4Sample(tex93, i.texcoord16().xy).x;
+        float2 uvN = type == LayerUv.First ? i.texcoord16().zw
+                   : type == LayerUv.Second ? i.texcoord17().xy
+                   : type == LayerUv.BoundsCylinder ? heroCylinderUv(objectPos.xyz)
+                   : float2(0.0, 0.0);
+        float overlay = ((sampleMapWith(tex97, uvNoiseSampler, uvN + lean).x * mat(NoiseMultiplyContrastFactor)) *
+                         sampleMapWith(tex97, uvNoiseSampler, lean + uvO).x) *
+                        sampleMap(tex93, i.texcoord16().xy).x;
 
         // Normal: the overlay's two reads combined, over the base map by the mask.
-        float2 n1 = d4Sample(tex52, uvO).xy * 2.0 - 1.0;
-        float z1 = d4NormalZ(n1);
-        float2 n2 = d4Sample(tex52, uvN).xy * 2.0 - 1.0;
-        float z2 = d4NormalZ(n2);
+        float2 n1 = sampleMap(tex52, uvO).xy * 2.0 - 1.0;
+        float z1 = normalZ(n1);
+        float2 n2 = sampleMap(tex52, uvN).xy * 2.0 - 1.0;
+        float z2 = normalZ(n2);
         float3 o = normalize(float3(n2.x * z1 + z2 * n1.x, n2.y * z1 + z2 * n1.y, z2 * z1));
-        float2 nb = d4Sample(normal, i.texcoord13().zw).xy * 2.0 - 1.0;
-        float zb = d4NormalZ(nb);
-        float3 c = float3(nb.x * o.z + o.x * zb, nb.y * o.z + o.y * zb, zb * o.z);
-        float3 n = lerp(float3(nb, zb), normalize(c), overlay);
+        float2 baseXy = sampleMap(normal, i.texcoord13().zw).xy * 2.0 - 1.0;
+        float baseZ = normalZ(baseXy);
+        float3 c = float3(baseXy.x * o.z + o.x * baseZ, baseXy.y * o.z + o.y * baseZ, baseZ * o.z);
+        float3 n = lerp(float3(baseXy, baseZ), normalize(c), overlay);
         float3x3 tbn = i.tangentFrame();
-        float3 nv = mul(n, tbn);
+        float3 viewNormal = mul(n, tbn);
 
-        float3 vd = normalize(-p);
-        float3 v = normalize(vd);
-        float gDotV = dot(v, normalize(g));
+        float3 viewDir = normalize(-viewPos);
+        float3 viewVec = normalize(viewDir);
+        float gDotV = dot(viewVec, normalize(geomNormal));
 
-        float flash = d4HitFlashFresnel(nv, g, vd);
-        float glow = d4ActorRimGlow(normalize(nv), d4BoundsHeight(obj));
-        D4ActorHitFlash hit = D4ActorHitFlash(flash, p);
-        float4 over = d4ActorOverrideColor();
+        float flash = actor::hitFlashFresnel(viewNormal, geomNormal, viewDir);
+        float glow = actor::rimGlow(normalize(viewNormal), actor::boundsHeight(objectPos));
+        actor::HitFlash hit = actor::HitFlash(flash, viewPos);
+        float4 over = actor::overrideColor();
 
         // Emission: the mask, the overlay's two reads over it, the fresnel-weighted map and the colour.
-        float2 uvEm = mat(ZSwitchUVsetsEmissive) == 1.0 ? uv0.zw : uv0.xy;
-        float mask = lerp(d4Sample(tex86, uvEm).x, d4Sample(tex99, uvO).x + d4Sample(tex99, uvN).x, overlay);
-        float emMap = d4ActorEmissiveMap(i.texcoord14().zw, gDotV);
+        float2 uvEm = mat(ZSwitchUVsetsEmissive) == UvSet.Second ? uv0.zw : uv0.xy;
+        float mask = lerp(sampleMap(tex86, uvEm).x, sampleMap(tex99, uvO).x + sampleMap(tex99, uvN).x, overlay);
+        float emMap = actor::emissiveMap(i.texcoord14().zw, gDotV);
         float emLerp = mat(EmissiveColorLerp) * mask + emMap;
-        float3 emColor = d4ActorEmissiveColor(obj, i.texcoord15().zw, D4_MATTEX_EMISSIVE);
+        float3 emColor = actor::emissiveColor(objectPos, i.texcoord15().zw, D4_MATTEX_EMISSIVE);
 
-        float3 overlayColor = (d4Sample(tex43, uvO).xyz * mat(ColorNoiseMultiplier)) * d4Sample(tex45, uvN).xyz;
-        float3 color = lerp(lerp(d4Sample(albedo, i.texcoord13().xy).xyz, overlayColor, overlay), emColor, emLerp);
+        float3 overlayColor = (sampleMap(tex43, uvO).xyz * mat(ColorNoiseMultiplier)) * sampleMap(tex45, uvN).xyz;
+        float3 color = lerp(lerp(sampleMap(albedo, i.texcoord13().xy).xyz, overlayColor, overlay), emColor, emLerp);
         color = lerp(color, over.xyz, over.w * glow);
-        float metalness = lerp(d4Sample(metal, i.texcoord12().xy).x, mat(Metalness), overlay);
-        float wet = d4ActorWetness();
+        float metalness = lerp(sampleMap(metal, i.texcoord12().xy).x, mat(Metalness), overlay);
+        float wet = actor::wetness();
         color = hit.over(color);
-        color = d4VertexColorTinted(color, i);
+        color = actor::vertexColorTinted(color, i);
         color = color * ((saturate(1.0 - metalness * 0.300000012) * -0.649999976) * wet + 1.0);
-        float death = d4DeathDarken(mat(DeathDarkenDuration), d4Bloodiness());
-        float3 highlight = d4ActorHighlight(gDotV);
-        float rough = lerp(d4Sample(roughness, uv0.xy).x, (d4Sample(tex115, uvO).x + d4Sample(tex115, uvN).x) * 0.5, overlay);
+        float death = actor::deathDarken(mat(DeathDarkenDuration), actor::bloodiness());
+        float3 highlight = actor::highlight(gDotV);
+        float rough = lerp(sampleMap(roughness, uv0.xy).x, (sampleMap(tex115, uvO).x + sampleMap(tex115, uvN).x) * 0.5, overlay);
 
-        D4ActorSurface s;
-        s.albedo = d4DarkenAndHighlight(color, death, highlight);
+        actor::Surface s;
+        s.albedo = actor::darkenAndHighlight(color, death, highlight);
         // 0.036 as the graph folds it (0.3 * 0.12), not the nearest float.
         s.roughness = rough * (wet * (metalness * asfloat(0x3D1374BBu) - 0.120000005) + 1.0);
-        s.metal = d4BoostedMetal(metalness);
-        s.ao = mat(AOMultiplier) * d4Sample(ao, i.texcoord12().zw).x;
-        s.viewNormal = nv;
-        s.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
+        s.metal = boostedMetal(metalness);
+        s.ao = mat(AOMultiplier) * sampleMap(ao, i.texcoord12().zw).x;
+        s.viewNormal = viewNormal;
+        s.emission = mad(lumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
                          (hit.emission() + glow) +
                              (mat(EmissiveTextureMultiplier) * (emMap + mask)) * mat(EmissiveMultiplier)) /
-                     d4Exposure(tex151, exposureSampler);
-        s.visible = d4FadeKept(i);
-        s.alpha = d4Sample(albedo, i.texcoord13().xy).w;
+                     readExposure(tex151, exposureSampler);
+        s.visible = fadeKept(i);
+        s.alpha = sampleMap(albedo, i.texcoord13().xy).w;
         return s;
     }
 };

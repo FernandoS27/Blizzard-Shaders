@@ -7,53 +7,57 @@
 // without the HSV shift, its maps on the animation's own UV sets.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
+namespace diablo4::env
+{
 /// The world-dyed base under the layer, the brightness and Helltide after the
 /// blend, and the props' hit flash.
-D4Surface d4BlendDirPlain(D4Interpolants i, float2 uv, float2 layerUv, float2 maskUv, float2 aoUv)
+Surface blendDirPlain(Interpolants i, float2 uv, float2 layerUv, float2 maskUv, float2 aoUv)
 {
-    float4 base = d4Sample(albedo, uv);
-    float3 n = d4UnpackNormal(d4Sample(normal, uv).xy);
-    D4BlendLayer layer = d4BlendLayer(layerUv);
-    float blend = d4BlendDirWeight(n, layer.albedo.w, i);
+    float4 base = sampleMap(albedo, uv);
+    float3 n = unpackNormal(sampleMap(normal, uv).xy);
+    BlendLayer layer = blendLayer(layerUv);
+    float blend = blendDirWeight(n, layer.albedo.w, i);
 
-    float3 dyed = d4WorldDye(base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), maskUv);
+    float3 dyed = worldDyed(base.rgb, worldPosition(i), viewToWorld(i.viewNormal()), maskUv);
     float3 color = mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb;
     color = saturate(lerp(color, layer.albedo.rgb, blend) * mat(EnvAlbedoBrightness));
 
-    float threshold = d4DitherThreshold(i.position().xy);
-    D4Surface s;
-    s.albedo = d4HelltideDesaturate(color);
-    s.roughness = d4RoughnessLerp(lerp(d4Sample(roughness, uv).x, layer.roughness, blend), mat(EnvRoughnessLerp));
-    s.metal = d4BoostedMetal(lerp(d4Sample(metal, uv).x, layer.metal, blend));
-    s.ao = lerp(d4Sample(ao, aoUv).x, layer.ao, blend);
+    float threshold = ditherThreshold(i.position().xy);
+    Surface s;
+    s.albedo = helltideDesaturate(color);
+    s.roughness = roughnessLerp(lerp(sampleMap(roughness, uv).x, layer.roughness, blend), mat(EnvRoughnessLerp));
+    s.metal = boostedMetal(lerp(sampleMap(metal, uv).x, layer.metal, blend));
+    s.ao = lerp(sampleMap(ao, aoUv).x, layer.ao, blend);
     s.normal = lerp(n, layer.normal, blend);
-    s.emission = threshold <= 0.0 ? kD4GlowFloor : 0.0;
-    s.coverage = d4DitherVisible(i, threshold);
+    s.emission = threshold <= 0.0 ? kGlowFloor : 0.0;
+    s.coverage = ditherVisible(i, threshold);
     s.alpha = base.a;
-    d4PropHitFlashOn(s, i);
+    propHitFlashOn(s, i);
     return s;
 }
+} // namespace diablo4::env
 
 /// The banner's sets: the base on TEXCOORD8.xy, the occlusion's two others on
 /// TEXCOORD9, the layer and the dye's mask on TEXCOORD10.
-public struct EnvPropBlendDirBanner : ID4Graph
+public struct EnvPropBlendDirBanner : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float4 uv8 = i.texcoord8(), uv9 = i.texcoord9(), uv10 = i.texcoord10();
-        return d4BlendDirPlain(i, uv8.xy, uv10.xy, uv10.zw, d4AoUv(uv8.xy, uv9.zw, uv9.xy));
+        return env::blendDirPlain(i, uv8.xy, uv10.xy, uv10.zw, env::occlusionUv(uv8.xy, uv9.zw, uv9.xy));
     }
 };
 
 /// The props' sets in EnvBlendDir's places, on @p S.
-public struct EnvPropBlendDirSets<S : IPropSets> : ID4Graph
+public struct EnvPropBlendDirSets<S : IPropSets> : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float4 set0 = S.set0(i), set1 = S.set1(i);
-        return d4BlendDirPlain(i, set0.xy, set1.zw, S.set2(i).xy, d4AoUv(set0.xy, set1.xy, set0.zw));
+        return env::blendDirPlain(i, set0.xy, set1.zw, S.set2(i).xy, env::occlusionUv(set0.xy, set1.xy, set0.zw));
     }
 };

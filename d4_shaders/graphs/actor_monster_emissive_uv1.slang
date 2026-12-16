@@ -7,6 +7,7 @@
 // masks and the vertex's TEXCOORD17.x.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
@@ -23,7 +24,7 @@ SamplerState emissiveMaskSampler : register(D4_S_emissiveMaskSampler);
 /// and its colour in 15's xy.
 public struct MonsterLayoutEmissiveUv1 : IMonsterLayout
 {
-    public static MonsterUvs uvs(D4Interpolants i)
+    public static MonsterUvs uvs(Interpolants i)
     {
         MonsterUvs u = (MonsterUvs)0;
         u.metal = i.texcoord11().xy;
@@ -41,14 +42,14 @@ public struct MonsterLayoutEmissiveUv1 : IMonsterLayout
 /// 14's or 15's zw by its "2".
 public struct MonsterSkinEmissiveUv1 : IMonsterSkinVariant
 {
-    public static float vertexMask(D4Interpolants i) { return i.texcoord10().z; }
-    public static float emissiveMask(float4 uv0, D4Interpolants i)
+    public static float vertexMask(Interpolants i) { return i.texcoord10().z; }
+    public static float emissiveMask(float4 uv0, Interpolants i)
     {
-        float2 uv2 = mat(ZSwitchUVsetsEmissive2) == 1.0 ? i.texcoord15().zw : i.texcoord14().zw;
-        float2 uv1 = mat(ZSwitchUVsetsEmissive) == 1.0 ? i.texcoord13().zw : i.texcoord13().xy;
-        return (d4SampleWith(tex202, emissiveMaskSampler, uv2).x * i.texcoord17().x) *
-               d4SampleWith(tex86, emissiveMaskSampler, uv1).x;
+        float2 uv2 = mat(ZSwitchUVsetsEmissive2) == UvSet.Second ? i.texcoord15().zw : i.texcoord14().zw;
+        float2 uv1 = mat(ZSwitchUVsetsEmissive) == UvSet.Second ? i.texcoord13().zw : i.texcoord13().xy;
+        return (sampleMapWith(tex202, emissiveMaskSampler, uv2).x * i.texcoord17().x) *
+               sampleMapWith(tex86, emissiveMaskSampler, uv1).x;
     }
     public static float frost(float frost, MonsterUvs uv) { return frost; }
-    public static float2 roughnessUv(float4 uv0, D4Interpolants i) { return i.texcoord16().xy; }
+    public static float2 roughnessUv(float4 uv0, Interpolants i) { return i.texcoord16().xy; }
 };

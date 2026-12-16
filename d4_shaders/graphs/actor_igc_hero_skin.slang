@@ -7,6 +7,7 @@
 // the actor's blood or the emissive colour.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
@@ -16,7 +17,7 @@ implementing d4_shaders;
 /// 18.zw, the dye mask in 18.xy, the cavity map in 19.
 public struct IgcHeroSkinLayout : IMonsterLayout
 {
-    public static MonsterUvs uvs(D4Interpolants i)
+    public static MonsterUvs uvs(Interpolants i)
     {
         MonsterUvs u = (MonsterUvs)0;
         u.metal = i.texcoord12().xy;
@@ -29,86 +30,86 @@ public struct IgcHeroSkinLayout : IMonsterLayout
     }
 };
 
-public struct IgcHeroSkinBlood : ID4ActorGraph
+public struct IgcHeroSkinBlood : actor::IGraph
 {
-    public static D4ActorSurface evaluate(D4Interpolants i)
+    public static actor::Surface evaluate(Interpolants i)
     {
         float4 tc12 = i.texcoord12(), tc15 = i.texcoord15(), tc16 = i.texcoord16(), tc17 = i.texcoord17(),
                tc18 = i.texcoord18();
         IgcPbrUvs uv = igcPbrUvs(float4(tc12.xy, tc16.zw), float4(tc12.zw, tc15.zw), float4(i.texcoord13().xy, tc17.xy),
                                  float4(tc17.zw, tc18.zw), float4(tc18.xy, i.texcoord14().zw), float4(tc15.xy, 0.0, 0.0));
-        float3 p = i.viewPosition(), g = i.viewNormal();
+        float3 viewPos = i.viewPosition(), geomNormal = i.viewNormal();
         float4 uv0 = float4(i.texcoord8().xy, i.texcoord9().xy);
         IgcPbrNormals nn = igcPbrNormals(uv, i);
-        float3 v = normalize(nn.vd);
+        float3 v = normalize(nn.viewDir);
 
         // The skin tone: the ramp at the mask's place, where the subsurface mask is.
-        float subsurface = d4Sample(tex145, tc16.xy).x;
-        float3 skinMask = d4Sample(tex228, i.texcoord13().zw).xyz;
+        float subsurface = sampleMap(tex145, tc16.xy).x;
+        float3 skinMask = sampleMap(tex228, i.texcoord13().zw).xyz;
         float tonePos = skinMask.y * subsurface;
         float t2 = tonePos * 2.0;
         float3 tone;
         if (tonePos > 0.5)
-            tone = lerp(d4HeroSkinTone(1), d4HeroSkinTone(2), t2 - 1.0);
+            tone = lerp(actor::heroSkinTone(1), actor::heroSkinTone(2), t2 - 1.0);
         else
-            tone = lerp(d4HeroSkinTone(0), d4HeroSkinTone(1), t2);
+            tone = lerp(actor::heroSkinTone(0), actor::heroSkinTone(1), t2);
         float skinArea = skinMask.x * subsurface;
 
         // The albedo recoloured where the subsurface is; the tone, shaded by the recolour,
         // over it where the mask covers; then the body art and the blood's dark red.
-        float4 albedoMap = d4Sample(albedo, uv.b.xy);
-        float4 recolor = d4SkinRecolor();
-        float3 recolored = saturate(d4HsvToRgb(d4HsvShift(d4RgbToHsv(albedoMap.xyz), recolor.x, recolor.y, recolor.z)) *
+        float4 albedoMap = sampleMap(albedo, uv.b.xy);
+        float4 recolor = actor::skinRecolor();
+        float3 recolored = saturate(hsvToRgb(hsvShift(rgbToHsv(albedoMap.xyz), recolor.x, recolor.y, recolor.z)) *
                                     recolor.w);
         float3 base = lerp(albedoMap.xyz, recolored, subsurface);
-        float shade = d4HeroSkin().x;
+        float shade = actor::heroSkin().x;
         float3 color = ((tone - base) + shade * (recolored * tone - tone)) * skinArea + base;
-        float4 art = d4Sample(tex230, uv0.xy);
-        float artAmount = d4HeroSkin().y * (mat(IsBodyMaterial) > 0.5 ? 0.0 : art.w);
+        float4 art = sampleMap(tex230, uv0.xy);
+        float artAmount = actor::heroSkin().y * (mat(IsBodyMaterial) > 0.5 ? 0.0 : art.w);
         color = lerp(color, art.xyz, artAmount);
-        color = float3(color.x + (0.0511219986 - color.x) * nn.cover, color.y - color.y * nn.cover,
+        color = float3(color.x + (actor::kBloodRed - color.x) * nn.cover, color.y - color.y * nn.cover,
                        color.z - color.z * nn.cover);
 
-        D4ActorHitFlash hit = D4ActorHitFlash(nn.flash, p);
+        actor::HitFlash hit = actor::HitFlash(nn.flash, viewPos);
         color = hit.over(color);
 
         // Metal: the skin's where the mask covers (less by the mask's blue), the art's over it.
-        float4 skinSurface = d4HeroSkinSurface();
-        float metalMap = d4Sample(metal, uv.a.xy).x;
-        float skinMetal = skinSurface.z * ((skinMask.z - 1.0) * d4HeroSkin().w + 1.0);
+        float4 skinSurface = actor::heroSkinSurface();
+        float metalMap = sampleMap(metal, uv.a.xy).x;
+        float skinMetal = skinSurface.z * ((skinMask.z - 1.0) * actor::heroSkin().w + 1.0);
         float metalSkin = (skinMetal - metalMap) * skinArea + metalMap;
-        float metalness = (d4HeroSkinArtMetal() - metalSkin) * artAmount + metalSkin;
-        float wet = d4ActorWetness();
-        color = d4VertexColorTinted(color, i) * d4WetDarkenMonster(metalness, wet);
+        float metalness = (actor::heroSkinArtMetal() - metalSkin) * artAmount + metalSkin;
+        actor::Wetness wet = actor::Wetness(actor::WetResponse.Monster);
+        color = actor::vertexColorTinted(color, i) * wet.darkening(metalness);
 
         // Roughness: the detail sets' over the map, less in the cavities, plus the skin's;
         // the skin's own where the mask covers (kept by row 20's x), the art's offset over it.
-        float cavity = 1.0 - mat(CavityMapRoughnessBlend) * d4Sample(tex120, i.texcoord19().xy).x;
-        float rough = mat(SkinRoughness) + cavity * nn.sets.roughness(d4Sample(roughness, uv0.xy).x);
+        float cavity = 1.0 - mat(CavityMapRoughnessBlend) * sampleMap(tex120, i.texcoord19().xy).x;
+        float rough = mat(SkinRoughness) + cavity * nn.sets.roughness(sampleMap(roughness, uv0.xy).x);
         float toSkin = (skinSurface.y - rough) * skinArea;
         float roughSkin = (toSkin + rough) - shade * toSkin;
         float roughArt = (saturate((skinSurface.w * 2.0 - 1.0) + roughSkin) - roughSkin) * artAmount + roughSkin;
 
         // Emission: the mask leaning to the skin's glow.
         float toneMax = max(max(tone.x, tone.y), tone.z);
-        float skinGlow = (((skinMask.x * skinMask.z) * (1.0 / max(toneMax, 0.100000001))) * (1.0 - d4HeroSkin().w)) *
-                         d4HeroSkin().z;
-        float2 uvEm = mat(ZSwitchUVsetsEmissive) == 1.0 ? uv0.zw : uv0.xy;
-        float emMask = d4Sample(tex86, uvEm).x;
+        float skinGlow = (((skinMask.x * skinMask.z) * (1.0 / max(toneMax, 0.100000001))) * (1.0 - actor::heroSkin().w)) *
+                         actor::heroSkin().z;
+        float2 uvEm = mat(ZSwitchUVsetsEmissive) == UvSet.Second ? uv0.zw : uv0.xy;
+        float emMask = sampleMap(tex86, uvEm).x;
 
-        float death = d4DeathDarken(mat(DeathDarkenDuration), gActor[59].x);
-        float3 highlight = d4ActorHighlight(dot(v, normalize(g)));
+        float death = actor::deathDarken(mat(DeathDarkenDuration), gActor[59].x);
+        float3 highlight = actor::highlight(dot(v, normalize(geomNormal)));
 
-        D4ActorSurface s;
-        s.albedo = d4DarkenAndHighlight(color, death, highlight);
-        s.roughness = lerp(roughArt, 0.100000001, nn.cover) * d4WetRoughnessMonster(metalness, wet);
-        s.metal = d4BoostedMetal(metalness);
-        s.ao = mat(AOMultiplier) * saturate(d4Sample(ao, uv.b.zw).x + mat(SkinAOAdd));
-        s.viewNormal = mul(nn.blood, nn.tbn);
-        s.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
+        actor::Surface s;
+        s.albedo = actor::darkenAndHighlight(color, death, highlight);
+        s.roughness = lerp(roughArt, 0.100000001, nn.cover) * wet.smoothing(metalness);
+        s.metal = boostedMetal(metalness);
+        s.ao = mat(AOMultiplier) * saturate(sampleMap(ao, uv.b.zw).x + mat(SkinAOAdd));
+        s.viewNormal = mul(nn.bloodNormal, nn.tbn);
+        s.emission = mad(lumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
                          (emMask + hit.emission()) + (skinGlow - emMask) * skinArea) /
-                     d4Exposure(tex151, exposureSampler);
-        s.visible = d4FadeKept(i);
+                     readExposure(tex151, exposureSampler);
+        s.visible = fadeKept(i);
         s.alpha = albedoMap.w;
         return s;
     }

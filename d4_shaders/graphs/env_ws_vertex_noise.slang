@@ -7,6 +7,7 @@
 // world-space noise moves the vertices only.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
@@ -14,19 +15,19 @@ implementing d4_shaders;
 /// dye's mask on TEXCOORD13.xy and the emissive map on TEXCOORD11.zw.
 public struct PropSetsWsNoise : IPropSets
 {
-    static float4 set0(D4Interpolants i) { return i.texcoord8(); }
-    static float4 set1(D4Interpolants i) { return float4(i.texcoord9().xy, i.texcoord13().xy); }
-    static float4 set2(D4Interpolants i) { return float4(i.texcoord11().zw, 0.0, 0.0); }
+    static float4 set0(Interpolants i) { return i.texcoord8(); }
+    static float4 set1(Interpolants i) { return float4(i.texcoord9().xy, i.texcoord13().xy); }
+    static float4 set2(Interpolants i) { return float4(i.texcoord11().zw, 0.0, 0.0); }
 };
 
-public struct EnvPropWsVertexNoise : ID4Graph
+public struct EnvPropWsVertexNoise : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        float threshold = d4DitherThreshold(i.position().xy);
-        D4Surface s = d4DyedSurface<PropSetsWsNoise>(i, threshold);
+        float threshold = ditherThreshold(i.position().xy);
+        Surface s = env::dyedSurface<PropSetsWsNoise>(i, threshold);
         s.normal = float3(s.normal.xy * mat(IGCNormalIntensity), s.normal.z);
-        s.emission = d4PropGlow(PropSetsWsNoise.set2(i).xy, threshold);
+        s.emission = env::propGlow(PropSetsWsNoise.set2(i).xy, threshold);
         return s;
     }
 };

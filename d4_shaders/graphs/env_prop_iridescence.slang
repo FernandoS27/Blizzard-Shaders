@@ -7,18 +7,19 @@
 // is the albedo's own.
 
 implementing d4_shaders;
+using namespace diablo4;
 
-public struct EnvPropIridescence : ID4Graph
+public struct EnvPropIridescence : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        D4Surface s = EnvSceneIridescence.evaluate(i);
-        float threshold = d4DitherThreshold(i.position().xy);
-        s.emission = d4PropGlow(i.texcoord9().xy, threshold);
-        s.coverage = d4DitherVisible(i, threshold);
-        s.alpha = d4Sample(albedo, i.texcoord7().xy).a;
-        d4PropHitFlashOn(s, i);
-        d4PropHitFlashOn(s, i);
+        Surface s = EnvSceneIridescence.evaluate(i);
+        float threshold = ditherThreshold(i.position().xy);
+        s.emission = env::propGlow(i.texcoord9().xy, threshold);
+        s.coverage = ditherVisible(i, threshold);
+        s.alpha = sampleMap(albedo, i.texcoord7().xy).a;
+        env::propHitFlashOn(s, i);
+        env::propHitFlashOn(s, i);
         return s;
     }
 };

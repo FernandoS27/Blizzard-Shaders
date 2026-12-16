@@ -8,26 +8,30 @@
 // and how back faces turn.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 [shader("fragment")]
-public D4GBuffer env_layered_ps_main<G : ID4Graph, A : IAlphaTest, F : IFacing>(D4Interpolants i)
+public D4GBuffer env_layered_ps_main<G : IGraph, A : IAlphaTest, F : IFacing>(Interpolants i)
 {
-    return d4WriteGBuffer<A, F>(G.evaluate(i), i);
+    return gbuffer::writeGBuffer<A, F>(G.evaluate(i), i);
 }
 
+namespace diablo4
+{
 /// A graph that also passes light through: the targets' w carry its colour,
 /// thickness and strength.
-public interface ID4TranslucentGraph : ID4Graph
+public interface ITranslucentGraph : IGraph
 {
     /// RT0..RT3's w, from the surface the graph returned.
-    static float4 translucency(D4Surface s, D4Interpolants i);
+    static float4 translucency(Surface s, Interpolants i);
 }
+} // namespace diablo4
 
 [shader("fragment")]
-public D4GBuffer env_layered_translucent_ps_main<G : ID4TranslucentGraph, A : IAlphaTest, F : IFacing>(D4Interpolants i)
+public D4GBuffer env_layered_translucent_ps_main<G : ITranslucentGraph, A : IAlphaTest, F : IFacing>(Interpolants i)
 {
-    D4Surface s = G.evaluate(i);
-    D4GBuffer o = d4WriteGBuffer<A, F>(s, i);
+    Surface s = G.evaluate(i);
+    D4GBuffer o = gbuffer::writeGBuffer<A, F>(s, i);
     float4 w = G.translucency(s, i);
     o.rt0.w = w.x;
     o.rt1.w = w.y;
@@ -39,14 +43,14 @@ public D4GBuffer env_layered_translucent_ps_main<G : ID4TranslucentGraph, A : IA
 /// The `gsoft` programs: RT2.x is 1, and the roughness rides in RT2.y's low
 /// five bits under the metal.
 [shader("fragment")]
-public D4GBuffer env_layered_soft_ps_main<G : ID4Graph, A : IAlphaTest, F : IFacing>(D4Interpolants i)
+public D4GBuffer env_layered_soft_ps_main<G : IGraph, A : IAlphaTest, F : IFacing>(Interpolants i)
 {
-    D4Surface s = G.evaluate(i);
-    float4 t = i.viewTangent();
-    float3 bitangent = cross(i.viewNormal(), t.xyz) * t.w;
-    float3 n = mul(s.normal, float3x3(t.xyz, bitangent, i.viewNormal()));
-    D4GBuffer o = d4WriteGBufferPacked<A, F>(
-        s, n, d4EncodeMetalOver(s.metal, s.roughness), i);
+    Surface s = G.evaluate(i);
+    float4 tangent = i.viewTangent();
+    float3 bitangent = cross(i.viewNormal(), tangent.xyz) * tangent.w;
+    float3 n = mul(s.normal, float3x3(tangent.xyz, bitangent, i.viewNormal()));
+    D4GBuffer o = gbuffer::writeGBufferPacked<A, F>(
+        s, n, gbuffer::encodeMetalOver(s.metal, s.roughness), i);
     o.rt2.x = 1.0;
     return o;
 }

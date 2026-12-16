@@ -8,6 +8,7 @@
 // moves the vertex, the graph passes the distortion and the glow on to the pixel half.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
@@ -17,7 +18,7 @@ implementing d4_shaders;
 float2 ferroPolar(float x, float y)
 {
     float centredX = x * 2.0 - 1.0, centredY = y * 2.0 - 1.0;
-    return float2(sqrt(centredX * centredX + centredY * centredY), d4AngleTurns(centredY, centredX));
+    return float2(sqrt(centredX * centredX + centredY * centredY), angleTurns(centredY, centredX));
 }
 
 /// The spikes' UV at the point @p at: towards its polar form by Radial Move, scrolled by @p scroll.
@@ -32,27 +33,27 @@ float2 ferroUv(float2 at, float2 polar, float2 scroll)
 [ForceInline]
 float ferroSpike(float2 uv, float2 maskUv, out float2 dist)
 {
-    float2 distort = tex105.SampleLevel(d4Sampler1, d4UvTransform(2, uv), 0.0).xy * 2.0 - 1.0;
+    float2 distort = tex105.SampleLevel(d4Sampler1, uvTransform(2, uv), 0.0).xy * 2.0 - 1.0;
     dist = float2(mat(UVDistortion1UStrength) * distort.x, mat(UVDistortion1VStrength) * distort.y) *
            mat(UVDistortionGlobalStrength);
     float2 cell = frac(mat(UVDistortionSpikeStrength) * dist +
                        float2(mat(FerroFluidSpikeDensityU) * uv.x, mat(FerroFluidSpikeDensityV) * uv.y)) * 2.0 - 1.0;
     float mask = tex108.SampleLevel(d4Sampler0, mat(UVDistortionSpikeMaskStrength) * dist + maskUv, 0.0).x;
     float2 tip = pow(abs(cell), mat(FeroFluidSpikiness));
-    return dot(tip, tip) * d4InvertBy(mask, mat(FerroFluidSpikeMaskInvert));
+    return dot(tip, tip) * invertBy(mask, mat(FerroFluidSpikeMaskInvert));
 }
 
 /// The moved vertex, its normal (@p normal), sample 0's distortion and last frame's pose (@p last:
 /// x and y moved, z the height alone, gathered in its own order). @p second: the graph's
 /// pass, whose program gathers the first tangent's y differently.
 [ForceInline]
-float3 ferroSpikes(D4VertexIn v, bool second, out float3 normal, out float2 dist, out float3 last)
+float3 ferroSpikes(VertexIn v, bool second, out float3 normal, out float2 dist, out float3 last)
 {
     float3 at = v.position().xyz;
     float2 uv0 = v.texcoord0().xy;
-    float2 scroll = float2(d4Time() * mat(FerroFluidSpikeSpeedX), d4Time() * mat(FerroFluidSpikeSpeedY));
+    float2 scroll = float2(scene::time() * mat(FerroFluidSpikeSpeedX), scene::time() * mat(FerroFluidSpikeSpeedY));
     float spike1Y = at.y + 0.1, spike2X = at.x + 0.1;
-    float2 maskUv = d4UvTransform(4, uv0);
+    float2 maskUv = uvTransform(4, uv0);
     float2 dist1, dist2;
     float spike0 = ferroSpike(ferroUv(at.xy, ferroPolar(at.x + 0.5, at.y + 0.5), scroll), maskUv, dist);
     float spike1 = ferroSpike(ferroUv(float2(at.x, spike1Y), ferroPolar(at.x + 0.5, at.y + 0.6), scroll), maskUv, dist1);
@@ -80,7 +81,7 @@ float3 ferroSpikes(D4VertexIn v, bool second, out float3 normal, out float2 dist
 
 /// `_fixed_Z`: the instance's offset along its z taken out of the vertex's z, Force Position Z put in.
 [ForceInline]
-float ferroUnlift(D4VertexIn v)
+float ferroUnlift(VertexIn v)
 {
     float4 row0 = v.texcoord5(), row1 = v.texcoord6(), row2 = v.texcoord7();
     return (1.0 / sqrt(row0.z * row0.z + row1.z * row1.z + row2.z * row2.z)) * row2.w;
@@ -88,9 +89,9 @@ float ferroUnlift(D4VertexIn v)
 
 /// The spikes as the root's vertex animation; last frame's pose is this frame's height,
 /// gathered in its own order.
-public struct VfxFerroSpikes<let kFixedZ : int> : ID4VertexAnim
+public struct VfxFerroSpikes<let kFixedZ : int> : vertex::IAnim
 {
-    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
+    public static void displace(VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
         float2 dist;
         float3 before;
@@ -113,9 +114,9 @@ public struct VfxFerroSpikes<let kFixedZ : int> : ID4VertexAnim
 /// windNoisePair reads kUv1At and kUv1Of), then sample 0's distortion (xy), the glow, where
 /// the spike's height (Emissive Height Min..Max, to Emissive Decay) leaves the fresnel (z),
 /// and that height (w).
-public struct VfxFerroUvs<let kFixedZ : int, let kCount : int, let kUv1At : int, let kUv1Of : int> : ID4VertexGraph
+public struct VfxFerroUvs<let kFixedZ : int, let kCount : int, let kUv1At : int, let kUv1Of : int> : vertex::IGraph
 {
-    public static void vertex(D4VertexIn v, inout D4Interpolants o)
+    public static void vertex(VertexIn v, inout Interpolants o)
     {
         vfxSetColor(v, o);
         VfxActorInstance.raw(v, o);
@@ -130,7 +131,7 @@ public struct VfxFerroUvs<let kFixedZ : int, let kCount : int, let kUv1At : int,
         float rise = pow(saturate((spiked.z - mat(FerroFluidEmissiveHeightMax)) /
                                   (mat(FerroFluidEmissiveHeightMin) - mat(FerroFluidEmissiveHeightMax))),
                          mat(FerroFluidEmissiveDecay));
-        vfxSetTexcoord(o, 8 + (kCount + 1) / 2,
+        o.setTexcoord(8 + (kCount + 1) / 2,
                        float4(dist, saturate(1.0 - rise) * saturate(pow(facing, mat(FerroFluidEmissiveFresnelPower))), rise));
     }
 };

@@ -7,6 +7,7 @@
 // toward one at TEXCOORD15's twitch UV (yz) by its weight (x), as the items' twitch.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 #ifndef D4_MATTEX_EMISSIVE
@@ -15,64 +16,64 @@ implementing d4_shaders;
 
 /// Metal and AO in TEXCOORD11, albedo and the normal in 12, the dye mask and the
 /// emissive map in 13, the emissive colour map in 14.
-public struct MountTwitch<O : IMountOpacity> : ID4ActorGraph
+public struct MountTwitch<O : IMountOpacity> : actor::IGraph
 {
-    public static D4ActorSurface evaluate(D4Interpolants i)
+    public static actor::Surface evaluate(Interpolants i)
     {
-        float3 p = i.viewPosition(), g = i.viewNormal();
-        float4 obj = i.texcoord7();
+        float3 viewPos = i.viewPosition(), geomNormal = i.viewNormal();
+        float4 objectPos = i.texcoord7();
         float2 uv0 = i.texcoord8().xy;
         float4 uvA = i.texcoord11(), uvB = i.texcoord12(), uvC = i.texcoord13();
         float vertexMask = i.texcoord10().z;
         float w = i.texcoord15().x, iw = 1.0 - w;
         float2 tuv = i.texcoord15().yz;
 
-        float3 n = d4UnpackNormal(d4Sample(normal, tuv).xy) * w + d4UnpackNormal(d4Sample(normal, uvB.zw).xy) * iw;
+        float3 n = unpackNormal(sampleMap(normal, tuv).xy) * w + unpackNormal(sampleMap(normal, uvB.zw).xy) * iw;
 
         float3x3 tbn = i.tangentFrame();
-        float3 nv = mul(n, tbn);
+        float3 viewNormal = mul(n, tbn);
 
-        float ao = d4Sample(ao, uvA.zw).x;
-        float3 vd = normalize(-p);
-        float3 v = normalize(vd);
-        float gDotV = dot(v, normalize(g));
-        float height = d4BoundsHeight(obj);
+        float ao = sampleMap(ao, uvA.zw).x;
+        float3 viewDir = normalize(-viewPos);
+        float3 viewVec = normalize(viewDir);
+        float gDotV = dot(viewVec, normalize(geomNormal));
+        float height = actor::boundsHeight(objectPos);
 
-        float4 albedoBase = d4Sample(albedo, uvB.xy);
-        float3 albedoMap = d4Sample(albedo, tuv).xyz * w + albedoBase.xyz * iw;
-        D4Dye dye = D4Dye(uv0, d4Sample(tex54, uvC.xy).x, albedoMap, d4Sample(roughness, tuv).x * w + d4Sample(roughness, uv0).x * iw);
-        float metalness = mat(UsesDyeOpacityPackedTexture) > 0.5 ? dye.tex.z : d4Sample(metal, uvA.xy).x;
+        float4 albedoBase = sampleMap(albedo, uvB.xy);
+        float3 albedoMap = sampleMap(albedo, tuv).xyz * w + albedoBase.xyz * iw;
+        actor::Dye dye = actor::Dye(uv0, sampleMap(tex54, uvC.xy).x, albedoMap, sampleMap(roughness, tuv).x * w + sampleMap(roughness, uv0).x * iw);
+        float metalness = mat(UsesDyeOpacityPackedTexture) > 0.5 ? dye.tex.z : sampleMap(metal, uvA.xy).x;
 
-        float mask = d4Sample(tex86, tuv).x * w + d4Sample(tex86, uv0).x * iw;
-        float emMap = d4ActorEmissiveMap(uvC.zw, gDotV);
+        float mask = sampleMap(tex86, tuv).x * w + sampleMap(tex86, uv0).x * iw;
+        float emMap = actor::emissiveMap(uvC.zw, gDotV);
         float emLerp = mat(EmissiveColorLerp) * mask + emMap;
-        float3 emColor = d4ActorEmissiveColor(obj, i.texcoord14().xy, D4_MATTEX_EMISSIVE);
+        float3 emColor = actor::emissiveColor(objectPos, i.texcoord14().xy, D4_MATTEX_EMISSIVE);
 
-        float glow = d4ActorRimGlow(normalize(nv), height);
-        float4 over = d4ActorOverrideColor();
+        float glow = actor::rimGlow(normalize(viewNormal), height);
+        float4 over = actor::overrideColor();
         float3 base = dye.over(albedoMap);
         float3 color = lerp(base, emColor, emLerp);
         color = lerp(color, over.xyz, over.w * glow);
-        float wet = d4ActorWetness();
-        color = d4VertexColorTinted(color, i) * d4WetDarken(metalness, wet);
+        actor::Wetness wet = actor::Wetness(actor::WetResponse.Hero);
+        color = actor::vertexColorTinted(color, i) * wet.darkening(metalness);
 
-        float frost = d4ActorSurfaceState().y * d4FrostCover(vertexMask, ao, obj, uv0);
-        float3 nf = d4FrostNormal(n, frost, obj);
-        color = d4Frosted(color, frost);
-        float3 highlight = d4ActorHighlight(gDotV);
+        actor::Frost frost = actor::Frost(actor::surfaceState().y * actor::frostCover(vertexMask, ao, objectPos, uv0));
+        float3 frostNormal = frost.normal(n, objectPos);
+        color = frost.albedo(color);
+        float3 highlight = actor::highlight(gDotV);
 
-        float death = d4DeathDarken(mat(DeathDarkenDuration), d4Bloodiness());
+        float death = actor::deathDarken(mat(DeathDarkenDuration), actor::bloodiness());
 
-        D4ActorSurface s;
-        s.albedo = d4DarkenAndHighlight(color, death, highlight);
-        s.roughness = d4FrostedRoughness(dye.roughness * d4WetRoughness(metalness, wet), frost);
-        s.metal = d4FrostedMetal(metalness, frost);
+        actor::Surface s;
+        s.albedo = actor::darkenAndHighlight(color, death, highlight);
+        s.roughness = frost.roughness(dye.roughness * wet.smoothing(metalness));
+        s.metal = frost.metal(metalness);
         s.ao = mat(AOMultiplier) * ao;
-        s.viewNormal = mul(nf, tbn);
-        s.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
+        s.viewNormal = mul(frostNormal, tbn);
+        s.emission = mad(lumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
                          (mat(EmissiveTextureMultiplier) * (mask + emMap)) * mat(EmissiveMultiplier) + glow) /
-                     d4Exposure(tex151, exposureSampler);
-        s.visible = d4FadeKept(i);
+                     readExposure(tex151, exposureSampler);
+        s.visible = fadeKept(i);
         s.alpha = O.alpha(albedoBase.w, i);
         return s;
     }

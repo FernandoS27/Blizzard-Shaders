@@ -7,48 +7,49 @@
 // height map, and by a fresnel at the rim.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-public struct EnvSceneShadow : ID4Graph
+public struct EnvSceneShadow : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        float3 p = (i.texcoord7().xyz - d4BoundsMin().xyz) / (d4BoundsMax().xyz - d4BoundsMin().xyz);
+        float3 p = (i.texcoord7().xyz - actor::boundsMin().xyz) / (actor::boundsMax().xyz - actor::boundsMin().xyz);
         float a = p.x * 2.0 - 1.0;
-        float2 top = float2(d4AngleTurns(p.y * 2.0 - 1.0, a), 1.0 - p.z);
-        float2 side = float2(d4AngleTurns(p.z * 2.0 - 1.0, a), 1.0 - p.y);
-        float t = d4Time();
-        float m = saturate(d4Sample(tex89, top).x + d4Sample(tex89, float2(top.x + 0.5, top.y)).x);
-        float h = d4Sample(tex99, float2(top.x - t * 0.0399999991, top.y)).x;
-        float3 tv = d4TangentView(-i.viewPosition(), i);
-        float r = rsqrt(dot(tv, tv));
+        float2 top = float2(angleTurns(p.y * 2.0 - 1.0, a), 1.0 - p.z);
+        float2 side = float2(angleTurns(p.z * 2.0 - 1.0, a), 1.0 - p.y);
+        float time = scene::time();
+        float m = saturate(sampleMap(tex89, top).x + sampleMap(tex89, float2(top.x + 0.5, top.y)).x);
+        float h = sampleMap(tex99, float2(top.x - time * 0.0399999991, top.y)).x;
+        float3 tanView = tangentView(-i.viewPosition(), i);
+        float invViewLen = rsqrt(dot(tanView, tanView));
         float k = (h - 0.5) * 0.5;
-        float2 moved = float2((k * tv.x) * r + top.x, (top.y - t * 0.0500000007) - (k * tv.y) * r);
-        float shade = d4Sample(tex97, moved).x * m +
-                      d4Sample(tex97, float2(side.x, side.y - t * 0.0500000007)).x * (1.0 - m);
+        float2 moved = float2((k * tanView.x) * invViewLen + top.x, (top.y - time * 0.0500000007) - (k * tanView.y) * invViewLen);
+        float shade = sampleMap(tex97, moved).x * m +
+                      sampleMap(tex97, float2(side.x, side.y - time * 0.0500000007)).x * (1.0 - m);
         float curve = shade >= 0.5 ? ((shade * 2.0 - 1.0) / (shade * 1.14285707 + -0.142857075)) * 0.5 + 0.5
                                    : ((shade * 2.0) / (2.33333325 - shade * 2.66666651)) * 0.5;
-        float3 v = normalize(normalize(-i.viewPosition()));
-        float rim = d4Pow(1.0 - abs(dot(v, normalize(i.viewNormal()))), 1.5);
+        float3 viewVec = normalize(normalize(-i.viewPosition()));
+        float rim = powExp2(1.0 - abs(dot(viewVec, normalize(i.viewNormal()))), 1.5);
 
-        float2 uv = mat(StandardTextureUVType) == 0.0 ? i.texcoord8().xy : float2(0.0, 0.0);
-        float4 base = d4Sample(albedo, i.texcoord8().xy);
-        float3 dyed = d4WorldDye(base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), i.texcoord9().zw);
+        float2 uv = mat(StandardTextureUVType) == UvSet.First ? i.texcoord8().xy : float2(0.0, 0.0);
+        float4 base = sampleMap(albedo, i.texcoord8().xy);
+        float3 dyed = env::worldDyed(base.rgb, worldPosition(i), viewToWorld(i.viewNormal()), i.texcoord9().zw);
         float3 color = saturate((mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb) * mat(EnvAlbedoBrightness));
-        color = d4HelltideDesaturate(color);
+        color = helltideDesaturate(color);
 
-        float threshold = d4DitherThreshold(i.position().xy);
+        float threshold = ditherThreshold(i.position().xy);
         float visible = i.color0().x >= threshold ? 1.0 : 0.0;
         float alpha = saturate(mat(AlphaScalar) * base.a);
 
-        D4Surface s;
+        Surface s;
         s.albedo = ((1.0 - rim) * (1.0 - curve)) * color;
-        s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
-        s.ao = d4Sample(ao, d4AoUv(uv, i.texcoord9().xy, i.texcoord8().zw)).x;
-        s.normal = d4UnpackNormal(d4Sample(normal, uv).xy);
-        s.emission = threshold <= 0.0 ? kD4GlowFloor : 0.0;
+        s.roughness = roughnessLerp(sampleMap(roughness, uv).x, mat(EnvRoughnessLerp));
+        s.metal = boostedMetal(sampleMap(metal, uv).x);
+        s.ao = sampleMap(ao, env::occlusionUv(uv, i.texcoord9().xy, i.texcoord8().zw)).x;
+        s.normal = unpackNormal(sampleMap(normal, uv).xy);
+        s.emission = threshold <= 0.0 ? kGlowFloor : 0.0;
         s.coverage = lerp(visible, visible * alpha, mat(EnvAlphaInfluence));
         s.alpha = alpha;
         return s;

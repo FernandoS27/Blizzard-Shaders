@@ -9,43 +9,44 @@
 // fresnel part glows; nothing is dithered out.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-public struct EnvSceneToEmissiveSkinned : ID4Graph
+public struct EnvSceneToEmissiveSkinned : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float4 uv7 = i.texcoord7(), uv9 = i.texcoord9(), uv10 = i.texcoord10();
-        float4 base = d4Sample(albedo, uv7.xy);
-        float3 dyed = d4WorldDye(base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), uv10.xy);
+        float4 base = sampleMap(albedo, uv7.xy);
+        float3 dyed = env::worldDyed(base.rgb, worldPosition(i), viewToWorld(i.viewNormal()), uv10.xy);
         float3 color = mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb;
 
-        float d = dot(normalize(normalize(-i.viewPosition())), normalize(i.viewNormal()));
-        float fresnel = d4ActorFresnel(d, mat(FresnelDoubleSided), mat(FresnelPowerEmissive), mat(FresnelSlopeEmissive));
-        fresnel = d4InvertBy(fresnel, d4Switch(mat(FresnelInverseEmissive)));
-        float m12 = d4Sample(tex12, uv9.zw).x;
+        float nDotV = dot(normalize(normalize(-i.viewPosition())), normalize(i.viewNormal()));
+        float fresnel = actor::fresnel(nDotV, mat(FresnelDoubleSided), mat(FresnelPowerEmissive), mat(FresnelSlopeEmissive));
+        fresnel = invertBy(fresnel, asSwitch(mat(FresnelInverseEmissive)));
+        float m12 = sampleMap(tex12, uv9.zw).x;
         float mask1b = (1.0 - m12) * mat(EnvEmissiveMask1BInfluence) + m12;
-        float burn = saturate(mask1b * 2.0 * d4Sample(tex19, uv9.xy).x);
-        float3 burnColor = d4Sample(tex86, d4Sample(tex201, uv7.xy).xx).rgb * burn;
-        float edge = d4Sample(tex201, uv7.zw).x * fresnel;
+        float burn = saturate(mask1b * 2.0 * sampleMap(tex19, uv9.xy).x);
+        float3 burnColor = sampleMap(tex86, sampleMap(tex201, uv7.xy).xx).rgb * burn;
+        float edge = sampleMap(tex201, uv7.zw).x * fresnel;
         float emLerp = mat(EmissiveColorLerp) * burnColor.x + edge;
-        float3 emColor = mat(EmissiveColorSource) == 1.0 ? burnColor : mat(EmissiveColor).xyz;
+        float3 emColor = mat(EmissiveColorSource) == ColorSource.Texture ? burnColor : mat(EmissiveColor).xyz;
 
-        color = lerp(color, d4Sample(tex13, uv7.xy).rgb, saturate(mat(ColorLerp) * 2.0 - 1.0 + d4Sample(tex14, uv10.zw).x));
+        color = lerp(color, sampleMap(tex13, uv7.xy).rgb, saturate(mat(ColorLerp) * 2.0 - 1.0 + sampleMap(tex14, uv10.zw).x));
         color = saturate(mat(EnvAlbedoBrightness) * lerp(color, emColor, emLerp));
         float glow = mat(EmissiveTextureMultiplier) * edge * mat(EmissiveMultiplier);
         glow = min(max(glow, 0.0), glow);
-        float threshold = d4DitherThreshold(i.position().xy);
-        glow = d4DitheredGlow(glow, threshold);
-        float2 uv = mat(StandardTextureUVType) == 0.0 ? uv7.xy : float2(0.0, 0.0);
+        float threshold = ditherThreshold(i.position().xy);
+        glow = ditheredGlow(glow, threshold);
+        float2 uv = mat(StandardTextureUVType) == UvSet.First ? uv7.xy : float2(0.0, 0.0);
 
-        D4Surface s;
-        s.albedo = d4HelltideDesaturate(color);
-        s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
-        s.ao = d4Sample(ao, d4AoUv(uv, i.texcoord8().zw, i.texcoord8().xy)).x;
-        s.normal = d4UnpackNormal(d4Sample(normal, uv).xy);
+        Surface s;
+        s.albedo = helltideDesaturate(color);
+        s.roughness = roughnessLerp(sampleMap(roughness, uv).x, mat(EnvRoughnessLerp));
+        s.metal = boostedMetal(sampleMap(metal, uv).x);
+        s.ao = sampleMap(ao, env::occlusionUv(uv, i.texcoord8().zw, i.texcoord8().xy)).x;
+        s.normal = unpackNormal(sampleMap(normal, uv).xy);
         s.emission = (1.0 / tex151.Sample(exposureSampler, float2(0.0, 0.0)).x) * glow;
         s.coverage = 1.0;
         s.alpha = 1.0;

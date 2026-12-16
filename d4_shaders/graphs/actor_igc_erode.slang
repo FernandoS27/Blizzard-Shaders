@@ -6,6 +6,7 @@
 // edge-on dither, worn away by the erode map against IGCScalarFrame.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
@@ -16,7 +17,7 @@ float igcErodeEdge(float2 erode)
 }
 
 /// The double-sided IGC program's dithered edge-on fade.
-float igcEdgeDither(float albedoAlpha, float3 viewDir, D4Interpolants i)
+float igcEdgeDither(float albedoAlpha, float3 viewDir, Interpolants i)
 {
     return hairDither((saturate(abs(dot(viewDir, i.viewNormal())) * 10.0) * albedoAlpha) * mat(AlphaBrightnessGlobal),
                       i.position().xy);
@@ -26,9 +27,9 @@ float igcEdgeDither(float albedoAlpha, float3 viewDir, D4Interpolants i)
 /// keeps at or under its reference.
 public struct IgcPbrErodeEdgeDither : IIgcPbrCoverage
 {
-    public static void apply(inout D4ActorSurface s, float albedoAlpha, IgcPbrUvs uv, float3 viewDir, D4Interpolants i)
+    public static void apply(inout actor::Surface s, float albedoAlpha, IgcPbrUvs uv, float3 viewDir, Interpolants i)
     {
-        float2 erode = d4Sample(tex87, uv.erode).xy;
+        float2 erode = sampleMap(tex87, uv.erode).xy;
         float edge = igcErodeEdge(erode);
         float darken = ((20.0 - erode.y * 21.6216202) * edge) * asfloat(0xBECCCCCCu);
         s.albedo = darken * s.albedo + s.albedo;
@@ -40,9 +41,9 @@ public struct IgcPbrErodeEdgeDither : IIgcPbrCoverage
 /// `_vat`: a tenth of the albedo; the dither kept where the edge is.
 public struct IgcPbrErodeDark : IIgcPbrCoverage
 {
-    public static void apply(inout D4ActorSurface s, float albedoAlpha, IgcPbrUvs uv, float3 viewDir, D4Interpolants i)
+    public static void apply(inout actor::Surface s, float albedoAlpha, IgcPbrUvs uv, float3 viewDir, Interpolants i)
     {
-        float edge = igcErodeEdge(d4Sample(tex87, uv.erode).xy);
+        float edge = igcErodeEdge(sampleMap(tex87, uv.erode).xy);
         s.albedo = s.albedo * 0.100000001;
         s.visible = true;
         s.alpha = igcEdgeDither(albedoAlpha, viewDir, i) * clamp(edge, 0.0, 1.0);

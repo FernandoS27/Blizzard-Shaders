@@ -8,34 +8,35 @@
 // strength the blue noise leaves alone.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-public struct EnvIgcLerped : ID4TranslucentGraph
+public struct EnvIgcLerped : ITranslucentGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float k = mat(IGCColorLerp);
-        float4 base = d4Sample(albedo, i.texcoord9().xy);
-        float3 second = d4UnpackNormal(d4Sample(tex48, i.texcoord8().zw).xy);
+        float4 base = sampleMap(albedo, i.texcoord9().xy);
+        float3 second = unpackNormal(sampleMap(tex48, i.texcoord8().zw).xy);
 
-        D4Surface s;
-        s.albedo = lerp(d4Sample(tex13, i.texcoord12().zw).rgb, base.rgb, k);
-        s.roughness = lerp(d4Sample(tex113, i.texcoord9().zw).x, d4Sample(roughness, i.texcoord7().xy).x, k);
-        s.metal = d4Sample(metal, i.texcoord8().xy).x;
-        s.ao = d4Sample(ao, i.texcoord10().zw).x;
-        s.normal = lerp(second, d4IgcNormal(i.texcoord11().xy), k);
+        Surface s;
+        s.albedo = lerp(sampleMap(tex13, i.texcoord12().zw).rgb, base.rgb, k);
+        s.roughness = lerp(sampleMap(tex113, i.texcoord9().zw).x, sampleMap(roughness, i.texcoord7().xy).x, k);
+        s.metal = sampleMap(metal, i.texcoord8().xy).x;
+        s.ao = sampleMap(ao, i.texcoord10().zw).x;
+        s.normal = lerp(second, env::igcNormal(i.texcoord11().xy), k);
         s.emission = 0.0;
-        s.coverage = d4DitherVisible(i, d4DitherThreshold(i.position().xy));
+        s.coverage = ditherVisible(i, ditherThreshold(i.position().xy));
         s.alpha = base.a;
         return s;
     }
 
-    public static float4 translucency(D4Surface s, D4Interpolants i)
+    public static float4 translucency(Surface s, Interpolants i)
     {
-        float strength = saturate(max(d4Sample(tex104, i.texcoord11().zw).x * mat(TranslucencyIntensity),
+        float strength = saturate(max(sampleMap(tex104, i.texcoord11().zw).x * mat(TranslucencyIntensity),
                                       mat(TranslucencyMinimumBrightness)));
-        bool on = d4Sample(tex145, i.texcoord10().xy).x > 0.5;
-        return d4ThinTranslucency(on, d4Sample(tex11, i.texcoord12().xy).rgb * strength);
+        bool on = sampleMap(tex145, i.texcoord10().xy).x > 0.5;
+        return env::thinTranslucency(on, sampleMap(tex11, i.texcoord12().xy).rgb * strength);
     }
 };

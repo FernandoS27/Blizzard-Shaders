@@ -7,47 +7,48 @@
 // sway and the one-layer flutter.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
 /// `_worldPositionBlend`: uv0 raw, then transforms 0 and 1 on both sets.
-public struct Layered2WorldBlendUvs : ID4VertexGraph
+public struct Layered2WorldBlendUvs : vertex::IGraph
 {
-    public static void vertex(D4VertexIn v, inout D4Interpolants o)
+    public static void vertex(VertexIn v, inout Interpolants o)
     {
         float2 uv0 = v.texcoord0().xy, uv1 = v.texcoord1().xy;
         o.setTexcoord7(float4(uv0, 0.0, 0.0));
-        o.setTexcoord8(float4(d4UvTransform(0, uv0), d4UvTransform(0, uv1)));
-        o.setTexcoord9(float4(d4UvTransform(1, uv0), d4UvTransform(1, uv1)));
+        o.setTexcoord8(float4(uvTransform(0, uv0), uvTransform(0, uv1)));
+        o.setTexcoord9(float4(uvTransform(1, uv0), uvTransform(1, uv1)));
     }
 };
 
 /// The two-layer hatred blends: uv0 raw, the instance's TEXCOORD16, then
 /// Layered2SoftBlendUvs's maps one interpolant up; the emissive permutation
 /// carries the glow mask's transform 3 in the last lanes.
-public struct Layered2HatredUvs<let kGlow : bool> : ID4VertexGraph
+public struct Layered2HatredUvs<let kGlow : bool> : vertex::IGraph
 {
-    public static void vertex(D4VertexIn v, inout D4Interpolants o)
+    public static void vertex(VertexIn v, inout Interpolants o)
     {
         float2 uv0 = v.texcoord0().xy, uv1 = v.texcoord1().xy;
         o.setTexcoord7(float4(uv0, 0.0, 0.0));
         o.setTexcoord8(v.texcoord16());
-        o.setTexcoord9(float4(d4UvTransform(0, uv0), d4UvTransform(0, uv1)));
-        o.setTexcoord10(float4(d4UvTransform(1, uv0), d4UvTransform(2, uv0)));
-        o.setTexcoord11(float4(d4UvTransform(1, uv1), kGlow ? d4UvTransform(3, uv0) : float2(0.0, 0.0)));
+        o.setTexcoord9(float4(uvTransform(0, uv0), uvTransform(0, uv1)));
+        o.setTexcoord10(float4(uvTransform(1, uv0), uvTransform(2, uv0)));
+        o.setTexcoord11(float4(uvTransform(1, uv1), kGlow ? uvTransform(3, uv0) : float2(0.0, 0.0)));
     }
 };
 
 /// The one-layer animated blends: both raw sets, the instance's TEXCOORD16,
 /// and kFirst's transform 0 on uv0 where the program carries it.
-public struct Layered1VertAnimUvs<let kFirst : bool> : ID4VertexGraph
+public struct Layered1VertAnimUvs<let kFirst : bool> : vertex::IGraph
 {
-    public static void vertex(D4VertexIn v, inout D4Interpolants o)
+    public static void vertex(VertexIn v, inout Interpolants o)
     {
         UvSetsRaw.vertex(v, o);
         o.setTexcoord9(v.texcoord16());
         if (kFirst)
-            o.setTexcoord10(float4(d4UvTransform(0, v.texcoord0().xy), 0.0, 0.0));
+            o.setTexcoord10(float4(uvTransform(0, v.texcoord0().xy), 0.0, 0.0));
     }
 };
 
@@ -56,24 +57,24 @@ public struct Layered1VertAnimUvs<let kFirst : bool> : ID4VertexGraph
 /// normal (the colour's alpha masks it); its amplitude runs from the near to
 /// the distanced one over the proximity distance from the player. The pushed
 /// vertex then turns about z and bobs, the colour's x weighing both.
-public struct VertexHatredNoise : ID4VertexAnim
+public struct VertexHatredNoise : vertex::IAnim
 {
-    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
+    public static void displace(VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
         float variety = mat(VertAnimVariety);
-        float now = d4Time();
-        float3 rate = (variety * kD4WindRateSpread + kD4WindRateBase) * now;
+        float now = scene::time();
+        float3 rate = (variety * vertex::kWindRateSpread + vertex::kWindRateBase) * now;
         float3 phase = (rate * mat(VertAnimSpeed)) / max(variety, 1.0);
         float3 waves = sin(mat(VertAnimNoiseFrequency) * (variety * v.texcoord16().w + position) + phase);
         float4 row0 = v.texcoord5(), row1 = v.texcoord6(), row2 = v.texcoord7();
-        float3 player = d4PlayerPosition();
+        float3 player = vertex::playerPosition();
         float3 fromPlayer = float3((row0.w - player.x) + mad(row0.z, position.z, mad(row0.y, position.y, row0.x * position.x)),
                                    (row1.w - player.y) + mad(row1.z, position.z, mad(row1.y, position.y, row1.x * position.x)),
                                    (row2.w - player.z) + mad(row2.z, position.z, mad(row2.y, position.y, row2.x * position.x)));
-        float3 waves2 = sin(waves * kD4WindHarmonics);
-        float near = saturate(d4EnvLength(fromPlayer) / mat(VertAnimNoiseAmplProximityDistance));
-        float noise = d4WindNoise(waves, waves2);
-        float ampl = d4WindAmplitude(near);
+        float3 waves2 = sin(waves * vertex::kWindHarmonics);
+        float near = saturate(vertex::envLength(fromPlayer) / mat(VertAnimNoiseAmplProximityDistance));
+        float noise = vertex::windNoise(waves, waves2);
+        float ampl = vertex::windAmplitude(near);
         float offset = mat(Variety) * v.texcoord16().w + dot(position, position);
         float spin = cos(now * mat(EnvRotationSpeed) + offset) * mat(RotationMul);
         float3 pushed = (normal * v.color0().w) * (ampl * (noise + mat(VertAnimNoiseBias))) + position;
@@ -87,19 +88,19 @@ public struct VertexHatredNoise : ID4VertexAnim
 
 /// VertexBanner with its noise through transform kNoise (the one-layer
 /// `_vertAnim` blend reads it through 0).
-public struct VertexBannerAt<let kNoise : int> : ID4VertexAnim
+public struct VertexBannerAt<let kNoise : int> : vertex::IAnim
 {
     public override static bool lastPose() { return false; }
-    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
+    public static void displace(VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
-        float wind = d4InstanceWind(v).strength;
-        float phase = (mat(RandomRange) * v.texcoord16().w + position.z) + (mat(VertAnimSpeed) * 0.5) * d4Time();
+        float wind = vertex::instanceWind(v).strength;
+        float phase = (mat(RandomRange) * v.texcoord16().w + position.z) + (mat(VertAnimSpeed) * 0.5) * scene::time();
         float scroll = phase * 0.100000001;
-        float noise = tex97.SampleLevel(d4Sampler0, d4UvTransform(kNoise, float2(scroll + position.y, scroll + position.z)), 0.0).x - 0.5;
+        float noise = tex97.SampleLevel(d4Sampler0, uvTransform(kNoise, float2(scroll + position.y, scroll + position.z)), 0.0).x - 0.5;
         float wave = sin(mat(VertAnimFlutterWaveLength) * ((position.z + position.y) + phase));
         float3 dir = mat(VertexAnimationUseVertNormal) > 0.5 ? v.normal().xyz
                                                               : normalize(mat(VertAnimFlutterWaveDirection).xyz);
-        float gust = (mat(VertAnimWindMultiplier) - 1.0) * d4Pow(wind, 3.0) + 1.0;
+        float gust = (mat(VertAnimWindMultiplier) - 1.0) * powExp2(wind, 3.0) + 1.0;
         float alpha = v.color0().w;
         float amount = (mat(VertAnimNoiseIntensity) * (noise + mat(VertAnimTextureBasedWaveBias))) * alpha +
                        ((gust * alpha) * mat(VertAnimWaveAmp)) * (wave + mat(VertAnimWaveBias));
@@ -109,55 +110,58 @@ public struct VertexBannerAt<let kNoise : int> : ID4VertexAnim
 
 /// `scene_def_gbuff_layered_2_directional_blend_alphatest_vertAnim`: uv0 raw,
 /// the instance's TEXCOORD16, then the alpha-tested blend's maps one interpolant up.
-public struct Layered2AlphaTestVertAnimUvs : ID4VertexGraph
+public struct Layered2AlphaTestVertAnimUvs : vertex::IGraph
 {
-    public static void vertex(D4VertexIn v, inout D4Interpolants o)
+    public static void vertex(VertexIn v, inout Interpolants o)
     {
         float2 uv0 = v.texcoord0().xy, uv1 = v.texcoord1().xy;
         o.setTexcoord7(float4(uv0, 0.0, 0.0));
         o.setTexcoord8(v.texcoord16());
-        o.setTexcoord9(float4(d4UvTransform(0, uv0), d4UvTransform(1, uv0)));
-        o.setTexcoord10(float4(d4UvTransform(0, uv1), d4UvTransform(2, uv0)));
-        o.setTexcoord11(float4(d4UvTransform(3, uv0), d4UvTransform(2, uv1)));
+        o.setTexcoord9(float4(uvTransform(0, uv0), uvTransform(1, uv0)));
+        o.setTexcoord10(float4(uvTransform(0, uv1), uvTransform(2, uv0)));
+        o.setTexcoord11(float4(uvTransform(3, uv0), uvTransform(2, uv1)));
     }
 };
 
 /// The worms: uv0 raw, the instance's TEXCOORD16, transform 0 on uv0.
-public struct Uv0InstanceFirstUvs : ID4VertexGraph
+public struct Uv0InstanceFirstUvs : vertex::IGraph
 {
-    public static void vertex(D4VertexIn v, inout D4Interpolants o)
+    public static void vertex(VertexIn v, inout Interpolants o)
     {
         o.setTexcoord7(float4(v.texcoord0().xy, 0.0, 0.0));
         o.setTexcoord8(v.texcoord16());
-        o.setTexcoord9(float4(d4UvTransform(0, v.texcoord0().xy), 0.0, 0.0));
+        o.setTexcoord9(float4(uvTransform(0, v.texcoord0().xy), 0.0, 0.0));
     }
 };
 
+namespace diablo4::vertex
+{
 /// Two reads of the noise (texture 97) a half period apart along @p at, the
 /// second faded in as the first wraps (the pixel side's flow blend).
 [ForceInline]
-float d4FlowNoise(float2 at, float run)
+float flowNoise(float2 at, float run)
 {
     float phase0 = frac(run), phase1 = frac(run + 0.5);
     float readLate = tex97.SampleLevel(d4Sampler0, phase1 * -at, 0.0).x;
     float readEarly = tex97.SampleLevel(d4Sampler0, phase0 * -at, 0.0).x;
     return (readLate - readEarly) * abs((phase0 - 0.5) * 2.0) + readEarly;
 }
+} // namespace diablo4::vertex
 
 /// The alpha-tested `_vertAnim` blends' wave: the flow noise over the
 /// position's YZ in the appearance's extent, each instance offset by its
 /// random, pushes the vertex along LocalDirectionXyz (or its normal), and the
 /// wave and noise weights (the colour's alpha in) flatten its height.
-public struct VertexFlowWave : ID4VertexAnim
+public struct VertexFlowWave : vertex::IAnim
 {
-    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
+    public static void displace(VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
         // CBAppearance 6.y and .z [inferred: the appearance's extent along the wave].
         float extent = gAppearance[6].z - gAppearance[6].y;
         float half = extent * 0.5;
         float seed = v.texcoord16().w * 0.25;
         float2 at = float2(abs((half + position.y) / extent), abs((half + position.z) / extent)) + seed;
-        float run = d4Time() * (mat(VertAnimWaveSpeed) + seed);
+        float run = scene::time() * (mat(VertAnimWaveSpeed) + seed);
         float phase0 = frac(run), phase1 = frac(run + 0.5);
         float2 wave = mat(VertAnimWaveLength) * at;
         float readLate = tex97.SampleLevel(d4Sampler0, phase1 * -at + wave, 0.0).x;
@@ -177,9 +181,9 @@ public struct VertexFlowWave : ID4VertexAnim
 /// the world's XY scaled with EnvUseWorldNoise), offset by the instance's
 /// random and stretched along v by the wave length, pushes the vertex along
 /// its normal; the colour's alpha weighs it and flattens the height.
-public struct VertexWormCrawl : ID4VertexAnim
+public struct VertexWormCrawl : vertex::IAnim
 {
-    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
+    public static void displace(VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
         float4 row0 = v.texcoord5(), row1 = v.texcoord6();
         float2 world = float2(mad(row0.z, position.z, mad(row0.y, position.y, row0.x * position.x)) + row0.w,
@@ -188,7 +192,7 @@ public struct VertexWormCrawl : ID4VertexAnim
         float2 src = mat(EnvUseWorldNoise) > 0.5 ? mat(EnvWorldNoiseMult) * world : uv;
         float seed = mat(RandomRange) * v.texcoord16().w;
         float2 at = float2((abs(src.x) + seed) + 1.0, ((seed + 1.0) + abs(src.y)) / mat(VertAnimWaveLength));
-        float noise = d4FlowNoise(at, d4Time() * mat(VertAnimWaveSpeed));
+        float noise = vertex::flowNoise(at, scene::time() * mat(VertAnimWaveSpeed));
         float alpha = v.color0().w;
         float flatten = (1.0 - (alpha * 0.199999988) * mat(VertAnimWaveAmp)) * position.z;
         float amount = (noise * mat(VertAnimWaveAmp) + mat(VertAnimWaveBias)) * alpha;
@@ -202,19 +206,19 @@ public struct VertexWormCrawl : ID4VertexAnim
 /// instance (its world rows' sum [inferred: a per-instance noise]) breathes at
 /// its own phase and strength, faster or slower once the player is within
 /// EnvPlayerDistance. The colour's alpha weighs it.
-public struct VertexBreathing : ID4VertexAnim
+public struct VertexBreathing : vertex::IAnim
 {
-    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
+    public static void displace(VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
         float4 row0 = v.texcoord5(), row1 = v.texcoord6(), row2 = v.texcoord7();
         float3 inst = float3(row0.w + row0.z, row1.w + row1.z, row2.w + row2.z);
         float noise = dot(inst, float3(0.330000013, 0.330000013, 0.330000013));
-        float away = d4EnvLength(d4PlayerPosition() - inst) < mat(EnvPlayerDistance) ? 0.0 : 1.0;
+        float away = vertex::envLength(vertex::playerPosition() - inst) < mat(EnvPlayerDistance) ? 0.0 : 1.0;
         float speed = (mat(EnvSpeedBase) - mat(EnvSpeedWhenPlayerNear)) * away + mat(EnvSpeedWhenPlayerNear);
         float3 fromCentre = position - float3(mat(EnvBreathingCenterX), mat(EnvBreathingCenterY), mat(EnvBreathingCenterZ));
         float distSq = dot(fromCentre, fromCentre);
-        float outside = d4EnvSmooth((sqrt(distSq) - mat(SphereMaskRadius)) / mat(SphereMaskSoftness));
-        float pulse = sin(speed * (d4Time() + noise * 9.45600033)) * 0.5 + 0.5;
+        float outside = vertex::envSmooth((sqrt(distSq) - mat(SphereMaskRadius)) / mat(SphereMaskSoftness));
+        float pulse = sin(speed * (scene::time() + noise * 9.45600033)) * 0.5 + 0.5;
         float strength = (mat(EnvBreathingStrengthMax) - mat(EnvBreathingStrengthMin)) * saturate(noise) +
                          mat(EnvBreathingStrengthMin);
         position = (rsqrt(distSq) * fromCentre) * ((((1.0 - outside) * v.color0().w) * pulse) * strength) + position;
@@ -223,62 +227,62 @@ public struct VertexBreathing : ID4VertexAnim
 
 /// `scene_def_gbuff_tree_8_*_pbr` (the scene's SpeedTree 8 stand-ins): the
 /// object-space position, uv0 raw and through transform 0.
-public struct PositionUv0FirstUvs : ID4VertexGraph
+public struct PositionUv0FirstUvs : vertex::IGraph
 {
-    public static void vertex(D4VertexIn v, inout D4Interpolants o)
+    public static void vertex(VertexIn v, inout Interpolants o)
     {
         float2 uv0 = v.texcoord0().xy;
         o.setTexcoord7(v.position());
         o.setTexcoord8(float4(uv0, 0.0, 0.0));
-        o.setTexcoord9(float4(d4UvTransform(0, uv0), 0.0, 0.0));
+        o.setTexcoord9(float4(uvTransform(0, uv0), 0.0, 0.0));
     }
 };
 
 /// `prop_def_gbuff_layered_2_directional_blend_dissolve`: PropDissolveUvs's
 /// position and box, uv0 raw, then the alpha-tested blend's maps from TEXCOORD10.
-public struct PropLayered2DissolveUvs : ID4VertexGraph
+public struct PropLayered2DissolveUvs : vertex::IGraph
 {
-    public static void vertex(D4VertexIn v, inout D4Interpolants o)
+    public static void vertex(VertexIn v, inout Interpolants o)
     {
-        float3x4 world = d4World();
+        float3x4 world = draw::world();
         float2 uv0 = v.texcoord0().xy, uv1 = v.texcoord1().xy;
         o.setTexcoord7(v.position());
-        o.setTexcoord8(d4BoxInWorld(world[0], world[1], world[2]));
+        o.setTexcoord8(vertex::boxInWorld(world[0], world[1], world[2]));
         o.setTexcoord9(float4(uv0, 0.0, 0.0));
-        o.setTexcoord10(float4(d4UvTransform(0, uv0), d4UvTransform(1, uv0)));
-        o.setTexcoord11(float4(d4UvTransform(0, uv1), d4UvTransform(2, uv0)));
-        o.setTexcoord12(float4(d4UvTransform(3, uv0), d4UvTransform(2, uv1)));
+        o.setTexcoord10(float4(uvTransform(0, uv0), uvTransform(1, uv0)));
+        o.setTexcoord11(float4(uvTransform(0, uv1), uvTransform(2, uv0)));
+        o.setTexcoord12(float4(uvTransform(3, uv0), uvTransform(2, uv1)));
     }
 };
 
 /// The VAT one-layer blend: the four UV sets as they are, then transform 0 on uv0.
-public struct VatLayered1Uvs : ID4VertexGraph
+public struct VatLayered1Uvs : vertex::IGraph
 {
-    public static void vertex(D4VertexIn v, inout D4Interpolants o)
+    public static void vertex(VertexIn v, inout Interpolants o)
     {
         float2 uv0 = v.texcoord0().xy;
         o.setTexcoord7(float4(uv0, 0.0, 0.0));
         o.setTexcoord8(float4(v.texcoord1().xy, 0.0, 0.0));
         o.setTexcoord9(float4(v.texcoord2().xy, 0.0, 0.0));
         o.setTexcoord10(float4(v.texcoord3().xy, 0.0, 0.0));
-        o.setTexcoord11(float4(d4UvTransform(0, uv0), 0.0, 0.0));
+        o.setTexcoord11(float4(uvTransform(0, uv0), 0.0, 0.0));
     }
 };
 
 /// The VAT one-layer blend that dissolves: PropDissolveUvs's position and box,
 /// the four UV sets as they are, then transforms 0 and 1 on uv0.
-public struct VatLayered1DissolveUvs : ID4VertexGraph
+public struct VatLayered1DissolveUvs : vertex::IGraph
 {
-    public static void vertex(D4VertexIn v, inout D4Interpolants o)
+    public static void vertex(VertexIn v, inout Interpolants o)
     {
-        float3x4 world = d4World();
+        float3x4 world = draw::world();
         float2 uv0 = v.texcoord0().xy;
         o.setTexcoord7(v.position());
-        o.setTexcoord8(d4BoxInWorld(world[0], world[1], world[2]));
+        o.setTexcoord8(vertex::boxInWorld(world[0], world[1], world[2]));
         o.setTexcoord9(float4(uv0, 0.0, 0.0));
         o.setTexcoord10(float4(v.texcoord1().xy, 0.0, 0.0));
         o.setTexcoord11(float4(v.texcoord2().xy, 0.0, 0.0));
         o.setTexcoord12(float4(v.texcoord3().xy, 0.0, 0.0));
-        o.setTexcoord13(float4(d4UvTransform(0, uv0), d4UvTransform(1, uv0)));
+        o.setTexcoord13(float4(uvTransform(0, uv0), uvTransform(1, uv0)));
     }
 };

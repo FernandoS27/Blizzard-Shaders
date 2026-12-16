@@ -6,31 +6,32 @@
 // uv0 raw at TEXCOORD7 and the pairs from TEXCOORD9.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
 /// An actor form with uv0 raw at TEXCOORD7, kCount pairs from TEXCOORD9 as windNoisePair
 /// reads kUv1At and kUv1Of, then F's fresnel in the interpolant after them.
 public struct VfxActorUv0ListUvs<S : IVfxActorSpace, F : IVfxVertexFresnel, let kCount : int, let kUv1At : int,
-                                 let kUv1Of : int> : ID4VertexGraph
+                                 let kUv1Of : int> : vertex::IGraph
 {
-    public static void vertex(D4VertexIn v, inout D4Interpolants o)
+    public static void vertex(VertexIn v, inout Interpolants o)
     {
         vfxSetColor(v, o);
         S.raw(v, o);
         o.setTexcoord7(float4(v.texcoord0().xy, 0.0, 0.0));
         windNoisePairs(v, o, 9, kCount, kUv1At, kUv1Of);
-        vfxSetTexcoord(o, 9 + (kCount + 1) / 2, F.value(vfxVertexFacing(S.world(v), S.position(v), S.normal(v))));
+        o.setTexcoord(9 + (kCount + 1) / 2, F.value(vfxVertexFacing(S.world(v), S.position(v), S.normal(v))));
     }
 };
 
 /// `vfx_hatred_trail`: VfxRopeUvs with uv0 raw at TEXCOORD7, TEXCOORD1 at TEXCOORD8 and the
 /// pairs (codes as VfxRopeUvs's) from TEXCOORD9.
-public struct VfxTrailUvs<let kCount : int, let kPairs0 : int, let kPairs7 : int> : ID4VertexGraph
+public struct VfxTrailUvs<let kCount : int, let kPairs0 : int, let kPairs7 : int> : vertex::IGraph
 {
     static int code(int j) { return ((j < 7 ? kPairs0 : kPairs7) >> (4 * (j % 7))) & 15; }
 
-    public static void vertex(D4VertexIn v, inout D4Interpolants o)
+    public static void vertex(VertexIn v, inout Interpolants o)
     {
         vfxSetColor(v, o);
         o.setTexcoord3(float4(v.color1().w, 0.0, 0.0, 0.0));
@@ -48,13 +49,13 @@ public struct VfxTrailUvs<let kCount : int, let kPairs0 : int, let kPairs7 : int
 /// (offset by the vertex's red, scaled by Red Channel Time Offset) at the pulse's rate, its
 /// phase spread by the vertex's green, its amplitude by the red. Last frame's pose takes this
 /// frame's time.
-public struct VfxBatPlumePulse : ID4VertexAnim
+public struct VfxBatPlumePulse : vertex::IAnim
 {
-    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
+    public static void displace(VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
         float4 color = v.color0();
         // 17.9126 by its bits.
-        float phase = (d4Time() + mat(RedChannelTimeOffset) * color.x) * mat(VertexAnimationPulseRate) +
+        float phase = (scene::time() + mat(RedChannelTimeOffset) * color.x) * mat(VertexAnimationPulseRate) +
                       color.y * asfloat(0x418F4CF3u);
         float amount = (sin(phase) * color.x) * mat(VertexAnimationPulseAmplitude);
         position = amount * normal + position;
@@ -63,9 +64,9 @@ public struct VfxBatPlumePulse : ID4VertexAnim
 
 /// VfxActorUv0ListUvs with uv1 raw at TEXCOORD8.
 public struct VfxActorUv01ListUvs<S : IVfxActorSpace, F : IVfxVertexFresnel, let kCount : int, let kUv1At : int,
-                                  let kUv1Of : int> : ID4VertexGraph
+                                  let kUv1Of : int> : vertex::IGraph
 {
-    public static void vertex(D4VertexIn v, inout D4Interpolants o)
+    public static void vertex(VertexIn v, inout Interpolants o)
     {
         VfxActorUv0ListUvs<S, F, kCount, kUv1At, kUv1Of>.vertex(v, o);
         o.setTexcoord8(float4(v.texcoord1().xy, 0.0, 0.0));
@@ -77,13 +78,13 @@ public struct VfxActorUv01ListUvs<S : IVfxActorSpace, F : IVfxVertexFresnel, let
 /// and z by the gait (pi/5 and pi/10); the body sways (pi/25) and, below its pivot (6.5 down),
 /// splays out by Vertex Offset Strength. All is scaled by 0.1 and pushed by the pulse maps
 /// (108 by 97, transforms 5 and 2). Last frame's pose takes this frame's time.
-public struct VfxDregTickWalk : ID4VertexAnim
+public struct VfxDregTickWalk : vertex::IAnim
 {
-    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
+    public static void displace(VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
         float4 color = v.color0();
-        float gait = d4Time() * mat(VertAnimSpeed) + color.z * 20.0;
-        float leg = d4Switch(color.x);
+        float gait = scene::time() * mat(VertAnimSpeed) + color.z * 20.0;
+        float leg = asSwitch(color.x);
         float body = 1.0 - leg;
         float side = frac(color.x * 2.0) * 2.0 - 1.0;
         float swingZ = ((leg * asfloat(0x3EA0D97Cu)) * cos(gait)) * side;
@@ -104,8 +105,8 @@ public struct VfxDregTickWalk : ID4VertexAnim
         float widen = splay * abs(turnedX) + 1.0;
         float splayedX = widen * turnedX;
         float splayedZ = (splay * abs(splayedX * 0.5) + 1.0) * ((leg * 0.5 - 6.5) + rolledZ) + 6.5;
-        float3 pulse = (tex108.SampleLevel(d4Sampler0, d4UvTransform(5, v.texcoord0().xy), 0.0).xyz *
-                        tex97.SampleLevel(d4Sampler0, d4UvTransform(2, v.texcoord0().xy), 0.0).xyz) *
+        float3 pulse = (tex108.SampleLevel(d4Sampler0, uvTransform(5, v.texcoord0().xy), 0.0).xyz *
+                        tex97.SampleLevel(d4Sampler0, uvTransform(2, v.texcoord0().xy), 0.0).xyz) *
                        mat(VertexAnimationPulseAmplitude);
         position = pulse + float3(splayedX * 0.100000001, (turnedY * 0.100000001) * widen, splayedZ * 0.100000001);
     }
@@ -115,31 +116,31 @@ public struct VfxDregTickWalk : ID4VertexAnim
 /// Strength; noise map 97 (Noise Map 1 Influence) and the unclamped radial falloff, returned in
 /// @p falloff, scale it. Returns the height before Top Scale; @p dist is sample 0's distortion.
 [ForceInline]
-float ferroFlatSpike(D4VertexIn v, out float2 dist, out float falloff)
+float ferroFlatSpike(VertexIn v, out float2 dist, out float falloff)
 {
     float3 at = v.position().xyz;
     float2 uv0 = v.texcoord0().xy;
-    float2 scroll = float2(d4Time() * mat(FerroFluidSpikeSpeedX), d4Time() * mat(FerroFluidSpikeSpeedY));
+    float2 scroll = float2(scene::time() * mat(FerroFluidSpikeSpeedX), scene::time() * mat(FerroFluidSpikeSpeedY));
     float2 uv = ferroUv(at.xy, ferroPolar(at.x + 0.5, at.y + 0.5), scroll);
-    float2 distort = tex105.SampleLevel(d4Sampler1, d4UvTransform(0, uv), 0.0).xy * 2.0 - 1.0;
+    float2 distort = tex105.SampleLevel(d4Sampler1, uvTransform(0, uv), 0.0).xy * 2.0 - 1.0;
     dist = float2(mat(UVDistortion1UStrength) * distort.x, mat(UVDistortion1VStrength) * distort.y) *
            mat(UVDistortionGlobalStrength);
     float2 cell = frac(float2(mat(FerroFluidSpikeDensityU) * uv.x, mat(FerroFluidSpikeDensityV) * uv.y) + dist) *
                   2.0 - 1.0;
     float2 inArea = (1.0 / mat(FerroFluidVertexAnimArea)) * (uv0 - 0.5);
-    float mask = tex108.SampleLevel(d4Sampler0, mat(UVDistortionSpikeMaskStrength) * dist + d4UvTransform(3, uv0), 0.0).x;
-    float noise = (tex97.SampleLevel(d4Sampler0, d4UvTransform(1, uv), 0.0).x - 1.0) *
+    float mask = tex108.SampleLevel(d4Sampler0, mat(UVDistortionSpikeMaskStrength) * dist + uvTransform(3, uv0), 0.0).x;
+    float noise = (tex97.SampleLevel(d4Sampler0, uvTransform(1, uv), 0.0).x - 1.0) *
                   mat(FerroFluidNoiseMap1Influence) + 1.0;
     float2 tip = pow(1.0 - abs(cell), mat(FeroFluidSpikiness));
     falloff = pow(1.0 - dot(inArea, inArea), 4.0) * noise;
-    return ((falloff * d4InvertBy(mask, mat(FerroFluidSpikeMaskInvert))) * dot(tip, tip));
+    return ((falloff * invertBy(mask, mat(FerroFluidSpikeMaskInvert))) * dot(tip, tip));
 }
 
 /// The flat puddle's spikes as the root's vertex animation: pushed up, and out by the side
 /// mask's bend. The normal stays the mesh's; last frame takes this frame's pose.
-public struct VfxFerroFlatSpikes : ID4VertexAnim
+public struct VfxFerroFlatSpikes : vertex::IAnim
 {
-    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
+    public static void displace(VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
         float2 dist;
         float falloff;
@@ -155,9 +156,9 @@ public struct VfxFerroFlatSpikes : ID4VertexAnim
 /// The flat puddle's raw halves, kCount pairs from TEXCOORD8, then sample 0's distortion (xy)
 /// and the glow (z): the falloff where the height (before Top Scale) is under Emissive Height
 /// Max, to Emissive Decay.
-public struct VfxFerroFlatUvs<let kCount : int, let kUv1At : int, let kUv1Of : int> : ID4VertexGraph
+public struct VfxFerroFlatUvs<let kCount : int, let kUv1At : int, let kUv1Of : int> : vertex::IGraph
 {
-    public static void vertex(D4VertexIn v, inout D4Interpolants o)
+    public static void vertex(VertexIn v, inout Interpolants o)
     {
         vfxSetColor(v, o);
         VfxActorInstance.raw(v, o);
@@ -167,6 +168,6 @@ public struct VfxFerroFlatUvs<let kCount : int, let kUv1At : int, let kUv1Of : i
         float height = ferroFlatSpike(v, dist, falloff);
         float glow = pow(saturate((height - mat(FerroFluidEmissiveHeightMax)) / -mat(FerroFluidEmissiveHeightMax)) * falloff,
                          mat(FerroFluidEmissiveDecay));
-        vfxSetTexcoord(o, 8 + (kCount + 1) / 2, float4(dist, glow, 0.0));
+        o.setTexcoord(8 + (kCount + 1) / 2, float4(dist, glow, 0.0));
     }
 };

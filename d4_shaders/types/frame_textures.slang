@@ -13,6 +13,10 @@
 // The frame's samplers are the pass's, s0 up, bound by register.
 
 implementing d4_shaders;
+using namespace diablo4;
+// slangc loses scene's members from other files where a file opens it twice, as
+// this one does under #if.
+using namespace diablo4::scene;
 
 #ifdef D4_VK_BINDINGS
 #define D4_PASS_TEXTURE(type, id) \
@@ -78,14 +82,20 @@ D4_PASS_TEXTURE(Texture2D, 1)
 D4_PASS_TEXTURE(Texture2D, 4)
 D4_PASS_TEXTURE(Texture2D, 5)
 D4_PASS_TEXTURE(Texture2D, 6)
-/// The probe's environment cube. Sample it at `d4ProbeCoord(dir)`: the engine's
+/// The probe's environment cube. Sample it at `scene::probeCoord(dir)`: the engine's
 /// lone cubes are one-cube arrays on every backend, read at layer 0.
 #ifdef D4_TARGET_FLAKES
 D4_PASS_TEXTURE(TextureCubeArray, 9)
-public float4 d4ProbeCoord(float3 dir) { return float4(dir, 0.0); }
+namespace diablo4::scene
+{
+public float4 probeCoord(float3 dir) { return float4(dir, 0.0); }
+} // namespace diablo4::scene
 #else
 D4_PASS_TEXTURE(TextureCube, 9)
-public float3 d4ProbeCoord(float3 dir) { return dir; }
+namespace diablo4::scene
+{
+public float3 probeCoord(float3 dir) { return dir; }
+} // namespace diablo4::scene
 #endif
 D4_PASS_TEXTURE(Texture2D, 15)
 /// DisplayMap's colour table, a 3D lookup.

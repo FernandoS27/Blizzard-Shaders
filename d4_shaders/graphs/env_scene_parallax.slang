@@ -7,29 +7,30 @@
 // UV type; no dither, no glow.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-public struct EnvSceneParallax : ID4Graph
+public struct EnvSceneParallax : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float4 uv01 = i.texcoord7(), uv23 = i.texcoord8(), uv45 = i.texcoord9(), uv67 = i.texcoord10();
-        float3 tv = d4TangentView(-i.viewPosition(), i);
-        float r = rsqrt(dot(tv, tv));
-        float h = (d4Sample(tex10, uv01.zw).x - mat(BumpOffsetReferencePlane)) * mat(BumpOffsetHeightRatio);
-        float2 uv = float2(h * tv.x * r + uv01.z, uv01.w - h * tv.y * r);
-        float4 base = d4Sample(albedo, uv);
-        float3 dyed = d4WorldDye(base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), uv67.xy);
+        float3 tanView = tangentView(-i.viewPosition(), i);
+        float invViewLen = rsqrt(dot(tanView, tanView));
+        float h = (sampleMap(tex10, uv01.zw).x - mat(BumpOffsetReferencePlane)) * mat(BumpOffsetHeightRatio);
+        float2 uv = float2(h * tanView.x * invViewLen + uv01.z, uv01.w - h * tanView.y * invViewLen);
+        float4 base = sampleMap(albedo, uv);
+        float3 dyed = env::worldDyed(base.rgb, worldPosition(i), viewToWorld(i.viewNormal()), uv67.xy);
         float3 color = saturate((mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb) * mat(EnvAlbedoBrightness));
-        bool std = mat(StandardTextureUVType) == 0.0;
+        bool std = mat(StandardTextureUVType) == UvSet.First;
 
-        D4Surface s;
-        s.albedo = d4HelltideDesaturate(color);
-        s.roughness = d4RoughnessLerp(d4Sample(roughness, std ? uv : uv67.zw).x, mat(EnvRoughnessLerp));
-        s.metal = d4BoostedMetal(d4Sample(metal, std ? uv : uv01.xy).x);
-        s.ao = d4Sample(ao, d4AoUv(std ? uv : uv23.xy, uv45.xy, uv23.zw)).x;
-        s.normal = d4UnpackNormal(d4Sample(normal, std ? uv : uv45.zw).xy);
+        Surface s;
+        s.albedo = helltideDesaturate(color);
+        s.roughness = roughnessLerp(sampleMap(roughness, std ? uv : uv67.zw).x, mat(EnvRoughnessLerp));
+        s.metal = boostedMetal(sampleMap(metal, std ? uv : uv01.xy).x);
+        s.ao = sampleMap(ao, env::occlusionUv(std ? uv : uv23.xy, uv45.xy, uv23.zw)).x;
+        s.normal = unpackNormal(sampleMap(normal, std ? uv : uv45.zw).xy);
         s.emission = 0.0;
         s.coverage = 1.0;
         s.alpha = 1.0;

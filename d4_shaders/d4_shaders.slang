@@ -20,8 +20,20 @@
 // Programs are compiled with dxc -Gis: the game's compiler reassociated under
 // fast math, so the source spells the game's float order and nothing may move it.
 //
+// Names live in `diablo4` and its parts: scene, draw, appearance (the constant
+// buffers' rows), actor, env, vertex, vat, speedtree, belial (the graphs' shared
+// nodes), gbuffer, brdf, ibl, sunlight, lights, grading, display (the frame passes).
+// Helpers every part shares sit in `diablo4` itself. The graphs and roots stay
+// global (a slot names them in -specialize), and so do resources and constant
+// buffers (the game's declarations). Every file starts with
+// `using namespace diablo4;` and opens each part once: where a file opens a part
+// twice, slangc no longer finds that part's names from other files there.
+//
+// A material switch's options are enums (types/material_switches.slang); the
+// effects the world lays over an actor are types (graphs/actor_effects.slang).
+//
 // File layout:
-//   types/       constant buffers, interpolants, textures, the G-buffer
+//   types/       constant buffers, interpolants, textures, the G-buffer, switch options
 //   math/        colour, sampling, the nodes every family shares, the template's encodes
 //   interfaces/  the policies roots are generic over, and the graph interface
 //   graphs/      the material graphs, one per shader family
@@ -35,6 +47,7 @@ __include "types/streams";
 __include "types/textures";
 __include "types/gbuffer";
 __include "types/material_defaults";
+__include "types/material_switches";
 __include "math/portable";
 __include "math/color";
 __include "math/sampling";
@@ -220,6 +233,7 @@ __include "graphs/env_hellcloth";
 __include "graphs/env_layered_vtex_prop";
 __include "graphs/env_prop_vtex_mask";
 __include "graphs/actor_nodes";
+__include "graphs/actor_effects";
 __include "graphs/actor_hero";
 __include "graphs/actor_item";
 __include "graphs/actor_hero_cloth";

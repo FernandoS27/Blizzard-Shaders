@@ -6,66 +6,67 @@
 // emissive maps, its strands kept every other pixel in a checker in place of the dither.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
 /// The albedo and the gradient on the first UV, the flow and AO in TEXCOORD11, the noise
 /// and the normal in 12.
-public struct HeroHairDitherBlur<V : IClipVolume> : ID4ActorHairGraph
+public struct HeroHairDitherBlur<V : IClipVolume> : actor::IHairGraph
 {
-    public static D4ActorHair evaluate(D4Interpolants i)
+    public static actor::Hair evaluate(Interpolants i)
     {
-        float3 p = i.viewPosition(), g = i.viewNormal();
-        float4 t = i.viewTangent();
-        float4 obj = i.texcoord7();
+        float3 viewPos = i.viewPosition(), geomNormal = i.viewNormal();
+        float4 tangent = i.viewTangent();
+        float4 objectPos = i.texcoord7();
         float2 uv0 = i.texcoord8().xy;
 
-        float2 nbRaw = d4Sample(normal, i.texcoord12().zw).xy * 2.0;
-        float2 nb = nbRaw - 1.0;
-        float zb = d4NormalZ(nb);
-        float3 bitangent = cross(g, t.xyz) * t.w;
-        float3x3 tbn = float3x3(t.xyz, bitangent, g);
-        float3 nv = mul(float3(nb, zb), tbn);
-        float3 vd = normalize(-p);
-        float3 v = normalize(vd);
+        float2 baseRaw = sampleMap(normal, i.texcoord12().zw).xy * 2.0;
+        float2 baseXy = baseRaw - 1.0;
+        float baseZ = normalZ(baseXy);
+        float3 bitangent = cross(geomNormal, tangent.xyz) * tangent.w;
+        float3x3 tbn = float3x3(tangent.xyz, bitangent, geomNormal);
+        float3 viewNormal = mul(float3(baseXy, baseZ), tbn);
+        float3 viewDir = normalize(-viewPos);
+        float3 viewVec = normalize(viewDir);
 
-        float flash = d4HitFlashFresnel(nv, g, vd);
-        D4ActorHitFlash hit = D4ActorHitFlash(flash, p);
+        float flash = actor::hitFlashFresnel(viewNormal, geomNormal, viewDir);
+        actor::HitFlash hit = actor::HitFlash(flash, viewPos);
 
-        float blood = d4ActorBlood(tex161, obj, mat(BloodinessBias), mat(BloodColor).w);
-        float glow = d4ActorRimGlow(normalize(nv), d4BoundsHeight(obj));
+        actor::Blood blood = actor::Blood(tex161, objectPos, mat(BloodinessBias), mat(BloodColor).w);
+        float glow = actor::rimGlow(normalize(viewNormal), actor::boundsHeight(objectPos));
 
-        float grad = d4Sample(tex96, uv0).x;
-        float4 albedoMap = d4Sample(albedo, uv0);
+        float grad = sampleMap(tex96, uv0).x;
+        float4 albedoMap = sampleMap(albedo, uv0);
         float3 color = albedoMap.xyz *
-                       heroHairDye(8u, d4SmoothCurve(saturate(grad * 2.0)), d4SmoothCurve(saturate((grad - 0.5) * 2.0)));
-        color = lerp(color, mat(BloodColor).xyz, blood);
-        float4 over = d4ActorOverrideColor();
+                       heroHairDye(8u, smoothCurve(saturate(grad * 2.0)), smoothCurve(saturate((grad - 0.5) * 2.0)));
+        color = blood.albedo(color);
+        float4 over = actor::overrideColor();
         color = lerp(color, over.xyz, over.w * glow);
         color = hit.over(color);
-        float wet = d4ActorWetness();
-        float ao = d4Sample(ao, i.texcoord11().zw).x;
-        float frost = hairFrost(obj, uv0, ao, i.texcoord10().z);
-        color = d4HairWetFrosted(color, wet, frost);
-        float3 highlight = d4ActorHighlight(dot(v, normalize(g)));
-        float rough = d4WetHairRoughness(d4BloodiedRoughness(hairRoughness(0.0), blood), wet);
+        actor::Wetness wet = actor::Wetness(actor::WetResponse.Hero);
+        float ao = sampleMap(ao, i.texcoord11().zw).x;
+        actor::Frost frost = actor::Frost(hairFrost(objectPos, uv0, ao, i.texcoord10().z));
+        color = frost.albedo(wet.hairDarkened(color));
+        float3 highlight = actor::highlight(dot(viewVec, normalize(geomNormal)));
+        float rough = wet.hairSmoothed(blood.roughness(hairRoughness(0.0)));
 
-        D4ActorHair h;
-        h.surface.albedo = d4Highlighted(color, highlight);
-        h.surface.roughness = d4FrostedRoughness(rough, frost);
+        actor::Hair h;
+        h.surface.albedo = actor::highlighted(color, highlight);
+        h.surface.roughness = frost.roughness(rough);
         h.surface.metal = 0.0;
         h.surface.ao = mat(AOMultiplier) * ao;
-        h.surface.viewNormal = mul(d4FrostNormalFromRaw(nbRaw, nb, zb, frost, obj), tbn);
-        h.surface.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul), hit.emission() + glow) /
-                             d4Exposure(tex151, exposureSampler);
+        h.surface.viewNormal = mul(frost.normalFromRaw(baseRaw, baseXy, baseZ, objectPos), tbn);
+        h.surface.emission = mad(lumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul), hit.emission() + glow) /
+                             readExposure(tex151, exposureSampler);
         h.surface.visible = true;
         float a = V.apply(albedoMap.w * i.color0().x, i);
-        float edge = saturate(abs(dot(vd, g)) * 10.0);
+        float edge = saturate(abs(dot(viewDir, geomNormal)) * 10.0);
         h.surface.alpha = ((edge * MountOpacityChecker.alpha(0.0, i)) * a) * mat(AlphaBrightnessGlobal);
         float2 w = hairStrandWeights(i.texcoord12().xy, i.texcoord11().xy);
-        h.strand = w.x * t.xyz + bitangent * w.y;
+        h.strand = w.x * tangent.xyz + bitangent * w.y;
         h.shading = hairShading(hairReflectance());
-        h.shift = d4HairShift();
+        h.shift = actor::hairShift();
         return h;
     }
 };

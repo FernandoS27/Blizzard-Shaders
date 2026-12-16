@@ -6,35 +6,36 @@
 // surface with the cloth's sheen, its anisotropy along a flow map.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
 /// The cloth's sheen where the cloth mask and the metal leave it.
 public struct HeroFinishFuzz : IHeroFinish
 {
-    public static void finish(inout D4ActorSurface s, float3 overlaid, HeroFinishIn inputs, D4Interpolants i)
+    public static void finish(inout actor::Surface s, float3 overlaid, HeroFinishIn inputs, Interpolants i)
     {
-        float3 fuzzy = d4ClothFuzz(overlaid, normalize(-i.viewPosition()), inputs.nfin, mat(FuzzyShadingEffect),
+        float3 fuzzy = actor::clothFuzz(overlaid, normalize(-i.viewPosition()), inputs.unitViewNormal, mat(FuzzyShadingEffect),
                                    mat(FuzzyShadingPower));
-        s.albedo = lerp(fuzzy, overlaid, saturate((s.metal + 1.0) - d4Sample(tex108, i.texcoord8().xy).x));
+        s.albedo = lerp(fuzzy, overlaid, saturate((s.metal + 1.0) - sampleMap(tex108, i.texcoord8().xy).x));
     }
 };
 
 /// The emissive map in TEXCOORD16's zw, its colour map in 17's xy.
 public struct MountEmissiveUvs16zw : IMountEmissiveUvs
 {
-    public static float4 uvs(D4Interpolants i) { return float4(i.texcoord16().zw, i.texcoord17().xy); }
+    public static float4 uvs(Interpolants i) { return float4(i.texcoord16().zw, i.texcoord17().xy); }
 };
 
 /// The flow map in TEXCOORD16's xy, at the material's strength.
-public struct MountClothFuzzy<O : IMountOpacity> : ID4ActorAnisoGraph
+public struct MountClothFuzzy<O : IMountOpacity> : actor::IAnisoGraph
 {
-    public static D4ActorSurface evaluate(D4Interpolants i)
+    public static actor::Surface evaluate(Interpolants i)
     {
         return MountSurface<O, MountLayout<MountEmissiveUvs16zw>, HeroFinishFuzz>.evaluate(i);
     }
-    public static float3 flow(D4Interpolants i)
+    public static float3 flow(Interpolants i)
     {
-        return float3(d4Sample(tex88, i.texcoord16().xy).xy * 2.0 - 1.0, mat(AnisoFlowMapStrength));
+        return float3(sampleMap(tex88, i.texcoord16().xy).xy * 2.0 - 1.0, mat(AnisoFlowMapStrength));
     }
 };

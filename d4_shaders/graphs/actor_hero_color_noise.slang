@@ -7,6 +7,7 @@
 // the vertex colour's mask, and only the mask emitting.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
@@ -26,12 +27,12 @@ implementing d4_shaders;
 /// Metal and AO in TEXCOORD12, albedo and the normal in 13, detail sets 1 and 2 in 15, set 3
 /// and the dye mask in 16, the emissive map in 17's xy and its colour map in 18's xy; the
 /// noise's mask in COLOR0's w and the vertex animation's offset in TEXCOORD19.
-public struct HeroColorNoise : ID4ActorGraph
+public struct HeroColorNoise : actor::IGraph
 {
-    public static D4ActorSurface evaluate(D4Interpolants i)
+    public static actor::Surface evaluate(Interpolants i)
     {
-        float3 p = i.viewPosition(), g = i.viewNormal();
-        float4 obj = i.texcoord7(), uv0 = float4(i.texcoord8().xy, i.texcoord9().xy);
+        float3 viewPos = i.viewPosition(), geomNormal = i.viewNormal();
+        float4 objectPos = i.texcoord7(), uv0 = float4(i.texcoord8().xy, i.texcoord9().xy);
         float4 uvA = float4(i.texcoord12().xy, i.texcoord13().xy), uvB = float4(i.texcoord12().zw, i.texcoord13().zw);
         float4 uvC = i.texcoord15(), uvD = i.texcoord16();
         float4 uvE = float4(i.texcoord17().xy, i.texcoord18().xy);
@@ -39,90 +40,90 @@ public struct HeroColorNoise : ID4ActorGraph
         float noiseMask = i.color0().w;
 
         // The distortion, read where the noise lies (the graph places it twice).
-        float2 distortXy = d4Sample(tex10,
-                                    d4MatTexTransform(D4_MATTEX_CNOISE_DISTORTION, mountColorNoiseUv(uv0, obj))).xy * 2.0 - 1.0;
-        float2 uvNoise = mountColorNoiseUv(uv0, obj);
+        float2 distortXy = sampleMap(tex10,
+                                    matTexTransform(D4_MATTEX_CNOISE_DISTORTION, mountColorNoiseUv(uv0, objectPos))).xy * 2.0 - 1.0;
+        float2 uvNoise = mountColorNoiseUv(uv0, objectPos);
         float2 offset = float2((mat(UVDistortion1UStrength) * distortXy.x) * mat(UVDistortionGlobalStrength),
                                (distortXy.y * mat(UVDistortion1VStrength)) * mat(UVDistortionGlobalStrength));
 
-        D4DetailSets sets = D4DetailSets(uvD.zw, uvC.xy, uvC.zw, uvD.xy);
+        actor::DetailSets sets = actor::DetailSets(uvD.zw, uvC.xy, uvC.zw, uvD.xy);
 
         // Normal: the base map leant toward the fifth under the mask, then each detail set's.
         float influence5 = mat(Normal5Influence) * noiseMask;
-        float2 normal5Xy = d4Sample(tex51, heroVfxMove(D4_MATTEX_CNOISE_NORMAL, uvNoise, offset)).xy * 2.0 - 1.0;
-        float2 mapXy = d4Sample(normal, uvB.zw).xy * 2.0 - 1.0;
-        float normal5Z = d4NormalZ(normal5Xy);
-        float mapZ = d4NormalZ(mapXy);
+        float2 normal5Xy = sampleMap(tex51, heroVfxMove(D4_MATTEX_CNOISE_NORMAL, uvNoise, offset)).xy * 2.0 - 1.0;
+        float2 mapXy = sampleMap(normal, uvB.zw).xy * 2.0 - 1.0;
+        float normal5Z = normalZ(normal5Xy);
+        float mapZ = normalZ(mapXy);
         float2 baseXy = (normal5Xy - mapXy) * influence5 + mapXy;
         float baseZ = (normal5Z - mapZ) * influence5 + mapZ;
         float3 n = sets.laidStepwise(float3(baseXy, baseZ));
 
         float3x3 tbn = i.tangentFrame();
-        float3 nv = mul(n, tbn);
+        float3 viewNormal = mul(n, tbn);
 
-        float ao = d4Sample(ao, uvB.xy).x;
-        float3 vd = normalize(-p);
-        float3 v = normalize(vd);
-        float nDotV = dot(v, normalize(nv));
-        float gDotV = dot(v, normalize(g));
+        float ao = sampleMap(ao, uvB.xy).x;
+        float3 viewDir = normalize(-viewPos);
+        float3 viewVec = normalize(viewDir);
+        float nDotV = dot(viewVec, normalize(viewNormal));
+        float gDotV = dot(viewVec, normalize(geomNormal));
 
-        float flash = d4HitFlashFresnel(nv, g, vd);
+        float flash = actor::hitFlashFresnel(viewNormal, geomNormal, viewDir);
 
-        float frost = d4ActorSurfaceState().y * d4FrostCover(vertexMask, ao, obj, uv0.xy);
+        actor::Frost frost = actor::Frost(actor::surfaceState().y * actor::frostCover(vertexMask, ao, objectPos, uv0.xy));
 
         // The noise, and its layer: the vertex colour's mask leant toward the animation's reach.
-        float noise = d4SampleWith(tex99, uvNoiseSampler, heroVfxMove(D4_MATTEX_CNOISE_NOISE, uvNoise, offset)).x;
+        float noise = sampleMapWith(tex99, uvNoiseSampler, heroVfxMove(D4_MATTEX_CNOISE_NOISE, uvNoise, offset)).x;
         float3 vanimOffset = i.texcoord19().xyz;
         float reach = sqrt((vanimOffset.y * vanimOffset.y + vanimOffset.x * vanimOffset.x) + vanimOffset.z * vanimOffset.z);
         float layer = mat(MaskStrength) * ((reach - noiseMask) * mat(EnableVertexAnimationInfluence) + noiseMask);
 
-        float3 gradient = d4SampleWith(tex89, dissolveSampler, float2(saturate(noise), mat(ColorGradientV))).xyz;
-        float3 albedoMap = lerp(d4Sample(albedo, uvA.zw).xyz, gradient, layer);
-        D4Dye dye = D4Dye(uv0.xy, sets.mask, albedoMap, d4Sample(roughness, uv0.xy).x);
+        float3 gradient = sampleMapWith(tex89, dissolveSampler, float2(saturate(noise), mat(ColorGradientV))).xyz;
+        float3 albedoMap = lerp(sampleMap(albedo, uvA.zw).xyz, gradient, layer);
+        actor::Dye dye = actor::Dye(uv0.xy, sets.mask, albedoMap, sampleMap(roughness, uv0.xy).x);
 
         // The mask leant toward the noise: it emits as it is, and colours sharpened.
-        float emitted = lerp(d4Sample(tex86, mat(ZSwitchUVsetsEmissive) == 1.0 ? uv0.zw : uv0.xy).x,
+        float emitted = lerp(sampleMap(tex86, mat(ZSwitchUVsetsEmissive) == UvSet.Second ? uv0.zw : uv0.xy).x,
                              mat(EmissiveAddMultiplier) * noise, layer);
         float twoSided = mat(FresnelDoubleSided);
-        float mask = d4EmissiveSharpen(emitted);
-        float emMap = d4ActorEmissiveMap(uvE.xy, gDotV);
+        float mask = actor::emissiveSharpen(emitted);
+        float emMap = actor::emissiveMap(uvE.xy, gDotV);
 
         float roughDetail = sets.roughness(dye.roughness);
-        float3 nFrosted = d4FrostNormal(n, frost, obj);
+        float3 nFrosted = frost.normal(n, objectPos);
         float emLerp = mask * mat(EmissiveColorLerp) + emMap;
-        float3 emColor = d4ActorEmissiveColor(obj, uvE.zw, D4_MATTEX_EMISSIVE);
+        float3 emColor = actor::emissiveColor(objectPos, uvE.zw, D4_MATTEX_EMISSIVE);
         float3 base = dye.over(albedoMap);
         float3 nvFrosted = mul(nFrosted, tbn);
-        float chrFresnel = ((d4Sample(worldDyeMask, uv0.xy).x *
-                             d4ActorFresnel(nDotV, twoSided, mat(FresnelPower), mat(FresnelSlope))) *
+        float chrFresnel = ((sampleMap(worldDyeMask, uv0.xy).x *
+                             actor::fresnel(nDotV, twoSided, mat(FresnelPower), mat(FresnelSlope))) *
                             mat(FresnelStrength)) * roughDetail;
         float3 color = lerp(base, emColor, emLerp);
         float3 nvFrostedUnit = normalize(nvFrosted);
-        float blood = d4ActorBlood(tex159, obj, mat(BloodinessBias), mat(BloodColor).w);
-        D4ActorHitFlash hit = D4ActorHitFlash(flash, p);
-        float metalMap = mat(UsesDyeOpacityPackedTexture) > 0.5 ? dye.tex.z : d4Sample(metal, uvA.xy).x;
-        float metalness = metalMap - metalMap * blood;
+        actor::Blood blood = actor::Blood(tex159, objectPos, mat(BloodinessBias), mat(BloodColor).w);
+        actor::HitFlash hit = actor::HitFlash(flash, viewPos);
+        float metalMap = mat(UsesDyeOpacityPackedTexture) > 0.5 ? dye.tex.z : sampleMap(metal, uvA.xy).x;
+        float metalness = metalMap - metalMap * blood.cover;
         color = saturate(color * chrFresnel * mat(CharacterFresnelToggle) + color);
-        float height = d4BoundsHeight(obj);
-        color = lerp(color, mat(BloodColor).xyz, blood);
-        float wet = d4ActorWetness();
-        color = hit.over(color) * d4WetDarken(metalness, wet);
-        float3 highlight = d4ActorHighlight(gDotV);
-        float3 lit = d4Highlighted(d4Frosted(color, frost), highlight);
-        float roughWet = d4WetRoughness(metalness, wet) * d4BloodiedRoughness(roughDetail, blood);
+        float height = actor::boundsHeight(objectPos);
+        color = blood.albedo(color);
+        actor::Wetness wet = actor::Wetness(actor::WetResponse.Hero);
+        color = hit.over(color) * wet.darkening(metalness);
+        float3 highlight = actor::highlight(gDotV);
+        float3 lit = actor::highlighted(frost.albedo(color), highlight);
+        float roughWet = wet.smoothing(metalness) * blood.roughness(roughDetail);
 
         // The override colour on the rim.
-        float overWeight = d4RimOverrideWeight(d4RimShape(nvFrostedUnit, height), height);
+        float overWeight = actor::rimOverrideWeight(actor::rimShape(nvFrostedUnit, height), height);
 
-        D4ActorSurface s;
-        s.albedo = lerp(lit, d4ActorOverrideColor().xyz, overWeight);
-        s.roughness = d4FrostedRoughness(roughWet, frost);
-        s.metal = d4FrostedMetal(metalness, frost);
+        actor::Surface s;
+        s.albedo = lerp(lit, actor::overrideColor().xyz, overWeight);
+        s.roughness = frost.roughness(roughWet);
+        s.metal = frost.metal(metalness);
         s.ao = mat(AOMultiplier) * ao;
         s.viewNormal = nvFrosted;
         s.emission = emitted;
-        s.visible = d4FadeKept(i);
-        s.alpha = d4Sample(albedo, uvA.zw).w;
+        s.visible = fadeKept(i);
+        s.alpha = sampleMap(albedo, uvA.zw).w;
         return s;
     }
 };

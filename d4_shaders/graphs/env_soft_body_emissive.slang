@@ -6,18 +6,19 @@
 // world-dyed surface and a sharpened emissive map, day or night, unexposed.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-public struct EnvPropDyedDayNight<S : IPropSets> : ID4Graph
+public struct EnvPropDyedDayNight<S : IPropSets> : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        float threshold = d4DitherThreshold(i.position().xy);
-        D4Surface s = d4DyedSurface<S>(i, threshold);
-        float glow = lerp(mat(EmissiveMultiplierNight), mat(EmissiveMultiplierDay), d4Wetness().x) *
-                     mat(EnvEmissiveMultiplier) * d4SharpenedMask(d4Sample(tex86, S.set2(i).xy).x);
-        s.emission = d4DitheredGlow(glow, threshold);
+        float threshold = ditherThreshold(i.position().xy);
+        Surface s = env::dyedSurface<S>(i, threshold);
+        float glow = lerp(mat(EmissiveMultiplierNight), mat(EmissiveMultiplierDay), scene::wetness().x) *
+                     mat(EnvEmissiveMultiplier) * env::sharpenedMask(sampleMap(tex86, S.set2(i).xy).x);
+        s.emission = ditheredGlow(glow, threshold);
         return s;
     }
 };

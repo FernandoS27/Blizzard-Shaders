@@ -6,36 +6,37 @@
 // dissolve permutation).
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
 /// The druid's ramp (159, through the dissolve's sampler) and noise (160) cut the albedo's
 /// alpha; the form override shows or hides it whole.
-float companionDruidAlpha(float albedoAlpha, D4Interpolants i)
+float companionDruidAlpha(float albedoAlpha, Interpolants i)
 {
     float form = 0.0;
-    if (mat(OverrideDruidForm) == 0.0)
+    if (mat(OverrideDruidForm) == DruidForm.Shapeshift)
     {
-        float4 d = d4ActorDissolve();
-        float2 uv = float2(d4BoundsAngle(i.texcoord7()), (1.5 - d4BoundsAt(i.texcoord7(), 2)) - d.y * 1.5);
-        float4 ramp = d4SampleWith(tex159, dissolveSampler, uv);
-        float noise = d4Sample(tex160, float2(i.texcoord8().x * 4.0, i.texcoord8().y * 0.5)).x;
+        float4 d = actor::dissolve();
+        float2 uv = float2(actor::boundsAngle(i.texcoord7()), (1.5 - actor::boundsAt(i.texcoord7(), 2)) - d.y * 1.5);
+        float4 ramp = sampleMapWith(tex159, dissolveSampler, uv);
+        float noise = sampleMap(tex160, float2(i.texcoord8().x * 4.0, i.texcoord8().y * 0.5)).x;
         form = saturate(floor(ramp.y * 2.0 * (d.x == 0.0 ? 1.0 - ramp.x : ramp.x) - 1.0 + noise));
     }
-    else if (mat(OverrideDruidForm) == 1.0)
+    else if (mat(OverrideDruidForm) == DruidForm.Shown)
     {
         form = 1.0;
     }
     float alpha = saturate(form * albedoAlpha);
-    d4Clip(alpha - 0.25);
+    portableClip(alpha - kAlphaCutoff);
     return alpha;
 }
 
-public struct CompanionOpaqueDruid : ID4ActorGraph
+public struct CompanionOpaqueDruid : actor::IGraph
 {
-    public static D4ActorSurface evaluate(D4Interpolants i)
+    public static actor::Surface evaluate(Interpolants i)
     {
-        D4ActorSurface s = CompanionOpaque.evaluate(i);
+        actor::Surface s = CompanionOpaque.evaluate(i);
         s.alpha = companionDruidAlpha(s.alpha, i);
         return s;
     }

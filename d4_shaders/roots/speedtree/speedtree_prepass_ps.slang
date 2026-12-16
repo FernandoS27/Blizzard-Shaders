@@ -8,15 +8,19 @@
 // the alpha, which the pass's write mask drops.
 
 implementing d4_shaders;
+using namespace diablo4;
 
-public interface ID4SpeedTreeDepthGraph
+namespace diablo4::speedtree
+{
+public interface IDepthGraph
 {
     /// The leaf's alpha, after its own discards.
-    static float alpha(D4Interpolants i);
+    static float alpha(Interpolants i);
 }
+} // namespace diablo4::speedtree
 
 [shader("fragment")]
-public float4 speedtree_prepass_ps_main<G : ID4SpeedTreeDepthGraph>(D4Interpolants i) : SV_Target
+public float4 speedtree_prepass_ps_main<G : speedtree::IDepthGraph>(Interpolants i) : SV_Target
 {
     float alpha = G.alpha(i);
     AlphaTestGreater.apply(alpha);

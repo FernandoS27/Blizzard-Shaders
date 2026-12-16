@@ -7,30 +7,31 @@
 // to Min..Max, the normal bent towards the world's up.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-public struct EnvSceneMultipivot<S : IPropSets> : ID4ViewGraph
+public struct EnvSceneMultipivot<S : IPropSets> : IViewGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float4 set0 = S.set0(i), set1 = S.set1(i), strip = i.texcoord7();
-        float4 base = d4Sample(albedo, set0.xy);
-        float3 dyed = d4WorldDye(base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), set1.zw);
-        float3 tint = d4Sample(tex11, float2(strip.x, min(max(strip.y, mat(Min)), mat(Max)))).rgb;
+        float4 base = sampleMap(albedo, set0.xy);
+        float3 dyed = env::worldDyed(base.rgb, worldPosition(i), viewToWorld(i.viewNormal()), set1.zw);
+        float3 tint = sampleMap(tex11, float2(strip.x, min(max(strip.y, mat(Min)), mat(Max)))).rgb;
         float3 color = saturate((tint * (mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb)) * mat(EnvAlbedoBrightness));
-        float2 uv = mat(StandardTextureUVType) == 0.0 ? set0.xy : float2(0.0, 0.0);
-        float4x4 v = d4View();
+        float2 uv = mat(StandardTextureUVType) == UvSet.First ? set0.xy : float2(0.0, 0.0);
+        float4x4 v = scene::view();
 
-        D4Surface s;
-        s.albedo = d4HelltideDesaturate(color);
-        s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = d4EncodeMetal(d4BoostedMetal(d4Sample(metal, uv).x));
-        s.ao = d4Sample(ao, d4AoUv(uv, set1.xy, set0.zw)).x;
-        s.normal = lerp(d4TangentToView(d4UnpackNormal(d4Sample(normal, uv).xy), i), float3(v[0].z, v[1].z, v[2].z),
+        Surface s;
+        s.albedo = helltideDesaturate(color);
+        s.roughness = roughnessLerp(sampleMap(roughness, uv).x, mat(EnvRoughnessLerp));
+        s.metal = gbuffer::encodeMetal(boostedMetal(sampleMap(metal, uv).x));
+        s.ao = sampleMap(ao, env::occlusionUv(uv, set1.xy, set0.zw)).x;
+        s.normal = lerp(tangentToView(unpackNormal(sampleMap(normal, uv).xy), i), float3(v[0].z, v[1].z, v[2].z),
                         mat(EnvNormalLerpToWorldUp));
         s.emission = 0.0;
-        s.coverage = d4DitherVisible(i, d4DitherThreshold(i.position().xy));
+        s.coverage = ditherVisible(i, ditherThreshold(i.position().xy));
         s.alpha = base.a;
         return s;
     }

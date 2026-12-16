@@ -6,14 +6,15 @@
 // the props' hit flash.
 
 implementing d4_shaders;
+using namespace diablo4;
 
-public struct EnvPropFuzzySets<S : IPropSets> : ID4Graph
+public struct EnvPropFuzzySets<S : IPropSets> : IGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
-        float threshold = d4DitherThreshold(i.position().xy);
-        D4Surface s = d4SceneFuzzyOn<S>(i, threshold, d4DitherVisible(i, threshold));
-        d4PropHitFlashOn(s, i);
+        float threshold = ditherThreshold(i.position().xy);
+        Surface s = env::sceneFuzzyOn<S>(i, threshold, ditherVisible(i, threshold));
+        env::propHitFlashOn(s, i);
         return s;
     }
 };

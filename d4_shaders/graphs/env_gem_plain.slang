@@ -7,61 +7,62 @@
 // view normal; no highlight, the light passing through in the gem's colour.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
 /// The one UV set: the normal map on xy, the roughness on zw.
 public interface IGemPlainSet
 {
-    static float4 uv(D4Interpolants i);
+    static float4 uv(Interpolants i);
 }
 
 public struct GemPlainAt7 : IGemPlainSet
 {
-    public static float4 uv(D4Interpolants i) { return i.texcoord7(); }
+    public static float4 uv(Interpolants i) { return i.texcoord7(); }
 };
 
 /// The VAT's sets take 7-9.
 public struct GemPlainAt10 : IGemPlainSet
 {
-    public static float4 uv(D4Interpolants i) { return i.texcoord10(); }
+    public static float4 uv(Interpolants i) { return i.texcoord10(); }
 };
 
-public struct EnvGemPlain<S : IGemPlainSet> : ID4ViewTranslucentGraph
+public struct EnvGemPlain<S : IGemPlainSet> : IViewTranslucentGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float4 uv = S.uv(i);
-        float3 nt = d4UnpackNormal(d4Sample(normal, uv.xy).xy);
+        float3 nt = unpackNormal(sampleMap(normal, uv.xy).xy);
         float3 facet = floor(nt * mat(QuantizeValue)) / mat(QuantizeValue);
-        float3 n = d4TangentToView(nt, i);
+        float3 n = tangentToView(nt, i);
 
-        float3 vd = normalize(-i.viewPosition());
-        float d = dot(normalize(vd), normalize(d4TangentToView(facet, i)));
+        float3 viewDir = normalize(-i.viewPosition());
+        float d = dot(normalize(viewDir), normalize(tangentToView(facet, i)));
         float doubleSided = mat(FresnelDoubleSided) < 0.5 ? 0.0 : 1.0;
-        float fresnel = saturate(d4Pow((1.0 - d) - (abs(d) - d) * doubleSided, mat(FresnelPower)) * mat(FresnelSlope));
+        float fresnel = saturate(powExp2((1.0 - d) - (abs(d) - d) * doubleSided, mat(FresnelPower)) * mat(FresnelSlope));
         float down = saturate(0.5 - n.y * 0.5);
-        float gradient = saturate(d4Pow(down, mat(GemGradientPower)) * mat(GemGradientSlope));
+        float gradient = saturate(powExp2(down, mat(GemGradientPower)) * mat(GemGradientSlope));
 
         float3 gem = saturate((mat(GemTranslucencyColor).xyz * fresnel + (fresnel * 0.0200000014) * (1.0 - down)) +
                               mat(GemColor).xyz);
-        float rough = mat(GemUseRoughnessTexture) > 0.5 ? d4Sample(roughness, uv.zw).x * mat(GemRoughnessMult)
+        float rough = mat(GemUseRoughnessTexture) > 0.5 ? sampleMap(roughness, uv.zw).x * mat(GemRoughnessMult)
                                                          : mat(GemRoughnessMult);
 
-        D4Surface s;
+        Surface s;
         s.albedo = gem;
         s.roughness = rough;
-        s.metal = d4ByteLow5(mat(GemSpecularReflectance)) + 0.501960814;
+        s.metal = gbuffer::byteLow5(mat(GemSpecularReflectance)) + 0.501960814;
         s.ao = 1.0;
         s.normal = n;
         s.emission = (1.0 / tex151.Sample(exposureSampler, float2(0.0, 0.0)).x) * (gradient + fresnel);
-        s.coverage = d4DitherVisible(i, d4DitherThreshold(i.position().xy));
+        s.coverage = ditherVisible(i, ditherThreshold(i.position().xy));
         s.alpha = 1.0;
         return s;
     }
 
-    public static float4 translucency(D4Surface s, D4Interpolants i)
+    public static float4 translucency(Surface s, Interpolants i)
     {
-        return d4ClearLight(mat(GemTranslucencyColor).xyz);
+        return env::clearLight(mat(GemTranslucencyColor).xyz);
     }
 };

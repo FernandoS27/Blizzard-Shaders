@@ -7,40 +7,41 @@
 // edge; no hit flash, no exposure. RT2.y carries the specular level.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-public struct EnvPropFlickerDissolve : ID4ViewGraph
+public struct EnvPropFlickerDissolve : IViewGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float4 uv01 = i.texcoord9(), uv23 = i.texcoord10(), uv45 = i.texcoord11();
-        float4 base = d4Sample(albedo, uv01.xy);
-        D4Dissolve d = d4DissolveSummed(i, uv23.zw);
+        float4 base = sampleMap(albedo, uv01.xy);
+        env::Dissolve d = env::dissolveSummed(i, uv23.zw);
         float keep = d.value < d.progress ? 1.0 : 0.0;
         float edge = saturate(mat(DissolveEdgeHarshness) * (d.progress - d.value));
 
-        float mask = d4SharpenedMask(d4Sample(tex86, uv45.zw).x);
-        float glow = mask * (mat(EnvEmissiveMultiplier) + mask * d4EnvFlicker(i.texcoord12().x));
-        float threshold = d4DitherThreshold(i.position().xy);
-        glow = d4DitheredGlow(glow, threshold);
+        float mask = env::sharpenedMask(sampleMap(tex86, uv45.zw).x);
+        float glow = mask * (mat(EnvEmissiveMultiplier) + mask * env::flicker(i.texcoord12().x));
+        float threshold = ditherThreshold(i.position().xy);
+        glow = ditheredGlow(glow, threshold);
         bool edgeOn = mat(UseDissolveEdge) > 0.5;
 
-        float3 dyed = d4WorldDye(base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), uv45.xy);
+        float3 dyed = env::worldDyed(base.rgb, worldPosition(i), viewToWorld(i.viewNormal()), uv45.xy);
         float3 color = saturate((mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb) * mat(EnvAlbedoBrightness));
-        color = d4HelltideDesaturate(color);
-        float3 edgeColor = d4DissolveEdgeColor(edge);
+        color = helltideDesaturate(color);
+        float3 edgeColor = env::dissolveEdgeColor(edge);
 
-        float2 uv = mat(StandardTextureUVType) == 0.0 ? uv01.xy : float2(0.0, 0.0);
-        float visible = d4DitherVisible(i, threshold);
+        float2 uv = mat(StandardTextureUVType) == UvSet.First ? uv01.xy : float2(0.0, 0.0);
+        float visible = ditherVisible(i, threshold);
         float alpha = saturate(mat(AlphaScalar) * base.a);
 
-        D4Surface s;
+        Surface s;
         s.albedo = edgeOn ? lerp(edgeColor, color, edge) : color;
-        s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = d4EncodeMetalOver(d4BoostedMetal(d4Sample(metal, uv).x), mat(SpecularReflectance));
-        s.ao = d4Sample(ao, d4AoUv(uv, uv23.xy, uv01.zw)).x;
-        s.normal = d4TangentToView(d4UnpackNormal(d4Sample(normal, uv).xy), i);
+        s.roughness = roughnessLerp(sampleMap(roughness, uv).x, mat(EnvRoughnessLerp));
+        s.metal = gbuffer::encodeMetalOver(boostedMetal(sampleMap(metal, uv).x), mat(SpecularReflectance));
+        s.ao = sampleMap(ao, env::occlusionUv(uv, uv23.xy, uv01.zw)).x;
+        s.normal = tangentToView(unpackNormal(sampleMap(normal, uv).xy), i);
         s.emission = edgeOn ? mat(DissolveEmissiveIntensity) * (1.0 - edge) + glow : glow;
         s.coverage = lerp(visible, visible * alpha, mat(EnvAlphaInfluence)) * keep;
         s.alpha = keep;

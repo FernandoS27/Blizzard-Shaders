@@ -7,6 +7,7 @@
 // or worn away by an erode map and lit only by the emissive map.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
@@ -20,13 +21,13 @@ public struct IgcSubsurfaceUvs
 /// the albedo's finish and the alpha (@p flashGlow is the hit flash's emission).
 public interface IIgcSubsurfaceForm
 {
-    static IgcSubsurfaceUvs uvs(D4Interpolants i);
+    static IgcSubsurfaceUvs uvs(Interpolants i);
     static float3 tint(float3 albedo);
-    static void finish(inout D4ActorSurface s, float3 highlight, float flashGlow, D4Interpolants i);
+    static void finish(inout actor::Surface s, float3 highlight, float flashGlow, Interpolants i);
 }
 
 /// IgcSubsurface's own TEXCOORDs (and its translucency's).
-IgcSubsurfaceUvs igcSubsurfaceUvs(D4Interpolants i)
+IgcSubsurfaceUvs igcSubsurfaceUvs(Interpolants i)
 {
     IgcSubsurfaceUvs uv;
     uv.scalar = i.texcoord18().xy;
@@ -47,15 +48,15 @@ IgcSubsurfaceUvs igcSubsurfaceUvs(D4Interpolants i)
 /// `_albedoMult`: IgcSubsurface with the albedo map scaled by the tint intensity.
 public struct IgcSubsurfaceAlbedoMult : IIgcSubsurfaceForm
 {
-    public static IgcSubsurfaceUvs uvs(D4Interpolants i) { return igcSubsurfaceUvs(i); }
+    public static IgcSubsurfaceUvs uvs(Interpolants i) { return igcSubsurfaceUvs(i); }
     public static float3 tint(float3 albedo) { return mat(ColorTintIntensity) * albedo; }
-    public static void finish(inout D4ActorSurface s, float3 highlight, float flashGlow, D4Interpolants i)
+    public static void finish(inout actor::Surface s, float3 highlight, float flashGlow, Interpolants i)
     {
-        float2 uvEm = mat(ZSwitchUVsetsEmissive) == 1.0 ? i.texcoord9().xy : i.texcoord8().xy;
-        s.emission = (mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul), d4Sample(tex86, uvEm).x + flashGlow) /
-                      d4Exposure(tex151, exposureSampler)) *
+        float2 uvEm = mat(ZSwitchUVsetsEmissive) == UvSet.Second ? i.texcoord9().xy : i.texcoord8().xy;
+        s.emission = (mad(lumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul), sampleMap(tex86, uvEm).x + flashGlow) /
+                      readExposure(tex151, exposureSampler)) *
                      mat(EmissiveMultiplier);
-        s.alpha = d4Sample(tex108, i.texcoord17().zw).x;
+        s.alpha = sampleMap(tex108, i.texcoord17().zw).x;
     }
 };
 
@@ -63,7 +64,7 @@ public struct IgcSubsurfaceAlbedoMult : IIgcSubsurfaceForm
 /// its edge and is the alpha; the emissive map (15.zw) alone glows.
 public struct IgcSubsurfaceErode : IIgcSubsurfaceForm
 {
-    public static IgcSubsurfaceUvs uvs(D4Interpolants i)
+    public static IgcSubsurfaceUvs uvs(Interpolants i)
     {
         IgcSubsurfaceUvs uv;
         uv.scalar = i.texcoord17().zw;
@@ -81,11 +82,11 @@ public struct IgcSubsurfaceErode : IIgcSubsurfaceForm
         return uv;
     }
     public static float3 tint(float3 albedo) { return albedo; }
-    public static void finish(inout D4ActorSurface s, float3 highlight, float flashGlow, D4Interpolants i)
+    public static void finish(inout actor::Surface s, float3 highlight, float flashGlow, Interpolants i)
     {
-        float edge = igcErodeEdge(d4Sample(tex87, i.texcoord16().xy).xy);
+        float edge = igcErodeEdge(sampleMap(tex87, i.texcoord16().xy).xy);
         s.albedo = (edge * asfloat(0xC0FFFFFFu)) * s.albedo + s.albedo;
-        s.emission = d4Sample(tex86, i.texcoord15().zw).x * mat(EmissiveMultiplier);
+        s.emission = sampleMap(tex86, i.texcoord15().zw).x * mat(EmissiveMultiplier);
         s.alpha = edge;
     }
 };
@@ -95,7 +96,7 @@ public struct IgcSubsurfaceErode : IIgcSubsurfaceForm
 /// the emissive map (16.zw) alone glows.
 public struct IgcSubsurfaceVat : IIgcSubsurfaceForm
 {
-    public static IgcSubsurfaceUvs uvs(D4Interpolants i)
+    public static IgcSubsurfaceUvs uvs(Interpolants i)
     {
         IgcSubsurfaceUvs uv = igcSubsurfaceUvs(i);
         uv.scalar = i.texcoord18().zw;
@@ -104,34 +105,34 @@ public struct IgcSubsurfaceVat : IIgcSubsurfaceForm
         return uv;
     }
     public static float3 tint(float3 albedo) { return albedo; }
-    public static void finish(inout D4ActorSurface s, float3 highlight, float flashGlow, D4Interpolants i)
+    public static void finish(inout actor::Surface s, float3 highlight, float flashGlow, Interpolants i)
     {
         s.albedo = s.albedo * 0.5;
-        s.emission = d4Sample(tex86, i.texcoord16().zw).x * mat(EmissiveMultiplier);
-        s.alpha = igcErodeEdge(d4Sample(tex87, i.texcoord17().xy).xy);
+        s.emission = sampleMap(tex86, i.texcoord16().zw).x * mat(EmissiveMultiplier);
+        s.alpha = igcErodeEdge(sampleMap(tex87, i.texcoord17().xy).xy);
     }
 };
 
 /// IgcTranslucency on a form's TEXCOORDs.
 public struct IgcSubsurfaceTranslucencyOf<F : IIgcSubsurfaceForm> : IActorTranslucency
 {
-    public static float3 color(D4Interpolants i)
+    public static float3 color(Interpolants i)
     {
         IgcSubsurfaceUvs uv = F.uvs(i);
-        float strength = saturate(max(d4Sample(tex104, uv.translucency).x * mat(TranslucencyIntensity),
+        float strength = saturate(max(sampleMap(tex104, uv.translucency).x * mat(TranslucencyIntensity),
                                       mat(TranslucencyMinimumBrightness)));
-        return d4Sample(tex11, uv.translucencyColor).xyz * strength;
+        return sampleMap(tex11, uv.translucencyColor).xyz * strength;
     }
-    public override static bool on(D4Interpolants i) { return d4Sample(tex145, F.uvs(i).subsurface).x > 0.5; }
+    public override static bool on(Interpolants i) { return sampleMap(tex145, F.uvs(i).subsurface).x > 0.5; }
 };
 
 /// IgcSubsurface (graphs/actor_igc_subsurface.slang), its maps where form @p F reads them.
-public struct IgcSubsurfaceOf<F : IIgcSubsurfaceForm> : ID4ActorSpecularGraph
+public struct IgcSubsurfaceOf<F : IIgcSubsurfaceForm> : actor::ISpecularGraph
 {
-    public static D4ActorSurface evaluate(D4Interpolants i, out float specular)
+    public static actor::Surface evaluate(Interpolants i, out float specular)
     {
         IgcSubsurfaceUvs uv = F.uvs(i);
-        float3 p = i.viewPosition(), g = i.viewNormal();
+        float3 viewPos = i.viewPosition(), geomNormal = i.viewNormal();
         float2 uvScalar = uv.scalar;
 
         float2 uv1 = igcScalarUv(uvScalar, float2(mat(IGCUVPositionX), mat(IGCUVPositionY)),
@@ -140,9 +141,9 @@ public struct IgcSubsurfaceOf<F : IIgcSubsurfaceForm> : ID4ActorSpecularGraph
                                  float2(mat(IGCUVScaleX2), mat(IGCUVScaleY2)), mat(IGCUVRotate2));
         float2 uv3 = igcScalarUv(uvScalar, float2(mat(IGCUVPositionX3), mat(IGCUVPositionY3)),
                                  float2(mat(IGCUVScaleX3), mat(IGCUVScaleY3)), mat(IGCUVRotate3));
-        float scalar1 = d4SampleWith(tex45, uvNoiseSampler, uv1).x;
-        float scalar2 = d4SampleWith(tex216, uvNoiseSampler, uv2).x;
-        float scalar3 = d4SampleWith(tex217, uvNoiseSampler, uv3).x;
+        float scalar1 = sampleMapWith(tex45, uvNoiseSampler, uv1).x;
+        float scalar2 = sampleMapWith(tex216, uvNoiseSampler, uv2).x;
+        float scalar3 = sampleMapWith(tex217, uvNoiseSampler, uv3).x;
         float step1 = mat(IGCScalarFrame) < scalar1 ? 1.0 : 0.0;
         float step2 = mat(IGCScalarFrame2) < scalar2 ? 1.0 : 0.0;
         float step3 = mat(IGCScalarFrame3) < scalar3 ? 1.0 : 0.0;
@@ -153,13 +154,13 @@ public struct IgcSubsurfaceOf<F : IIgcSubsurfaceForm> : ID4ActorSpecularGraph
         float bloodMix = max(max(remap1, remap2 * step2), remap3 * step3);
         float cover = max(max(cover1, step2), step3);
 
-        D4DetailSets sets = D4DetailSets(uv.dyeMask, uv.set1, uv.set2, uv.set3);
+        actor::DetailSets sets = actor::DetailSets(uv.dyeMask, uv.set1, uv.set2, uv.set3);
 
-        float3 n = sets.laid(d4UnpackNormal(d4Sample(normal, uv.normal).xy));
+        float3 n = sets.laid(unpackNormal(sampleMap(normal, uv.normal).xy));
 
-        float3 layer1 = igcUnpack(d4SampleWith(tex52, uvNoiseSampler, uv1));
-        float3 layer2 = igcUnpack(d4SampleWith(tex49, uvNoiseSampler, uv2));
-        float3 layer3 = igcUnpack(d4SampleWith(tex214, uvNoiseSampler, uv3));
+        float3 layer1 = igcUnpack(sampleMapWith(tex52, uvNoiseSampler, uv1));
+        float3 layer2 = igcUnpack(sampleMapWith(tex49, uvNoiseSampler, uv2));
+        float3 layer3 = igcUnpack(sampleMapWith(tex214, uvNoiseSampler, uv3));
         float weight1 = cover1 * mat(IGCNormalIntensity), weight2 = mat(IGCNormalIntensity2) * step2,
               weight3 = mat(IGCNormalIntensity3) * step3;
         float3 over12 = float3((weight1 * layer2.z) * layer1.x + (layer2.x * weight2) * layer1.z,
@@ -175,31 +176,31 @@ public struct IgcSubsurfaceOf<F : IIgcSubsurfaceForm> : ID4ActorSpecularGraph
         float3 nFinal = layered * rsqrt(dot(layered, layered));
 
         float3x3 tbn = i.tangentFrame();
-        float3 nv = mul(nFinal, tbn);
-        float3 vd = normalize(-p);
-        float3 v = normalize(vd);
+        float3 viewNormal = mul(nFinal, tbn);
+        float3 viewDir = normalize(-viewPos);
+        float3 viewVec = normalize(viewDir);
 
-        float flash = d4HitFlashFresnel(nv, g, vd);
-        D4ActorHitFlash hit = D4ActorHitFlash(flash, p);
+        float flash = actor::hitFlashFresnel(viewNormal, geomNormal, viewDir);
+        actor::HitFlash hit = actor::HitFlash(flash, viewPos);
 
-        float4 albedoMap = d4Sample(albedo, uv.albedo);
+        float4 albedoMap = sampleMap(albedo, uv.albedo);
         float3 color = lerp(F.tint(albedoMap.xyz), mat(IGCBloodColor1).xyz * bloodMix, cover);
-        float metalness = d4Sample(metal, uv.metal).x;
+        float metalness = sampleMap(metal, uv.metal).x;
         color = hit.over(color);
-        float wet = d4ActorWetness();
-        color = d4VertexColorTinted(color, i) * d4WetDarkenMonster(metalness, wet);
+        actor::Wetness wet = actor::Wetness(actor::WetResponse.Monster);
+        color = actor::vertexColorTinted(color, i) * wet.darkening(metalness);
 
-        float roughDetail = sets.roughness(d4Sample(roughness, i.texcoord8().xy).x);
-        float death = d4DeathDarken(mat(DeathDarkenDuration), d4Bloodiness());
-        float3 highlight = d4ActorHighlight(dot(v, normalize(g)));
+        float roughDetail = sets.roughness(sampleMap(roughness, i.texcoord8().xy).x);
+        float death = actor::deathDarken(mat(DeathDarkenDuration), actor::bloodiness());
+        float3 highlight = actor::highlight(dot(viewVec, normalize(geomNormal)));
 
-        D4ActorSurface s;
-        s.albedo = d4DarkenAndHighlight(color, death, highlight);
-        s.roughness = lerp(roughDetail, mat(FluidRoughness), cover) * d4WetRoughnessMonster(metalness, wet);
-        s.metal = d4BoostedMetal(metalness);
-        s.ao = d4Sample(ao, uv.ao).x;
-        s.viewNormal = nv;
-        s.visible = d4FadeKept(i);
+        actor::Surface s;
+        s.albedo = actor::darkenAndHighlight(color, death, highlight);
+        s.roughness = lerp(roughDetail, mat(FluidRoughness), cover) * wet.smoothing(metalness);
+        s.metal = boostedMetal(metalness);
+        s.ao = sampleMap(ao, uv.ao).x;
+        s.viewNormal = viewNormal;
+        s.visible = fadeKept(i);
         F.finish(s, highlight, hit.emission(), i);
         specular = min(max(mat(IGCSpecularIntensity) * cover, 0.5), mat(IGCSpecularIntensity));
         return s;

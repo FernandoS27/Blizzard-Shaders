@@ -7,24 +7,25 @@
 // tangent frame) and its strength the roughness; COLOR1 is the vertex fade.
 
 implementing d4_shaders;
+using namespace diablo4;
 
 #define mat(name) D4_MAT_##name
 
-public struct EnvSceneAnisoVertColor : ID4AnisoViewGraph
+public struct EnvSceneAnisoVertColor : IAnisoViewGraph
 {
-    public static D4Surface evaluate(D4Interpolants i)
+    public static Surface evaluate(Interpolants i)
     {
         float4 uv01 = i.texcoord8(), uv23 = i.texcoord9(), uv45 = i.texcoord10(), uv67 = i.texcoord11();
-        D4Surface s = d4VaSubSurface(i, uv01.zw, uv23.xy, uv45.xy, uv23.zw, uv45.zw, uv67.zw, uv01.xy, uv67.xy);
-        s.coverage = d4FadeKept(i) ? 1.0 : 0.0;
+        Surface s = env::vaSubSurface(i, uv01.zw, uv23.xy, uv45.xy, uv23.zw, uv45.zw, uv67.zw, uv01.xy, uv67.xy);
+        s.coverage = fadeKept(i) ? 1.0 : 0.0;
         return s;
     }
-    public static float4 flow(D4Interpolants i)
+    public static float4 flow(Interpolants i)
     {
-        float4 t = i.viewTangent();
+        float4 tangent = i.viewTangent();
         float2 c = i.color0().xy;
-        float2 uv = mat(StandardTextureUVType) == 0.0 ? i.texcoord8().zw : i.texcoord11().zw;
-        float strength = d4Sample(roughness, uv).x;
-        return float4(t.xyz * c.x + cross(i.viewNormal(), t.xyz) * (t.w * c.y), strength);
+        float2 uv = mat(StandardTextureUVType) == UvSet.First ? i.texcoord8().zw : i.texcoord11().zw;
+        float strength = sampleMap(roughness, uv).x;
+        return float4(tangent.xyz * c.x + cross(i.viewNormal(), tangent.xyz) * (tangent.w * c.y), strength);
     }
 };
