@@ -22,8 +22,8 @@ public struct EnvHairRnd : ID4ActorHairGraph
         float edge = saturate(abs(dot(normalize(-p), g)) / mat(HairEdgeMaskingAmount));
         float4 albedoMap = d4Sample(albedo, uv);
         float3 root = mat(HairRootColor).xyz;
-        float3 hair = root - heroSmooth01(saturate(grad * 2.0)) * root;
-        hair = lerp(hair, mat(HairTipColor).xyz, heroSmooth01(saturate((grad - 0.5) * 2.0)));
+        float3 hair = root - d4SmoothCurve(saturate(grad * 2.0)) * root;
+        hair = lerp(hair, mat(HairTipColor).xyz, d4SmoothCurve(saturate((grad - 0.5) * 2.0)));
         float3 n = d4UnpackNormal(d4Sample(normal, i.texcoord9().zw).xy);
 
         float3 nn = normalize(n);
@@ -46,7 +46,7 @@ public struct EnvHairRnd : ID4ActorHairGraph
         h.surface.alpha = (albedoMap.w * i.color0().x) * edge;
         h.strand = bitangent * (noise + 1.0) * scale + (noise + 0.219520003) * t.xyz;
         h.shading = hairShading(0.0627451017);
-        h.shift = mat(HairHighlightShift) * 0.104719996;
+        h.shift = d4HairShift();
         return h;
     }
 };

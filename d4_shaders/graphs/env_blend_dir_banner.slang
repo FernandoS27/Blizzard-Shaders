@@ -57,12 +57,12 @@ public struct EnvBlendDirNoHsv<S : IBlendDirSets> : ID4Graph
 
         float threshold = d4DitherThreshold(i.position().xy);
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(lerp(d4Sample(roughness, uv).x, layer.roughness, blend), mat(EnvRoughnessLerp));
-        s.metal = saturate(lerp(d4Sample(metal, uv).x, layer.metal, blend) * 1.20000005);
+        s.metal = d4BoostedMetal(lerp(d4Sample(metal, uv).x, layer.metal, blend));
         s.ao = lerp(d4Sample(ao, d4AoUv(uv, S.ao1(i), S.ao2(i))).x, layer.ao, blend);
         s.normal = lerp(n, layer.normal, blend);
-        s.emission = threshold <= 0.0 ? 0.00499999989 : 0.0;
+        s.emission = threshold <= 0.0 ? kD4GlowFloor : 0.0;
         s.coverage = d4DitherVisible(i, threshold);
         s.alpha = base.a;
         return s;
@@ -85,7 +85,7 @@ public struct EnvBlendDirBlueNoise<S : IBlendDirSets> : ID4Graph
     public static D4Surface evaluate(D4Interpolants i)
     {
         D4Surface s = EnvBlendDirNoHsv<S>.evaluate(i);
-        s.alpha = saturate(d4DitherNoise(i.position().xy) * -0.899999976 * mat(BluenoiseAlphaMult) + s.alpha);
+        s.alpha = saturate(d4BlueNoiseAlphaCut(d4DitherNoise(i.position().xy)) + s.alpha);
         return s;
     }
 };

@@ -26,14 +26,14 @@ D4WaterWaves d4WaterWaves()
 
 /// The engine's sine and cosine: the angle wrapped into -pi..pi, then Taylor
 /// series to x^7 and x^6.
-void d4TaylorSinCos(float4 a, out float4 s, out float4 c)
+void d4TaylorSinCos(float4 angle, out float4 sine, out float4 cosine)
 {
-    float4 x = frac(a * 0.159154937) * 6.28318548 + -3.14159274;
+    float4 x = frac(angle * kD4InvTwoPi) * kD4TwoPi + -kD4Pi;
     float4 x2 = x * x;
     float4 x3 = x2 * x;
     float4 x4 = x2 * x2;
-    s = x - x3 * 0.166666672 + x2 * 0.00833333377 * x3 - x3 * 0.000198412701 * x4;
-    c = 1.0 - x2 * 0.5 + x4 * 0.0416666679 - x3 * x3 * 0.00138888892;
+    sine = x - x3 * 0.166666672 + x2 * 0.00833333377 * x3 - x3 * 0.000198412701 * x4;
+    cosine = 1.0 - x2 * 0.5 + x4 * 0.0416666679 - x3 * x3 * 0.00138888892;
 }
 
 /// The albedo over a world-space wave normal, laid on by the albedo's alpha;
@@ -47,7 +47,7 @@ public struct EnvRemeshWater : ID4ViewGraph
 
         D4WaterWaves w = d4WaterWaves();
         float4 s, c;
-        d4TaylorSinCos(w.phase + 3.14159274 + (w.dirX * world.x + w.dirY * world.y) * w.wavenumber, s, c);
+        d4TaylorSinCos(w.phase + kD4Pi + (w.dirX * world.x + w.dirY * world.y) * w.wavenumber, s, c);
         float4 a = clamp(w.steepness, 0.0, 1.0) * w.amplitude;
         float4 as = a * s, ac = a * c;
         float3 waves = float3(dot(ac, -(w.dirX * w.wavenumber)), dot(ac, -(w.dirY * w.wavenumber)),

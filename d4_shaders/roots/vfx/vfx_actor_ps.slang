@@ -22,10 +22,10 @@ public D4GBuffer vfx_translucent_ps_main<G : IVfxTranslucentGraph, A : IAlphaTes
 {
     D4Surface s = G.evaluate(i);
     D4GBuffer o = d4WriteGBufferPacked<A, F>(s, s.normal, d4EncodeMetal(s.metal), i);
-    float g = pow(G.translucency(), 0.454545438);
-    float steps = round(g * 15.0) * 0.0627451017;
-    o.rt0.w = steps + 0.0470588244;
-    o.rt2.w = max(0.00392156886, g);
-    o.rt3.w = steps + 0.0156862754;
+    float translucency = G.translucency();
+    float4 lanes = d4TranslucencyLanesLit(float3(translucency, translucency, translucency));
+    o.rt0.w = lanes.x;
+    o.rt2.w = lanes.z;
+    o.rt3.w = lanes.w;
     return o;
 }

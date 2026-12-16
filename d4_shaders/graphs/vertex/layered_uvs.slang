@@ -42,11 +42,11 @@ public struct Layered2AlphaTestUvs : ID4VertexGraph
 };
 
 /// The one-layer blend tiled by the appearance's box (`_tilingScaleBB`): the box
-/// in world space through the world rows @p w0..w2, then both raw UV sets.
+/// in world space through the world rows @p row0..row2, then both raw UV sets.
 [ForceInline]
-void d4LayeredBoxUvs(D4VertexIn v, float4 w0, float4 w1, float4 w2, inout D4Interpolants o)
+void d4LayeredBoxUvs(D4VertexIn v, float4 row0, float4 row1, float4 row2, inout D4Interpolants o)
 {
-    o.setTexcoord7(d4BoxInWorld(w0, w1, w2));
+    o.setTexcoord7(d4BoxInWorld(row0, row1, row2));
     o.setTexcoord8(float4(v.texcoord0().xy, 0.0, 0.0));
     o.setTexcoord9(float4(v.texcoord1().xy, 0.0, 0.0));
 }
@@ -94,16 +94,16 @@ public struct Layered2VariationUvs : ID4VertexGraph
         Layered2SoftBlendUvs.vertex(v, o);
         float3 cell = frac(mat(EnvWorldSpaceVariationScale) * float3(v.texcoord5().w, v.texcoord6().w, v.texcoord7().w));
         float sum = dot(cell, float3(1.0, 1.0, 1.0));
-        float period = dot(float2(sum, sum), float2(23.1406918, 2.66514421)) * 256.0 + 1.00000001e-07;
-        o.setTexcoord11(float4(frac(cos(fmod(123456792.0, period))), 0.0, 0.0, 0.0));
+        o.setTexcoord11(float4(d4Hash(sum), 0.0, 0.0, 0.0));
     }
 };
 
-/// The world rows' 3×3 applied to @p p: a direction, without the translation.
-float3 d4WorldTurn(float4 w0, float4 w1, float4 w2, float3 p)
+/// The world rows' 3×3 applied to @p direction: a direction, without the translation.
+float3 d4WorldTurn(float4 row0, float4 row1, float4 row2, float3 direction)
 {
-    return float3(mad(w0.z, p.z, mad(w0.y, p.y, w0.x * p.x)), mad(w1.z, p.z, mad(w1.y, p.y, w1.x * p.x)),
-                  mad(w2.z, p.z, mad(w2.y, p.y, w2.x * p.x)));
+    return float3(mad(row0.z, direction.z, mad(row0.y, direction.y, row0.x * direction.x)),
+                  mad(row1.z, direction.z, mad(row1.y, direction.y, row1.x * direction.x)),
+                  mad(row2.z, direction.z, mad(row2.y, direction.y, row2.x * direction.x)));
 }
 
 /// The second layer fading in along the world's Z (`_WorldZGradient`): the
@@ -127,9 +127,9 @@ public struct Layered2WorldZGradientUvs : ID4VertexGraph
         bool custom = mat(UseCustomBBox) > 0.5;
         float3 high = custom ? float3(mat(CustomBBoxXMax), mat(CustomBBoxYMax), mat(CustomBBoxZMax)) : d4BoundsMax().xyz;
         float3 low = custom ? float3(mat(CustomBBoxXMin), mat(CustomBBoxYMin), mat(CustomBBoxZMin)) : d4BoundsMin().xyz;
-        float4 w0 = v.texcoord5(), w1 = v.texcoord6(), w2 = v.texcoord7();
-        float3 edge = d4WorldTurn(w0, w1, w2, lerp(low, high, side));
-        float3 at = d4WorldTurn(w0, w1, w2, p.xyz);
+        float4 row0 = v.texcoord5(), row1 = v.texcoord6(), row2 = v.texcoord7();
+        float3 edge = d4WorldTurn(row0, row1, row2, lerp(low, high, side));
+        float3 at = d4WorldTurn(row0, row1, row2, p.xyz);
         o.setTexcoord12(float4(edge, at.x));
         o.setTexcoord13(float4(at.yz, 0.0, 0.0));
     }
@@ -168,17 +168,16 @@ public struct Layered2AlbedoOnlyWobbleUvs : ID4VertexGraph
 /// it turns in the YZ plane; otherwise in XZ, its X taking the place of Y.
 public struct VertexWobble : ID4VertexAnim
 {
-    public static bool lastPose() { return true; }
-    public static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n)
+    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
         float phase = mat(RandomRange) * v.texcoord16().w;
         float angle = cos(mad(d4Time(), mat(EnvRotationSpeed), phase)) * mat(Rotation);
         float bob = sin(mad(d4Time(), mat(EnvVerticalSpeed), phase)) * mat(EnvVertexOffsetUpMultiplier);
-        float s = sin(angle), c = cos(angle);
-        float2 xz = float2(dot(p.xz, float2(c, s)), dot(p.xz, float2(-s, c)));
-        float2 yz = float2(dot(p.yz, float2(c, -s)), dot(p.yz, float2(s, c)));
+        float sinA = sin(angle), cosA = cos(angle);
+        float2 xz = float2(dot(position.xz, float2(cosA, sinA)), dot(position.xz, float2(-sinA, cosA)));
+        float2 yz = float2(dot(position.yz, float2(cosA, -sinA)), dot(position.yz, float2(sinA, cosA)));
         bool worldUp = mat(EnvStaticUseWorldUp) > 0.5;
-        p = float3(worldUp ? p.x : p.y, worldUp ? yz.x : xz.x, bob + (worldUp ? yz.y : xz.y));
+        position = float3(worldUp ? position.x : position.y, worldUp ? yz.x : xz.x, bob + (worldUp ? yz.y : xz.y));
     }
 };
 
@@ -189,19 +188,20 @@ public struct VertexWobble : ID4VertexAnim
 /// push between its minimum and full strength.
 public struct VertexLinearBloat : ID4VertexAnim
 {
-    public static bool lastPose() { return true; }
-    public static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n)
+    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
-        float4 w0 = v.texcoord5(), w1 = v.texcoord6(), w2 = v.texcoord7();
-        float noise = dot(float3(w0.w + w0.z, w1.w + w1.z, w2.w + w2.z), float3(1.0, 1.0, 1.0)) * mat(EnvWorldNoiseMult);
+        float4 row0 = v.texcoord5(), row1 = v.texcoord6(), row2 = v.texcoord7();
+        float noise = dot(float3(row0.w + row0.z, row1.w + row1.z, row2.w + row2.z), float3(1.0, 1.0, 1.0)) *
+                      mat(EnvWorldNoiseMult);
         float run = frac(d4Time() * mat(Speed) + noise);
         float3 start = float3(mat(EnvBloatStartPosX), mat(EnvBloatStartPosY), mat(EnvBloatStartPosZ));
         float3 end = float3(mat(EnvBloatEndPosX), mat(EnvBloatEndPosY), mat(EnvBloatEndPosZ));
-        float3 d = (p - start) - (end - start) * run;
-        float mask = saturate(pow(1.0 - sqrt((d.z * d.z + d.y * d.y) + d.x * d.x), mat(EnvBloatMaskContrast)));
+        float3 fromRun = (position - start) - (end - start) * run;
+        float mask = saturate(pow(1.0 - sqrt((fromRun.z * fromRun.z + fromRun.y * fromRun.y) + fromRun.x * fromRun.x),
+                                  mat(EnvBloatMaskContrast)));
         float strength = mat(VertexOffsetStrength);
         float push = mat(EnvStaticUseRandomStrength) > 0.5
                          ? lerp(strength, strength * mat(VertexOffsetMinMult), frac(noise)) : strength;
-        p = (mask * n) * push + p;
+        position = (mask * normal) * push + position;
     }
 };

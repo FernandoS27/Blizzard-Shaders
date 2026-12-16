@@ -34,10 +34,10 @@ public struct D4TreeFrame
     public float2 outOf(float2 d) { return float2(mad(e1.y, d.y, e1.x * d.x), mad(e2.y, d.y, e2.x * d.x)); }
 
     /// A point of the wind's frame along the tree's axes.
-    public float3 toTree(float3 p)
+    public float3 toTree(float3 position)
     {
-        float2 a = outOf(p.xy);
-        return mad(up, p.z, mad(side, a.y, forward * a.x));
+        float2 a = outOf(position.xy);
+        return mad(up, position.z, mad(side, a.y, forward * a.x));
     }
 };
 
@@ -81,13 +81,13 @@ public struct D4TreeWind
 public interface ID4TreeWind
 {
     /// @p last runs on last frame's rows.
-    static D4TreeWind wind(D4VertexIn v, D4TreeFrame f, bool last);
+    static D4TreeWind wind(D4VertexIn v, D4TreeFrame frame, bool last);
 }
 
 /// SpeedTree 8's wind, from CBWind8's 13 rows a run.
 public struct Tree8Wind : ID4TreeWind
 {
-    public static D4TreeWind wind(D4VertexIn v, D4TreeFrame f, bool last)
+    public static D4TreeWind wind(D4VertexIn v, D4TreeFrame frame, bool last)
     {
         int b = last ? 13 : 0;
         float4 w0 = gWind8[b], w1 = gWind8[b + 1], w2 = gWind8[b + 2], w3 = gWind8[b + 3], w4 = gWind8[b + 4],
@@ -97,10 +97,10 @@ public struct Tree8Wind : ID4TreeWind
         float4 packed = v.texcoord1();
         float2 anchor = v.texcoord11().xy;
         float3 p = d4TreeLodPosition(v, last);
-        float2 lp = f.into(p.xy);
+        float2 lp = frame.into(p.xy);
         float pz = p.z;
         float3 n1 = d4FibonacciDirection(packed.x);
-        float2 ln1 = f.into(n1.xy);
+        float2 ln1 = frame.into(n1.xy);
 
         D4TreeWind o;
         o.height = max(min(w1.x * pz, 2.0), -1.0);
@@ -178,7 +178,7 @@ public struct Tree9Wind : ID4TreeWind
     /// One level of branches: weight @p k along their direction @p d, turned
     /// toward the wind by the noise at their cell. The second level rounds its
     /// lift in another order.
-    static float3 branch(float3 p, float k, float weight, float3 d, float2 cellAt, float4 w0, float4 wa, float4 wb,
+    static float3 branch(float3 position, float k, float weight, float3 d, float2 cellAt, float4 w0, float4 wa, float4 wb,
                          float2 anchor, bool second)
     {
         float3 o = float3(k * d.x, k * d.y, k * d.z);
@@ -194,10 +194,10 @@ public struct Tree9Wind : ID4TreeWind
         float u = m + wb.y * sx;
         float3 e = float3(weight * wd.x * u + o.x, weight * wd.y * u + o.y, (mz + a * wb.y) * weight + o.z);
         float scale = rsqrt(dot(e, e)) * k;
-        return float3(p.x - o.x + scale * e.x, p.y - o.y + scale * e.y, p.z - o.z + scale * e.z);
+        return float3(position.x - o.x + scale * e.x, position.y - o.y + scale * e.y, position.z - o.z + scale * e.z);
     }
 
-    public static D4TreeWind wind(D4VertexIn v, D4TreeFrame f, bool last)
+    public static D4TreeWind wind(D4VertexIn v, D4TreeFrame frame, bool last)
     {
         int b = last ? 12 : 0;
         float4 w0 = gWind9[b], w1 = gWind9[b + 1], w2 = gWind9[b + 2], w3 = gWind9[b + 3], w4 = gWind9[b + 4],
@@ -206,9 +206,9 @@ public struct Tree9Wind : ID4TreeWind
         float4 t2 = v.texcoord2(), t3 = v.texcoord3(), t12 = v.texcoord12();
         float2 anchor = v.texcoord11().xy;
         float3 p = d4TreeLodPosition(v, last);
-        float2 lp = f.into(p.xy);
+        float2 lp = frame.into(p.xy);
         float3 n1 = d4FibonacciDirection(v.texcoord1().x);
-        float2 ln1 = f.into(n1.xy);
+        float2 ln1 = frame.into(n1.xy);
 
         D4TreeWind o;
         o.height = max(min((1.0 / w2.z) * p.z, 2.0), -1.0);
@@ -258,10 +258,10 @@ public struct Tree9Wind : ID4TreeWind
 };
 
 /// The tree's point in world space.
-float3 d4TreeToWorld(D4VertexIn v, D4TreeFrame f, float3 p)
+float3 d4TreeToWorld(D4VertexIn v, D4TreeFrame frame, float3 position)
 {
     float4 at = v.texcoord11();
-    float3 t = f.toTree(p);
+    float3 t = frame.toTree(position);
     return float3(t.x * at.w + at.x, t.y * at.w + at.y, t.z * at.w + at.z);
 }
 

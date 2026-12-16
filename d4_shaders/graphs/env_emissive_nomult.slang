@@ -28,9 +28,9 @@ public struct EnvSceneEmissiveNoMultDoubleSided : ID4Graph
         emission = emission > 0.00499999989 ? emission : faint;
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, uv).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
         s.ao = d4Sample(ao, uv).x;
         s.normal = d4UnpackNormal(d4Sample(normal, uv).xy);
         s.emission = (1.0 / tex151.Sample(exposureSampler, float2(0.0, 0.0)).x) * emission;

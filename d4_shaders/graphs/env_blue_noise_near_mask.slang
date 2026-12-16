@@ -18,9 +18,9 @@ public struct EnvSceneBlueNoiseNearMask : ID4Graph
         D4Surface s = d4DyedSurface<PropSetsAt7>(i, threshold);
         float alpha = saturate(mat(AlphaScalar) * s.alpha);
         float visible = s.coverage;
-        s.emission = threshold <= 0.0 ? 0.00499999989 : 0.0;
+        s.emission = threshold <= 0.0 ? kD4GlowFloor : 0.0;
         s.alpha = visible * d4NearMask(i, noise) * lerp(visible, visible * alpha, mat(EnvAlphaInfluence)) *
-                  saturate(noise * -0.899999976 * mat(BluenoiseAlphaMult) + alpha);
+                  saturate(d4BlueNoiseAlphaCut(noise) + alpha);
         s.coverage = 1.0;
         return s;
     }

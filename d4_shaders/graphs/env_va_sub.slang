@@ -17,15 +17,15 @@ D4Surface d4VaSubSurface(D4Interpolants i, float2 uv, float2 aoUv, float2 ao1, f
 {
     float4 base = d4Sample(albedo, uv);
     float3 dyed = d4WorldDye(base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), dyeUv);
-    bool std = mat(StandardTextureUVType) == 0.0;
+    bool standard = mat(StandardTextureUVType) == 0.0;
     float threshold = d4DitherThreshold(i.position().xy);
 
     D4Surface s;
     s.albedo = mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb;
-    s.ao = d4Sample(ao, d4AoUv(std ? uv : aoUv, ao1, ao2)).x;
-    s.normal = d4UnpackNormal(d4Sample(normal, std ? uv : normalUv).xy);
-    s.roughness = d4Sample(roughness, std ? uv : roughnessUv).x;
-    s.metal = d4Sample(metal, std ? uv : metalUv).x;
+    s.ao = d4Sample(ao, d4AoUv(standard ? uv : aoUv, ao1, ao2)).x;
+    s.normal = d4UnpackNormal(d4Sample(normal, standard ? uv : normalUv).xy);
+    s.roughness = d4Sample(roughness, standard ? uv : roughnessUv).x;
+    s.metal = d4Sample(metal, standard ? uv : metalUv).x;
     s.emission = 0.0;
     s.coverage = d4DitherVisible(i, threshold);
     s.alpha = base.a;
@@ -54,7 +54,7 @@ public struct EnvPropAnisoVaSub : ID4AnisoGraph
     public static float3 flow(D4Interpolants i)
     {
         float4 uv67 = i.texcoord11();
-        float2 f = d4Sample(tex88, uv67.xy).xy * 2.0 - 1.0;
-        return float3(f, d4Sample(tex108, uv67.zw).x);
+        float2 flowDir = d4Sample(tex88, uv67.xy).xy * 2.0 - 1.0;
+        return float3(flowDir, d4Sample(tex108, uv67.zw).x);
     }
 };

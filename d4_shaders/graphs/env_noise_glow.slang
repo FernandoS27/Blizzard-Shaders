@@ -33,19 +33,18 @@ public struct EnvSceneFresnelNoise : ID4Graph
                      d4Sample(tex86, uv).x * (mat(EmissiveMin) + noise * fresnel) * mat(EmissiveMultiplier);
 
         float2 at = float2(saturate(glow * mat(ColorGradientUScalar)), 0.0);
-        float2 g = d4GradientScale();
-        float3 ramp = tex89.SampleGrad(gradientSampler, at, d4DdxCoarse(at) * g.x, d4DdyCoarse(at) * g.y).xyz;
+        float3 ramp = d4SampleWith(tex89, gradientSampler, at).xyz;
         float3 color = lerp(d4Sample(albedo, uv).rgb, mat(EmissiveColor).xyz * ramp, saturate(glow) * mat(EmissiveColorLerp));
         color = saturate(mat(EnvAlbedoBrightness) * color);
 
         float threshold = d4DitherThreshold(i.position().xy);
         float e = lerp(mat(EmissiveMultiplierNight), mat(EmissiveMultiplierDay), d4Wetness().x) * glow;
-        e = e > 0.00499999989 ? e : (e * 200.0 >= threshold ? 0.00499999989 : 0.0);
+        e = e > kD4GlowFloor ? e : (e * 200.0 >= threshold ? kD4GlowFloor : 0.0);
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, uv).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
         s.ao = d4Sample(ao, uv).x;
         s.normal = d4UnpackNormal(d4Sample(normal, uv).xy);
         s.emission = d4Unexposed(e);

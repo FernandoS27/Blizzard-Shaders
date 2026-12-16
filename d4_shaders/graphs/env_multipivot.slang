@@ -23,9 +23,9 @@ public struct EnvSceneMultipivot<S : IPropSets> : ID4ViewGraph
         float4x4 v = d4View();
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = d4EncodeMetal(saturate(d4Sample(metal, uv).x * 1.20000005));
+        s.metal = d4EncodeMetal(d4BoostedMetal(d4Sample(metal, uv).x));
         s.ao = d4Sample(ao, d4AoUv(uv, set1.xy, set0.zw)).x;
         s.normal = lerp(d4TangentToView(d4UnpackNormal(d4Sample(normal, uv).xy), i), float3(v[0].z, v[1].z, v[2].z),
                         mat(EnvNormalLerpToWorldUp));

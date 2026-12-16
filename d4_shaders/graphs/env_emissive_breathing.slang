@@ -21,21 +21,20 @@ public struct EnvSceneEmissiveBreathing : ID4ViewGraph
         float3 dyed = d4WorldDye(base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), uv23.zw);
         float3 color = mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb;
         float2 at = float2(saturate(glow), 0.0);
-        float2 g = d4GradientScale();
-        float3 ramp = tex89.SampleGrad(gradientSampler, at, d4DdxCoarse(at) * g.x, d4DdyCoarse(at) * g.y).xyz;
+        float3 ramp = d4SampleWith(tex89, gradientSampler, at).xyz;
         color = lerp(color, mat(EmissiveColor).xyz * ramp, mat(EmissiveColorLerp) * saturate(glow));
         color = saturate(color * mat(EnvAlbedoBrightness));
 
         float threshold = d4DitherThreshold(i.position().xy);
-        glow = glow > 0.00499999989 ? glow : (glow * 200.0 >= threshold ? 0.00499999989 : 0.0);
+        glow = d4DitheredGlow(glow, threshold);
         float2 uv = mat(StandardTextureUVType) == 0.0 ? uv01.xy : float2(0.0, 0.0);
         float visible = d4DitherVisible(i, threshold);
         float alpha = saturate(mat(AlphaScalar) * base.a);
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = d4EncodeMetal(saturate(d4Sample(metal, uv).x * 1.20000005));
+        s.metal = d4EncodeMetal(d4BoostedMetal(d4Sample(metal, uv).x));
         s.ao = d4Sample(ao, d4AoUv(uv, uv23.xy, uv01.zw)).x;
         s.normal = d4TangentToView(d4UnpackNormal(d4Sample(normal, uv).xy), i);
         s.emission = glow;

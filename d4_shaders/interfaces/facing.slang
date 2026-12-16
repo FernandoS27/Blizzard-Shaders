@@ -13,18 +13,18 @@ implementing d4_shaders;
 
 public interface IFacing
 {
-    /// RT1.xy of the unnormalised view-space normal @p n.
-    static float2 encode(float3 n, D4Interpolants i);
+    /// RT1.xy of the unnormalised view-space normal @p normal.
+    static float2 encode(float3 normal, D4Interpolants i);
 }
 
-float2 d4Spheremap(float3 n) { return n.xy / sqrt(n.z * 8.0 + 8.0) + 0.5; }
+float2 d4Spheremap(float3 normal) { return normal.xy / sqrt(normal.z * 8.0 + 8.0) + 0.5; }
 
 /// A back face is turned when the draw is two-sided (CBAppearance's flag).
 public struct FacingTwoSided : IFacing
 {
-    public static float2 encode(float3 n, D4Interpolants i)
+    public static float2 encode(float3 normal, D4Interpolants i)
     {
-        float3 v = normalize(n);
+        float3 v = normalize(normal);
         bool front = i.isFrontFace() || (d4AppearanceFlags() & 2u) == 0u;
         return d4Spheremap(front ? v : -v);
     }
@@ -33,9 +33,9 @@ public struct FacingTwoSided : IFacing
 /// A back face is always turned (`_doublesided`).
 public struct FacingAlways : IFacing
 {
-    public static float2 encode(float3 n, D4Interpolants i)
+    public static float2 encode(float3 normal, D4Interpolants i)
     {
-        float3 v = normalize(n);
+        float3 v = normalize(normal);
         return d4Spheremap(i.isFrontFace() ? v : -v);
     }
 };
@@ -43,9 +43,9 @@ public struct FacingAlways : IFacing
 /// No back face is turned.
 public struct FacingNone : IFacing
 {
-    public static float2 encode(float3 n, D4Interpolants i)
+    public static float2 encode(float3 normal, D4Interpolants i)
     {
-        float r = rsqrt(dot(n, n));
-        return float2(n.x * r, n.y * r) / sqrt(n.z * 8.0 * r + 8.0) + 0.5;
+        float r = rsqrt(dot(normal, normal));
+        return float2(normal.x * r, normal.y * r) / sqrt(normal.z * 8.0 * r + 8.0) + 0.5;
     }
 };

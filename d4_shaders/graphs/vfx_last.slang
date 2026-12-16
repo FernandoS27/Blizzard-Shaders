@@ -62,13 +62,13 @@ public struct VfxDissolveByTexture : ID4Graph
         d4Clip(shape - 0.00100000005);
 
         float4 vertexFresnel = i.texcoord10();
-        float d = (dissolve * shape) * (mat(ZSwitchActorFresnelAlphaMethod) == 0.0 ? 1.0 : vertexFresnel.x);
+        float dissolved = (dissolve * shape) * (mat(ZSwitchActorFresnelAlphaMethod) == 0.0 ? 1.0 : vertexFresnel.x);
         float glow = vfxGlow(i.texcoord7().x, vertexFresnel.y);
-        D4Surface s = vfxDissolvedSurface(i, recolored, d, glow, mat(Roughness), mat(Metalness), 1.0,
+        D4Surface s = vfxDissolvedSurface(i, recolored, dissolved, glow, mat(Roughness), mat(Metalness), 1.0,
                                           float3(0.0, 0.0, 1.0));
         // The graph's normal is a constant, its x and y scaled by Normal Intensity.
-        float k = mat(NormalIntensity) * 0.219520003;
-        float3 n = float3(k, k, 1.0);
+        float strength = mat(NormalIntensity) * 0.219520003;
+        float3 n = float3(strength, strength, 1.0);
         s.normal = rsqrt(dot(n, n)) * n;
         return s;
     }
@@ -152,15 +152,15 @@ public struct VfxBatPlume : ID4Graph
     }
 };
 
-/// The tested forms' alpha from @p d, as vfxDissolvedSurface takes it: the vertex's, the
+/// The tested forms' alpha from @p dissolved, as vfxDissolvedSurface takes it: the vertex's, the
 /// switches', the druid's and the exposure's, then the threshold.
-float vfxTestedAlpha(D4Interpolants i, float d)
+float vfxTestedAlpha(D4Interpolants i, float dissolved)
 {
-    float alpha = mat(UseVertexAlpha) > 0.5 ? d * i.color0().w : d;
+    float alpha = mat(UseVertexAlpha) > 0.5 ? dissolved * i.color0().w : dissolved;
     alpha = alpha * (mat(InvertSoftAlpha) > 0.5 ? 0.0 : 1.0);
     alpha = mat(UseAlphaSoftFadeOutDistance) > 0.5 ? 0.0 : alpha;
     float exposure = d4Exposure(tex151, exposureSampler);
-    float ev = saturate((min(max(exposure, 0.125), 2.0) - 0.125) * 0.533333361);
+    float ev = d4ExposureLevel(exposure);
     alpha = saturate((mat(AlphaBrightnessGlobal) * mat(DruidHumanFormAlpha)) * alpha);
     alpha = saturate((alpha * i.color1().x) * ((mat(HighEVAlpha) - mat(LowEVAlpha)) * ev + mat(LowEVAlpha)));
     return (alpha < mat(AlphaTestThreshold) ? 0.0 : 1.0) * alpha;
@@ -217,7 +217,7 @@ float vfxLipDissolve(D4Interpolants i, float border, float dissolveMap)
     float ramp = amount * (1.0 / mat(AlphaDissolveHarshness) + 1.0) - 1.0;
     float rest = 1.0 - border;
     return saturate(ceil(border) * (mat(AlphaDissolveHarshness) *
-                                    (ramp + saturate(exp2(log2(dissolveMap) * mat(AlphaDissolvePowerMax)))) +
+                                    (ramp + saturate(d4Pow(dissolveMap, mat(AlphaDissolvePowerMax)))) +
                                     (rest * rest) * i.texcoord3().x));
 }
 
@@ -272,7 +272,7 @@ public struct VfxActorUberLip<A : IVfxActor, N : IVfxNoise, D : IVfxDistortion> 
         alpha = alpha * (mat(InvertSoftAlpha) > 0.5 ? 0.0 : 1.0);
         alpha = mat(UseAlphaSoftFadeOutDistance) > 0.5 ? 0.0 : alpha;
         float exposure = d4Exposure(tex151, exposureSampler);
-        float ev = saturate((min(max(exposure, 0.125), 2.0) - 0.125) * 0.533333361);
+        float ev = d4ExposureLevel(exposure);
         alpha = saturate((mat(AlphaBrightnessGlobal) * mat(DruidHumanFormAlpha)) * alpha);
         alpha = saturate((alpha * i.color1().x) * ((mat(HighEVAlpha) - mat(LowEVAlpha)) * ev + mat(LowEVAlpha)));
         alpha = (alpha < mat(AlphaTestThreshold) ? 0.0 : 1.0) * alpha;
@@ -296,8 +296,8 @@ public struct VfxActorUberLip<A : IVfxActor, N : IVfxNoise, D : IVfxDistortion> 
         n = rsqrt(dot(n, n)) * n;
         // -1.5708 by its bits.
         float angle = (1.0 - saturate((30.0 - mat(BorderThickness) * 29.0) * border)) * asfloat(0xBFC90FF9u);
-        float c = cos(angle), sn = sin(angle);
-        s.normal = float3(n.x, mad(n.z, sn, mad(n.y, c, 0.0)), mad(n.z, c, mad(n.y, -sn, 0.0)));
+        float cosA = cos(angle), sinA = sin(angle);
+        s.normal = float3(n.x, mad(n.z, sinA, mad(n.y, cosA, 0.0)), mad(n.z, cosA, mad(n.y, -sinA, 0.0)));
         s.emission = emission * mat(RemotePlayerAlphaFadeValue);
         s.coverage = 1.0;
         s.alpha = alpha * mat(RemotePlayerAlphaFadeValue);
@@ -316,8 +316,9 @@ public struct VfxHatredTrail : ID4Graph
     {
         float4 trail = i.texcoord8();
         float2 distortionUv = mat(PerMeterUVUVDistortion1) > 0.5 ? i.texcoord12().xy : i.texcoord11().zw;
-        float2 d = d4SampleWith(tex105, vfxNoiseSampler, distortionUv).xy * 2.0 - 1.0;
-        float2 offset = float2((d.x * trail.y) * mat(UVDistortion1UStrength), (mat(UVDistortion1VStrength) * trail.y) * d.y);
+        float2 distort = d4SampleWith(tex105, vfxNoiseSampler, distortionUv).xy * 2.0 - 1.0;
+        float2 offset = float2((distort.x * trail.y) * mat(UVDistortion1UStrength),
+                               (mat(UVDistortion1VStrength) * trail.y) * distort.y);
         float v = i.texcoord7().y;
         float noiseMask = d4Sample(tex97, d4UvTransform(2, i.texcoord7().xy)).x;
         noiseMask = saturate(((noiseMask - noiseMask * v) - mat(UVDistortionNoiseMaskInfluence)) /
@@ -339,13 +340,13 @@ public struct VfxHatredTrail : ID4Graph
                                             mat(FresnelInverseColor));
         float amount = (1.0 / mat(AlphaDissolveHarshness) + 1.0) * i.texcoord3().x - 1.0;
         float dissolve = saturate(mat(AlphaDissolveHarshness) *
-                                  (amount + saturate(exp2(log2(dissolveMap) * mat(AlphaDissolvePowerMax)))));
+                                  (amount + saturate(d4Pow(dissolveMap, mat(AlphaDissolvePowerMax)))));
         float shaped = saturate((shape * noise1) * mat(AlphaShapeNoiseMultiplier));
         float tipMap = d4Sample(tex108, i.texcoord13().xy).x;
         shaped = ((tipMap - shaped) * 0.5) * saturate(tipMap * 6.66666651) + shaped;
-        float t = shaped * dissolve;
-        float u = colorFresnel * ((t - shaped) * mat(ColorDissolveInfluence) + shaped);
-        float3 color = d4SampleWith(tex11, vfxNoiseSampler, vfxGradientClamp(float2(u, 1.0 - trail.z))).xyz;
+        float cutShape = shaped * dissolve;
+        float gradientU = colorFresnel * ((cutShape - shaped) * mat(ColorDissolveInfluence) + shaped);
+        float3 color = d4SampleWith(tex11, vfxNoiseSampler, vfxGradientClamp(float2(gradientU, 1.0 - trail.z))).xyz;
         float tip = saturate((v - mat(HatredTrailTipTintLength)) / -mat(HatredTrailTipTintLength));
         color = (mat(HatredTrailTipColor).xyz - color) * ((tip * tipMap) * mat(HatredTrailTipColor).w) + color;
         color = color * i.color0().xyz;
@@ -355,27 +356,27 @@ public struct VfxHatredTrail : ID4Graph
         float3 base = saturate(saturate((color - luma) * mat(ColorSaturation) + luma) * mat(ColorIntensity));
         uint ramp = uint(min(max(mat(VFXDyeGradient), 0.0), 1.0) + 8.5) * 3u;
         float3 dyed;
-        if (t > 0.5)
-            dyed = (d4DyeRamp(ramp + 2u).xyz - d4DyeRamp(ramp + 1u).xyz) * (t * 2.0 - 1.0) + d4DyeRamp(ramp + 1u).xyz;
+        if (cutShape > 0.5)
+            dyed = (d4DyeRamp(ramp + 2u).xyz - d4DyeRamp(ramp + 1u).xyz) * (cutShape * 2.0 - 1.0) + d4DyeRamp(ramp + 1u).xyz;
         else
-            dyed = (d4DyeRamp(ramp + 1u).xyz - d4DyeRamp(ramp).xyz) * (t * 2.0) + d4DyeRamp(ramp).xyz;
+            dyed = (d4DyeRamp(ramp + 1u).xyz - d4DyeRamp(ramp).xyz) * (cutShape * 2.0) + d4DyeRamp(ramp).xyz;
         float dyeLuma = d4LumaRec709(dyed);
         float3 tinted = ((mat(VFXDyeColorSaturation) * (mat(VFXDyeColorIntensity) * dyed - dyeLuma) + dyeLuma) - base) *
                         ceil(dyeLuma) + base;
         base = mat(InheritArmorDyeColor) > 0.5 ? tinted : base;
-        float3 sv = d4RgbToHsv(base);
-        float4 remap = d4SampleWith(tex91, rampSampler, float2(sv.y, sv.z));
+        float3 hsv = d4RgbToHsv(base);
+        float4 remap = d4SampleWith(tex91, rampSampler, float2(hsv.y, hsv.z));
         base = mat(EnableDamageRemap) > 0.5 ? (remap.xyz - base) * remap.w + base : base;
 
         // The alpha takes the dissolve again, moved by the masked distortion.
         float dissolveMap2 = d4SampleWith(tex94, vfxNoiseSampler, dissolveUv + masked * mat(UVDistortionDissolveStrength)).x;
         float dissolve2 = saturate(mat(AlphaDissolveHarshness) *
-                                   (amount + saturate(exp2(log2(dissolveMap2) * mat(AlphaDissolvePowerMax)))));
+                                   (amount + saturate(d4Pow(dissolveMap2, mat(AlphaDissolvePowerMax)))));
         float white1 = (1.0 - noise1) * mat(Noise1AlphaLerpToWhite) + noise1;
         float shapedAlpha = saturate((mat(AlphaShapeNoiseMultiplier) * shape) * saturate(white1)) * dissolve2;
         float alpha = shapedAlpha * vfxRopeFresnel(facing, mat(FresnelPower), mat(FresnelSlope), mat(FresnelInverse));
         float exposure = d4Exposure(tex151, exposureSampler);
-        float ev = saturate((min(max(exposure, 0.125), 2.0) - 0.125) * 0.533333361);
+        float ev = d4ExposureLevel(exposure);
         alpha = saturate(alpha * ((mat(HighEVAlpha) - mat(LowEVAlpha)) * ev + mat(LowEVAlpha)));
         alpha = saturate(alpha * mat(AlphaBrightnessGlobal)) * i.color0().w;
         alpha = (alpha < mat(AlphaTestThreshold) ? 0.0 : 1.0) * alpha;
@@ -405,13 +406,13 @@ public struct VfxFerroFluidPuddleFlat : ID4ViewGraph
 {
     public static D4Surface evaluate(D4Interpolants i)
     {
-        float4 t12 = i.texcoord12();
+        float4 spike = i.texcoord12();
         float3 color = mat(UseVertexColor) > 0.5 ? i.color0().xyz : float3(1.0, 1.0, 1.0);
         float3 recolored = vfxRecolor<VfxActorVertex>(color * mat(ColorGlobalTint).xyz);
-        float2 dissolveUv = mat(UVDistortionDissolveStrength) * t12.xy + i.texcoord10().zw;
+        float2 dissolveUv = mat(UVDistortionDissolveStrength) * spike.xy + i.texcoord10().zw;
         float dissolve = vfxDissolve(i, d4SampleWith(tex94, vfxNoiseSampler, dissolveUv).x);
         float2 shapeUv = mat(ZSwitchUVsetsAlpha1) == 1.0 ? i.texcoord10().xy : i.texcoord9().xy;
-        shapeUv = shapeUv + mat(UVDistortionShapeStrength) * t12.xy;
+        shapeUv = shapeUv + mat(UVDistortionShapeStrength) * spike.xy;
         float shape = tex12.SampleBias(vfxShapeSampler, shapeUv, gStatic[107].w - 2.0).x;
         d4Clip(shape - 0.00100000005);
         float shaped = dissolve * shape;
@@ -420,11 +421,11 @@ public struct VfxFerroFluidPuddleFlat : ID4ViewGraph
         alpha = alpha * (mat(InvertSoftAlpha) > 0.5 ? 0.0 : 1.0);
         alpha = mat(UseAlphaSoftFadeOutDistance) > 0.5 ? 0.0 : alpha;
         float exposure = d4Exposure(tex151, exposureSampler);
-        float ev = saturate((min(max(exposure, 0.125), 2.0) - 0.125) * 0.533333361);
+        float ev = d4ExposureLevel(exposure);
         alpha = saturate((mat(AlphaBrightnessGlobal) * mat(DruidHumanFormAlpha)) * alpha);
         alpha = saturate((alpha * i.color1().x) * ((mat(HighEVAlpha) - mat(LowEVAlpha)) * ev + mat(LowEVAlpha)));
         alpha = (alpha < mat(AlphaTestThreshold) ? 0.0 : 1.0) * alpha;
-        float glowExposed = ((i.texcoord7().x * t12.z) * d4Sample(tex86, i.texcoord11().xy).x) * mat(EmissiveMultiplier);
+        float glowExposed = ((i.texcoord7().x * spike.z) * d4Sample(tex86, i.texcoord11().xy).x) * mat(EmissiveMultiplier);
         float emission = mat(ExposureCompensationEnabled) > 0.5 ? glowExposed / exposure : glowExposed;
 
         float wet = vfxWet();
@@ -435,7 +436,7 @@ public struct VfxFerroFluidPuddleFlat : ID4ViewGraph
         float3 p = i.viewPosition();
 
         D4Surface s;
-        s.albedo = (mat(EmissiveColor).xyz - albedo) * saturate(t12.z) + albedo;
+        s.albedo = (mat(EmissiveColor).xyz - albedo) * saturate(spike.z) + albedo;
         s.roughness = water ? wet * (0.100000001 - shaped) + shaped : mat(Roughness);
         s.metal = d4EncodeMetal(mat(Metalness));
         s.ao = 1.0;

@@ -123,7 +123,7 @@ public struct LayeredEmissiveMultUvs : ID4VertexGraph
     public static void vertex(D4VertexIn v, inout D4Interpolants o)
     {
         float4 c = v.color0();
-        o.setColor0(float4(pow(c.xyz, 2.2), c.w));
+        o.setColor0(float4(d4GammaDecode(c.xyz), c.w));
         o.setTexcoord7(v.position());
         float2 uv0 = v.texcoord0().xy;
         o.setTexcoord8(float4(uv0, 0.0, 0.0));
@@ -132,13 +132,13 @@ public struct LayeredEmissiveMultUvs : ID4VertexGraph
     }
 };
 
-/// The instance's scale along its world matrix's axis @p a points along most.
-float d4DominantScale(float3 a, float3 scale)
+/// The instance's scale along its world matrix's axis @p axis points along most.
+float d4DominantScale(float3 axis, float3 scale)
 {
-    a = abs(a);
-    if (a.x > a.y && a.x > a.z)
+    axis = abs(axis);
+    if (axis.x > axis.y && axis.x > axis.z)
         return scale.x;
-    return a.y > a.z ? scale.y : scale.z;
+    return axis.y > axis.z ? scale.y : scale.z;
 }
 
 /// The standard surface with uv0 stretched by the instance's scale (`_uvscale`):

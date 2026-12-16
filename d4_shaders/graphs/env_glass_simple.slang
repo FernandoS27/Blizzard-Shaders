@@ -44,7 +44,7 @@ public struct EnvGlassSimple : ID4ViewTranslucentGraph
         D4Surface s;
         s.albedo = lerp(color, mat(EmissiveColor).xyz, glass);
         s.roughness = d4Sample(roughness, standard ? uv23.xy : i.texcoord11().xy).x;
-        s.metal = round(spec * 31.0) * 0.00392156886 + round(m * 7.0) * 0.125490203;
+        s.metal = d4EncodeMetalOver(m, spec);
         s.ao = d4Sample(ao, d4AoUv(standard ? uv23.xy : uv01.zw, uv23.zw, i.texcoord9().xy)).x;
         s.normal = mul(n, float3x3(t.xyz, bitangent, i.viewNormal()));
         s.emission = (1.0 / tex151.Sample(exposureSampler, float2(0.0, 0.0)).x) * glow;

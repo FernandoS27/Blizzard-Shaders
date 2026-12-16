@@ -48,7 +48,7 @@ public struct EnvWorldDyeHsv : ID4Graph
         float3 dyed = d4WorldDye(base.rgb, world, worldNormal, uv23.zw);
         float3 color = saturate((mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb) * mat(EnvAlbedoBrightness));
 
-        color = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        color = d4HelltideDesaturate(color);
 
         float3 shifted = d4HsvToRgb(d4HsvShift(d4RgbToHsv(color * mat(ColorTint).xyz), mat(HSVHueShift),
                                                mat(HSVSaturation), mat(HSVValue)));
@@ -65,15 +65,14 @@ public struct EnvWorldDyeHsv : ID4Graph
         float visible = i.color0().x >= threshold ? 1.0 : 0.0;
         float alpha = saturate(mat(AlphaScalar) * base.a);
         float roughnessLerp = mat(EnvRoughnessLerp) * 2.0;
-        float2 n = d4Sample(normal, uv).xy * 2.0 - 1.0;
 
         D4Surface s;
         s.albedo = color;
         s.roughness = lerp(d4Sample(roughness, uv).x * saturate(roughnessLerp), 1.0, saturate(roughnessLerp - 1.0));
-        s.metal = saturate(d4Sample(metal, uv).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
         s.ao = d4Sample(ao, aoUv).x;
-        s.normal = float3(n, sqrt(max(1.0 - n.x * n.x - n.y * n.y, 0.0)));
-        s.emission = threshold <= 0.0 ? 0.00499999989 : 0.0;
+        s.normal = d4UnpackNormal(d4Sample(normal, uv).xy);
+        s.emission = threshold <= 0.0 ? kD4GlowFloor : 0.0;
         s.coverage = lerp(visible, visible * alpha, mat(EnvAlphaInfluence));
         s.alpha = alpha;
         return s;

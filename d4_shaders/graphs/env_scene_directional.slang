@@ -21,15 +21,13 @@ public struct EnvSceneDirectionalBlend : ID4Graph
         float3 n = d4UnpackNormal(d4Sample(normal, standard ? uv : uv45.zw).xy);
         float3 dyed = d4WorldDye(base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), uv67.xy);
         float3 color = mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb;
-        float3 dir = float3(mat(LayeredDirectionalVectorX), mat(LayeredDirectionalVectorY), mat(LayeredDirectionalVectorZ));
-        float w = d4FacingMask(dir, d4ViewToWorld(d4TangentToView(n, i)), mat(LayeredDirectionalBias),
-                               mat(LayeredDirectionalPower)) * mat(LayeredDirectionalOpacity);
+        float w = d4DirectionalAmount(d4ViewToWorld(d4TangentToView(n, i)));
         color = saturate(lerp(color, mat(LayeredDirectionalColor).xyz, w) * mat(EnvAlbedoBrightness));
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(d4Sample(roughness, standard ? uv : uv67.zw).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, standard ? uv : uv01.xy).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, standard ? uv : uv01.xy).x);
         s.ao = d4Sample(ao, d4AoUv(standard ? uv : uv23.xy, uv45.xy, uv23.zw)).x;
         s.normal = n;
         s.emission = 0.0;

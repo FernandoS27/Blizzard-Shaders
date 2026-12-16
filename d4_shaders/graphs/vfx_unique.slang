@@ -36,13 +36,13 @@ public struct VfxFerroFluidPuddle<F : IVfxFerroNormal> : ID4Graph
 {
     public static D4Surface evaluate(D4Interpolants i)
     {
-        float4 t13 = i.texcoord13();
+        float4 spike = i.texcoord13();
         float still = vfxDissolve(i, d4SampleWith(tex94, vfxNoiseSampler, i.texcoord12().xy).x);
-        float2 maskUv = float2(mad(t13.x, mat(UVDistortionEmissiveStrength), i.texcoord8().z),
-                               mad(t13.y, mat(UVDistortionEmissiveStrength), i.texcoord8().w));
+        float2 maskUv = float2(mad(spike.x, mat(UVDistortionEmissiveStrength), i.texcoord8().z),
+                               mad(spike.y, mat(UVDistortionEmissiveStrength), i.texcoord8().w));
         float mask = d4SampleWith(tex86, rampSampler, maskUv).x;
         float puddle = worldDyeMask.SampleBias(vfxShapeSampler, i.texcoord11().zw, gStatic[107].w - 2.0).x;
-        float glow = ((mask * t13.w) + mat(FerroFluidEmissiveFresnelMul) * t13.z) * i.texcoord7().x;
+        float glow = ((mask * spike.w) + mat(FerroFluidEmissiveFresnelMul) * spike.z) * i.texcoord7().x;
         float colorMask = d4Sample(tex93, i.texcoord11().xy).x;
         float under = 1.0 - mat(ColorGradientV) * i.texcoord7().z;
         float2 gradient = float2((puddle * still - puddle) * mat(ColorDissolveInfluence) + puddle,
@@ -53,10 +53,10 @@ public struct VfxFerroFluidPuddle<F : IVfxFerroNormal> : ID4Graph
         color = mat(UseVertexColor) > 0.5 ? color * i.color0().xyz : color;
         float3 recolored = vfxRecolor<VfxActorVertex>(color * mat(ColorGlobalTint).xyz);
 
-        float2 dissolveUv = i.texcoord12().xy + mat(UVDistortionDissolveStrength) * t13.xy;
+        float2 dissolveUv = i.texcoord12().xy + mat(UVDistortionDissolveStrength) * spike.xy;
         float dissolve = vfxDissolve(i, d4SampleWith(tex94, vfxNoiseSampler, dissolveUv).x);
         float2 shapeUv = mat(ZSwitchUVsetsAlpha1) == 1.0 ? i.texcoord10().zw : i.texcoord9().zw;
-        shapeUv = shapeUv + mat(UVDistortionShapeStrength) * t13.xy;
+        shapeUv = shapeUv + mat(UVDistortionShapeStrength) * spike.xy;
         float shape = tex12.SampleBias(vfxShapeSampler, shapeUv, gStatic[107].w - 2.0).x;
         d4Clip(shape - 0.00100000005);
         float shaped = dissolve * shape;
@@ -65,7 +65,7 @@ public struct VfxFerroFluidPuddle<F : IVfxFerroNormal> : ID4Graph
         alpha = alpha * (mat(InvertSoftAlpha) > 0.5 ? 0.0 : 1.0);
         alpha = mat(UseAlphaSoftFadeOutDistance) > 0.5 ? 0.0 : alpha;
         float exposure = d4Exposure(tex151, exposureSampler);
-        float ev = saturate((min(max(exposure, 0.125), 2.0) - 0.125) * 0.533333361);
+        float ev = d4ExposureLevel(exposure);
         alpha = saturate((mat(AlphaBrightnessGlobal) * mat(DruidHumanFormAlpha)) * alpha);
         alpha = saturate((alpha * i.color1().x) * ((mat(HighEVAlpha) - mat(LowEVAlpha)) * ev + mat(LowEVAlpha)));
         alpha = (alpha < mat(AlphaTestThreshold) ? 0.0 : 1.0) * alpha;
@@ -100,29 +100,30 @@ public struct VfxSorcHydra : ID4Graph
         float masked = d4Sample(tex86, i.texcoord10().xy).x * d4Sample(tex11, i.texcoord8().xy).x;
         float glint = d4SampleWith(tex13, vfxShapeSampler, i.texcoord12().xy).x;
         float range = mat(EmissiveSwipeMax) - mat(EmissiveSwipeMin);
-        float t = saturate(((1.0 - swipe) - mat(EmissiveSwipeMin)) / range);
-        float lit = saturate((t * t) * (3.0 - t * 2.0) + masked) + (mat(EmissiveAddMultiplier) * masked) * glint;
+        float swipeT = saturate(((1.0 - swipe) - mat(EmissiveSwipeMin)) / range);
+        float lit = saturate(d4SmoothCurve(swipeT) + masked) + (mat(EmissiveAddMultiplier) * masked) * glint;
         float along = saturate(masked + (1.0 - swipe));
-        float u = saturate((along - mat(EmissiveSwipeMin)) / range);
+        float colorT = saturate((along - mat(EmissiveSwipeMin)) / range);
         float3 base = d4Sample(albedo, i.texcoord8().zw).xyz;
-        float3 color = (d4Sample(tex89, float2(along, 0.0)).xyz - base) * ((u * u) * (3.0 - u * 2.0)) + base;
+        float3 color = (d4Sample(tex89, float2(along, 0.0)).xyz - base) * (d4SmoothCurve(colorT)) + base;
         float glow = vfxGlow(lit, i.texcoord13().x);
         color = (mat(EmissiveColor).xyz - color) * glow + color;
         color = mat(UseVertexColor) > 0.5 ? color * i.color0().xyz : color;
         float3 recolored = vfxRecolor<VfxActorSkinned>(color * mat(ColorGlobalTint).xyz);
 
         float intro = d4Sample(tex14, i.texcoord7().xy).x * (min(max(d4Sample(tex94, i.texcoord11().zw).x, 0.0), 0.99000001) + swipe);
-        float k = saturate((intro - mat(AlphaIntroValueMin)) / (mat(AlphaIntroValueMax) - mat(AlphaIntroValueMin)));
-        float alpha = saturate(((k * k) * (mat(AlphaBrightnessGlobal) * mat(DruidHumanFormAlpha))) * (3.0 - k * 2.0));
+        float introT = saturate((intro - mat(AlphaIntroValueMin)) / (mat(AlphaIntroValueMax) - mat(AlphaIntroValueMin)));
+        float alpha = saturate(d4SmoothScaled(introT, mat(AlphaBrightnessGlobal) * mat(DruidHumanFormAlpha)));
         alpha = alpha * i.color1().x;
         float glowExposed = mat(EmissiveMultiplier) * glow;
         float emission = mat(ExposureCompensationEnabled) > 0.5 ? glowExposed / d4Exposure(tex151, exposureSampler) :
                          glowExposed;
 
-        float3 n1 = d4UnpackNormal(d4Sample(tex47, i.texcoord8().xy).xy);
-        float3 n2 = d4UnpackNormal(d4Sample(normal, i.texcoord9().zw).xy);
-        float3 b = float3(n2.x * n1.z + n2.z * n1.x, n2.y * n1.z + n2.z * n1.y, n2.z * n1.z);
-        b = rsqrt(dot(b, b)) * b;
+        float3 firstN = d4UnpackNormal(d4Sample(tex47, i.texcoord8().xy).xy);
+        float3 secondN = d4UnpackNormal(d4Sample(normal, i.texcoord9().zw).xy);
+        float3 blended = float3(secondN.x * firstN.z + secondN.z * firstN.x, secondN.y * firstN.z + secondN.z * firstN.y,
+                                secondN.z * firstN.z);
+        blended = rsqrt(dot(blended, blended)) * blended;
         float threshold = d4DitherThreshold(i.position().xy);
         d4Clip(i.color1().x >= threshold ? 1.0 : -1.0);
 
@@ -131,7 +132,7 @@ public struct VfxSorcHydra : ID4Graph
         s.roughness = d4Sample(roughness, i.texcoord12().zw).x;
         s.metal = d4Sample(metal, i.texcoord7().zw).x;
         s.ao = d4Sample(ao, i.texcoord9().xy).x;
-        s.normal = (b - n2) * d4Sample(tex108, i.texcoord10().zw).x + n2;
+        s.normal = (blended - secondN) * d4Sample(tex108, i.texcoord10().zw).x + secondN;
         s.emission = emission * mat(RemotePlayerAlphaFadeValue);
         s.coverage = 1.0;
         s.alpha = ((alpha < mat(AlphaTestThreshold) ? 0.0 : 1.0) * alpha) *
@@ -150,10 +151,10 @@ public struct VfxSimpleHitFlash : ID4Graph
         float3 g = i.viewNormal();
         float3 flashN = g - mat(HitFlashNormalMapInfluence) * g;
         float3 vd = normalize(-i.viewPosition());
-        float flash = saturate(exp2(log2(abs(dot(vd, flashN))) * mat(HitFlashFresnelPower)) * mat(HitFlashFresnelSlope));
-        float4 hf = d4HitFlash();
-        float flashAmount = (hf.w * exp2(log2(saturate(d4HitFlashByMode(hf.z, flash))) * hf.y)) * hf.x;
-        float tintWeight = exp2(log2(saturate(d4HitFlashByMode(d4HitFlashTintShape().y, flash))) * hf.y);
+        float flash = saturate(d4Pow(abs(dot(vd, flashN)), mat(HitFlashFresnelPower)) * mat(HitFlashFresnelSlope));
+        float4 hitFlash = d4HitFlash();
+        float flashAmount = (hitFlash.w * d4Pow(saturate(d4HitFlashByMode(hitFlash.z, flash)), hitFlash.y)) * hitFlash.x;
+        float tintWeight = d4Pow(saturate(d4HitFlashByMode(d4HitFlashTintShape().y, flash)), hitFlash.y);
         float flashBoosted = d4Wetness().x * (flashAmount * (d4HitFlashTintShape().z + 1.0) - flashAmount) + flashAmount;
         float4 base = d4Sample(albedo, i.texcoord7().zw);
         float3 flashColor = mat(ColorHitflashEnabled) > 0.5 ? d4HitFlashColor() : float3(0.0, 0.0, 0.0);
@@ -220,12 +221,12 @@ public struct VfxUniqueDetailNormal : IVfxUniqueLayout
     public static float2 metalUv(D4Interpolants i) { return i.texcoord10().xy; }
     public static float3 normal(D4Interpolants i)
     {
-        float3 d = d4UnpackNormal(d4Sample(tex48, i.texcoord8().zw).xy);
+        float3 detailN = d4UnpackNormal(d4Sample(tex48, i.texcoord8().zw).xy);
         float3 n = d4UnpackNormal(d4Sample(tex47, i.texcoord8().xy).xy);
-        float3 b = float3(n.x * d.z + n.z * d.x, n.y * d.z + n.z * d.y, n.z * d.z);
-        float r = rsqrt(dot(b, b));
-        return float3((mat(NormalIntensity) * b.x) * r, (mat(NormalIntensity) * b.y) * r,
-                      (r * b.z - 1.0) * mat(NormalIntensity) + 1.0);
+        float3 blended = float3(n.x * detailN.z + n.z * detailN.x, n.y * detailN.z + n.z * detailN.y, n.z * detailN.z);
+        float invLen = rsqrt(dot(blended, blended));
+        return float3((mat(NormalIntensity) * blended.x) * invLen, (mat(NormalIntensity) * blended.y) * invLen,
+                      (invLen * blended.z - 1.0) * mat(NormalIntensity) + 1.0);
     }
 };
 

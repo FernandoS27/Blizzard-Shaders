@@ -18,9 +18,9 @@ public struct Layered1WorldZBoxUvs : ID4VertexGraph
     public static void vertex(D4VertexIn v, inout D4Interpolants o)
     {
         float4 p = v.position();
-        float4 w0 = v.texcoord5(), w1 = v.texcoord6(), w2 = v.texcoord7();
+        float4 row0 = v.texcoord5(), row1 = v.texcoord6(), row2 = v.texcoord7();
         o.setTexcoord7(p);
-        o.setTexcoord8(d4BoxInWorld(w0, w1, w2));
+        o.setTexcoord8(d4BoxInWorld(row0, row1, row2));
         o.setTexcoord9(float4(v.texcoord0().xy, 0.0, 0.0));
         o.setTexcoord10(float4(v.texcoord1().xy, 0.0, 0.0));
 
@@ -29,8 +29,8 @@ public struct Layered1WorldZBoxUvs : ID4VertexGraph
         bool custom = mat(UseCustomBBox) > 0.5;
         float3 high = custom ? float3(mat(CustomBBoxXMax), mat(CustomBBoxYMax), mat(CustomBBoxZMax)) : d4BoundsMax().xyz;
         float3 low = custom ? float3(mat(CustomBBoxXMin), mat(CustomBBoxYMin), mat(CustomBBoxZMin)) : d4BoundsMin().xyz;
-        float3 edge = d4WorldTurn(w0, w1, w2, lerp(low, high, side));
-        float3 at = d4WorldTurn(w0, w1, w2, p.xyz);
+        float3 edge = d4WorldTurn(row0, row1, row2, lerp(low, high, side));
+        float3 at = d4WorldTurn(row0, row1, row2, p.xyz);
         o.setTexcoord11(float4(edge, at.x));
         o.setTexcoord12(float4(at.yz, 0.0, 0.0));
     }
@@ -41,35 +41,31 @@ public struct Layered1WorldZBoxUvs : ID4VertexGraph
 /// TEXCOORD16.w, and the distance to the player through the object's world rows.
 public struct VertexPropHatredNoise : ID4VertexAnim
 {
-    public static bool lastPose() { return true; }
-    public static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n)
+    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
         float variety = mat(VertAnimVariety);
         float seed = gActor[58].w;
-        float t = d4Time();
-        float3 rate = (variety * float3(0.993103981, 0.960434973, 0.0464029908) +
-                       float3(0.00689599989, 0.0395650007, 0.953597009)) * t;
+        float now = d4Time();
+        float3 rate = (variety * kD4WindRateSpread + kD4WindRateBase) * now;
         float3 phase = (rate * mat(VertAnimSpeed)) / max(variety, 1.0);
-        float3 s = sin(mat(VertAnimNoiseFrequency) * (seed * variety + p) + phase);
+        float3 waves = sin(mat(VertAnimNoiseFrequency) * (seed * variety + position) + phase);
         float3x4 world = d4World();
-        float4 w0 = world[0], w1 = world[1], w2 = world[2];
+        float4 row0 = world[0], row1 = world[1], row2 = world[2];
         float3 player = d4PlayerPosition();
-        float3 d = float3((w0.w - player.x) + mad(w0.z, p.z, mad(w0.y, p.y, w0.x * p.x)),
-                          (w1.w - player.y) + mad(w1.z, p.z, mad(w1.y, p.y, w1.x * p.x)),
-                          (w2.w - player.z) + mad(w2.z, p.z, mad(w2.y, p.y, w2.x * p.x)));
-        float3 s2 = sin(s * float3(0.206890807, 1.18696213, 2.86079097));
-        float near = saturate(d4EnvLength(d) / mat(VertAnimNoiseAmplProximityDistance));
-        float noise = dot(s, s) * 0.333332986 + dot(s2, s2) * 0.166666999;
-        float ampl = mat(VertAnimNoiseAmplProximity) > 0.5
-                         ? (mat(VertAnimNoiseAmplDistanced) - mat(VertAnimNoiseAmpl)) * near + mat(VertAnimNoiseAmpl)
-                         : mat(VertAnimNoiseAmpl);
-        float offset = mat(Variety) * seed + dot(p, p);
-        float spin = cos(t * mat(EnvRotationSpeed) + offset) * mat(RotationMul);
-        float3 q = (n * v.color0().w) * (ampl * (noise + mat(VertAnimNoiseBias))) + p;
-        float c = cos(spin), sn = sin(spin);
-        float wave = sin(t * mat(EnvVerticalSpeed) + offset) * mat(VerticalWaveMotionMul);
-        float rx = dot(float2(q.x, q.z), float2(c, sn));
-        float rz = dot(float2(q.x, q.z), float2(-sn, c));
-        p = float3(q.y - q.x, rx - q.y, (rz - q.z) + wave) * v.color0().x + q;
+        float3 fromPlayer = float3((row0.w - player.x) + mad(row0.z, position.z, mad(row0.y, position.y, row0.x * position.x)),
+                                   (row1.w - player.y) + mad(row1.z, position.z, mad(row1.y, position.y, row1.x * position.x)),
+                                   (row2.w - player.z) + mad(row2.z, position.z, mad(row2.y, position.y, row2.x * position.x)));
+        float3 waves2 = sin(waves * kD4WindHarmonics);
+        float near = saturate(d4EnvLength(fromPlayer) / mat(VertAnimNoiseAmplProximityDistance));
+        float noise = d4WindNoise(waves, waves2);
+        float ampl = d4WindAmplitude(near);
+        float offset = mat(Variety) * seed + dot(position, position);
+        float spin = cos(now * mat(EnvRotationSpeed) + offset) * mat(RotationMul);
+        float3 pushed = (normal * v.color0().w) * (ampl * (noise + mat(VertAnimNoiseBias))) + position;
+        float cosA = cos(spin), sinA = sin(spin);
+        float wave = sin(now * mat(EnvVerticalSpeed) + offset) * mat(VerticalWaveMotionMul);
+        float turnedX = dot(float2(pushed.x, pushed.z), float2(cosA, sinA));
+        float turnedZ = dot(float2(pushed.x, pushed.z), float2(-sinA, cosA));
+        position = float3(pushed.y - pushed.x, turnedX - pushed.y, (turnedZ - pushed.z) + wave) * v.color0().x + pushed;
     }
 };

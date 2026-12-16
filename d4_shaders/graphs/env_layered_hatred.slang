@@ -36,13 +36,7 @@ D4FlowPhases d4FlowPhases(float2 flowUv, float2 base, float speed, float power)
 float d4HatredCavity(float4 mask)
 {
     float c = saturate(mask.x * 2.0);
-    return 1.0 - c * c * (3.0 - c * 2.0);
-}
-
-/// A glow under 0.005 dithers to 0.005 or none.
-float d4DitheredGlow(float glow, float threshold)
-{
-    return glow > 0.00499999989 ? glow : (glow * 200.0 >= threshold ? 0.00499999989 : 0.0);
+    return 1.0 - d4SmoothCurve(c);
 }
 
 /// d4EnvLayered1Base's roughness with the cavity term spelled as the hatred
@@ -93,15 +87,9 @@ public struct EnvLayered1Hatred : ID4Graph
 /// program's TEXCOORD8 comes first; the template's dither emission.
 public struct Layered2HatredProgram : IEnvLayered2Program
 {
-    public static float2 maskUv(D4Interpolants i) { return i.texcoord7().xy; }
     public static float2 layer1Uv(D4Interpolants i, float which) { return d4LayerUv(which, i.texcoord9().xy, i.texcoord9().zw); }
     public static float2 layer2Uv(D4Interpolants i, float which) { return d4LayerUv(which, i.texcoord10().xy, i.texcoord11().xy); }
     public static float2 dyeMaskUv(D4Interpolants i) { return i.texcoord10().zw; }
-    public static float2 hsvMaskUv(D4Interpolants i) { return float2(0.0, 0.0); }
-    public static float2 tile(float2 uv, float2 scale, float tiling, D4Interpolants i) { return d4LayerTile(uv, scale, tiling); }
-    [ForceInline] public static bool hsvShift() { return false; }
-    [ForceInline] public static bool emission() { return true; }
-    [ForceInline] public static bool worldPositionLine() { return false; }
 };
 
 /// The two-layer blend; its occlusion is the mask's y as it is.
@@ -122,19 +110,13 @@ float d4HatredGlowMask(D4Interpolants i) { return d4SharpenedMask(d4Sample(tex86
 /// The glow picks a colour off a ramp (tex89) laid over the dyed albedo.
 public struct Layered2HatredEmissive : IEnvLayered2Variant
 {
-    [ForceInline] public static bool hsvMasked() { return true; }
-    public static float3 afterDye(float3 color, D4Layered2Tints t, D4Interpolants i)
+    public override static float3 afterDye(float3 color, D4Layered2Tints tints, D4Interpolants i)
     {
         float g = saturate(d4HatredGlowMask(i));
         float2 rampUv = float2(g, 0.0);
-        float3 ramp = tex89.SampleGrad(rampSampler, rampUv, d4DdxCoarse(rampUv) * d4GradientScale().x,
-                                       d4DdyCoarse(rampUv) * d4GradientScale().y).rgb;
+        float3 ramp = d4SampleWith(tex89, rampSampler, rampUv).rgb;
         return lerp(color, mat(EmissiveColor).xyz * ramp, mat(EmissiveColorLerp) * g);
     }
-    [ForceInline] public static float roughness(float rough, D4Interpolants i) { return rough; }
-    [ForceInline] public static bool emissive() { return false; }
-    [ForceInline] public static float emission(D4Layered2Tints t, float threshold) { return 0.0; }
-    [ForceInline] public static float alpha(float blend, float alpha1, float alpha2, D4Interpolants i) { return 0.0; }
 };
 
 /// `scene_def_gbuff_layered_2_directional_blend_vertAnim_hatred_emissive`: the

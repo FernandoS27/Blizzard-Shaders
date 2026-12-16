@@ -22,157 +22,118 @@ public struct ItemWaterFlow : ID4ActorGraph
     public static D4ActorSurface evaluate(D4Interpolants i)
     {
         float3 p = i.viewPosition(), g = i.viewNormal();
-        float4 t = i.viewTangent();
         float4 obj = i.texcoord7();
-        float4 t9 = i.texcoord9(), t10 = i.texcoord10();
+        float4 tc9 = i.texcoord9(), tc10 = i.texcoord10();
 
         // The water normal: its map read scrolled and still, halfway between.
-        float sel = mat(Normal4UVSet) < 0.5 ? 0.0 : 1.0;
-        float2 uvW = (i.texcoord11().xy - t10.xy) * sel + t10.xy;
-        float2 w1 = d4Sample(tex50, float2(uvW.x, uvW.y + d4Time() * mat(WaterFlowSecondaryScrollSpeed))).xy * 2.0 - 1.0;
-        float wz1 = sqrt(max(1.0 - w1.x * w1.x - w1.y * w1.y, 0.0));
-        float2 w2 = d4Sample(tex50, uvW).xy * 2.0 - 1.0;
-        float wz2 = sqrt(max(1.0 - w2.x * w2.x - w2.y * w2.y, 0.0));
+        float uvSwitch = mat(Normal4UVSet) < 0.5 ? 0.0 : 1.0;
+        float2 uvWater = (i.texcoord11().xy - tc10.xy) * uvSwitch + tc10.xy;
+        float2 scrolledXy =
+            d4Sample(tex50, float2(uvWater.x, uvWater.y + d4Time() * mat(WaterFlowSecondaryScrollSpeed))).xy * 2.0 - 1.0;
+        float scrolledZ = d4NormalZ(scrolledXy);
+        float2 stillXy = d4Sample(tex50, uvWater).xy * 2.0 - 1.0;
+        float stillZ = d4NormalZ(stillXy);
         float3 vd = normalize(-p);
         float3 v = normalize(vd);
-        float2 wn = (w1 - w2) * 0.5 + w2;
-        float wz = (wz2 - 1.0) + (wz1 - wz2) * 0.5;
+        float2 waterXy = (scrolledXy - stillXy) * 0.5 + stillXy;
+        float waterZ = (stillZ - 1.0) + (scrolledZ - stillZ) * 0.5;
         float gDotV = dot(v, normalize(g));
 
         // The refraction: the water's lean, by its mask, off grazing views.
-        float4 m107 = d4Sample(tex107, i.texcoord14().xy);
-        float refr = m107.x * (1.0 - exp2(log2(1.0 - abs(gDotV)) * 3.0));
-        float2 off = float2((mat(WaterFlowRefractionIntensity) * wn.x) * refr, (mat(WaterFlowRefractionIntensity) * wn.y) * refr);
-        float kW = mat(WaterFlowNormalIntensity) * refr;
+        float4 waterMask = d4Sample(tex107, i.texcoord14().xy);
+        float refraction = waterMask.x * (1.0 - d4Pow(1.0 - abs(gDotV), 3.0));
+        float2 offset = float2((mat(WaterFlowRefractionIntensity) * waterXy.x) * refraction,
+                               (mat(WaterFlowRefractionIntensity) * waterXy.y) * refraction);
+        float waterStrength = mat(WaterFlowNormalIntensity) * refraction;
 
-        // Which of three detail sets the dye mask's channel takes (CBAppearance 14..15).
-        uint set = uint(d4DetailSetOfChannel(d4DyeChannel(d4Sample(tex54, i.texcoord13().xy).x)));
-        float d1 = set == 1u ? 1.0 : 0.0, d2 = set == 2u ? 1.0 : 0.0, d3 = set == 3u ? 1.0 : 0.0;
+        D4DetailSets sets = D4DetailSets(i.texcoord13().xy, i.texcoord11().zw, i.texcoord12().xy, i.texcoord12().zw);
 
         // Normal: the base map with the water's added, then each detail set's map laid
         // over it as the item lays them.
-        float2 n1 = d4Sample(tex212, i.texcoord11().zw).xy * 2.0 - 1.0;
-        float2 n2 = d4Sample(tex213, i.texcoord12().xy).xy * 2.0 - 1.0;
-        float2 n3 = d4Sample(tex214, i.texcoord12().zw).xy * 2.0 - 1.0;
-        float2 nb = d4Sample(normal, off + t10.zw).xy * 2.0 - 1.0;
-        float zb = sqrt(max(1.0 - nb.x * nb.x - nb.y * nb.y, 0.0));
-        float3 A = float3(nb.x + kW * wn.x, nb.y + kW * wn.y, (kW * wz + 1.0) + zb);
-        float rA = rsqrt(dot(A, A));
-        float zA = rA * A.z;
-        float z1 = (sqrt(max(1.0 - n1.x * n1.x - n1.y * n1.y, 0.0)) - 1.0) * d1 + 1.0;
-        float z2 = (sqrt(max(1.0 - n2.x * n2.x - n2.y * n2.y, 0.0)) - 1.0) * d2 + 1.0;
-        float z3 = (sqrt(max(1.0 - n3.x * n3.x - n3.y * n3.y, 0.0)) - 1.0) * d3 + 1.0;
-        float k1 = d1 * mat(NormalIntensityDetailMap1);
-        float3 a = float3((A.x * z1) * rA + (k1 * n1.x) * zA, (A.y * z1) * rA + (k1 * n1.y) * zA, zA * z1);
-        float ra = rsqrt(dot(a, a));
-        float za = a.z * ra;
-        float k2 = d2 * mat(NormalIntensityDetailMap2);
-        float3 b = float3((ra * z2) * a.x + (k2 * n2.x) * za, (ra * z2) * a.y + (k2 * n2.y) * za, za * z2);
-        float rb = rsqrt(dot(b, b));
-        float zb2 = b.z * rb;
-        float k3 = mat(NormalIntensityDetailMap3) * d3;
-        float3 c = float3((rb * z3) * b.x + (k3 * n3.x) * zb2, (rb * z3) * b.y + (k3 * n3.y) * zb2, zb2 * z3);
-        float3 n = rsqrt(dot(c, c)) * c;
+        float2 baseXy = d4Sample(normal, offset + tc10.zw).xy * 2.0 - 1.0;
+        float baseZ = d4NormalZ(baseXy);
+        float3 withWater = float3(baseXy.x + waterStrength * waterXy.x, baseXy.y + waterStrength * waterXy.y,
+                                  (waterStrength * waterZ + 1.0) + baseZ);
+        float3 n = D4DetailNormal(withWater).overStepwise(sets.normal1()).over(sets.normal2()).over(sets.normal3()).unit();
 
-        float3 bitangent = cross(g, t.xyz) * t.w;
-        float3x3 tbn = float3x3(t.xyz, bitangent, g);
+        float3x3 tbn = i.tangentFrame();
         float3 nv = mul(n, tbn);
-        float3 nbv = mul(float3(nb, zb), tbn);
+        float3 nvBase = mul(float3(baseXy, baseZ), tbn);
 
-        // The hit flash's fresnel, the mapped normal leaning the geometric one by the influence.
-        float3 hn = float3(nv.z * g.x + nv.x * g.z, nv.z * g.y + nv.y * g.z, nv.z * g.z);
-        float3 flashN = (normalize(hn) - g) * mat(HitFlashNormalMapInfluence) + g;
-        float flash = saturate(exp2(log2(abs(dot(vd, flashN))) * mat(HitFlashFresnelPower)) * mat(HitFlashFresnelSlope));
+        float flash = d4HitFlashFresnel(nv, g, vd);
 
         // The iridescence's band: a fresnel on the base normal leant toward the vertex normal.
-        float inverse = saturate(ceil(mat(IridescentFresnelInverse)));
-        float power = (0.330000013 / mat(IridescentFresnelPower) - mat(IridescentFresnelPower)) * inverse + mat(IridescentFresnelPower);
-        float3 nI = (g - nbv) * mat(FresnelVertexNormalInfluence) + nbv;
-        float fres = saturate(exp2(log2(1.0 - dot(v, normalize(nI))) * power));
-        fres = (fres * -2.0 + 1.0) * inverse + fres;
+        float inverse = d4Switch(mat(IridescentFresnelInverse));
+        float power = d4IridescentPower(mat(IridescentFresnelPower), inverse);
+        float3 nIrid = (g - nvBase) * mat(FresnelVertexNormalInfluence) + nvBase;
+        float fresnel = saturate(d4Pow(1.0 - dot(v, normalize(nIrid)), power));
+        fresnel = d4InvertBy(fresnel, inverse);
         float cut = 1.0 - mat(IridescenceCutoff);
         float edge = cut * 0.5 * mat(IridescenceCutoffContrast);
         float width = (1.0 - mat(IridescenceCutoffContrast)) * cut;
-        float lo = heroSmooth01(saturate(((-1.0 - edge) + fres) / width));
-        float hi = heroSmooth01(saturate((((edge - 1.0) + width) + fres) / width));
+        float lo = d4SmoothCurve(saturate(((-1.0 - edge) + fresnel) / width));
+        float hi = d4SmoothCurve(saturate((((edge - 1.0) + width) + fresnel) / width));
         float shift = ((mat(IridescenceIntensity) * mat(IridescentFresnelSlope)) * (hi - lo)) *
                       d4Sample(worldDyeMask, i.texcoord15().xy).x;
 
         // The albedo turned iridescent: its hue shifted and saturation capped by the band
         // and the mask, or a ramp laid over it.
-        float4 albedoRaw = d4Sample(albedo, off + t9.zw);
-        float metalRaw = d4Sample(metal, off + t9.xy).x;
+        float4 albedoRaw = d4Sample(albedo, offset + tc9.zw);
+        float metalRaw = d4Sample(metal, offset + tc9.xy).x;
         float3 hsv = d4RgbToHsv(albedoRaw.xyz);
-        float sat = (min(max(hsv.y, 0.0), mat(IridescentMaximumSaturation)) - hsv.y) * shift + hsv.y;
-        float3 irid = d4HsvToRgb(float3(frac(hsv.x + shift), sat, hsv.z));
-        float k = ((metalRaw - 1.0) * mat(IridescentMetalFactor) + 1.0) * m107.y;
-        float u = mat(IridescentColorGradientBoost) * shift;
-        float3 rampColor = d4SampleWith(tex89, rampSampler, float2(u, u)).xyz;
+        float saturation = (min(max(hsv.y, 0.0), mat(IridescentMaximumSaturation)) - hsv.y) * shift + hsv.y;
+        float3 irid = d4HsvToRgb(float3(frac(hsv.x + shift), saturation, hsv.z));
+        float iridWeight = ((metalRaw - 1.0) * mat(IridescentMetalFactor) + 1.0) * waterMask.y;
+        float rampU = mat(IridescentColorGradientBoost) * shift;
+        float3 rampColor = d4SampleWith(tex89, rampSampler, float2(rampU, rampU)).xyz;
         float3 albedoMap = mat(IridescentColorType) == 1.0 ? lerp(albedoRaw.xyz, rampColor, shift)
-                                                           : lerp(albedoRaw.xyz, irid, k);
+                                                           : lerp(albedoRaw.xyz, irid, iridWeight);
 
         // Emission: the mask at the refracted UV, the fresnel-weighted map and the colour.
         float2 uv0 = i.texcoord8().xy;
-        float mask = d4Sample(tex86, off + uv0).x;
-        float emFresnel = d4ActorFresnel(gDotV, mat(FresnelDoubleSided), mat(FresnelPowerEmissive), mat(FresnelSlopeEmissive));
-        float emMap = d4Sample(tex201, i.texcoord13().zw).x * (mat(FresnelInverseEmissive) * (emFresnel * -2.0 + 1.0) + emFresnel);
-        float2 uvColor = mat(EmissiveColorTextureUV) == 1.0 ? float2(d4BoundsAngle(obj), 1.0 - d4BoundsAt(obj, 2))
-                                                            : i.texcoord14().zw;
+        float mask = d4Sample(tex86, offset + uv0).x;
+        float emMap = d4ActorEmissiveMap(i.texcoord13().zw, gDotV);
         float emLerp = mat(EmissiveColorLerp) * mask + emMap;
-        float3 emColor = mat(EmissiveColorSource) == 1.0 ? d4Sample(tex11, d4MatTexTransform(D4_MATTEX_EMISSIVE, uvColor)).xyz
-                                                         : mat(EmissiveColor).xyz;
+        float3 emColor = d4ActorEmissiveColor(obj, i.texcoord14().zw, D4_MATTEX_EMISSIVE);
 
         float blood = d4ActorBlood(tex159, obj, mat(BloodinessBias), mat(BloodColor).w);
-        float4 hf = d4HitFlash();
-        float flashAmount = (hf.w * exp2(log2(saturate(d4HitFlashByMode(hf.z, flash))) * hf.y)) * hf.x;
-        float flashBoosted = d4Wetness().x * (flashAmount * (d4HitFlashTintShape().z + 1.0) - flashAmount) + flashAmount;
-        float tintWeight = exp2(log2(saturate(d4HitFlashByMode(d4HitFlashTintShape().y, flash))) * hf.y);
-        float highlightFresnel = exp2(log2(1.0 - gDotV) * hf.y);
+        float4 hitFlash = d4HitFlash();
+        D4ActorHitFlash hit = D4ActorHitFlash(flash, p);
+        float highlightFresnel = d4Pow(1.0 - gDotV, hitFlash.y);
         float metalness = metalRaw - metalRaw * blood;
-        float3 nfin = normalize(nv);
-        float glow = d4ActorRimGlow(nfin, d4BoundsHeight(obj));
-        float proximity = d4HitProximity(p, mat(UseHitFlashProximityMask), mat(HitFlashProximityDistance));
-        float4 over = d4ActorOverrideColor();
+        float3 nvUnit = normalize(nv);
+        float glow = d4ActorRimGlow(nvUnit, d4BoundsHeight(obj));
+        float4 overrideColor = d4ActorOverrideColor();
 
         // Albedo: toward the emissive colour, then blood, the override colour on the rim,
         // the hit flash's tint and colour, and the highlight.
         float3 color = lerp(albedoMap, emColor, emLerp);
         color = lerp(color, mat(BloodColor).xyz, blood);
-        color = lerp(color, over.xyz, over.w * glow);
-        float flashMix = saturate(flashBoosted);
-        float3 flashColor = mat(ColorHitflashEnabled) > 0.5 ? d4HitFlashColor() : float3(0.0, 0.0, 0.0);
-        float3 tinted = saturate((d4HitFlashTint() - 1.0) * tintWeight + 1.0) * color;
-        float emission = ((((mat(EmissiveTextureMultiplier) * (mask + emMap)) * mat(EmissiveMultiplier)) *
-                               (1.0 - clamp(blood, 0.0, 1.0) * 0.920000017) +
-                           glow) +
-                          proximity * flashBoosted +
-                          d4LumaRec709(d4HighlightColor()) * highlightFresnel) /
-                         d4Exposure(tex151, exposureSampler);
-        float3 lit = ((((tinted - color) + (flashColor - tinted) * flashMix) * proximity) + color) +
+        color = lerp(color, overrideColor.xyz, overrideColor.w * glow);
+        float emission = d4ItemEmission(mask + emMap, blood, glow, hit, highlightFresnel);
+        float3 lit = hit.over(color) +
                      (d4HighlightColor() * highlightFresnel) * d4HighlightAlbedoWeight();
 
         // A hostile player's item: red toward the rim and with its glow.
         float rim = 1.0 - abs(gDotV);
-        float rim2 = rim * rim;
-        float pvp = saturate(rim2 + emission * mat(PvPEmissiveTintFactor)) * d4PvpTint();
+        float rimSq = rim * rim;
+        float pvp = saturate(rimSq + emission * mat(PvPEmissiveTintFactor)) * d4PvpTint();
 
         // The roughness, its detail sets' and the water's by the mask.
-        float rough0 = d4Sample(roughness, off + uv0).x;
-        float roughDetail = saturate(((((d4Sample(tex218, i.texcoord11().zw).x * 2.0 - 1.0) * d1) * mat(RoughnessIntensityDetailMap1) +
-                                       ((d4Sample(tex219, i.texcoord12().xy).x * 2.0 - 1.0) * d2) * mat(RoughnessIntensityDetailMap2)) +
-                                      ((d4Sample(tex220, i.texcoord12().zw).x * 2.0 - 1.0) * d3) * mat(RoughnessIntensityDetailMap3) +
-                                      rough0) +
-                                     (mat(WaterRoughnessBlend) * m107.x) * (mat(WaterRoughness) - rough0));
-        float wet = saturate(d4ActorSurfaceState().x + mat(WetnessBias));
+        float roughMap = d4Sample(roughness, offset + uv0).x;
+        float roughDetail =
+            saturate((sets.roughnessOffset() + roughMap) +
+                     (mat(WaterRoughnessBlend) * waterMask.x) * (mat(WaterRoughness) - roughMap));
+        float wet = d4ActorWetness();
 
         D4ActorSurface s;
-        s.metal = saturate(metalness * 1.20000005);
-        s.albedo = lerp(lit, float3(0.5, 0.00999999978, 0.00999999978), pvp);
-        s.roughness = lerp(roughDetail, 0.100000001, blood) * (wet * (metalness * 0.180000007 - 0.600000024) + 1.0);
-        s.ao = d4Sample(ao, off + t10.zw).x * mat(AOMultiplier);
+        s.metal = d4BoostedMetal(metalness);
+        s.albedo = d4PvpTinted(lit, pvp);
+        s.roughness = d4BloodiedRoughness(roughDetail, blood) * d4WetRoughnessItem(metalness, wet);
+        s.ao = d4Sample(ao, offset + tc10.zw).x * mat(AOMultiplier);
         s.viewNormal = nv;
-        s.emission = mat(PvPGlowIntensity) * rim2 * d4PvpTint() + emission;
-        s.visible = i.color0().x >= d4DitherThreshold(i.position().xy);
+        s.emission = mat(PvPGlowIntensity) * rimSq * d4PvpTint() + emission;
+        s.visible = d4FadeKept(i);
         s.alpha = albedoRaw.w;
         return s;
     }

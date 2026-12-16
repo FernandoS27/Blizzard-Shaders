@@ -16,7 +16,7 @@ D4Surface d4PropMaskedSurface<S : IPropSets>(D4Interpolants i, float threshold, 
     D4Surface s = d4DyedSurface<S>(i, threshold);
     float shown = s.coverage * keep;
     float alpha = saturate(mat(AlphaScalar) * s.alpha);
-    s.emission = threshold <= 0.0 ? 0.00499999989 : 0.0;
+    s.emission = threshold <= 0.0 ? kD4GlowFloor : 0.0;
     s.alpha = lerp(shown, alpha * shown, mat(EnvAlphaInfluence)) * alpha;
     s.coverage = 1.0;
     return s;

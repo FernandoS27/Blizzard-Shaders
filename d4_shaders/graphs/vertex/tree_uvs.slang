@@ -16,9 +16,9 @@ public interface ID4TreeUvs
 }
 
 [ForceInline]
-void d4SetTreeTexcoord(inout D4Interpolants o, int n, float4 value)
+void d4SetTreeTexcoord(inout D4Interpolants o, int index, float4 value)
 {
-    switch (n)
+    switch (index)
     {
     case 8: o.setTexcoord8(value); break;
     case 9: o.setTexcoord9(value); break;

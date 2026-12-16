@@ -16,57 +16,36 @@ implementing d4_shaders;
 /// shift unmasked and the template's dither emission.
 public struct Layered2PropProgram : IEnvLayered2Program
 {
-    public static float2 maskUv(D4Interpolants i) { return i.texcoord7().xy; }
     public static float2 layer1Uv(D4Interpolants i, float which) { return d4LayerUv(which, i.texcoord8().xy, i.texcoord8().zw); }
     public static float2 layer2Uv(D4Interpolants i, float which) { return d4LayerUv(which, i.texcoord9().xy, i.texcoord10().xy); }
     public static float2 dyeMaskUv(D4Interpolants i) { return i.texcoord9().zw; }
-    public static float2 hsvMaskUv(D4Interpolants i) { return float2(0.0, 0.0); }
-    public static float2 tile(float2 uv, float2 scale, float tiling, D4Interpolants i) { return d4LayerTile(uv, scale, tiling); }
-    [ForceInline] public static bool hsvShift() { return true; }
-    [ForceInline] public static bool emission() { return true; }
-    [ForceInline] public static bool worldPositionLine() { return false; }
+    [ForceInline] public override static bool hsvShift() { return true; }
 };
 
 /// `_alphatest`: the alpha's map takes TEXCOORD8.zw, the translucency's TEXCOORD7.xy.
 public struct Layered2AlphaTestProgram : IEnvLayered2Program
 {
-    public static float2 maskUv(D4Interpolants i) { return i.texcoord7().xy; }
     public static float2 layer1Uv(D4Interpolants i, float which) { return d4LayerUv(which, i.texcoord8().xy, i.texcoord9().xy); }
     public static float2 layer2Uv(D4Interpolants i, float which) { return d4LayerUv(which, i.texcoord9().zw, i.texcoord10().zw); }
     public static float2 dyeMaskUv(D4Interpolants i) { return i.texcoord10().xy; }
-    public static float2 hsvMaskUv(D4Interpolants i) { return float2(0.0, 0.0); }
-    public static float2 tile(float2 uv, float2 scale, float tiling, D4Interpolants i) { return d4LayerTile(uv, scale, tiling); }
-    [ForceInline] public static bool hsvShift() { return false; }
-    [ForceInline] public static bool emission() { return false; }
-    [ForceInline] public static bool worldPositionLine() { return false; }
+    [ForceInline] public override static bool emission() { return false; }
 };
 
 /// `_vertAnim_vat_rigid_body_dynamic`: its vertex program's own sets come first.
 public struct Layered2VatProgram : IEnvLayered2Program
 {
-    public static float2 maskUv(D4Interpolants i) { return i.texcoord7().xy; }
     public static float2 layer1Uv(D4Interpolants i, float which) { return d4LayerUv(which, i.texcoord11().xy, i.texcoord11().zw); }
     public static float2 layer2Uv(D4Interpolants i, float which) { return d4LayerUv(which, i.texcoord12().zw, i.texcoord13().xy); }
     public static float2 dyeMaskUv(D4Interpolants i) { return i.texcoord12().xy; }
-    public static float2 hsvMaskUv(D4Interpolants i) { return float2(0.0, 0.0); }
-    public static float2 tile(float2 uv, float2 scale, float tiling, D4Interpolants i) { return d4LayerTile(uv, scale, tiling); }
-    [ForceInline] public static bool hsvShift() { return false; }
-    [ForceInline] public static bool emission() { return true; }
-    [ForceInline] public static bool worldPositionLine() { return false; }
 };
 
 /// `_vertAnim_wobble`: the translucency's colour map takes TEXCOORD9.xy.
 public struct Layered2WobbleProgram : IEnvLayered2Program
 {
-    public static float2 maskUv(D4Interpolants i) { return i.texcoord7().xy; }
     public static float2 layer1Uv(D4Interpolants i, float which) { return d4LayerUv(which, i.texcoord9().zw, i.texcoord10().xy); }
     public static float2 layer2Uv(D4Interpolants i, float which) { return d4LayerUv(which, i.texcoord10().zw, i.texcoord11().zw); }
     public static float2 dyeMaskUv(D4Interpolants i) { return i.texcoord11().xy; }
-    public static float2 hsvMaskUv(D4Interpolants i) { return float2(0.0, 0.0); }
-    public static float2 tile(float2 uv, float2 scale, float tiling, D4Interpolants i) { return d4LayerTile(uv, scale, tiling); }
-    [ForceInline] public static bool hsvShift() { return false; }
-    [ForceInline] public static bool emission() { return false; }
-    [ForceInline] public static bool worldPositionLine() { return false; }
+    [ForceInline] public override static bool emission() { return false; }
 };
 
 // ---- the variants ----------------------------------------------------------------
@@ -74,12 +53,7 @@ public struct Layered2WobbleProgram : IEnvLayered2Program
 /// The HSV shift replaces the colour.
 public struct Layered2Unmasked : IEnvLayered2Variant
 {
-    [ForceInline] public static bool hsvMasked() { return false; }
-    [ForceInline] public static float3 afterDye(float3 color, D4Layered2Tints t, D4Interpolants i) { return color; }
-    [ForceInline] public static float roughness(float rough, D4Interpolants i) { return rough; }
-    [ForceInline] public static bool emissive() { return false; }
-    [ForceInline] public static float emission(D4Layered2Tints t, float threshold) { return 0.0; }
-    [ForceInline] public static float alpha(float blend, float alpha1, float alpha2, D4Interpolants i) { return 0.0; }
+    [ForceInline] public override static bool hsvMasked() { return false; }
 };
 
 /// `_emissive`: the edges, the cavities and the directional colour glow, each
@@ -87,59 +61,46 @@ public struct Layered2Unmasked : IEnvLayered2Variant
 /// albedo, and is the emission, its faint values dithered.
 public struct Layered2Emissive : IEnvLayered2Variant
 {
-    static float glow(D4Layered2Tints t)
+    static float glow(D4Layered2Tints tints)
     {
-        return saturate(mat(EnvEdgeEmissive) * t.edge + mat(EnvCavityEmissive) * t.cavity +
-                        mat(EnvDirectionalEmissive) * (mat(EnvUseDirectionalColor) > 0.5 ? t.directional : 0.0));
+        return saturate(mat(EnvEdgeEmissive) * tints.edge + mat(EnvCavityEmissive) * tints.cavity +
+                        mat(EnvDirectionalEmissive) * (mat(EnvUseDirectionalColor) > 0.5 ? tints.directional : 0.0));
     }
 
-    [ForceInline] public static bool hsvMasked() { return true; }
-    public static float3 afterDye(float3 color, D4Layered2Tints t, D4Interpolants i)
+    public override static float3 afterDye(float3 color, D4Layered2Tints tints, D4Interpolants i)
     {
-        float g = saturate(glow(t));
+        float g = saturate(glow(tints));
         float2 rampUv = float2(g, 0.0);
-        float3 ramp = tex89.SampleGrad(rampSampler, rampUv, d4DdxCoarse(rampUv) * d4GradientScale().x,
-                                       d4DdyCoarse(rampUv) * d4GradientScale().y).rgb;
+        float3 ramp = d4SampleWith(tex89, rampSampler, rampUv).rgb;
         return lerp(color, mat(EmissiveColor).xyz * ramp, mat(EmissiveColorLerp) * g);
     }
-    [ForceInline] public static float roughness(float rough, D4Interpolants i) { return rough; }
-    [ForceInline] public static bool emissive() { return true; }
-    public static float emission(D4Layered2Tints t, float threshold)
+    [ForceInline] public override static bool emissive() { return true; }
+    public override static float emission(D4Layered2Tints tints, float threshold)
     {
-        float g = glow(t);
-        return g > 0.00499999989 ? g : (g * 200.0 >= threshold ? 0.00499999989 : 0.0);
+        float g = glow(tints);
+        return d4DitheredGlow(g, threshold);
     }
-    [ForceInline] public static float alpha(float blend, float alpha1, float alpha2, D4Interpolants i) { return 0.0; }
 };
 
 /// `_worldPositionVariation`: the vertex program's TEXCOORD11.x picks a colour
 /// and a roughness scale between two.
 public struct Layered2Variation : IEnvLayered2Variant
 {
-    [ForceInline] public static bool hsvMasked() { return true; }
-    public static float3 afterDye(float3 color, D4Layered2Tints t, D4Interpolants i)
+    public override static float3 afterDye(float3 color, D4Layered2Tints tints, D4Interpolants i)
     {
         return color * lerp(mat(EnvWorldSpaceVariationColor1).xyz, mat(EnvWorldSpaceVariationColor2).xyz, i.texcoord11().x);
     }
-    public static float roughness(float rough, D4Interpolants i)
+    public override static float roughness(float rough, D4Interpolants i)
     {
         return lerp(mat(EnvWorldSpaceVariationRoughness1), mat(EnvWorldSpaceVariationRoughness2), i.texcoord11().x) * rough;
     }
-    [ForceInline] public static bool emissive() { return false; }
-    [ForceInline] public static float emission(D4Layered2Tints t, float threshold) { return 0.0; }
-    [ForceInline] public static float alpha(float blend, float alpha1, float alpha2, D4Interpolants i) { return 0.0; }
 };
 
 /// `_alphatest`'s alpha: the layers' albedo alphas by the blend (biased),
 /// scaled, then towards a map (tex19).
 public struct Layered2AlphaTested : IEnvLayered2Variant
 {
-    [ForceInline] public static bool hsvMasked() { return true; }
-    [ForceInline] public static float3 afterDye(float3 color, D4Layered2Tints t, D4Interpolants i) { return color; }
-    [ForceInline] public static float roughness(float rough, D4Interpolants i) { return rough; }
-    [ForceInline] public static bool emissive() { return false; }
-    [ForceInline] public static float emission(D4Layered2Tints t, float threshold) { return 0.0; }
-    public static float alpha(float blend, float alpha1, float alpha2, D4Interpolants i)
+    public override static float alpha(float blend, float alpha1, float alpha2, D4Interpolants i)
     {
         float a = saturate(mat(AlphaScalar) * lerp(alpha1, alpha2, saturate(mat(EnvAlphaBias) + blend)));
         return lerp(a, d4Sample(tex19, i.texcoord8().zw).x, mat(AlphaTextureInfluence));
@@ -195,14 +156,9 @@ public struct EnvLayered2AlphaTest : ID4TranslucentGraph
 float4 d4TranslucencyMapW(float2 uv)
 {
     bool on = mat(EnvStaticUseTranslucencyMap) > 0.5;
-    float4 w = float4(0.0, float(on) * 0.333333343, 0.0, 0.0);
+    float4 w = float4(0.0, float(on) * kD4ShadingIdStep, 0.0, 0.0);
     if (on)
-    {
-        float3 g = pow(mat(TranslucencyTint).xyz * d4Sample(tex104, uv).rgb, 0.454545438);
-        w.x = round(g.x * 15.0) * 0.0627451017 + 0.0470588244;
-        w.z = g.y;
-        w.w = round(g.z * 15.0) * 0.0627451017 + 0.0156862754;
-    }
+        w.xzw = d4TranslucencyLanes(mat(TranslucencyTint).xyz * d4Sample(tex104, uv).rgb).xzw;
     return w;
 }
 
@@ -235,7 +191,7 @@ D4Surface d4EnvLayered1Prop(D4Interpolants i, float2 uv, D4Layer1 layer, bool di
     D4Layered1 l = d4EnvLayered1Base(i, uv, layer);
     D4Surface s = l.s;
     s.albedo = d4Helltide(saturate(mat(EnvAlbedoBrightness) * s.albedo));
-    s.emission = dither && l.threshold <= 0.0 ? 0.00499999989 : 0.0;
+    s.emission = dither && l.threshold <= 0.0 ? kD4GlowFloor : 0.0;
     d4PropHitFlashOn(s, i);
     return s;
 }
@@ -353,11 +309,11 @@ public struct EnvLayered1EdgeTranslucency : ID4TranslucentGraph
 
         float3 color = lerp(l.tinted, mat(EnvFresnelColor).xyz, mat(EnvFresnelColorBoost) * f);
         s.albedo = d4Helltide(saturate(mat(EnvAlbedoBrightness) * saturate(color)));
-        s.metal = saturate(saturate(layer.metal) * 1.20000005);
+        s.metal = d4BoostedMetal(saturate(layer.metal));
         s.ao = l.mask.y;
         float glow = lerp(mat(EnvEmissiveInner), mat(EnvEmissiveOuter), f) * (1.0 - mat(EnvEmissiveMask1BInfluence) * l.mask.z) *
                      (1.0 / tex151.Sample(exposureSampler, float2(0.0, 0.0)).x);
-        s.emission = glow > 0.00499999989 ? glow : (glow * 200.0 >= l.threshold ? 0.00499999989 : 0.0);
+        s.emission = d4DitheredGlow(glow, l.threshold);
         return s;
     }
 
@@ -370,9 +326,7 @@ public struct EnvLayered1EdgeTranslucency : ID4TranslucentGraph
         float3 light = saturate(lerp(mat(EnvIceTranslucencyColorInner).xyz, mat(EnvIceTranslucencyColorOutter).xyz, f) +
                                 mat(EnvIceTranslucencyBase)) *
                        (mat(TranslucencyScale) * (1.0 - mat(EnvTranslucencyMask1BInfluence) * mask));
-        float3 g = pow(light, 0.454545438);
-        return float4(round(g.x * 15.0) * 0.0627451017 + 0.0470588244, 0.0, max(0.00392156886, g.y),
-                      round(g.z * 15.0) * 0.0627451017 + 0.0156862754);
+        return d4TranslucencyLanesLit(light);
     }
 };
 
@@ -389,11 +343,8 @@ D4Layered1 d4EnvLayered2Faded(D4Interpolants i, float2 uv, float2 uv1, float2 uv
     float4 mask = d4Sample(tex108, uv);
     float4 albedo1 = d4Sample(tex11, uv1), albedo2 = d4Sample(tex13, uv2);
     float height2 = albedo2.w * mat(LayeredDirectionalHeightIntensity2);
-    float mask1B = mat(EnvDirectionalBlendMask1BInfluence) *
-                       ((mask.z - 1.0) + floor(mat(EnvDirectionalBlendMask1BInvert)) * (mask.z * -2.0 + 1.0)) + 1.0;
-    blend = saturate(saturate(fade - saturate(mat(LayeredDirectionalHeightInvert2) * (height2 * -2.0 + 1.0) + height2)) *
-                     mat(LayeredDirectionalPower2)) *
-            mask1B;
+    float mask1B = d4DirectionalMask1B(mask.z);
+    blend = d4Layer2Blend(fade, height2) * mask1B;
 
     D4Layer1 layer;
     layer.normal = lerp(d4UnpackNormal(d4Sample(tex47, uv1).xy), d4UnpackNormal(d4Sample(tex48, uv2).xy), blend);
@@ -457,12 +408,12 @@ public struct EnvLayered2WorldBlendBox : ID4Graph
         float high = saturate(((mat(EnvWorldPositionLineWidth) + height) - mat(EnvWorldPositionLineHeight)) /
                               (mat(EnvWorldPositionLineWidth) * 2.0));
         float fade = saturate(mat(EnvWorldPositionInfluence) *
-                              (1.0 - saturate((1.0 - low * low * (3.0 - low * 2.0)) + high * high * (3.0 - high * 2.0))));
+                              (1.0 - saturate((1.0 - d4SmoothCurve(low)) + d4SmoothCurve(high))));
         float blend;
         D4Layered1 l = d4EnvLayered2Faded(i, i.texcoord9().xy, uv1, uv2, fade, false, blend, false);
         D4Surface s = l.s;
         s.albedo = d4LayeredHsvFinish(s.albedo, i.texcoord8().xy);
-        s.emission = l.threshold <= 0.0 ? 0.00499999989 : 0.0;
+        s.emission = l.threshold <= 0.0 ? kD4GlowFloor : 0.0;
         return s;
     }
 };
@@ -489,7 +440,7 @@ public struct EnvLayered1BidirectionalZ : ID4Graph
         float bx = nB.x * (dot(n, float3(0.0, 1.0, 0.0)) >= 0.0 ? -1.0 : 1.0);
         float3 proj = float3(lerp(bx, nA.x * (dot(n, float3(1.0, 0.0, 0.0)) >= 0.0 ? 1.0 : -1.0), towardsX),
                              towardsX * (nB.y - nA.y) - nB.y, lerp(nB.z, nA.z, towardsX));
-        bool alongUp = abs(dot(n, float3(0.0, 0.0, 1.0))) >= 0.999899983;
+        bool alongUp = d4AlongUp(n);
         float3 bitangent = alongUp ? float3(0.0, 1.0, 0.0) : normalize(float3(n.x * n.z, n.z * n.y, n.x * -n.x - n.y * n.y));
         float2 tangent = alongUp ? float2(1.0, 0.0) : normalize(float3(n.y, -n.x, 0.0)).xy;
         float3 world = float3(bitangent.xy * proj.y + proj.z * n.xy + tangent * proj.x,
@@ -511,7 +462,7 @@ public struct EnvLayered1BidirectionalZ : ID4Graph
 
         D4Surface s = d4EnvLayered1Base(i, i.texcoord7().xy, layer).s;
         s.albedo = d4LayeredHsvFinish(s.albedo, i.texcoord8().xy);
-        s.metal = saturate(saturate((1.0 - mat(EnvMetalnessMaskLayer2) * towardsY) * layer.metal) * 1.20000005);
+        s.metal = d4BoostedMetal(saturate((1.0 - mat(EnvMetalnessMaskLayer2) * towardsY) * layer.metal));
         return s;
     }
 };

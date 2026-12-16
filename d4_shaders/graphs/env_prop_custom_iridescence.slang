@@ -16,27 +16,27 @@ implementing d4_shaders;
 #endif
 
 /// d4IridescentBand's fresnel before its clamp: the gradient rides it raw.
-float d4IridescentFresnelRaw(float3 n, D4Interpolants i)
+float d4IridescentFresnelRaw(float3 normal, D4Interpolants i)
 {
-    float inv = saturate(ceil(mat(IridescentFresnelInverse)));
+    float inv = d4Switch(mat(IridescentFresnelInverse));
     float power = lerp(mat(IridescentFresnelPower), 0.330000013 / mat(IridescentFresnelPower), inv);
-    float3 rimNormal = lerp(d4TangentToView(n, i), i.viewNormal(), mat(FresnelVertexNormalInfluence));
+    float3 rimNormal = lerp(d4TangentToView(normal, i), i.viewNormal(), mat(FresnelVertexNormalInfluence));
     return pow(1.0 - dot(normalize(normalize(-i.viewPosition())), normalize(rimNormal)), power);
 }
 
 /// d4IridescentBand from a fresnel already taken.
 float d4IridescentBandAt(float fresnel)
 {
-    float inv = saturate(ceil(mat(IridescentFresnelInverse)));
+    float inv = d4Switch(mat(IridescentFresnelInverse));
     float f = saturate(fresnel);
-    f = (f * -2.0 + 1.0) * inv + f;
+    f = d4InvertBy(f, inv);
 
     float cut = 1.0 - mat(IridescenceCutoff);
     float soft = cut * 0.5 * mat(IridescenceCutoffContrast);
     float width = (1.0 - mat(IridescenceCutoffContrast)) * cut;
     float a = saturate(((-1.0 - soft) + f) / width);
     float b = saturate((((soft - 1.0) + width) + f) / width);
-    return (b * b) * (3.0 - b * 2.0) - (a * a) * (3.0 - a * 2.0);
+    return d4SmoothCurve(b) - d4SmoothCurve(a);
 }
 
 public struct EnvPropCustomIridescence : ID4Graph
@@ -55,7 +55,7 @@ public struct EnvPropCustomIridescence : ID4Graph
         if (mat(CustomGradientIridescentUVType) == 1.0)
         {
             float3 f = (i.texcoord7().xyz - d4BoundsMin().xyz) / (d4BoundsMax().xyz - d4BoundsMin().xyz);
-            gradientUv = float2(atan2(f.y * 2.0 - 1.0, f.x * 2.0 - 1.0) * 0.159154937 + 0.5, 1.0 - f.z);
+            gradientUv = float2(d4AngleTurns(f.y * 2.0 - 1.0, f.x * 2.0 - 1.0), 1.0 - f.z);
         }
         float noise = d4Sample(tex98, d4MatTexTransform(D4_MATTEX_IRIDESCENT_NOISE, gradientUv)).x;
         float fresnel = d4IridescentFresnelRaw(n, i);
@@ -66,9 +66,9 @@ public struct EnvPropCustomIridescence : ID4Graph
         float threshold = d4DitherThreshold(i.position().xy);
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, uv).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
         s.ao = d4Sample(ao, d4AoUv(uv, i.texcoord10().zw, i.texcoord10().xy)).x;
         s.normal = n;
         s.emission = d4PropGlow(i.texcoord11().zw, threshold);

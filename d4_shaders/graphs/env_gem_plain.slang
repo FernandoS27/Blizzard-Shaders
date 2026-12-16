@@ -39,9 +39,9 @@ public struct EnvGemPlain<S : IGemPlainSet> : ID4ViewTranslucentGraph
         float3 vd = normalize(-i.viewPosition());
         float d = dot(normalize(vd), normalize(d4TangentToView(facet, i)));
         float doubleSided = mat(FresnelDoubleSided) < 0.5 ? 0.0 : 1.0;
-        float fresnel = saturate(exp2(log2((1.0 - d) - (abs(d) - d) * doubleSided) * mat(FresnelPower)) * mat(FresnelSlope));
+        float fresnel = saturate(d4Pow((1.0 - d) - (abs(d) - d) * doubleSided, mat(FresnelPower)) * mat(FresnelSlope));
         float down = saturate(0.5 - n.y * 0.5);
-        float gradient = saturate(exp2(log2(down) * mat(GemGradientPower)) * mat(GemGradientSlope));
+        float gradient = saturate(d4Pow(down, mat(GemGradientPower)) * mat(GemGradientSlope));
 
         float3 gem = saturate((mat(GemTranslucencyColor).xyz * fresnel + (fresnel * 0.0200000014) * (1.0 - down)) +
                               mat(GemColor).xyz);
@@ -51,7 +51,7 @@ public struct EnvGemPlain<S : IGemPlainSet> : ID4ViewTranslucentGraph
         D4Surface s;
         s.albedo = gem;
         s.roughness = rough;
-        s.metal = round(mat(GemSpecularReflectance) * 31.0) * 0.00392156886 + 0.501960814;
+        s.metal = d4ByteLow5(mat(GemSpecularReflectance)) + 0.501960814;
         s.ao = 1.0;
         s.normal = n;
         s.emission = (1.0 / tex151.Sample(exposureSampler, float2(0.0, 0.0)).x) * (gradient + fresnel);

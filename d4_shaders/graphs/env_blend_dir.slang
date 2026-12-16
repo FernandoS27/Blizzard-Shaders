@@ -62,7 +62,7 @@ public struct EnvBlendDir : ID4Graph
                                                     mat(HSVSaturation), mat(HSVValue)));
         float3 layerColor = (layerShifted - layer.albedo.rgb) * hsvMask * mat(UseHSVOnSecondLayer) + layer.albedo.rgb;
         color = saturate(lerp(color, layerColor, blend) * mat(EnvAlbedoBrightness));
-        color = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        color = d4HelltideDesaturate(color);
 
         float2 aoUv = uv01.xy;
         if (mat(OverrideAOUVSet) == 1.0)
@@ -74,10 +74,10 @@ public struct EnvBlendDir : ID4Graph
         D4Surface s;
         s.albedo = color;
         s.roughness = d4RoughnessLerp(lerp(d4Sample(roughness, uv01.xy).x, layer.roughness, blend), mat(EnvRoughnessLerp));
-        s.metal = saturate(lerp(d4Sample(metal, uv01.xy).x, layer.metal, blend) * 1.20000005);
+        s.metal = d4BoostedMetal(lerp(d4Sample(metal, uv01.xy).x, layer.metal, blend));
         s.ao = lerp(d4Sample(ao, aoUv).x, layer.ao, blend);
         s.normal = lerp(n, layer.normal, blend);
-        s.emission = threshold <= 0.0 ? 0.00499999989 : 0.0;
+        s.emission = threshold <= 0.0 ? kD4GlowFloor : 0.0;
         s.coverage = d4DitherVisible(i, threshold);
         s.alpha = base.a;
         return s;

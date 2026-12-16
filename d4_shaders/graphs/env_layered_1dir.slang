@@ -70,16 +70,10 @@ struct D4Layered1
 D4Layered1 d4EnvLayered1Base(D4Interpolants i, float2 uv, D4Layer1 layer, bool clampRough = true)
 {
     float4 mask = d4Sample(tex108, uv);
-    float strokes = d4Sample(tex159, mat(LayeredPaintstrokesTiling) * uv).x;
-    float edgeCurve = saturate((mask.x - 0.5) * 2.0);
-    float distortedV = mat(EnvStaticUsePaintstrokesDistortion) > 0.5
-                           ? edgeCurve * edgeCurve * ((strokes * 2.0 - 1.0) * mat(LayeredPaintstrokesDistortion)) *
-                                     (3.0 - edgeCurve * 2.0) + uv.y
-                           : uv.y;
 
     // The layer's normal laid over the base, then towards the layer by the overwrite strength.
     float3 n1 = layer.normal;
-    float3 baseNormal = d4UnpackNormal(d4Sample(normal, float2(uv.x, distortedV)).xy);
+    float3 baseNormal = d4UnpackNormal(d4Sample(normal, d4PaintstrokeUv(uv, mask.x)).xy);
     float strength = layer.strength;
     float2 nxy = (baseNormal.xy + n1.xy) - strength * baseNormal.xy;
     float nz = strength * (n1.z - baseNormal.z) + baseNormal.z;
@@ -94,14 +88,11 @@ D4Layered1 d4EnvLayered1Base(D4Interpolants i, float2 uv, D4Layer1 layer, bool c
                                   mat(LayeredCavityColorOpacity));
     float3 color = lerp(layer.albedo, mat(LayeredEdgeColor).xyz, edge);
     color = lerp(color, mat(LayeredCavityColor).xyz, cavity);
-    float directional =
-        d4FacingMask(float3(mat(LayeredDirectionalVectorX), mat(LayeredDirectionalVectorY), mat(LayeredDirectionalVectorZ)),
-                     worldNormal, mat(LayeredDirectionalBias), mat(LayeredDirectionalPower)) *
-        mat(LayeredDirectionalOpacity);
+    float directional = d4DirectionalAmount(worldNormal);
 
     float cavityCurve = saturate(mask.x * 2.0);
     float edgeRough = saturate(
-        d4SmoothScaled(saturate(((2.0 - mask.y) - cavityCurve * cavityCurve * (3.0 - cavityCurve * 2.0) -
+        d4SmoothScaled(saturate(((2.0 - mask.y) - d4SmoothCurve(cavityCurve) -
                                  mat(LayeredCavityRoughMin)) /
                                 (mat(LayeredCavityRoughMax) - mat(LayeredCavityRoughMin))),
                        mat(LayeredCavityRoughMultiplier)) +
@@ -135,7 +126,7 @@ D4Layered1 d4EnvLayered1Base(D4Interpolants i, float2 uv, D4Layer1 layer, bool c
 /// Helltide's desaturation of the finished albedo.
 float3 d4Helltide(float3 color)
 {
-    return lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+    return d4HelltideDesaturate(color);
 }
 
 public D4Surface d4EnvLayered1(D4Interpolants i)
@@ -191,12 +182,11 @@ public struct EnvLayered1EmissiveMult : ID4Graph
         float3 charred = burnt * s.albedo;
         float3 darkened = lerp(s.albedo, charred * charred, mat(EnvEmissiveMultAlbedoDarkeningInfluence));
         float2 rampUv = float2(burn, 0.0);
-        float3 ramp = tex89.SampleGrad(rampSampler, rampUv, d4DdxCoarse(rampUv) * d4GradientScale().x,
-                                       d4DdyCoarse(rampUv) * d4GradientScale().y).rgb;
+        float3 ramp = d4SampleWith(tex89, rampSampler, rampUv).rgb;
         s.albedo = d4Helltide(saturate(lerp(darkened, mat(Color).xyz * ramp, burn) * mat(EnvAlbedoBrightness)));
 
         float glow = saturate(burn);
-        float emission = glow > 0.00499999989 ? glow : (glow * 200.0 >= l.threshold ? 0.00499999989 : 0.0);
+        float emission = glow > kD4GlowFloor ? glow : (glow * 200.0 >= l.threshold ? kD4GlowFloor : 0.0);
         s.emission = (1.0 / tex151.Sample(exposureSampler, float2(0.0, 0.0)).x) * emission;
         s.ao = mat(EnvStaticSimpleAO) > 0.5 ? s.ao : saturate(burnt * 50.0 + 0.25);
         s.coverage = i.color1().x >= l.threshold ? 1.0 : 0.0;
@@ -224,7 +214,7 @@ public struct EnvLayered1Bidirectional : ID4Graph
                              towardsX * (nB.y - nA.y) - nB.y, lerp(nB.z, nA.z, towardsX));
 
         // The frame about world up; a normal along it takes the axes as they are.
-        bool alongUp = abs(dot(n, float3(0.0, 0.0, 1.0))) >= 0.999899983;
+        bool alongUp = d4AlongUp(n);
         float3 bitangent = alongUp ? float3(0.0, 1.0, 0.0) : normalize(float3(n.x * n.z, n.z * n.y, n.x * -n.x - n.y * n.y));
         float2 tangent = alongUp ? float2(1.0, 0.0) : normalize(float3(n.y, -n.x, 0.0)).xy;
         float3 world = float3(bitangent.xy * proj.y + proj.z * n.xy + tangent * proj.x,
@@ -239,7 +229,7 @@ public struct EnvLayered1Bidirectional : ID4Graph
 
         D4Surface s = d4EnvLayered1Base(i, i.texcoord7().xy, layer).s;
         s.albedo = d4Helltide(saturate(mat(EnvAlbedoBrightness) * s.albedo));
-        s.metal = saturate(saturate((1.0 - mat(EnvMetalnessMaskLayer2) * towardsY) * layer.metal) * 1.20000005);
+        s.metal = d4BoostedMetal(saturate((1.0 - mat(EnvMetalnessMaskLayer2) * towardsY) * layer.metal));
         return s;
     }
 };
@@ -265,7 +255,7 @@ public struct EnvLayered2MaskBlend : ID4Graph
                                          (3.0 - edgeCurve * 2.0) + uv.y
                                : uv.y;
         float h = saturate(mat(LayeredHeightIntensity) + albedo1.w);
-        float height = saturate(saturate(mat(LayeredHeightInvert) * (h * -2.0 + 1.0) + h) * mat(LayeredHeightPower) *
+        float height = saturate(saturate(d4InvertBy(h, mat(LayeredHeightInvert))) * mat(LayeredHeightPower) *
                                 albedo2.w);
         float blend = saturate(mat(LayeredNoisePower) * (d4Sample(worldDyeMask, float2(uv.x, distortedV)).x -
                                                           d4Sample(tex97, mat(LayeredTilingNoise) * sel).x)) *
@@ -281,7 +271,7 @@ public struct EnvLayered2MaskBlend : ID4Graph
 
         D4Surface s = d4EnvLayered1Base(i, uv, layer).s;
         s.albedo = d4Helltide(saturate(mat(EnvAlbedoBrightness) * s.albedo));
-        s.metal = saturate(saturate((1.0 - mat(EnvMetalnessMaskLayer2) * blend) * layer.metal) * 1.20000005);
+        s.metal = d4BoostedMetal(saturate((1.0 - mat(EnvMetalnessMaskLayer2) * blend) * layer.metal));
         return s;
     }
 };

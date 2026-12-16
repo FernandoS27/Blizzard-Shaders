@@ -12,9 +12,9 @@ implementing d4_shaders;
 /// The cloth's sheen where the cloth mask and the metal leave it.
 public struct HeroFinishFuzz : IHeroFinish
 {
-    public static void finish(inout D4ActorSurface s, float3 overlaid, HeroFinishIn f, D4Interpolants i)
+    public static void finish(inout D4ActorSurface s, float3 overlaid, HeroFinishIn inputs, D4Interpolants i)
     {
-        float3 fuzzy = d4ClothFuzz(overlaid, normalize(-i.viewPosition()), f.nfin, mat(FuzzyShadingEffect),
+        float3 fuzzy = d4ClothFuzz(overlaid, normalize(-i.viewPosition()), inputs.nfin, mat(FuzzyShadingEffect),
                                    mat(FuzzyShadingPower));
         s.albedo = lerp(fuzzy, overlaid, saturate((s.metal + 1.0) - d4Sample(tex108, i.texcoord8().xy).x));
     }

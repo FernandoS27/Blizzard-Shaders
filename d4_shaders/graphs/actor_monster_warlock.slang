@@ -25,10 +25,10 @@ SamplerState matcapSampler : register(D4_S_matcapSampler);
 
 /// CBStatic 42..44: view space to world, by row [inferred: the directional dissolve
 /// places the view position in a world sphere with them; writer not traced].
-float warlockSphereAt(uint axis, float3 p, float4 sphere)
+float warlockSphereAt(uint axis, float3 position, float4 sphere)
 {
     float4 r = gStatic[42 + axis];
-    return ((r.w + sphere.w) + mad(r.z, p.z, mad(r.y, p.y, r.x * p.x)) - sphere[axis]) / (sphere.w * 2.0);
+    return ((r.w + sphere.w) + mad(r.z, position.z, mad(r.y, position.y, r.x * position.x)) - sphere[axis]) / (sphere.w * 2.0);
 }
 
 /// The bounds' extent, its axes turned as heroCylinderUv turns them.
@@ -99,7 +99,6 @@ public struct WarlockSummon<V : IWarlockVariant> : ID4ActorGraph
     {
         MonsterUvs uv = WarlockLayout.uvs(i);
         float3 p = i.viewPosition(), g = i.viewNormal();
-        float4 t = i.viewTangent();
         float4 obj = i.texcoord7(), sphere = i.texcoord8();
         float4 uv0 = float4(i.texcoord9().xy, i.texcoord10().xy);
         float4 colorUvs = V.colorUvs(i);
@@ -120,34 +119,28 @@ public struct WarlockSummon<V : IWarlockVariant> : ID4ActorGraph
         float dissolve = mat(EnvUseDirectionalDissolve) > 0.5 ? directional * textured : textured;
         float edge = saturate(mat(DissolveEdgeHarshness) * (mat(AlphaDissolve) - dissolve));
 
-        float2 nb = d4Sample(normal, uv.normal).xy * 2.0 - 1.0;
-        float3 n = float3(nb, sqrt(max(1.0 - nb.x * nb.x - nb.y * nb.y, 0.0)));
-        float3 bitangent = cross(g, t.xyz) * t.w;
-        float3x3 tbn = float3x3(t.xyz, bitangent, g);
+        float3 n = d4UnpackNormal(d4Sample(normal, uv.normal).xy);
+        float3x3 tbn = i.tangentFrame();
         float3 nv = mul(n, tbn);
 
         float3 vd = normalize(-p);
         float3 v = normalize(vd);
         float gDotV = dot(v, normalize(g));
 
-        // The hit flash's fresnel, the mapped normal leaning the geometric one by the influence.
-        float3 hn = float3(nv.z * g.x + nv.x * g.z, nv.z * g.y + nv.y * g.z, nv.z * g.z);
-        float3 flashN = (normalize(hn) - g) * mat(HitFlashNormalMapInfluence) + g;
-        float flash = saturate(exp2(log2(abs(dot(vd, flashN))) * mat(HitFlashFresnelPower)) * mat(HitFlashFresnelSlope));
+        float flash = d4HitFlashFresnel(nv, g, vd);
 
         // Emission: the mask and the fresnel-weighted map (the multiplier twice), the
         // matcap's fresnel and the dissolve's edge.
         float2 uvEm = mat(ZSwitchUVsetsEmissive) == 1.0 ? uv0.zw : uv0.xy;
         float mask = d4Sample(tex86, uvEm).x;
-        float emFresnel = d4ActorFresnel(gDotV, mat(FresnelDoubleSided), mat(FresnelPowerEmissive), mat(FresnelSlopeEmissive));
-        float emMap = d4Sample(tex201, uv.emissive).x * (mat(FresnelInverseEmissive) * (emFresnel * -2.0 + 1.0) + emFresnel);
-        float gradFresnel = saturate(exp2(log2(1.0 - abs(nv.z)) * mat(FresnelPowerColorGradient))) *
+        float emMap = d4ActorEmissiveMap(uv.emissive, gDotV);
+        float gradFresnel = saturate(d4Pow(1.0 - abs(nv.z), mat(FresnelPowerColorGradient))) *
                             mat(FresnelColorGradientIntensity);
         float emissive = mat(FresnelEmissiveMultiplier) * gradFresnel +
                          (mat(EmissiveMultiplier) * mat(EmissiveMultiplier)) * (mat(EmissiveTextureMultiplier) * (mask + emMap));
         emissive = mat(UseDissolveEdge) > 0.5 ? mat(DissolveEmissiveIntensity) * (1.0 - edge) + emissive : emissive;
         float blood = d4ActorBlood(tex159, obj, mat(BloodinessBias), mat(BloodColor).w);
-        emissive = (1.0 - clamp(blood, 0.0, 1.0) * 0.920000017) * emissive;
+        emissive = d4BloodEmissionScale(blood) * emissive;
 
         // A hostile player's tint: by the emission and a rim.
         float rim = 1.0 - abs(gDotV);
@@ -156,9 +149,7 @@ public struct WarlockSummon<V : IWarlockVariant> : ID4ActorGraph
 
         // Albedo: tinted, toward the emissive colour, the matcap where its mask and the
         // fresnel are, the noise overlay along the gradient's axis, the dissolve's edge.
-        float2 uvColor = mat(EmissiveColorTextureUV) == 1.0 ? float2(d4BoundsAngle(obj), 1.0 - d4BoundsAt(obj, 2)) : colorUvs.xy;
-        float3 emColor = mat(EmissiveColorSource) == 1.0 ? d4Sample(tex11, d4MatTexTransform(D4_MATTEX_EMISSIVE, uvColor)).xyz
-                                                         : mat(EmissiveColor).xyz;
+        float3 emColor = d4ActorEmissiveColor(obj, colorUvs.xy, D4_MATTEX_EMISSIVE);
         float3 color = d4Sample(albedo, uv.albedo).xyz * mat(Color).xyz;
         color = lerp(color, emColor, mat(EmissiveColorLerp) * mask + emMap);
         float2 uvMatcap = V.matcapUv(float2(saturate(nv.x * 0.5 + 0.5), saturate(0.5 - nv.y * 0.5)), i);
@@ -173,12 +164,10 @@ public struct WarlockSummon<V : IWarlockVariant> : ID4ActorGraph
         float along2 = axis == 0.0 ? boundsPos.x : (axis == 1.0 ? boundsPos.y : boundsPos.z);
         float ramp = saturate((along2 - mat(NoiseOverlayEnd)) / (mat(NoiseOverlayBegin) - mat(NoiseOverlayEnd)));
         // The noise's gradient follows the angle folded at 0.25 and 0.75, as the blood's does.
-        float folded = frac(cyl.x);
-        folded = (folded < 0.75 ? 0.0 : 1.0) * (folded * -2.0 + 1.5) + folded;
-        folded = (folded > 0.25 ? 0.0 : 1.0) * (folded * -2.0 + 0.5) + folded;
+        float folded = d4SeamlessTurns(cyl.x);
         float2 grad = float2(folded, cyl.y);
         float noise = tex97.SampleGrad(d4Sampler0, uvNoise, d4DdxCoarse(grad), d4DdyCoarse(grad)).x;
-        float overlay = ((ramp * ramp) * (noise * mat(ColorNoiseOverlayAmount))) * (3.0 - ramp * 2.0);
+        float overlay = d4SmoothScaled(ramp, noise * mat(ColorNoiseOverlayAmount));
         color = lerp(color, mat(OverlayNoiseColor).xyz, overlay);
         float3 edgeColor = mat(DissolveEdgeColorMode) == 1.0
                                ? d4SampleWith(tex89, rampSampler, float2(1.0 - edge, mat(AlphaDissolveEdgeColorGradientV))).xyz
@@ -186,57 +175,40 @@ public struct WarlockSummon<V : IWarlockVariant> : ID4ActorGraph
         color = mat(UseDissolveEdge) > 0.5 ? lerp(edgeColor, color, edge) : color;
 
         color = lerp(color, mat(BloodColor).xyz, blood);
-        color = lerp(color, float3(0.5, 0.00999999978, 0.00999999978), pvp);
+        color = d4PvpTinted(color, pvp);
         float height = d4BoundsHeight(obj);
         float glow = d4ActorRimGlow(normalize(nv), height);
         float4 over = d4ActorOverrideColor();
         color = lerp(color, over.xyz, over.w * glow);
 
-        float4 hf = d4HitFlash();
-        float flashAmount = (hf.w * exp2(log2(saturate(d4HitFlashByMode(hf.z, flash))) * hf.y)) * hf.x;
-        float flashBoosted = d4Wetness().x * (flashAmount * (d4HitFlashTintShape().z + 1.0) - flashAmount) + flashAmount;
-        float tintWeight = exp2(log2(saturate(d4HitFlashByMode(d4HitFlashTintShape().y, flash))) * hf.y);
-        float3 flashColor = mat(ColorHitflashEnabled) > 0.5 ? d4HitFlashColor() : float3(0.0, 0.0, 0.0);
-        float3 tinted = saturate((d4HitFlashTint() - 1.0) * tintWeight + 1.0) * color;
-        float proximity = d4HitProximity(p, mat(UseHitFlashProximityMask), mat(HitFlashProximityDistance));
-        color = proximity * ((tinted - color) + (flashColor - tinted) * saturate(flashBoosted)) + color;
+        D4ActorHitFlash hit = D4ActorHitFlash(flash, p);
+        color = hit.over(color);
 
         float metalMap = d4Sample(metal, uv.metal).x;
         float metalness = metalMap - metalMap * blood;
-        float wet = saturate(d4ActorSurfaceState().x + mat(WetnessBias));
-        color = color * ((saturate(0.600000024 - metalness * 0.180000007) * -0.649999976) * wet + 1.0);
+        float wet = d4ActorWetness();
+        color = color * d4WetDarkenMonster(metalness, wet);
 
         // Frost: an ice tint where the frozen state and the vertex mask allow, off the
         // subsurface.
-        float frostLow = saturate((vertexMask - 0.100000001) * 2.0);
-        float frostFine = frostLow * d4Sample(tex46, obj.xy * 1.25).x;
-        float frostCoarse = d4Sample(tex46, obj.xy * 2.5).x *
-                            saturate(exp2(log2(saturate((saturate(vertexMask) - 0.349999994) * 2.0)) * 5.0));
-        float frostBase = d4Sample(tex46, mad(uv0.xy, 2.0, d4FrostScroll())).x;
         float subsurface = d4Sample(tex145, uv.subsurface).x;
-        float frost = ((saturate(frostBase * (frostCoarse + frostLow * 0.699999988 * (frostFine * frostFine)) *
-                                 saturate(exp2(log2(d4BoundsAt(obj, 2) * 1.25) * 10.0)))) *
-                       (1.0 - subsurface)) *
-                      d4ActorSurfaceState().y;
-        color = lerp(color, float3(0.267358005, 0.363604009, 0.388909996), frost);
-        float3 highlight = d4HighlightColor() * exp2(log2(1.0 - gDotV) * mat(ChrHighlightFresnelPower));
+        float frost = (d4FrostCoverFlat(vertexMask, obj, uv0.xy) * (1.0 - subsurface)) * d4ActorSurfaceState().y;
+        color = d4Frosted(color, frost);
+        float3 highlight = d4ActorHighlight(gDotV);
 
         // Dead: darker over the darkening's duration, unless held off.
-        float dying = saturate(d4AppearanceAge() / mat(DeathDarkenDuration));
-        float death = saturate(dying * dying * (3.0 - dying * 2.0)) * (1.0 - floor(saturate(d4DeathDarkenHeld() * 10000.0)));
-        float metalSat = saturate(metalness * 1.20000005);
+        float death = d4DeathDarken(mat(DeathDarkenDuration), d4DeathDarkenHeld());
 
         D4ActorSurface s;
-        s.albedo = mad(0.25, highlight, lerp(color, mat(DeathDarkenMultiplier) * color, death));
-        s.roughness = lerp(d4Sample(roughness, uv0.xy).x, 0.100000001, blood) *
-                      (wet * (metalness * 0.108000003 - 0.360000014) + 1.0);
-        s.metal = metalSat - metalSat * frost;
+        s.albedo = d4DarkenAndHighlight(color, death, highlight);
+        s.roughness = d4BloodiedRoughness(d4Sample(roughness, uv0.xy).x, blood) * d4WetRoughnessMonster(metalness, wet);
+        s.metal = d4FrostedMetal(metalness, frost);
         s.ao = d4Sample(ao, uv.ao).x * mat(AOMultiplier);
         s.viewNormal = nv;
         s.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
-                         ((glow + emissive) + (d4PvpTint() * rim2) * mat(PvPGlowIntensity)) + proximity * flashBoosted) /
+                         ((glow + emissive) + (d4PvpTint() * rim2) * mat(PvPGlowIntensity)) + hit.emission()) /
                      d4Exposure(tex151, exposureSampler);
-        s.visible = i.color0().x >= d4DitherThreshold(i.position().xy);
+        s.visible = d4FadeKept(i);
         s.alpha = d4Sample(albedo, uv.albedo).w * (dissolve < mat(AlphaDissolve) ? 1.0 : 0.0);
         return s;
     }

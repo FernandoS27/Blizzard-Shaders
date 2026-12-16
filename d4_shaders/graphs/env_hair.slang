@@ -35,8 +35,7 @@ public interface IEnvHairLayout
 /// A normal map's tangent-space normal, z rebuilt.
 float3 envHairNormal(float2 uv)
 {
-    float2 nb = d4Sample(normal, uv).xy * 2.0 - 1.0;
-    return float3(nb, sqrt(max(1.0 - nb.x * nb.x - nb.y * nb.y, 0.0)));
+    return d4UnpackNormal(d4Sample(normal, uv).xy);
 }
 
 /// `hair_pbr_igc`: one set of maps.
@@ -73,10 +72,8 @@ public struct EnvHairLerpedSets : IEnvHairLayout
     }
     public static float3 tangentNormal(D4Interpolants i)
     {
-        float2 nb = d4Sample(normal, i.texcoord14().xy).xy * 2.0 - 1.0;
-        float2 nb2 = d4Sample(tex48, i.texcoord11().xy).xy * 2.0 - 1.0;
-        float3 n = float3(nb, sqrt(max(1.0 - nb.x * nb.x - nb.y * nb.y, 0.0)));
-        float3 n2 = float3(nb2, sqrt(max(1.0 - nb2.x * nb2.x - nb2.y * nb2.y, 0.0)));
+        float3 n = d4UnpackNormal(d4Sample(normal, i.texcoord14().xy).xy);
+        float3 n2 = d4UnpackNormal(d4Sample(tex48, i.texcoord11().xy).xy);
         return lerp(n2, n, mat(IGCColorLerp));
     }
     public static float roughnessMask(D4Interpolants i)
@@ -96,9 +93,8 @@ public struct EnvHairIgc<L : IEnvHairLayout> : ID4ActorHairGraph
         float blood = d4ActorBlood(tex159, i.texcoord7(), mat(BloodinessBias), mat(BloodColor).w);
         float grad = d4Sample(tex96, i.texcoord8().xy).x;
         float3 vd = normalize(-p);
-        float wet = saturate(d4ActorSurfaceState().x + mat(WetnessBias));
-        float rough = lerp(hairRoughness(d4Sample(roughness, L.roughnessUv(i)).x), 0.100000001, blood) *
-                      (1.0 - wet * 0.600000024);
+        float wet = d4ActorWetness();
+        float rough = d4WetHairRoughness(d4BloodiedRoughness(hairRoughness(d4Sample(roughness, L.roughnessUv(i)).x), blood), wet);
         float edge = saturate(abs(dot(vd, g)) / mat(HairEdgeMaskingAmount));
         float4 albedoMap = d4Sample(albedo, L.albedoUv(i));
 
@@ -107,8 +103,8 @@ public struct EnvHairIgc<L : IEnvHairLayout> : ID4ActorHairGraph
         float3 color1 = d4Sample(tex11, color1Uv).xyz;
         float3 colorMap = sw == 0.0 ? L.color(albedoMap.xyz, i) : (sw == 1.0 ? color1 : float3(0.0, 0.0, 0.0));
         float rough1 = L.roughnessMask(i) * rough;
-        float3 hair = lerp(mat(HairRootColor).xyz, mat(HairMidColor).xyz, heroSmooth01(saturate(grad * 2.0)));
-        hair = lerp(hair, mat(HairTipColor).xyz, heroSmooth01(saturate((grad - 0.5) * 2.0)));
+        float3 hair = lerp(mat(HairRootColor).xyz, mat(HairMidColor).xyz, d4SmoothCurve(saturate(grad * 2.0)));
+        hair = lerp(hair, mat(HairTipColor).xyz, d4SmoothCurve(saturate((grad - 0.5) * 2.0)));
         float3 n = L.tangentNormal(i);
         float3 bitangent = cross(g, t.xyz) * t.w;
 
@@ -124,7 +120,7 @@ public struct EnvHairIgc<L : IEnvHairLayout> : ID4ActorHairGraph
         float2 w = hairStrandWeights(L.noiseUv(i), L.flowUv(i));
         h.strand = w.x * t.xyz + bitangent * w.y;
         h.shading = hairShading(hairReflectance());
-        h.shift = mat(HairHighlightShift) * 0.104719996;
+        h.shift = d4HairShift();
         return h;
     }
 };

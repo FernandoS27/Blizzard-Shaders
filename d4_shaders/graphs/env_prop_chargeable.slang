@@ -17,9 +17,8 @@ float d4ChargeAt(float height)
 {
     float charge = gActor[59].x;
     float low = max(charge - 0.00999999978, 0.0);
-    // smoothstep in the game's order (slangc's nests the products the other way).
     float t = saturate((height - low) / (min(charge + 0.00999999978, 1.0) - low));
-    return t * t * (3.0 - t * 2.0);
+    return d4SmoothCurve(t);
 }
 
 /// The pixel's height in the appearance's bounds, 0 at the bottom.
@@ -46,20 +45,17 @@ public struct EnvPropChargeable : ID4Graph
         float2 uv = mat(StandardTextureUVType) == 0.0 ? set0.xy : float2(0.0, 0.0);
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, uv).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
         s.ao = d4Sample(ao, d4AoUv(uv, set1.xy, set0.zw)).x;
         s.normal = d4UnpackNormal(d4Sample(normal, uv).xy);
-        s.emission = glow > 0.00499999989 ? glow : (glow * 200.0 >= threshold ? 0.00499999989 : 0.0);
+        s.emission = d4DitheredGlow(glow, threshold);
         s.coverage = d4DitherVisible(i, threshold);
         s.alpha = base.a - charge * base.a >= threshold ? 1.0 : 0.0;
         return s;
     }
 };
-
-/// smoothstep's curve on an already saturated @p t, in the game's order.
-float d4SmoothCurve(float t) { return t * t * (3.0 - t * 2.0); }
 
 /// `_UV1AlphaGradient`: the charge reveals the prop along a gradient map (tex19,
 /// in TEXCOORD7) instead of the bounds, ChargeableInvertReveal turning it about,
@@ -101,12 +97,12 @@ public struct EnvPropChargeableGradient : ID4Graph
         float2 uv = mat(StandardTextureUVType) == 0.0 ? set0.xy : float2(0.0, 0.0);
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, uv).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
         s.ao = d4Sample(ao, d4AoUv(uv, set1.xy, set0.zw)).x;
         s.normal = d4UnpackNormal(d4Sample(normal, uv).xy);
-        s.emission = glow > 0.00499999989 ? glow : (glow * 200.0 >= threshold ? 0.00499999989 : 0.0);
+        s.emission = d4DitheredGlow(glow, threshold);
         s.coverage = d4DitherVisible(i, threshold);
         s.alpha = base.a - filled * base.a >= threshold ? 1.0 : 0.0;
         return s;

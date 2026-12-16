@@ -51,8 +51,8 @@ public struct EnvHairDonan<S : IDonanHairStage> : ID4ActorHairGraph
         float2 color1Uv = sw == 0.0 ? i.texcoord11().xy : (sw == 1.0 ? i.texcoord11().zw : i.texcoord11().xy);
         float3 color1 = d4Sample(tex11, color1Uv).xyz;
         float3 colorMap = sw == 0.0 ? albedoMap.xyz : (sw == 1.0 ? color1 : float3(0.0, 0.0, 0.0));
-        float3 hair = lerp(mat(HairRootColor).xyz, mat(HairMidColor).xyz, heroSmooth01(saturate(grad * 2.0)));
-        hair = lerp(hair, mat(HairTipColor).xyz, heroSmooth01(saturate((grad - 0.5) * 2.0)));
+        float3 hair = lerp(mat(HairRootColor).xyz, mat(HairMidColor).xyz, d4SmoothCurve(saturate(grad * 2.0)));
+        hair = lerp(hair, mat(HairTipColor).xyz, d4SmoothCurve(saturate((grad - 0.5) * 2.0)));
         float3 n = envHairNormal(i.texcoord9().zw);
         float3 bitangent = cross(g, t.xyz) * t.w;
 
@@ -69,7 +69,7 @@ public struct EnvHairDonan<S : IDonanHairStage> : ID4ActorHairGraph
         float2 w = hairStrandWeights(i.texcoord8().xy, i.texcoord10().xy);
         h.strand = w.x * t.xyz + bitangent * w.y;
         h.shading = hairShading(hairReflectance());
-        h.shift = mat(HairHighlightShift) * 0.104719996;
+        h.shift = d4HairShift();
         return h;
     }
 };

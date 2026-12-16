@@ -21,9 +21,9 @@ public struct EnvBannerForceSim : ID4TranslucentGraph
         float3 color = saturate((mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb) * mat(EnvAlbedoBrightness));
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(d4Sample(roughness, d4StandardUv(uv, uv12.zw)).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, d4StandardUv(uv, uv9.xy)).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, d4StandardUv(uv, uv9.xy)).x);
         s.ao = d4Sample(ao, d4AoUv(d4StandardUv(uv, uv10.xy), uv11.xy, uv10.zw)).x;
         s.normal = d4UnpackNormal(d4Sample(normal, d4StandardUv(uv, uv11.zw)).xy);
         s.emission = 0.0;

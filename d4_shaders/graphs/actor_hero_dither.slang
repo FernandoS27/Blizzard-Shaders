@@ -14,7 +14,6 @@ public struct HeroEmissiveDithered : IHeroEmissive
 {
     public static float inverse() { return HeroEmissiveMapped.inverse(); }
     public static float3 color(float2 uv, float4 obj, D4Interpolants i) { return HeroEmissiveMapped.color(uv, obj, i); }
-    public static float sum(float emissive, float glow, float flash) { return (emissive + glow) + flash; }
     public static float term(float mask, float emMap, float4 uvE) { return HeroEmissiveMapped.term(mask, emMap, uvE); }
     public static float3 lay(float3 base, float3 emColor, float emLerp) { return HeroEmissiveMapped.lay(base, emColor, emLerp); }
 };
@@ -33,8 +32,8 @@ public struct HeroOpacityDithered : IHeroDissolve
 {
     public static float alpha(float albedoAlpha, float angle, D4Interpolants i)
     {
-        float noise = blueNoise.SampleLevel(d4Sampler1, i.position().xy * 0.015625, 0.0).x;
-        float threshold = mat(NoiseOffset) + frac(d4FrameCount() * 1.61802995 + noise) * mat(NoiseScale);
+        float noise = d4BlueNoise(i.position().xy);
+        float threshold = mat(NoiseOffset) + frac(d4FrameCount() * kD4GoldenRatio + noise) * mat(NoiseScale);
         return albedoAlpha > threshold ? 1.0 : 0.0;
     }
 };

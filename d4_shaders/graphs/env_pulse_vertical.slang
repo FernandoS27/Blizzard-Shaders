@@ -20,7 +20,7 @@ float d4VerticalPulse(float4 objectPos)
     float h = axis == 0.0 ? d4BoundsAt(objectPos, 0) : (axis == 1.0 ? d4BoundsAt(objectPos, 1) : d4BoundsAt(objectPos, 2));
     float lead = saturate((h - front) / width);
     float trail = saturate(((width - front) + h) / width);
-    float band = (trail * trail) * (3.0 - trail * 2.0) - (lead * lead) * (3.0 - lead * 2.0);
+    float band = d4SmoothCurve(trail) - d4SmoothCurve(lead);
     return pow(band, mat(EnvPulseMaskPower));
 }
 

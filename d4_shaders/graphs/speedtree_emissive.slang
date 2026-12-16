@@ -90,8 +90,7 @@ D4SpeedTreeSurface d4SpeedTreeEmissive(D4Interpolants i, bool blended)
     float3 sourced = d4Sample(tex11, i.texcoord8().xy).rgb;
     float3 glowColor = mat(EmissiveColorSource) == 1.0 ? sourced : mat(EmissiveColor).xyz;
 
-    float close = saturate((-30.0 - i.viewPosition().z) * 0.100000001);
-    float alpha = lerp(mat(AlphaScalar), 1.29999995, close * close * (3.0 - close * 2.0)) * base.a;
+    float alpha = d4FoliageFarAlpha(i, base.a);
 
     D4SpeedTreeSurface t;
     t.surface.albedo = lerp(color, glowColor, colorShare);
@@ -101,7 +100,7 @@ D4SpeedTreeSurface d4SpeedTreeEmissive(D4Interpolants i, bool blended)
     t.surface.normal = d4FoliageNormal(mapped);
     t.surface.emission = glow;
     t.surface.coverage = d4ClutterCoverageAt(i, pigment, i.texcoord11().x);
-    t.surface.alpha = alpha * -0.449999988 * d4NamedGlobal(kFoliageThinning) + alpha;
+    t.surface.alpha = d4ThinnedFoliage(alpha);
     t.translucency = d4Sample(tex104, uv).rgb * mat(TranslucencyScale);
     t.translucent = true;
     return t;

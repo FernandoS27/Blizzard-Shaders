@@ -30,9 +30,9 @@ implementing d4_shaders;
 #endif
 
 /// The tangent-space normal scaled by Normal Intensity about +z, then normalised.
-float3 vfxNormalIntensity(float3 n)
+float3 vfxNormalIntensity(float3 normal)
 {
-    float3 m = float3(n.x * mat(NormalIntensity), n.y * mat(NormalIntensity), (n.z - 1.0) * mat(NormalIntensity) + 1.0);
+    float3 m = float3(normal.x * mat(NormalIntensity), normal.y * mat(NormalIntensity), (normal.z - 1.0) * mat(NormalIntensity) + 1.0);
     return rsqrt(dot(m, m)) * m;
 }
 
@@ -62,7 +62,7 @@ D4Surface vfxPbrTexSurface<D : IVfxDistortion>(D4Interpolants i, float2 offset, 
 float2 vfxDissolveEdge(float alpha)
 {
     float k = mat(AlphaDissolveEdgeSoftness) * 5.0;
-    float x = exp2(log2(alpha * 3.1400001) * mat(AlphaDissolveEdgeSoftness)) *
+    float x = d4Pow(alpha * 3.1400001, mat(AlphaDissolveEdgeSoftness)) *
               (mad(k, k, 5.0) / mat(AlphaDissolveEdgeThickness)) + -1.57000005;
     float u = (((1.0 - alpha) * 0.5) * (sin(x) + 1.0)) * ceil(mad(x, -1.0, 4.71000004) * 0.00100000005);
     return float2(u, max(u, ceil(mad(x, -1.0, 1.57000005) * 0.00100000005)));

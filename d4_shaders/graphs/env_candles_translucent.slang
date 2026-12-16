@@ -47,9 +47,6 @@ public struct EnvSceneCandlesTranslucent : ID4TranslucentGraph
     {
         float3 color = dyed(d4Sample(albedo, i.texcoord9().xy), i);
         float4 t = d4Sample(tex104, i.texcoord11().xy);
-        float luma = d4LumaRec709(t.rgb);
-        float3 tint = mat(ColorFromTranslucency) > 0.5 ? t.rgb : mat(TranslucencyColor).xyz * (luma * 3.0);
-        bool on = (saturate(luma * 30.0) < 0.100000001 ? 0.0 : 1.0) > 0.5;
-        return d4ThinTranslucency(on, tint * t.a * color);
+        return d4ThinTranslucency(t, d4TranslucencyTint(t) * t.a * color);
     }
 };

@@ -29,13 +29,12 @@ public struct SpeedTree8AlphaStatic : ID4SpeedTreeGraph
 
         float t = saturate((saturate(mat(SpeedTreeColorGradHeightBias) + height) - mat(PigmentGradientMin)) /
                            (mat(PigmentGradientMax) - mat(PigmentGradientMin)));
-        float weight = saturate(t * t * (3.0 - t * 2.0) + mat(PigmentScalar)) * (mat(PigmentScalar) < 0.00999999978 ? 0.0 : 1.0);
+        float weight = saturate(d4SmoothCurve(t) + mat(PigmentScalar)) * (mat(PigmentScalar) < 0.00999999978 ? 0.0 : 1.0);
         color = lerp(color, mat(StaticPigmentColor).xyz, weight);
         float3 gradient = lerp(mat(SpeedTreeColorGradBaseColor).xyz, mat(SpeedTreeColorGradTopColor).xyz,
                                pow(height, mat(SpeedTreeColorGradRatioPower)));
 
-        float close = saturate((-30.0 - i.viewPosition().z) * 0.100000001);
-        float alpha = lerp(mat(AlphaScalar), 1.29999995, close * close * (3.0 - close * 2.0)) * base.a;
+        float alpha = d4FoliageFarAlpha(i, base.a);
 
         D4SpeedTreeSurface s;
         s.surface.albedo = d4FoliageHelltide(gradient * lerp(color, float3(weight, weight, weight), mat(DebugPigment)));
@@ -45,7 +44,7 @@ public struct SpeedTree8AlphaStatic : ID4SpeedTreeGraph
         s.surface.normal = d4FoliageNormal(mapped);
         s.surface.emission = 0.0;
         s.surface.coverage = d4ClutterCoverageAt(i, mat(StaticPigmentColor), i.color0().x);
-        s.surface.alpha = alpha * -0.449999988 * d4NamedGlobal(kFoliageThinning) + alpha;
+        s.surface.alpha = d4ThinnedFoliage(alpha);
         s.translucency = d4Sample(tex104, uv).rgb * mat(TranslucencyScale);
         s.translucent = true;
         return s;

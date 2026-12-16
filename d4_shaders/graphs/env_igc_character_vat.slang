@@ -11,36 +11,27 @@ implementing d4_shaders;
 #define mat(name) D4_MAT_##name
 
 /// EnvIgcCharacter's roughness and detail-tilted normal, its maps on the given
-/// sets (the third blend scales by z3 before rs2 here, unlike there).
+/// sets (the third blend scales by detailZ3 before invLen2 here, unlike there).
 D4ActorSurface d4IgcCharacterDetail(D4Interpolants i, float2 maskUv, float2 uv1, float2 uv2, float2 uv3, float2 normalUv)
 {
-    float3 m = d4Sample(tex54, maskUv).rgb;
-    float r1 = (d4Sample(tex218, uv1).x * 2.0 - 1.0) * mat(RoughnessIntensityDetailMap1) + mat(RoughnessOffsetDetailMap1);
-    float r2 = (d4Sample(tex219, uv2).x * 2.0 - 1.0) * mat(RoughnessIntensityDetailMap2) + mat(RoughnessOffsetDetailMap2);
-    float r3 = (d4Sample(tex220, uv3).x * 2.0 - 1.0) * mat(RoughnessIntensityDetailMap3) + mat(RoughnessOffsetDetailMap3);
-    float rough = saturate(((m.r * r1 + m.g * r2) + m.b * r3) + d4Sample(roughness, i.texcoord7().xy).x);
+    float3 mask = d4Sample(tex54, maskUv).rgb;
+    float rough1 = (d4Sample(tex218, uv1).x * 2.0 - 1.0) * mat(RoughnessIntensityDetailMap1) + mat(RoughnessOffsetDetailMap1);
+    float rough2 = (d4Sample(tex219, uv2).x * 2.0 - 1.0) * mat(RoughnessIntensityDetailMap2) + mat(RoughnessOffsetDetailMap2);
+    float rough3 = (d4Sample(tex220, uv3).x * 2.0 - 1.0) * mat(RoughnessIntensityDetailMap3) + mat(RoughnessOffsetDetailMap3);
+    float rough = saturate(((mask.r * rough1 + mask.g * rough2) + mask.b * rough3) + d4Sample(roughness, i.texcoord7().xy).x);
 
     float3 n = d4UnpackNormal(d4Sample(normal, normalUv).xy);
-    float3 d1 = d4UnpackNormal(d4Sample(tex212, uv1).xy);
-    float3 d2 = d4UnpackNormal(d4Sample(tex213, uv2).xy);
-    float3 d3 = d4UnpackNormal(d4Sample(tex214, uv3).xy);
-    float z1 = (d1.z - 1.0) * m.r + 1.0;
-    float k1 = mat(NormalIntensityDetailMap1) * m.r;
-    float3 b1 = float3(n.xy * z1 + k1 * d1.xy * n.z, n.z * z1);
-    float rs1 = rsqrt(dot(b1, b1));
-    float n1z = rs1 * b1.z;
-    float z2 = (d2.z - 1.0) * m.g + 1.0;
-    float k2 = mat(NormalIntensityDetailMap2) * m.g;
-    float3 b2 = float3(b1.xy * z2 * rs1 + k2 * d2.xy * n1z, n1z * z2);
-    float rs2 = rsqrt(dot(b2, b2));
-    float n2z = rs2 * b2.z;
-    float z3 = (d3.z - 1.0) * m.b + 1.0;
-    float k3 = mat(NormalIntensityDetailMap3) * m.b;
-    float3 b3 = float3(b2.xy * z3 * rs2 + k3 * d3.xy * n2z, n2z * z3);
+    float3 detail1 = d4UnpackNormal(d4Sample(tex212, uv1).xy);
+    float3 detail2 = d4UnpackNormal(d4Sample(tex213, uv2).xy);
+    float3 detail3 = d4UnpackNormal(d4Sample(tex214, uv3).xy);
+    float3 nLaid = D4DetailNormal(n, D4DetailLayer(detail1.xy, mask.r, mat(NormalIntensityDetailMap1)))
+                       .overStepwise(D4DetailLayer(detail2.xy, mask.g, mat(NormalIntensityDetailMap2)))
+                       .overStepwise(D4DetailLayer(detail3.xy, mask.b, mat(NormalIntensityDetailMap3)))
+                       .unit();
 
     D4ActorSurface s;
     s.roughness = d4IgcContrast(rough);
-    s.viewNormal = d4TangentToView(d4IgcTilt(normalize(b3), mat(IGCOverallNormalIntensity)), i);
+    s.viewNormal = d4TangentToView(d4IgcTilt(nLaid, mat(IGCOverallNormalIntensity)), i);
     return s;
 }
 
@@ -71,11 +62,11 @@ public struct IgcCharacterVatTranslucency : IActorTranslucency
     public static float3 color(D4Interpolants i)
     {
         float4 uv14 = i.texcoord14();
-        float t = saturate(max(d4Sample(tex104, uv14.xy).x * mat(TranslucencyIntensity),
-                               mat(TranslucencyMinimumBrightness)));
-        return d4Sample(tex11, uv14.zw).rgb * t;
+        float strength = saturate(max(d4Sample(tex104, uv14.xy).x * mat(TranslucencyIntensity),
+                                      mat(TranslucencyMinimumBrightness)));
+        return d4Sample(tex11, uv14.zw).rgb * strength;
     }
-    public static bool on(D4Interpolants i) { return d4Sample(tex145, i.texcoord10().xy).x > 0.5; }
+    public override static bool on(D4Interpolants i) { return d4Sample(tex145, i.texcoord10().xy).x > 0.5; }
 };
 
 /// `igc_character_gbuff_lit_pbr_erode`: the vat variant's maps one set lower,
@@ -91,9 +82,9 @@ public struct EnvIgcCharacterErode : ID4ActorGraph
         float4 frame = d4Sample(tex87, uv12.zw);
         float reveal = clamp(1.0 - frame.x / clamp(mat(IGCScalarFrame), 0.00999999978, 1.10000002), 0.0, 1.0);
         float alpha = reveal * (1.0 - frame.y);
-        float3 c = mat(IGCColorTint).xyz * d4Sample(albedo, uv8.zw).rgb;
+        float3 tinted = mat(IGCColorTint).xyz * d4Sample(albedo, uv8.zw).rgb;
 
-        s.albedo = alpha * asfloat(0xC0FFFFFFu) * c + c;
+        s.albedo = alpha * asfloat(0xC0FFFFFFu) * tinted + tinted;
         s.metal = d4Sample(metal, uv8.xy).x;
         s.ao = d4Sample(ao, uv9.zw).x;
         s.emission = 0.0;
@@ -109,9 +100,9 @@ public struct IgcCharacterErodeTranslucency : IActorTranslucency
     public static float3 color(D4Interpolants i)
     {
         float4 uv13 = i.texcoord13();
-        float t = saturate(max(d4Sample(tex104, uv13.xy).x * mat(TranslucencyIntensity),
-                               mat(TranslucencyMinimumBrightness)));
-        return d4Sample(tex11, uv13.zw).rgb * t;
+        float strength = saturate(max(d4Sample(tex104, uv13.xy).x * mat(TranslucencyIntensity),
+                                      mat(TranslucencyMinimumBrightness)));
+        return d4Sample(tex11, uv13.zw).rgb * strength;
     }
-    public static bool on(D4Interpolants i) { return d4Sample(tex145, i.texcoord9().xy).x > 0.5; }
+    public override static bool on(D4Interpolants i) { return d4Sample(tex145, i.texcoord9().xy).x > 0.5; }
 };

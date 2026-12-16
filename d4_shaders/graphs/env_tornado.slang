@@ -66,9 +66,9 @@ D4Surface d4Tornado<L : ITornadoLayout>(D4Interpolants i, out float fade)
     float down = 1.0 - d4ViewToWorld(d4TangentToView(n, i)).z;
     float charred = mad(edge, burn * 2.0 - 1.0, aoTerm + edge) * 0.5 + 0.5;
     float spread = saturate(charred * (mat(EnvEmissiveMask1BInfluence) * (occlusion - 1.0) + 1.0) *
-                            exp2(log2(down) * 3.0));
+                            d4Pow(down, 3.0));
     float glow = pow(spread, mat(CharredPower)) * i.color0().w;
-    float darkening = saturate(exp2(log2(down * 1.5) * 5.0)) * i.color0().w;
+    float darkening = d4DownDarkening(down) * i.color0().w;
 
     float3 base = d4Sample(albedo, uv).rgb;
     float3 dark = lerp(mat(EnvAlbedoDarkeningColor).xyz, base, darkening);
@@ -84,12 +84,12 @@ D4Surface d4Tornado<L : ITornadoLayout>(D4Interpolants i, out float fade)
     glow = saturate(glow);
 
     D4Surface s;
-    s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+    s.albedo = d4HelltideDesaturate(color);
     s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
     s.metal = 0.0;
     s.ao = occlusion;
     s.normal = n;
-    s.emission = glow > 0.00499999989 ? glow : (glow * 200.0 >= threshold ? 0.00499999989 : 0.0);
+    s.emission = d4DitheredGlow(glow, threshold);
     s.coverage = i.color1().x >= threshold ? 1.0 : 0.0;
     s.alpha = 1.0;
     return s;
@@ -105,8 +105,7 @@ public struct EnvPropTornado : ID4Graph
         float fade;
         D4Surface s = d4Tornado<TornadoLayoutPlain>(i, fade);
         s.emission = d4TornadoExposure() * s.emission;
-        s.alpha = mat(AlphaMultipler) *
-                  saturate(d4DitherNoise(i.position().xy) * -0.899999976 * mat(BluenoiseAlphaMult) + fade);
+        s.alpha = mat(AlphaMultipler) * saturate(d4BlueNoiseAlphaCut(d4DitherNoise(i.position().xy)) + fade);
         return s;
     }
 };

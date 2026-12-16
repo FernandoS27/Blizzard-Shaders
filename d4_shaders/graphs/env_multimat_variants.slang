@@ -11,24 +11,24 @@ implementing d4_shaders;
 
 #define mat(name) D4_MAT_##name
 
-/// The five flat materials laid by @p m's four channels: albedo, roughness and
+/// The five flat materials laid by @p masks's four channels: albedo, roughness and
 /// metalness, the rest left unset.
-D4Surface d4MultiMatLayers(float4 m)
+D4Surface d4MultiMatLayers(float4 masks)
 {
-    float r = lerp(mat(MultiMatRoughness00), mat(MultiMatRoughness01), m.x);
-    float k = lerp(mat(MultiMatMetallic00), mat(MultiMatMetallic01), m.x);
-    float3 c = lerp(mat(MultiMatAlbedo00).xyz, mat(MultiMatAlbedo01).xyz, m.x);
-    r = lerp(r, mat(MultiMatRoughness02), m.y);
-    k = lerp(k, mat(MultiMatMetallic02), m.y);
-    c = lerp(c, mat(MultiMatAlbedo02).xyz, m.y);
-    r = lerp(r, mat(MultiMatRoughness03), m.z);
-    k = lerp(k, mat(MultiMatMetallic03), m.z);
-    c = lerp(c, mat(MultiMatAlbedo03).xyz, m.z);
+    float r = lerp(mat(MultiMatRoughness00), mat(MultiMatRoughness01), masks.x);
+    float k = lerp(mat(MultiMatMetallic00), mat(MultiMatMetallic01), masks.x);
+    float3 c = lerp(mat(MultiMatAlbedo00).xyz, mat(MultiMatAlbedo01).xyz, masks.x);
+    r = lerp(r, mat(MultiMatRoughness02), masks.y);
+    k = lerp(k, mat(MultiMatMetallic02), masks.y);
+    c = lerp(c, mat(MultiMatAlbedo02).xyz, masks.y);
+    r = lerp(r, mat(MultiMatRoughness03), masks.z);
+    k = lerp(k, mat(MultiMatMetallic03), masks.z);
+    c = lerp(c, mat(MultiMatAlbedo03).xyz, masks.z);
 
     D4Surface s;
-    s.albedo = lerp(c, mat(MultiMatAlbedo04).xyz, m.w);
-    s.roughness = lerp(r, mat(MultiMatRoughness04), m.w);
-    s.metal = lerp(k, mat(MultiMatMetallic04), m.w);
+    s.albedo = lerp(c, mat(MultiMatAlbedo04).xyz, masks.w);
+    s.roughness = lerp(r, mat(MultiMatRoughness04), masks.w);
+    s.metal = lerp(k, mat(MultiMatMetallic04), masks.w);
     return s;
 }
 
@@ -114,10 +114,7 @@ public struct EnvMultiMatTranslucent<L : IMultiMatTranslucent> : ID4TranslucentG
     public static float4 translucency(D4Surface s, D4Interpolants i)
     {
         float4 t = d4Sample(tex104, L.set0(i).xy);
-        float luma = d4LumaRec709(t.rgb);
-        float3 tint = mat(ColorFromTranslucency) > 0.5 ? t.rgb : mat(TranslucencyColor).xyz * (luma * 3.0);
-        bool on = (saturate(luma * 30.0) < 0.100000001 ? 0.0 : 1.0) > 0.5;
-        return d4ThinTranslucency(on, L.passed(tint * t.a, s.albedo));
+        return d4ThinTranslucency(t, L.passed(d4TranslucencyTint(t) * t.a, s.albedo));
     }
 };
 

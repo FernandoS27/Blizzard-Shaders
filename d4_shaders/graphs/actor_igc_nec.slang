@@ -33,7 +33,7 @@ struct IgcNecGlow
         float2 uvEm = mat(ZSwitchUVsetsEmissive) == 1.0 ? i.texcoord9().xy : i.texcoord8().xy;
         float2 uvC = mat(EmissiveColorTextureUV) == 1.0 ? float2(d4BoundsAngle(obj), 1.0 - d4BoundsAt(obj, 2)) : uvColor;
         IgcNecGlow e;
-        e.map = d4Sample(tex201, uvMap).x * (mat(FresnelInverseEmissive) * (fresnel * -2.0 + 1.0) + fresnel);
+        e.map = d4Sample(tex201, uvMap).x * d4InvertBy(fresnel, mat(FresnelInverseEmissive));
         e.mask = d4Sample(tex86, uvEm).x;
         float3 mapped = d4Sample(tex11, d4MatTexTransform(D4_MATTEX_EMISSIVE, uvC)).xyz;
         e.color = mat(EmissiveColorSource) == 1.0 ? mapped : mat(EmissiveColor).xyz;
@@ -47,11 +47,8 @@ struct IgcNecGlow
 /// The summons' normal map at @p uv into view space.
 float3 igcNecNormal(D4Interpolants i, float2 uv)
 {
-    float3 g = i.viewNormal();
-    float4 t = i.viewTangent();
-    float2 nb = d4Sample(normal, uv).xy * 2.0 - 1.0;
-    float3 n = float3(nb, sqrt(max(1.0 - nb.x * nb.x - nb.y * nb.y, 0.0)));
-    return mul(n, float3x3(t.xyz, cross(g, t.xyz) * t.w, g));
+    float3 n = d4UnpackNormal(d4Sample(normal, uv).xy);
+    return mul(n, i.tangentFrame());
 }
 
 /// The skeleton: albedo and AO in TEXCOORD11, metal and the emissive map in 10, the

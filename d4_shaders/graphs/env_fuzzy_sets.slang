@@ -32,12 +32,12 @@ D4Surface d4SceneFuzzyOn<S : IPropSets>(D4Interpolants i, float threshold, float
     float alpha = saturate(mat(AlphaScalar) * base.a);
 
     D4Surface s;
-    s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+    s.albedo = d4HelltideDesaturate(color);
     s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-    s.metal = saturate(metal * 1.20000005);
+    s.metal = d4BoostedMetal(metal);
     s.ao = d4Sample(ao, d4AoUv(uv, uv23.xy, uv01.zw)).x;
     s.normal = n;
-    s.emission = threshold <= 0.0 ? 0.00499999989 : 0.0;
+    s.emission = threshold <= 0.0 ? kD4GlowFloor : 0.0;
     s.coverage = lerp(visible, visible * alpha, mat(EnvAlphaInfluence));
     s.alpha = alpha;
     return s;
@@ -63,7 +63,7 @@ public struct EnvSceneFuzzyBoxMask : ID4Graph
         float4x4 m = d4InverseView();
         float height = ((-sphere.z - sphere.w) + m[2].w) + mul((float3x3)m, i.viewPosition()).z;
         float t = saturate(height / (mat(EnvBoundingBoxMaskCenterBias) - sphere.w));
-        float mask = pow(t * t * (3.0 - t * 2.0), mat(EnvBoundingBoxMaskPower));
+        float mask = pow(d4SmoothCurve(t), mat(EnvBoundingBoxMaskPower));
         float keep = mask < d4DitherNoise(i.position().xy) ? 0.0 : 1.0;
 
         float threshold = d4DitherThreshold(i.position().xy);

@@ -58,14 +58,14 @@ public struct EnvBlueNoiseDyed<L : IBlueNoiseLayout> : ID4Graph
         float threshold = d4DitherThreshold(i.position().xy);
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, uv).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
         s.ao = d4Sample(ao, d4AoUv(uv, i.texcoord8().xy, set0.zw)).x;
         s.normal = d4UnpackNormal(d4Sample(normal, uv).xy);
         s.emission = d4PropGlow(L.glowUv(i), threshold);
         s.coverage = L.coverage(threshold, i);
-        s.alpha = L.alpha(saturate(d4DitherNoise(i.position().xy) * -0.899999976 * mat(BluenoiseAlphaMult) + base.a), i);
+        s.alpha = L.alpha(saturate(d4BlueNoiseAlphaCut(d4DitherNoise(i.position().xy)) + base.a), i);
         return s;
     }
 };

@@ -22,9 +22,9 @@ public struct EnvSceneDyedSway : ID4Graph
         bool std = mat(StandardTextureUVType) == 0.0;
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(d4Sample(roughness, std ? uv : uv11.zw).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, std ? uv : uv8.xy).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, std ? uv : uv8.xy).x);
         s.ao = d4Sample(ao, d4AoUv(std ? uv : uv9.xy, uv10.xy, uv9.zw)).x;
         s.normal = d4UnpackNormal(d4Sample(normal, std ? uv : uv10.zw).xy);
         s.emission = 0.0;

@@ -29,7 +29,7 @@ public struct EnvPropPhysicalTranslucency : ID4TranslucentGraph
         D4Surface s;
         s.albedo = color;
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, uv).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
         s.ao = d4Sample(ao, d4AoUv(uv, uv23.zw, uv23.xy)).x;
         s.normal = n;
         s.emission = emission;
@@ -76,12 +76,12 @@ public struct EnvPropTranslucent : ID4TranslucentGraph
                       mat(EnvEmissiveMultiplier)) * d4SharpenedMask(d4Sample(tex86, uv45.zw).x);
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, uv).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
         s.ao = d4Sample(ao, d4AoUv(uv, uv23.zw, uv23.xy)).x;
         s.normal = d4UnpackNormal(d4Sample(normal, uv).xy);
-        s.emission = glow > 0.00499999989 ? glow : (glow * 200.0 >= threshold ? 0.00499999989 : 0.0);
+        s.emission = d4DitheredGlow(glow, threshold);
         s.coverage = d4DitherVisible(i, threshold);
         s.alpha = base.a;
         d4PropHitFlashOn(s, i);
@@ -95,9 +95,6 @@ public struct EnvPropTranslucent : ID4TranslucentGraph
         float3 color = mat(EnvWorldDyeActive) > 0.5 ?
             d4WorldDye(base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), i.texcoord9().xy) : base.rgb;
         float4 t = d4Sample(tex104, uv01.xy);
-        float luma = d4LumaRec709(t.rgb);
-        float3 tint = mat(ColorFromTranslucency) > 0.5 ? t.rgb : mat(TranslucencyColor).xyz * (luma * 3.0);
-        bool on = (saturate(luma * 30.0) < 0.100000001 ? 0.0 : 1.0) > 0.5;
-        return d4ThinTranslucency(on, t.a * color * tint);
+        return d4ThinTranslucency(t, t.a * color * d4TranslucencyTint(t));
     }
 };

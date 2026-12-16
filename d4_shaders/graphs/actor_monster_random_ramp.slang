@@ -45,22 +45,20 @@ public struct MonsterRandomRamp : ID4ActorGraph
         color = lerp(color, mat(BloodColor).xyz, f.blood);
         color = lerp(color, over.xyz, over.w * glow);
         color = monsterFlashWet(f, color, i);
-        color = lerp(color, float3(0.267358005, 0.363604009, 0.388909996), f.frost);
-        float3 highlight = d4HighlightColor() * exp2(log2(1.0 - f.gDotV) * mat(ChrHighlightFresnelPower));
-        float roughWet = lerp(d4Sample(roughness, uv0).x, 0.100000001, f.blood) *
-                         (f.wet * (f.metalness * 0.0840000138 - 0.280000031) + 1.0);
-        float metalSat = saturate(f.metalness * 1.20000005);
+        color = d4Frosted(color, f.frost);
+        float3 highlight = d4ActorHighlight(f.gDotV);
+        float roughWet = d4BloodiedRoughness(d4Sample(roughness, uv0).x, f.blood) * d4WetRoughness(f.metalness, f.wet);
 
         D4ActorSurface s;
-        s.albedo = mad(0.25, highlight, lerp(color, mat(DeathDarkenMultiplier) * color, f.death));
-        s.roughness = lerp(roughWet, 0.800000012, f.frost);
-        s.metal = metalSat - metalSat * f.frost;
+        s.albedo = d4DarkenAndHighlight(color, f.death, highlight);
+        s.roughness = d4FrostedRoughness(roughWet, f.frost);
+        s.metal = d4FrostedMetal(f.metalness, f.frost);
         s.ao = mat(AOMultiplier) * f.ao;
         s.viewNormal = mul(f.nf, f.tbn);
         s.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
                          (f.proximity * f.flashBoosted + glow) +
                              ((mat(EmissiveTextureMultiplier) * (f.mask + f.emMap)) * mat(EmissiveMultiplier)) *
-                                 (1.0 - clamp(f.blood, 0.0, 1.0) * 0.920000017)) /
+                                 d4BloodEmissionScale(f.blood)) /
                      d4Exposure(tex151, exposureSampler);
         s.visible = true;
         s.alpha = saturate(d4Sample(tex14, i.texcoord15().zw).x +

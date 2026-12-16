@@ -32,7 +32,7 @@ public struct EnvEditorPortalDither : ID4ViewGraph
 {
     public static D4Surface evaluate(D4Interpolants i)
     {
-        float noise = blueNoise.SampleLevel(d4Sampler1, i.position().xy * 0.015625, 0.0).x;
+        float noise = d4BlueNoise(i.position().xy);
         D4Surface s;
         s.albedo = d4Sample(albedo, i.texcoord7().xy).xyz;
         s.roughness = 1.0;
@@ -41,7 +41,7 @@ public struct EnvEditorPortalDither : ID4ViewGraph
         s.normal = i.viewNormal();
         s.emission = 0.0;
         s.coverage = 1.0;
-        s.alpha = frac(d4FrameCount() * 1.61802995 + noise);
+        s.alpha = frac(d4FrameCount() * kD4GoldenRatio + noise);
         return s;
     }
 };

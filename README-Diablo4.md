@@ -53,7 +53,7 @@ Two Diablo IV facts shape the module:
 
 | Path | Contents |
 | --- | --- |
-| [d4_shaders/](d4_shaders/) | The Slang module: `types/` (constant buffers with rows named by role, the positional interpolant layout, texture roles, the G-buffer), `math/`, `interfaces/` (the graph, the alpha test, the facing policy), `graphs/` (one node graph per family; under `graphs/vertex/` the UV routings and the vertex animations) and `roots/{environment,object,actor,speedtree,vfx,frame}/` |
+| [d4_shaders/](d4_shaders/) | The Slang module: `types/` (constant buffers with rows named by role, the positional interpolant layout, texture roles, the G-buffer), `math/` (colour, sampling, the template's encodes and the nodes every family shares), `interfaces/` (the graph, the alpha test, the facing policy), `graphs/` (one node graph per family, with `actor_nodes` and `env_layered_nodes` for the nodes a group of families shares; under `graphs/vertex/` the UV routings and the vertex animations) and `roots/{environment,object,actor,speedtree,vfx,frame}/` |
 | [d4_shaders.json](d4_shaders.json) | Bundles and roots, with the shaders each root reproduces; the particle roots under `_deferred` |
 | [d4_perms/](d4_perms/) | The frozen slot set: one slot list per bundle with each slot's game program id (FNV-1a 64 of its DXIL), its retail keys, declarations and measured element order; `_params.json` each shader's parameter names. Names and numbers only |
 | [tools/d4_perm_manifest.py](tools/d4_perm_manifest.py) | Seeds the slot set from the census and checks it (`--check`) |

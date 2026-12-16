@@ -42,16 +42,15 @@ public struct EnvSceneVtex : ID4ViewGraph
         float3 color = saturate(mat(EnvAlbedoBrightness) *
                                 lerp(d4CacheAlbedo(m.fine.albedo), d4CacheAlbedo(m.coarse.albedo), m.blend));
         float3 vn = mul((float3x3)d4View(), d4CacheNormal(lerp(m.fine.normal, m.coarse.normal, m.blend)));
-        float4 t = i.viewTangent();
-        float3 vt = mul(float3x3(t.xyz, cross(i.viewNormal(), t.xyz) * t.w, i.viewNormal()), vn);
+        float3 vt = d4ViewToTangent(vn, i);
         float2 roughMetal = lerp(m.fine.roughMetal, m.coarse.roughMetal, m.blend);
         float2 flagsAo = lerp(m.fine.flagsAo, m.coarse.flagsAo, m.blend);
         float threshold = d4DitherThreshold(i.position().xy);
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(roughMetal.x, mat(EnvRoughnessLerp));
-        s.metal = round(saturate(roughMetal.y * 1.20000005) * 7.0) * 0.125490203 + round(flagsAo.x * 31.0) * 0.00392156886;
+        s.metal = d4EncodeMetalOver(d4BoostedMetal(roughMetal.y), flagsAo.x);
         s.ao = d4Sample(ao, i.texcoord7().xy).x * flagsAo.y;
         s.normal = d4TangentToView(vt, i);
         s.emission = 0.0;
@@ -93,12 +92,12 @@ public struct EnvBlendDirVtex : ID4Graph
         float threshold = d4DitherThreshold(i.position().xy);
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(vtexOn ? lerp(rough, roughMetal.x, blend) : rough, mat(EnvRoughnessLerp));
-        s.metal = saturate((vtexOn ? lerp(metalMap, roughMetal.y, blend) : metalMap) * 1.20000005);
+        s.metal = d4BoostedMetal(vtexOn ? lerp(metalMap, roughMetal.y, blend) : metalMap);
         s.ao = vtexOn ? lerp(ao, vtAo, blend) : ao;
         s.normal = vtexOn ? blended : n;
-        s.emission = threshold <= 0.0 ? 0.00499999989 : 0.0;
+        s.emission = threshold <= 0.0 ? kD4GlowFloor : 0.0;
         s.coverage = d4DitherVisible(i, threshold);
         s.alpha = base.a;
         return s;

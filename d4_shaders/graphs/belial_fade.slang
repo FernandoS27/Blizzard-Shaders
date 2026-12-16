@@ -60,8 +60,8 @@ public D4BelialRing d4BelialRingAt(float2 uv, float3 toCentre)
     D4BelialRing r;
     r.edge = min(abs(distance - radius) / mat(BelialFadeEdgeLenght), 1.0);
     r.outside = distance >= radius ? 1.0 : 0.0;
-    r.idle = idle * idle * (3.0 - idle * 2.0);
-    r.notDone = done * done * (3.0 - done * 2.0);
+    r.idle = d4SmoothCurve(idle);
+    r.notDone = d4SmoothCurve(done);
     r.glow = mat(BelialFadeEdgeEmissiveIntensity) * (1.0 - r.edge);
     r.color = lerp(mat(BelialFaderEdgeColorOuter).xyz, mat(BelialFaderEdgeColorInner).xyz, r.edge);
     return r;
@@ -73,23 +73,23 @@ public D4BelialRing d4BelialRing(float2 uv, D4Interpolants i)
 }
 
 /// The albedo on the ring takes its colour.
-public float3 d4BelialAlbedo(D4BelialRing r, float3 albedo)
+public float3 d4BelialAlbedo(D4BelialRing ring, float3 albedo)
 {
-    return lerp(lerp(r.color, albedo, r.edge), albedo, r.idle);
+    return lerp(lerp(ring.color, albedo, ring.edge), albedo, ring.idle);
 }
 
 /// The emission with the ring's glow added.
-public float d4BelialEmission(D4BelialRing r, float emission) { return (emission + r.glow) - r.idle * r.glow; }
+public float d4BelialEmission(D4BelialRing ring, float emission) { return (emission + ring.glow) - ring.idle * ring.glow; }
 
 /// The ring's glow alone, for a template that emits nothing.
-public float d4BelialGlow(D4BelialRing r) { return r.glow - r.idle * r.glow; }
+public float d4BelialGlow(D4BelialRing ring) { return ring.glow - ring.idle * ring.glow; }
 
 /// What the pass's alpha test compares: @p alpha behind the ring cut, and
 /// everything cut by the dither once the sweep ends.
-public float d4BelialAlpha(D4BelialRing r, float alpha, float threshold)
+public float d4BelialAlpha(D4BelialRing ring, float alpha, float threshold)
 {
-    float kept = alpha * r.outside;
-    return (r.notDone >= threshold ? 1.0 : 0.0) * lerp(kept, alpha, r.idle);
+    float kept = alpha * ring.outside;
+    return (ring.notDone >= threshold ? 1.0 : 0.0) * lerp(kept, alpha, ring.idle);
 }
 
 /// The node over a finished surface whose pass tests @p alpha.
@@ -119,15 +119,9 @@ public D4Surface d4BelialFadeDark(D4Surface s, float alpha, float2 uv, D4Interpo
 /// template's dither emission.
 public struct Layered2Belial : IEnvLayered2Program
 {
-    public static float2 maskUv(D4Interpolants i) { return i.texcoord7().xy; }
     public static float2 layer1Uv(D4Interpolants i, float which) { return d4LayerUv(which, i.texcoord8().xy, i.texcoord8().zw); }
     public static float2 layer2Uv(D4Interpolants i, float which) { return d4LayerUv(which, i.texcoord9().xy, i.texcoord10().xy); }
     public static float2 dyeMaskUv(D4Interpolants i) { return i.texcoord9().zw; }
-    public static float2 hsvMaskUv(D4Interpolants i) { return float2(0.0, 0.0); }
-    public static float2 tile(float2 uv, float2 scale, float tiling, D4Interpolants i) { return d4LayerTile(uv, scale, tiling); }
-    [ForceInline] public static bool hsvShift() { return false; }
-    [ForceInline] public static bool emission() { return true; }
-    [ForceInline] public static bool worldPositionLine() { return false; }
 };
 
 public struct EnvLayered2BelialFade : ID4Graph
@@ -173,7 +167,7 @@ public struct EnvBelialFadeBasic : ID4Graph
 
         float3 dyed = d4WorldDye(base.rgb, world, worldNormal, uv23.zw);
         float3 color = saturate((mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb) * mat(EnvAlbedoBrightness));
-        color = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        color = d4HelltideDesaturate(color);
 
         float2 uv = mat(StandardTextureUVType) == 0.0 ? uv01.xy : float2(0.0, 0.0);
         float2 aoUv = uv;
@@ -186,15 +180,14 @@ public struct EnvBelialFadeBasic : ID4Graph
         float visible = i.color0().x >= threshold ? 1.0 : 0.0;
         float alpha = saturate(mat(AlphaScalar) * base.a);
         float roughnessLerp = mat(EnvRoughnessLerp) * 2.0;
-        float2 n = d4Sample(normal, uv).xy * 2.0 - 1.0;
 
         D4Surface s;
         s.albedo = color;
         s.roughness = lerp(d4Sample(roughness, uv).x * saturate(roughnessLerp), 1.0, saturate(roughnessLerp - 1.0));
-        s.metal = saturate(d4Sample(metal, uv).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
         s.ao = d4Sample(ao, aoUv).x;
-        s.normal = float3(n, sqrt(max(1.0 - n.x * n.x - n.y * n.y, 0.0)));
-        s.emission = threshold <= 0.0 ? 0.00499999989 : 0.0;
+        s.normal = d4UnpackNormal(d4Sample(normal, uv).xy);
+        s.emission = threshold <= 0.0 ? kD4GlowFloor : 0.0;
         s.coverage = lerp(visible, visible * alpha, mat(EnvAlphaInfluence));
         return d4BelialFade(s, alpha, i.texcoord7().xy, i);
     }
@@ -239,7 +232,7 @@ public struct EnvBannerBelialFade : ID4TranslucentGraph
         float2 uv = i.texcoord10().zw;
         float4 base = d4Sample(albedo, uv);
         float3 color = saturate(d4BannerColor<BannerGlowNone>(base, 0.0, i) * mat(EnvAlbedoBrightness));
-        color = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        color = d4HelltideDesaturate(color);
         float threshold = d4DitherThreshold(i.position().xy);
         float a = lerp(base.a, d4Sample(tex19, i.texcoord7().xy).x, mat(AlphaTextureInfluence));
         float4 aoSets = i.texcoord11();
@@ -247,7 +240,7 @@ public struct EnvBannerBelialFade : ID4TranslucentGraph
         D4Surface s;
         s.albedo = color;
         s.roughness = d4RoughnessLerp(d4Sample(roughness, d4StandardUv(uv, i.texcoord13().xy)).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, d4StandardUv(uv, i.texcoord9().xy)).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, d4StandardUv(uv, i.texcoord9().xy)).x);
         s.ao = d4Sample(ao, d4AoUv(d4StandardUv(uv, i.texcoord9().zw), aoSets.zw, aoSets.xy)).x;
         s.normal = d4UnpackNormal(d4Sample(normal, d4StandardUv(uv, i.texcoord12().xy)).xy);
         s.emission = 0.0 >= threshold ? 0.00499999989 : 0.0;
@@ -277,22 +270,20 @@ public struct EnvSceneEmissiveBelialFade : ID4ViewGraph
         float3 dyed = d4WorldDye(base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), uv23.zw);
         float3 color = mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb;
         float2 at = float2(saturate(glow), 0.0);
-        float2 g = d4GradientScale();
-        float3 ramp = tex89.SampleGrad(gradientSampler, at, d4DdxCoarse(at) * g.x, d4DdyCoarse(at) * g.y).xyz;
+        float3 ramp = d4SampleWith(tex89, gradientSampler, at).xyz;
         color = lerp(color, mat(EmissiveColor).xyz * ramp, mat(EmissiveColorLerp) * saturate(glow));
         color = saturate(color * mat(EnvAlbedoBrightness));
 
         float threshold = d4DitherThreshold(i.position().xy);
-        glow = glow > 0.00499999989 ? glow : (glow * 200.0 >= threshold ? 0.00499999989 : 0.0);
+        glow = glow > kD4GlowFloor ? glow : (glow * 200.0 >= threshold ? kD4GlowFloor : 0.0);
         float2 uv = mat(StandardTextureUVType) == 0.0 ? uv01.xy : float2(0.0, 0.0);
         float visible = d4DitherVisible(i, threshold);
         float alpha = saturate(mat(AlphaScalar) * base.a);
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = round(saturate(d4Sample(metal, uv).x * 1.20000005) * 7.0) * 0.125490203 +
-                  round(mat(SpecularReflectance) * 31.0) * 0.00392156886;
+        s.metal = d4EncodeMetalOver(d4BoostedMetal(d4Sample(metal, uv).x), mat(SpecularReflectance));
         s.ao = d4Sample(ao, d4AoUv(uv, uv23.xy, uv01.zw)).x;
         s.normal = d4TangentToView(d4UnpackNormal(d4Sample(normal, uv).xy), i);
         s.emission = glow;
@@ -304,10 +295,9 @@ public struct EnvSceneEmissiveBelialFade : ID4ViewGraph
 /// The vertex half: once the sweep is all but done the piece collapses to its origin.
 public struct VertexBelialCollapse : ID4VertexAnim
 {
-    public static bool lastPose() { return true; }
-    public static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n)
+    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
         bool done = d4BelialFadeProgress() > 0.949999988;
-        p = float3(done ? 0.0 : p.x, done ? 0.0 : p.y, done ? 0.0 : p.z);
+        position = float3(done ? 0.0 : position.x, done ? 0.0 : position.y, done ? 0.0 : position.z);
     }
 };

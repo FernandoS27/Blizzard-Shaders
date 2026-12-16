@@ -17,28 +17,26 @@ implementing d4_shaders;
 #define D4_MATTEX_GEM_DISTORTION 0
 #endif
 
-/// The flowing gem's noise: two noises (@p uvN1 and @p uvN2, the bases of their UVs),
-/// distorted by 105 (at @p uvD), each offset along the view by the bump height.
-float flowGemNoise(float2 uvD, float2 uvN1b, float2 uvN2b, float3 p, float3 g, float4 t, float gDotV)
+/// The flowing gem's noise: two noises (@p uvNoise1Base and @p uvNoise2Base, the bases of their UVs),
+/// distorted by 105 (at @p uvDistort), each offset along the view by the bump height.
+float flowGemNoise(float2 uvDistort, float2 uvNoise1Base, float2 uvNoise2Base, float3 viewPos, float3 geomNormal,
+                   float4 tangent, float gDotV)
 {
-    float2 d = d4SampleWith(tex105, uvNoiseSampler, d4MatTexTransform(D4_MATTEX_GEM_DISTORTION, uvD)).xy * 2.0 - 1.0;
-    float3 vdRaw = -p;
+    float2 distortion =
+        d4SampleWith(tex105, uvNoiseSampler, d4MatTexTransform(D4_MATTEX_GEM_DISTORTION, uvDistort)).xy * 2.0 - 1.0;
     float facing = (exp2(log2(1.0 - gDotV)) - 1.0) * mat(BumpOffsetFresnelContribution) + 1.0;
-    float2 lean = float2((mat(UVDistortion1UStrength) * d.x) * mat(UVDistortionGlobalStrength),
-                         (mat(UVDistortion1VStrength) * d.y) * mat(UVDistortionGlobalStrength));
-    float h5 = mat(BumpHeight) - 0.5;
-    float o2 = h5 * (mat(Noise2BumpOffset) * facing), o1 = h5 * (mat(Noise1BumpOffset) * facing);
-    float3 cr = float3(g.y * t.z - g.z * t.y, g.z * t.x - g.x * t.z, g.x * t.y - g.y * t.x);
-    float tx = mad(t.z, vdRaw.z, mad(t.y, vdRaw.y, t.x * vdRaw.x));
-    float ty = mad(cr.z * t.w, vdRaw.z, mad(cr.y * t.w, vdRaw.y, (t.w * vdRaw.x) * cr.x));
-    float tz = mad(g.z, vdRaw.z, mad(g.y, vdRaw.y, g.x * vdRaw.x));
-    float rs = rsqrt(dot(float3(tx, ty, tz), float3(tx, ty, tz)));
-    float2 uvN2 = float2((uvN2b.x + mat(UVDistortionNoise4Strength) * lean.x) + (o2 * tx) * rs,
-                         (uvN2b.y + mat(UVDistortionNoise4Strength) * lean.y) - (o2 * ty) * rs);
-    float2 uvN1 = float2((mat(UVDistortionNoise3Strength) * lean.x + uvN1b.x) + (o1 * tx) * rs,
-                         (mat(UVDistortionNoise3Strength) * lean.y + uvN1b.y) - (o1 * ty) * rs);
-    return saturate((d4SampleWith(tex100, uvNoiseSampler, uvN2).x * mat(AlphaNoiseMultiplier)) *
-                    d4SampleWith(tex99, uvNoiseSampler, uvN1).x);
+    float2 lean = float2((mat(UVDistortion1UStrength) * distortion.x) * mat(UVDistortionGlobalStrength),
+                         (mat(UVDistortion1VStrength) * distortion.y) * mat(UVDistortionGlobalStrength));
+    float bump = mat(BumpHeight) - 0.5;
+    float offset2 = bump * (mat(Noise2BumpOffset) * facing), offset1 = bump * (mat(Noise1BumpOffset) * facing);
+    float3 tanView = d4TangentView(-viewPos, geomNormal, tangent);
+    float invLenView = rsqrt(dot(tanView, tanView));
+    float2 uvNoise2 = float2((uvNoise2Base.x + mat(UVDistortionNoise4Strength) * lean.x) + (offset2 * tanView.x) * invLenView,
+                             (uvNoise2Base.y + mat(UVDistortionNoise4Strength) * lean.y) - (offset2 * tanView.y) * invLenView);
+    float2 uvNoise1 = float2((mat(UVDistortionNoise3Strength) * lean.x + uvNoise1Base.x) + (offset1 * tanView.x) * invLenView,
+                             (mat(UVDistortionNoise3Strength) * lean.y + uvNoise1Base.y) - (offset1 * tanView.y) * invLenView);
+    return saturate((d4SampleWith(tex100, uvNoiseSampler, uvNoise2).x * mat(AlphaNoiseMultiplier)) *
+                    d4SampleWith(tex99, uvNoiseSampler, uvNoise1).x);
 }
 
 /// The gem's colour gradient by its noise, in the flow's area: up from the start height
@@ -52,10 +50,10 @@ float3 flowGemGradient(float alphaNoise, float4 obj)
 
 /// The gem over the albedo where its mask is: the gradient, and the translucency map by
 /// the fresnel.
-float3 flowGemBase(float3 albedo, float gemMask, float3 grad, float translucency, float fresnel)
+float3 flowGemBase(float3 albedo, float gemMask, float3 gradient, float translucency, float fresnel)
 {
-    float3 trans = (translucency * fresnel) * mat(GemTranslucencyColor).xyz * mat(TranslucencyAlbedoMultiplier);
-    float3 gem = saturate((mat(ColorIntensity) * albedo + trans) + mat(ColorNoiseMultiplier) * grad);
+    float3 transColor = (translucency * fresnel) * mat(GemTranslucencyColor).xyz * mat(TranslucencyAlbedoMultiplier);
+    float3 gem = saturate((mat(ColorIntensity) * albedo + transColor) + mat(ColorNoiseMultiplier) * gradient);
     return lerp(albedo, gem, gemMask);
 }
 
@@ -76,78 +74,61 @@ public struct ItemFlowGem : ID4ActorGraph
         float gDotV = dot(v, normalize(g));
         float alphaNoise = flowGemNoise(uvSets ? i.texcoord14().xy : bounds, uvSets ? i.texcoord12().xy : bounds,
                                         uvSets ? i.texcoord12().zw : bounds, p, g, t, gDotV);
-        float2 nb = d4Sample(normal, i.texcoord11().zw).xy * 2.0 - 1.0;
-        float zb = sqrt(max(1.0 - nb.x * nb.x - nb.y * nb.y, 0.0));
 
         float3 bitangent = cross(g, t.xyz) * t.w;
         float3x3 tbn = float3x3(t.xyz, bitangent, g);
-        float3 nv = mul(float3(nb, zb), tbn);
+        float3 nv = mul(d4UnpackNormal(d4Sample(normal, i.texcoord11().zw).xy), tbn);
 
-        // The hit flash's fresnel, the mapped normal leaning the geometric one by the influence.
-        float3 hn = float3(nv.z * g.x + nv.x * g.z, nv.z * g.y + nv.y * g.z, nv.z * g.z);
-        float3 flashN = (normalize(hn) - g) * mat(HitFlashNormalMapInfluence) + g;
-        float flash = saturate(exp2(log2(abs(dot(vd, flashN))) * mat(HitFlashFresnelPower)) * mat(HitFlashFresnelSlope));
+        float flash = d4HitFlashFresnel(nv, g, vd);
 
-        float3 nfin = normalize(nv);
+        float3 nvUnit = normalize(nv);
         float twoSided = mat(FresnelDoubleSided);
-        float fresnel = d4ActorFresnel(dot(v, nfin), twoSided, mat(FresnelPower), mat(FresnelSlope));
+        float fresnel = d4ActorFresnel(dot(v, nvUnit), twoSided, mat(FresnelPower), mat(FresnelSlope));
 
         // The gem: the gradient by the noise, the translucency by the fresnel, over the albedo where masked.
-        float3 grad = flowGemGradient(alphaNoise, obj);
+        float3 gradient = flowGemGradient(alphaNoise, obj);
         float4 albedoMap = d4Sample(albedo, i.texcoord10().zw);
         float gemMask = d4Sample(tex93, i.texcoord15().zw).x;
-        float3 base = flowGemBase(albedoMap.xyz, gemMask, grad, d4Sample(tex203, i.texcoord14().zw).x, fresnel);
+        float3 base = flowGemBase(albedoMap.xyz, gemMask, gradient, d4Sample(tex203, i.texcoord14().zw).x, fresnel);
 
         // Emission: the mask with the gradient added, the fresnel-weighted map and the colour.
         float2 uvEm = mat(ZSwitchUVsetsEmissive) == 1.0 ? i.texcoord9().xy : uv0;
-        float mask = (mat(EmissiveAddMultiplier) * grad.x) * gemMask + d4Sample(tex86, uvEm).x;
-        float emFresnel = d4ActorFresnel(gDotV, twoSided, mat(FresnelPowerEmissive), mat(FresnelSlopeEmissive));
-        float emMap = d4Sample(tex201, i.texcoord13().zw).x * (mat(FresnelInverseEmissive) * (emFresnel * -2.0 + 1.0) + emFresnel);
+        float mask = (mat(EmissiveAddMultiplier) * gradient.x) * gemMask + d4Sample(tex86, uvEm).x;
+        float emMap = d4ActorEmissiveMap(i.texcoord13().zw, gDotV);
         float2 uvColor = mat(EmissiveColorTextureUV) == 1.0 ? bounds : i.texcoord15().xy;
         float emLerp = mat(EmissiveColorLerp) * mask + emMap;
         float3 emColor = mat(EmissiveColorSource) == 1.0 ? d4Sample(tex11, d4MatTexTransform(D4_MATTEX_EMISSIVE, uvColor)).xyz
                                                          : mat(EmissiveColor).xyz;
 
         float blood = d4ActorBlood(tex159, obj, mat(BloodinessBias), mat(BloodColor).w);
-        float4 hf = d4HitFlash();
-        float flashAmount = (hf.w * exp2(log2(saturate(d4HitFlashByMode(hf.z, flash))) * hf.y)) * hf.x;
-        float flashBoosted = d4Wetness().x * (flashAmount * (d4HitFlashTintShape().z + 1.0) - flashAmount) + flashAmount;
-        float tintWeight = exp2(log2(saturate(d4HitFlashByMode(d4HitFlashTintShape().y, flash))) * hf.y);
-        float highlightFresnel = exp2(log2(1.0 - gDotV) * hf.y);
+        float4 hitFlash = d4HitFlash();
+        D4ActorHitFlash hit = D4ActorHitFlash(flash, p);
+        float highlightFresnel = d4Pow(1.0 - gDotV, hitFlash.y);
         float metalMap = d4Sample(metal, i.texcoord10().xy).x;
         float metalness = metalMap - metalMap * blood;
-        float glow = d4ActorRimGlow(nfin, d4BoundsHeight(obj));
-        float proximity = d4HitProximity(p, mat(UseHitFlashProximityMask), mat(HitFlashProximityDistance));
-        float4 over = d4ActorOverrideColor();
+        float glow = d4ActorRimGlow(nvUnit, d4BoundsHeight(obj));
+        float4 overrideColor = d4ActorOverrideColor();
 
         float3 color = lerp(base, emColor, emLerp);
         color = lerp(color, mat(BloodColor).xyz, blood);
-        color = lerp(color, over.xyz, over.w * glow);
-        float flashMix = saturate(flashBoosted);
-        float3 flashColor = mat(ColorHitflashEnabled) > 0.5 ? d4HitFlashColor() : float3(0.0, 0.0, 0.0);
-        float3 tinted = saturate((d4HitFlashTint() - 1.0) * tintWeight + 1.0) * color;
-        float emission = ((((mat(EmissiveTextureMultiplier) * (mask + emMap)) * mat(EmissiveMultiplier)) *
-                               (1.0 - clamp(blood, 0.0, 1.0) * 0.920000017) +
-                           glow) +
-                          proximity * flashBoosted +
-                          d4LumaRec709(d4HighlightColor()) * highlightFresnel) /
-                         d4Exposure(tex151, exposureSampler);
-        float3 lit = ((((tinted - color) + (flashColor - tinted) * flashMix) * proximity) + color) +
+        color = lerp(color, overrideColor.xyz, overrideColor.w * glow);
+        float emission = d4ItemEmission(mask + emMap, blood, glow, hit, highlightFresnel);
+        float3 lit = hit.over(color) +
                      (d4HighlightColor() * highlightFresnel) * d4HighlightAlbedoWeight();
 
         // A hostile player's item: red toward the rim and with its glow.
         float rim = 1.0 - abs(gDotV);
-        float rim2 = rim * rim;
-        float pvp = saturate(rim2 + emission * mat(PvPEmissiveTintFactor)) * d4PvpTint();
-        float wet = saturate(d4ActorSurfaceState().x + mat(WetnessBias));
+        float rimSq = rim * rim;
+        float pvp = saturate(rimSq + emission * mat(PvPEmissiveTintFactor)) * d4PvpTint();
+        float wet = d4ActorWetness();
 
         D4ActorSurface s;
-        s.metal = saturate(metalness * 1.20000005);
-        s.albedo = lerp(lit, float3(0.5, 0.00999999978, 0.00999999978), pvp);
-        s.roughness = lerp(d4Sample(roughness, uv0).x, 0.100000001, blood) * (wet * (metalness * 0.180000007 - 0.600000024) + 1.0);
+        s.metal = d4BoostedMetal(metalness);
+        s.albedo = d4PvpTinted(lit, pvp);
+        s.roughness = d4BloodiedRoughness(d4Sample(roughness, uv0).x, blood) * d4WetRoughnessItem(metalness, wet);
         s.ao = d4Sample(ao, i.texcoord11().xy).x * mat(AOMultiplier);
         s.viewNormal = nv;
-        s.emission = (mat(PvPGlowIntensity) * rim2) * d4PvpTint() + emission;
+        s.emission = (mat(PvPGlowIntensity) * rimSq) * d4PvpTint() + emission;
         s.visible = d4Sample(tex87, i.texcoord13().xy).x * i.color0().x >= d4DitherThreshold(i.position().xy);
         s.alpha = albedoMap.w;
         return s;

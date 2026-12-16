@@ -25,22 +25,17 @@ public interface ID4SpeedTreeGraph
 
 /// The translucency's w channels: x and z in 4 bits over flags (12 and 4 of
 /// 255), y whole; all gamma-encoded. RT1.w marks a translucent pixel.
-D4GBuffer d4WriteSpeedTree<A : IAlphaTest>(D4SpeedTreeSurface t, D4Interpolants i)
+D4GBuffer d4WriteSpeedTree<A : IAlphaTest>(D4SpeedTreeSurface tree, D4Interpolants i)
 {
-    return d4WriteSpeedTreeFaced<A, FacingNone>(t, i);
+    return d4WriteSpeedTreeFaced<A, FacingNone>(tree, i);
 }
 
-D4GBuffer d4WriteSpeedTreeFaced<A : IAlphaTest, F : IFacing>(D4SpeedTreeSurface t, D4Interpolants i)
+D4GBuffer d4WriteSpeedTreeFaced<A : IAlphaTest, F : IFacing>(D4SpeedTreeSurface tree, D4Interpolants i)
 {
-    D4GBuffer o = d4WriteGBufferPacked<A, F>(t.surface, t.surface.normal, d4EncodeMetal(t.surface.metal), i);
-    if (t.translucent)
-    {
-        float3 g = pow(t.translucency, 0.454545438);
-        o.rt0.w = round(g.x * 15.0) * 0.0627451017 + 0.0470588244;
-        o.rt2.w = g.y;
-        o.rt3.w = round(g.z * 15.0) * 0.0627451017 + 0.0156862754;
-    }
-    o.rt1.w = float(t.translucent) * 0.333333343;
+    D4GBuffer o = d4WriteGBufferPacked<A, F>(tree.surface, tree.surface.normal, d4EncodeMetal(tree.surface.metal), i);
+    if (tree.translucent)
+        d4PackTranslucency(o, tree.translucency, kD4TranslucentRt0Bits);
+    o.rt1.w = float(tree.translucent) * kD4ShadingIdStep;
     return o;
 }
 

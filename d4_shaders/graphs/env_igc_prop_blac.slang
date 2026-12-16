@@ -20,7 +20,7 @@ public struct EnvIgcPropBlacTest : ID4Graph
         float4 base = d4Sample(albedo, set0.xy);
         float3 dyed = d4WorldDye(base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), set1.xy);
         float3 color = saturate((mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb) * mat(EnvAlbedoBrightness));
-        color = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        color = d4HelltideDesaturate(color);
         float2 uv = mat(StandardTextureUVType) == 0.0 ? set0.xy : float2(0.0, 0.0);
         float threshold = d4DitherThreshold(i.position().xy);
         float bite = (d4Sample(tex94, i.texcoord9().xy).x + -0.150000006) * base.a;
@@ -28,7 +28,7 @@ public struct EnvIgcPropBlacTest : ID4Graph
         D4Surface s;
         s.albedo = lerp(d4Sample(tex11, set0.zw).rgb, color, mat(IGCColorLerp));
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, uv).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
         s.ao = mat(IGCColorLerp);
         s.normal = d4UnpackNormal(d4Sample(normal, uv).xy);
         s.emission = d4PropGlow(set1.zw, threshold);

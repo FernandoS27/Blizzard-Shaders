@@ -63,8 +63,9 @@ float2 bloodLayerUv(float4 obj, float4 uv0)
 /// distorted layer UV first.
 float2 bloodNormalUv(float2 uv, float2 layerUv)
 {
-    float4 r0 = gMatTex[D4_MATTEX_BLOOD_NORMAL], r1 = gMatTex[D4_MATTEX_BLOOD_NORMAL + 1];
-    return float2((r0.w + layerUv.x) + mad(r0.y, uv.y, r0.x * uv.x), (r1.w + layerUv.y) + mad(r1.y, uv.y, r1.x * uv.x));
+    float4 row0 = gMatTex[D4_MATTEX_BLOOD_NORMAL], row1 = gMatTex[D4_MATTEX_BLOOD_NORMAL + 1];
+    return float2((row0.w + layerUv.x) + mad(row0.y, uv.y, row0.x * uv.x),
+                  (row1.w + layerUv.y) + mad(row1.y, uv.y, row1.x * uv.x));
 }
 
 /// Where a blood flow variant's UV sets sit.
@@ -124,7 +125,6 @@ struct HeroBloodFlowBody<D : IHeroDissolve, L : IHeroBloodLayout>
     static HeroBloodParts evaluate(D4Interpolants i)
     {
         float3 p = i.viewPosition(), g = i.viewNormal();
-        float4 t = i.viewTangent();
         float4 obj = i.texcoord7(), uv0 = float4(i.texcoord8().xy, i.texcoord9().xy);
         float4 uvA = L.baseUvs(i), uvB = L.normalAoUvs(i), uvC = L.detailUvs(i), uvD = L.detailUvs2(i);
         float4 uvE = L.emissiveUvs(i);
@@ -140,9 +140,9 @@ struct HeroBloodFlowBody<D : IHeroDissolve, L : IHeroBloodLayout>
         // The blood mask (its edge for the normal's lift), and the layer's amount (x) and
         // the iridescence's (y).
         float maskMap = d4Sample(tex221, uv0.xy).x;
-        float edge = saturate(exp2(log2(((maskMap * 1.20000005) * mat(AlphaBrightnessGlobal)) / mat(BloodNormalEdgeBlendThickness)) *
-                                   mat(NormalBlendSharpness)));
-        float m = saturate(clamp(maskMap, 0.0, 1.0) * 2.0 - 1.0);
+        float edge = saturate(d4Pow(((maskMap * 1.20000005) * mat(AlphaBrightnessGlobal)) / mat(BloodNormalEdgeBlendThickness),
+                                    mat(NormalBlendSharpness)));
+        float bloodMask = saturate(clamp(maskMap, 0.0, 1.0) * 2.0 - 1.0);
         float3 vd = normalize(-p);
         float3 v = normalize(vd);
         float gDotV = dot(v, normalize(g));
@@ -151,62 +151,41 @@ struct HeroBloodFlowBody<D : IHeroDissolve, L : IHeroBloodLayout>
         // Normal: the blood's map (weaker toward the silhouette, scrolled on its own UV)
         // over the scaled base map, its z lifted toward the mask's edge; laid over the
         // base where the mask is, then the detail sets'.
-        float2 uvN = L.bloodNormalUv(uv0, d4Time() * mat(BloodFlowScrollSpeedMain));
-        float2 bn = d4Sample(tex51, bloodNormalUv(uvN, uvBlood)).xy * 2.0 - 1.0;
-        float bz = sqrt(max(1.0 - bn.x * bn.x - bn.y * bn.y, 0.0));
-        float2 nb = d4Sample(normal, uvB.xy).xy * 2.0 - 1.0;
-        float zb = sqrt(max(1.0 - nb.x * nb.x - nb.y * nb.y, 0.0));
-        float k = (layer.x * (1.0 - exp2(log2(1.0 - abs(gDotV)) * 3.0))) * mat(BloodFlowNormalIntensity);
-        float ni = mat(NormalIntensity);
-        float3 bloodN = normalize(float3(bn.x * k + nb.x * ni, bn.y * k + nb.y * ni, (zb * ni + 1.0) + (bz - 1.0) * k));
+        float2 uvBloodNormal = L.bloodNormalUv(uv0, d4Time() * mat(BloodFlowScrollSpeedMain));
+        float2 bloodXy = d4Sample(tex51, bloodNormalUv(uvBloodNormal, uvBlood)).xy * 2.0 - 1.0;
+        float bloodZ = d4NormalZ(bloodXy);
+        float2 baseXy = d4Sample(normal, uvB.xy).xy * 2.0 - 1.0;
+        float baseZ = d4NormalZ(baseXy);
+        float bloodStrength = (layer.x * (1.0 - d4Pow(1.0 - abs(gDotV), 3.0))) * mat(BloodFlowNormalIntensity);
+        float baseStrength = mat(NormalIntensity);
+        float3 bloodN = normalize(float3(bloodXy.x * bloodStrength + baseXy.x * baseStrength,
+                                         bloodXy.y * bloodStrength + baseXy.y * baseStrength,
+                                         (baseZ * baseStrength + 1.0) + (bloodZ - 1.0) * bloodStrength));
         float3 flowN = normalize(normalize(float3(bloodN.xy, bloodN.z * (edge * 2.0 + 1.0))) * length(bloodN));
-        float3 nbase = lerp(float3(nb, zb), flowN, m);
+        float3 baseN = lerp(float3(baseXy, baseZ), flowN, bloodMask);
 
-        // Which of three detail sets the dye mask's channel takes (CBAppearance 14..15).
-        uint set = uint(d4DetailSetOfChannel(d4DyeChannel(d4Sample(tex54, uvD.zw).x)));
-        float d1 = set == 1u ? 1.0 : 0.0, d2 = set == 2u ? 1.0 : 0.0, d3 = set == 3u ? 1.0 : 0.0;
-        float2 n1 = d4Sample(tex212, uvC.xy).xy * 2.0 - 1.0;
-        float2 n2 = d4Sample(tex213, uvC.zw).xy * 2.0 - 1.0;
-        float2 n3 = d4Sample(tex214, uvD.xy).xy * 2.0 - 1.0;
-        float z1 = (sqrt(max(1.0 - n1.x * n1.x - n1.y * n1.y, 0.0)) - 1.0) * d1 + 1.0;
-        float z2 = (sqrt(max(1.0 - n2.x * n2.x - n2.y * n2.y, 0.0)) - 1.0) * d2 + 1.0;
-        float z3 = (sqrt(max(1.0 - n3.x * n3.x - n3.y * n3.y, 0.0)) - 1.0) * d3 + 1.0;
-        float k1 = d1 * mat(NormalIntensityDetailMap1);
-        float3 a = float3(nbase.x * z1 + k1 * n1.x * nbase.z, nbase.y * z1 + k1 * n1.y * nbase.z, nbase.z * z1);
-        float ra = rsqrt(dot(a, a));
-        float za = ra * a.z;
-        float k2 = d2 * mat(NormalIntensityDetailMap2);
-        float3 b = float3((a.x * z2) * ra + k2 * n2.x * za, (a.y * z2) * ra + k2 * n2.y * za, za * z2);
-        float rb = rsqrt(dot(b, b));
-        float zb2 = rb * b.z;
-        float k3 = mat(NormalIntensityDetailMap3) * d3;
-        float3 c = float3((b.x * z3) * rb + k3 * n3.x * zb2, (b.y * z3) * rb + k3 * n3.y * zb2, zb2 * z3);
-        float3 n = rsqrt(dot(c, c)) * c;
+        D4DetailSets sets = D4DetailSets(uvD.zw, uvC.xy, uvC.zw, uvD.xy);
+        float3 n = sets.laidStepwise(baseN);
 
-        float3 bitangent = cross(g, t.xyz) * t.w;
-        float3x3 tbn = float3x3(t.xyz, bitangent, g);
+        float3x3 tbn = i.tangentFrame();
         float3 nv = mul(n, tbn);
-        float3 nvn = normalize(nv);
+        float3 nvUnit = normalize(nv);
 
-        // The hit flash's fresnel, the mapped normal leaning the geometric one by the influence.
-        float3 hn = float3(nv.z * g.x + nv.x * g.z, nv.z * g.y + nv.y * g.z, nv.z * g.z);
-        float3 flashN = (normalize(hn) - g) * mat(HitFlashNormalMapInfluence) + g;
-        float flash = saturate(exp2(log2(abs(dot(vd, flashN))) * mat(HitFlashFresnelPower)) * mat(HitFlashFresnelSlope));
+        float flash = d4HitFlashFresnel(nv, g, vd);
 
         // The iridescence: a band of a fresnel on the base normal map leant toward the
         // vertex normal, where its mask is.
-        float inverse = saturate(ceil(mat(IridescentFresnelInverse)));
-        float power = (0.330000013 / mat(IridescentFresnelPower) - mat(IridescentFresnelPower)) * inverse +
-                      mat(IridescentFresnelPower);
-        float3 nvBase = mul(float3(nb, zb), tbn);
+        float inverse = d4Switch(mat(IridescentFresnelInverse));
+        float power = d4IridescentPower(mat(IridescentFresnelPower), inverse);
+        float3 nvBase = mul(float3(baseXy, baseZ), tbn);
         float3 nIrid = (g - nvBase) * mat(FresnelVertexNormalInfluence) + nvBase;
-        float fresnel = saturate(exp2(log2(1.0 - dot(v, normalize(nIrid))) * power));
-        fresnel = (fresnel * -2.0 + 1.0) * inverse + fresnel;
+        float fresnel = saturate(d4Pow(1.0 - dot(v, normalize(nIrid)), power));
+        fresnel = d4InvertBy(fresnel, inverse);
         float cut = 1.0 - mat(IridescenceCutoff);
         float bandEdge = cut * 0.5 * mat(IridescenceCutoffContrast);
         float width = (1.0 - mat(IridescenceCutoffContrast)) * cut;
-        float bandLo = heroSmooth01(saturate(((-1.0 - bandEdge) + fresnel) / width));
-        float bandHi = heroSmooth01(saturate((((bandEdge - 1.0) + width) + fresnel) / width));
+        float bandLo = d4SmoothCurve(saturate(((-1.0 - bandEdge) + fresnel) / width));
+        float bandHi = d4SmoothCurve(saturate((((bandEdge - 1.0) + width) + fresnel) / width));
         float shift = ((mat(IridescenceIntensity) * mat(IridescentFresnelSlope)) * (bandHi - bandLo)) *
                       d4Sample(worldDyeMask, L.iridescenceMaskUv(i)).x;
 
@@ -214,7 +193,7 @@ struct HeroBloodFlowBody<D : IHeroDissolve, L : IHeroBloodLayout>
         // saturation capped by the band (type 0), or the ramp at the band over it (type 1).
         float4 albedoMap = d4Sample(albedo, uvA.zw);
         float3 bloodColor = d4Sample(tex15, d4MatTexTransform(D4_MATTEX_BLOOD_COLOR, uvBlood)).xyz;
-        float3 bloodied = lerp(albedoMap.xyz, bloodColor, m);
+        float3 bloodied = lerp(albedoMap.xyz, bloodColor, bloodMask);
         float3 hsv = d4RgbToHsv(bloodied);
         float3 irid = d4HsvToRgb(float3(frac(hsv.x + shift),
                                         (min(max(hsv.y, 0.0), mat(IridescentMaximumSaturation)) - hsv.y) * shift + hsv.y, hsv.z));
@@ -227,114 +206,70 @@ struct HeroBloodFlowBody<D : IHeroDissolve, L : IHeroBloodLayout>
         // The dye: a ramp coordinate from the dye texture by the material's levels,
         // the channel's ramp of three colours and its roughness offset; the roughness
         // and metal lean to the blood's where the layer is.
-        float bloodAmount = m * layer.x;
-        float4 dyeTex = d4Sample(tex56, uv0.xy);
-        float lo = (dyeTex.x - mat(DyeRampLevelsMin)) * 0.5 / (mat(DyeRampLevelsMid) - mat(DyeRampLevelsMin));
-        float hi = (dyeTex.x - mat(DyeRampLevelsMid)) * 0.5 / (mat(DyeRampLevelsMax) - mat(DyeRampLevelsMid)) + 0.5;
-        float ramp = lerp(lo, hi, dyeTex.x);
+        float bloodAmount = bloodMask * layer.x;
         float roughMap = d4Sample(roughness, uv0.xy).x;
-        float rough = ((bloodAmount * mat(BloodRoughnessBlend)) * (mat(BloodRoughness) - roughMap)) + roughMap;
-        float3 dyed = iridColor;
-        float dyedRough = rough;
-        uint channel = (d4Sample(tex54, uvD.zw).x <= 0.0 || !d4DyesOn()) ? 0u
-                                                                           : (uint(d4Sample(tex54, uvD.zw).x * 255.0) >> 5) + 1u;
-        if (channel != 0u)
-        {
-            uint dye = channel - 1u;
-            uint row = dye * 3u;
-            float t2 = ramp * 2.0;
-            if (ramp > 0.5)
-                dyed = lerp(d4DyeRamp(row + 1u).xyz, d4DyeRamp(row + 2u).xyz, t2 - 1.0);
-            else
-                dyed = lerp(d4DyeRamp(row).xyz, d4DyeRamp(row + 1u).xyz, t2);
-            dyedRough = saturate(d4DyeRoughness(dye) + rough);
-        }
+        D4Dye dye = D4Dye(uv0.xy, sets.mask, iridColor,
+                          ((bloodAmount * mat(BloodRoughnessBlend)) * (mat(BloodRoughness) - roughMap)) + roughMap);
 
         // Emission: the mask, the fresnel-weighted map and the colour.
         float emMask = d4Sample(tex86, L.emissiveMaskUv(uv0)).x;
         float twoSided = mat(FresnelDoubleSided);
-        float emFresnel = d4ActorFresnel(gDotV, twoSided, mat(FresnelPowerEmissive), mat(FresnelSlopeEmissive));
-        float emMap = d4Sample(tex201, uvE.xy).x * (mat(FresnelInverseEmissive) * (emFresnel * -2.0 + 1.0) + emFresnel);
-        float2 uvColor = mat(EmissiveColorTextureUV) == 1.0 ? float2(d4BoundsAngle(obj), 1.0 - d4BoundsAt(obj, 2))
-                                                            : uvE.zw;
-        float3 emColor = mat(EmissiveColorSource) == 1.0 ? d4Sample(tex11, d4MatTexTransform(D4_MATTEX_EMISSIVE, uvColor)).xyz
-                                                         : mat(EmissiveColor).xyz;
+        float emMap = d4ActorEmissiveMap(uvE.xy, gDotV);
+        float3 emColor = d4ActorEmissiveColor(obj, uvE.zw, D4_MATTEX_EMISSIVE);
 
-        float roughDetail = saturate((((d4Sample(tex218, uvC.xy).x * 2.0 - 1.0) * d1) * mat(RoughnessIntensityDetailMap1) +
-                                      ((d4Sample(tex219, uvC.zw).x * 2.0 - 1.0) * d2) * mat(RoughnessIntensityDetailMap2)) +
-                                     ((d4Sample(tex220, uvD.xy).x * 2.0 - 1.0) * d3) * mat(RoughnessIntensityDetailMap3) +
-                                     dyedRough);
-        float chrFresnel = ((d4Sample(worldDyeMask, uv0.xy).x * d4ActorFresnel(dot(v, nvn), twoSided, mat(FresnelPower),
+        float roughDetail = sets.roughness(dye.roughness);
+        float chrFresnel = ((d4Sample(worldDyeMask, uv0.xy).x * d4ActorFresnel(dot(v, nvUnit), twoSided, mat(FresnelPower),
                                                                                mat(FresnelSlope))) *
                             mat(FresnelStrength)) * roughDetail;
-        float3 base = lerp(iridColor, dyed, mat(UsesDyeOpacityPackedTexture) > 0.5 ? dyeTex.y : 1.0);
+        float3 base = dye.over(iridColor);
         float3 color = lerp(base, emColor, mat(EmissiveColorLerp) * emMask + emMap);
         color = saturate(color * chrFresnel * mat(CharacterFresnelToggle) + color);
 
         // Blood, then the override colour by the rim glow of the mapped normal.
         float blood = d4ActorBlood(tex159, obj, mat(BloodinessBias), mat(BloodColor).w);
         float height = d4BoundsHeight(obj);
-        float glow = d4ActorRimGlow(nvn, height);
+        float glow = d4ActorRimGlow(nvUnit, height);
         float4 over = d4ActorOverrideColor();
         color = lerp(color, mat(BloodColor).xyz, blood);
         color = lerp(color, over.xyz, over.w * glow);
 
-        float4 hf = d4HitFlash();
-        float flashAmount = (hf.w * exp2(log2(saturate(d4HitFlashByMode(hf.z, flash))) * hf.y)) * hf.x;
-        float flashBoosted = d4Wetness().x * (flashAmount * (d4HitFlashTintShape().z + 1.0) - flashAmount) + flashAmount;
-        float tintWeight = exp2(log2(saturate(d4HitFlashByMode(d4HitFlashTintShape().y, flash))) * hf.y);
-        float3 flashColor = mat(ColorHitflashEnabled) > 0.5 ? d4HitFlashColor() : float3(0.0, 0.0, 0.0);
-        float3 tinted = saturate((d4HitFlashTint() - 1.0) * tintWeight + 1.0) * color;
-        float proximity = d4HitProximity(p, mat(UseHitFlashProximityMask), mat(HitFlashProximityDistance));
-        color = proximity * ((tinted - color) + (flashColor - tinted) * saturate(flashBoosted)) + color;
+        D4ActorHitFlash hit = D4ActorHitFlash(flash, p);
+        color = hit.over(color);
 
         float metalBlood = ((bloodAmount * mat(BloodMetalnessBlend)) * (mat(BloodMetalness) - metalMap)) + metalMap;
-        float metalSrc = mat(UsesDyeOpacityPackedTexture) > 0.5 ? dyeTex.z : metalBlood;
+        float metalSrc = mat(UsesDyeOpacityPackedTexture) > 0.5 ? dye.tex.z : metalBlood;
         float metalness = metalSrc - metalSrc * blood;
-        float wet = saturate(d4ActorSurfaceState().x + mat(WetnessBias));
-        color = color * ((saturate(0.800000012 - metalness * 0.24000001) * -0.649999976) * wet + 1.0);
+        float wet = d4ActorWetness();
+        color = color * d4WetDarken(metalness, wet);
 
         // Frost: an ice tint and normal where the frozen state and the vertex mask allow.
         float ao = d4Sample(ao, uvB.zw).x;
-        float frostLow = saturate((vertexMask - 0.100000001) * 2.0);
-        float frostHigh = exp2(log2(saturate((saturate(vertexMask) - 0.349999994) * 2.0)) * 5.0);
-        float frostFine = frostLow * d4Sample(tex46, obj.xy * 1.25).x;
-        float frostCoarse = d4Sample(tex46, obj.xy * 2.5).x *
-                            saturate(saturate(1.0 - exp2(log2(ao) * 15.0)) * frostHigh + frostHigh);
-        float frostBase = d4Sample(tex46, mad(uv0.xy, 2.0, d4FrostScroll())).x;
-        float frost = d4ActorSurfaceState().y *
-                      saturate(frostBase * (frostCoarse + frostLow * 0.699999988 * (frostFine * frostFine)) *
-                               saturate(exp2(log2(d4BoundsAt(obj, 2) * 1.25) * 10.0)));
-        float2 ice = d4Sample(tex49, obj.xy * 3.0).xy;
-        float2 iceN = ice * 2.0 - 1.0;
-        float3 nf = float3(frost * ((-0.200000003 - n.x) + ice.x * 0.400000006) + n.x,
-                           frost * ((-0.200000003 - n.y) + ice.y * 0.400000006) + n.y,
-                           frost * ((1.0 - n.z) + (sqrt(max(1.0 - iceN.x * iceN.x - iceN.y * iceN.y, 0.0)) - 1.0) * 0.200000003) + n.z);
-        float3 nvf = mul(nf, tbn);
-        float3 highlight = d4HighlightColor() * exp2(log2(1.0 - gDotV) * mat(ChrHighlightFresnelPower));
-        float3 lit = mad(0.25, highlight, lerp(color, float3(0.267358005, 0.363604009, 0.388909996), frost));
+        float frost = d4ActorSurfaceState().y * d4FrostCover(vertexMask, ao, obj, uv0.xy);
+        float3 nFrosted = d4FrostNormal(n, frost, obj);
+        float3 nvFrosted = mul(nFrosted, tbn);
+        float3 highlight = d4ActorHighlight(gDotV);
+        float3 lit = d4Highlighted(d4Frosted(color, frost), highlight);
         // The override again, by the rim glow of the frosted normal.
-        float glowFinal = d4ActorRimGlow(normalize(nvf), height);
-        float roughWet = (wet * (metalness * 0.0840000138 - 0.280000031) + 1.0) * lerp(roughDetail, 0.100000001, blood);
-        float metalSat = saturate(metalness * 1.20000005);
+        float glowFinal = d4ActorRimGlow(normalize(nvFrosted), height);
+        float roughWet = d4WetRoughness(metalness, wet) * d4BloodiedRoughness(roughDetail, blood);
 
-        HeroBloodParts r;
-        r.surface.albedo = lerp(lit, over.xyz, over.w * glowFinal);
-        r.surface.roughness = lerp(roughWet, 0.800000012, frost);
-        r.surface.metal = metalSat - metalSat * frost;
-        r.surface.ao = mat(AOMultiplier) * ao;
-        r.surface.viewNormal = nvf;
-        r.surface.emission = 0.0;
-        r.surface.visible = i.color0().x >= d4DitherThreshold(i.position().xy);
-        r.surface.alpha = D.alpha(albedoMap.w, d4BoundsAngle(obj), i);
-        r.viewDir = vd;
-        r.highlight = highlight;
-        r.emissive = ((mat(EmissiveTextureMultiplier) * (emMask + emMap)) * mat(EmissiveMultiplier)) *
-                     (1.0 - clamp(blood, 0.0, 1.0) * 0.920000017);
-        r.glow = glow;
-        r.glowFinal = glowFinal;
-        r.flash = proximity * flashBoosted;
-        return r;
+        HeroBloodParts parts;
+        parts.surface.albedo = lerp(lit, over.xyz, over.w * glowFinal);
+        parts.surface.roughness = d4FrostedRoughness(roughWet, frost);
+        parts.surface.metal = d4FrostedMetal(metalness, frost);
+        parts.surface.ao = mat(AOMultiplier) * ao;
+        parts.surface.viewNormal = nvFrosted;
+        parts.surface.emission = 0.0;
+        parts.surface.visible = d4FadeKept(i);
+        parts.surface.alpha = D.alpha(albedoMap.w, d4BoundsAngle(obj), i);
+        parts.viewDir = vd;
+        parts.highlight = highlight;
+        parts.emissive = ((mat(EmissiveTextureMultiplier) * (emMask + emMap)) * mat(EmissiveMultiplier)) *
+                         d4BloodEmissionScale(blood);
+        parts.glow = glow;
+        parts.glowFinal = glowFinal;
+        parts.flash = hit.emission();
+        return parts;
     }
 };
 
@@ -342,11 +277,11 @@ public struct HeroBloodFlow<D : IHeroDissolve> : ID4ActorGraph
 {
     public static D4ActorSurface evaluate(D4Interpolants i)
     {
-        HeroBloodParts r = HeroBloodFlowBody<D, HeroBloodLayoutPlain>.evaluate(i);
-        D4ActorSurface s = r.surface;
-        s.emission = mad(d4LumaRec709(r.highlight), mat(ChrHighlightFresnelEmissiveMul), (r.emissive + r.glow) + r.flash) /
-                         d4Exposure(tex151, exposureSampler) +
-                     r.glowFinal;
+        HeroBloodParts parts = HeroBloodFlowBody<D, HeroBloodLayoutPlain>.evaluate(i);
+        D4ActorSurface s = parts.surface;
+        s.emission = mad(d4LumaRec709(parts.highlight), mat(ChrHighlightFresnelEmissiveMul),
+                         (parts.emissive + parts.glow) + parts.flash) / d4Exposure(tex151, exposureSampler) +
+                     parts.glowFinal;
         return s;
     }
 };

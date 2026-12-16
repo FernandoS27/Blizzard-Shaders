@@ -36,12 +36,12 @@ public struct EnvSceneFuzzy : ID4Graph
         float alpha = saturate(mat(AlphaScalar) * base.a);
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(metal * 1.20000005);
+        s.metal = d4BoostedMetal(metal);
         s.ao = d4Sample(ao, d4AoUv(uv, uv23.xy, uv01.zw)).x;
         s.normal = n;
-        s.emission = threshold <= 0.0 ? 0.00499999989 : 0.0;
+        s.emission = threshold <= 0.0 ? kD4GlowFloor : 0.0;
         s.coverage = lerp(visible, visible * alpha, mat(EnvAlphaInfluence));
         s.alpha = alpha;
         return s;

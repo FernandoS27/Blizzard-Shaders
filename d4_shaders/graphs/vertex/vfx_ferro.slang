@@ -16,8 +16,8 @@ implementing d4_shaders;
 [ForceInline]
 float2 ferroPolar(float x, float y)
 {
-    float c = x * 2.0 - 1.0, d = y * 2.0 - 1.0;
-    return float2(sqrt(c * c + d * d), atan2(d, c) * 0.159154937 + 0.5);
+    float centredX = x * 2.0 - 1.0, centredY = y * 2.0 - 1.0;
+    return float2(sqrt(centredX * centredX + centredY * centredY), d4AngleTurns(centredY, centredX));
 }
 
 /// The spikes' UV at the point @p at: towards its polar form by Radial Move, scrolled by @p scroll.
@@ -32,48 +32,49 @@ float2 ferroUv(float2 at, float2 polar, float2 scroll)
 [ForceInline]
 float ferroSpike(float2 uv, float2 maskUv, out float2 dist)
 {
-    float2 s = tex105.SampleLevel(d4Sampler1, d4UvTransform(2, uv), 0.0).xy * 2.0 - 1.0;
-    dist = float2(mat(UVDistortion1UStrength) * s.x, mat(UVDistortion1VStrength) * s.y) *
+    float2 distort = tex105.SampleLevel(d4Sampler1, d4UvTransform(2, uv), 0.0).xy * 2.0 - 1.0;
+    dist = float2(mat(UVDistortion1UStrength) * distort.x, mat(UVDistortion1VStrength) * distort.y) *
            mat(UVDistortionGlobalStrength);
     float2 cell = frac(mat(UVDistortionSpikeStrength) * dist +
                        float2(mat(FerroFluidSpikeDensityU) * uv.x, mat(FerroFluidSpikeDensityV) * uv.y)) * 2.0 - 1.0;
-    float m = tex108.SampleLevel(d4Sampler0, mat(UVDistortionSpikeMaskStrength) * dist + maskUv, 0.0).x;
+    float mask = tex108.SampleLevel(d4Sampler0, mat(UVDistortionSpikeMaskStrength) * dist + maskUv, 0.0).x;
     float2 tip = pow(abs(cell), mat(FeroFluidSpikiness));
-    return dot(tip, tip) * (mat(FerroFluidSpikeMaskInvert) * (m * -2.0 + 1.0) + m);
+    return dot(tip, tip) * d4InvertBy(mask, mat(FerroFluidSpikeMaskInvert));
 }
 
-/// The moved vertex, its normal (@p n), sample 0's distortion and last frame's pose (@p last:
+/// The moved vertex, its normal (@p normal), sample 0's distortion and last frame's pose (@p last:
 /// x and y moved, z the height alone, gathered in its own order). @p second: the graph's
 /// pass, whose program gathers the first tangent's y differently.
 [ForceInline]
-float3 ferroSpikes(D4VertexIn v, bool second, out float3 n, out float2 dist, out float3 last)
+float3 ferroSpikes(D4VertexIn v, bool second, out float3 normal, out float2 dist, out float3 last)
 {
     float3 at = v.position().xyz;
     float2 uv0 = v.texcoord0().xy;
     float2 scroll = float2(d4Time() * mat(FerroFluidSpikeSpeedX), d4Time() * mat(FerroFluidSpikeSpeedY));
-    float y1 = at.y + 0.1, x2 = at.x + 0.1;
+    float spike1Y = at.y + 0.1, spike2X = at.x + 0.1;
     float2 maskUv = d4UvTransform(4, uv0);
     float2 dist1, dist2;
-    float s0 = ferroSpike(ferroUv(at.xy, ferroPolar(at.x + 0.5, at.y + 0.5), scroll), maskUv, dist);
-    float s1 = ferroSpike(ferroUv(float2(at.x, y1), ferroPolar(at.x + 0.5, at.y + 0.6), scroll), maskUv, dist1);
-    float s2 = ferroSpike(ferroUv(float2(x2, at.y), ferroPolar(at.x + 0.6, at.y + 0.5), scroll), maskUv, dist2);
+    float spike0 = ferroSpike(ferroUv(at.xy, ferroPolar(at.x + 0.5, at.y + 0.5), scroll), maskUv, dist);
+    float spike1 = ferroSpike(ferroUv(float2(at.x, spike1Y), ferroPolar(at.x + 0.5, at.y + 0.6), scroll), maskUv, dist1);
+    float spike2 = ferroSpike(ferroUv(float2(spike2X, at.y), ferroPolar(at.x + 0.6, at.y + 0.5), scroll), maskUv, dist2);
 
-    float2 a = (1.0 / mat(FerroFluidVertexAnimArea)) * (uv0 - 0.5);
-    float2 e = uv0 * 2.0 - 1.0;
-    float side = saturate(((mat(FerroFluidSpikeSideMask) + -1.0) + dot(e, e)) / (mat(FerroFluidSpikeSideMask) + -0.3));
-    float radial = mat(FerroFluidSpikeRadialMask) > 0.5 ? pow(saturate(1.0 - dot(a, a)), 4.0) : 1.0;
+    float2 inArea = (1.0 / mat(FerroFluidVertexAnimArea)) * (uv0 - 0.5);
+    float2 centred = uv0 * 2.0 - 1.0;
+    float side = saturate(((mat(FerroFluidSpikeSideMask) + -1.0) + dot(centred, centred)) / (mat(FerroFluidSpikeSideMask) + -0.3));
+    float radial = mat(FerroFluidSpikeRadialMask) > 0.5 ? pow(saturate(1.0 - dot(inArea, inArea)), 4.0) : 1.0;
     float bend = (side * 20.0) * mat(FerroFluidSpikeSideScale) + mat(FerroFluidSpikeTopBend);
     float top = mat(FerroFluidSpikeTopScale);
 
-    float h0 = (s0 * radial) * top, h1 = (s1 * radial) * top, h2 = (s2 * radial) * top;
-    float bx = at.x * bend, by = at.y * bend;
-    float3 p = float3(bx * h0 + at.x, by * h0 + at.y, h0 + at.z);
-    float dh1 = top * (radial * (s1 - s0)), dh2 = top * (radial * (s2 - s0));
-    float t1y = second ? (0.1 - by * h0) + (y1 * bend) * h1 : ((y1 * bend) * h1 + y1) - p.y;
-    float3 c = cross(float3((0.1 - bx * h0) + (x2 * bend) * h2, by * dh2, dh2), float3(bx * dh1, t1y, dh1));
-    n = normalize(float(sign(c.z)) * c);
-    float height = (s0 * top) * radial;
-    last = float3(bx * height + at.x, by * height + at.y, height);
+    float height0 = (spike0 * radial) * top, height1 = (spike1 * radial) * top, height2 = (spike2 * radial) * top;
+    float bendX = at.x * bend, bendY = at.y * bend;
+    float3 p = float3(bendX * height0 + at.x, bendY * height0 + at.y, height0 + at.z);
+    float deltaH1 = top * (radial * (spike1 - spike0)), deltaH2 = top * (radial * (spike2 - spike0));
+    float tangent1Y = second ? (0.1 - bendY * height0) + (spike1Y * bend) * height1 : ((spike1Y * bend) * height1 + spike1Y) - p.y;
+    float3 crossN = cross(float3((0.1 - bendX * height0) + (spike2X * bend) * height2, bendY * deltaH2, deltaH2),
+                          float3(bendX * deltaH1, tangent1Y, deltaH1));
+    normal = normalize(float(sign(crossN.z)) * crossN);
+    float height = (spike0 * top) * radial;
+    last = float3(bendX * height + at.x, bendY * height + at.y, height);
     return p;
 }
 
@@ -81,30 +82,29 @@ float3 ferroSpikes(D4VertexIn v, bool second, out float3 n, out float2 dist, out
 [ForceInline]
 float ferroUnlift(D4VertexIn v)
 {
-    float4 w0 = v.texcoord5(), w1 = v.texcoord6(), w2 = v.texcoord7();
-    return (1.0 / sqrt(w0.z * w0.z + w1.z * w1.z + w2.z * w2.z)) * w2.w;
+    float4 row0 = v.texcoord5(), row1 = v.texcoord6(), row2 = v.texcoord7();
+    return (1.0 / sqrt(row0.z * row0.z + row1.z * row1.z + row2.z * row2.z)) * row2.w;
 }
 
 /// The spikes as the root's vertex animation; last frame's pose is this frame's height,
 /// gathered in its own order.
 public struct VfxFerroSpikes<let kFixedZ : int> : ID4VertexAnim
 {
-    public static bool lastPose() { return true; }
-    public static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n)
+    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
         float2 dist;
         float3 before;
-        float3 moved = ferroSpikes(v, false, n, dist, before);
+        float3 moved = ferroSpikes(v, false, normal, dist, before);
         if (last)
         {
             float z = v.position().z;
-            p = float3(before.xy, kFixedZ != 0 ? ((z - ferroUnlift(v)) + before.z) + mat(ForcePositionZ) : before.z + z);
+            position = float3(before.xy, kFixedZ != 0 ? ((z - ferroUnlift(v)) + before.z) + mat(ForcePositionZ) : before.z + z);
         }
         else
         {
-            p = moved;
+            position = moved;
             if (kFixedZ != 0)
-                p.z = (p.z - ferroUnlift(v)) + mat(ForcePositionZ);
+                position.z = (position.z - ferroUnlift(v)) + mat(ForcePositionZ);
         }
     }
 };
@@ -122,12 +122,12 @@ public struct VfxFerroUvs<let kFixedZ : int, let kCount : int, let kUv1At : int,
         windNoisePairs(v, o, 8, kCount, kUv1At, kUv1Of);
         float3 n, last;
         float2 dist;
-        float3 q = ferroSpikes(v, true, n, dist, last);
-        float3 at = q;
+        float3 spiked = ferroSpikes(v, true, n, dist, last);
+        float3 at = spiked;
         if (kFixedZ != 0)
-            at.z = (q.z - ferroUnlift(v)) + mat(ForcePositionZ);
+            at.z = (spiked.z - ferroUnlift(v)) + mat(ForcePositionZ);
         float facing = vfxVertexFacing(VfxActorInstance.world(v), at, n);
-        float rise = pow(saturate((q.z - mat(FerroFluidEmissiveHeightMax)) /
+        float rise = pow(saturate((spiked.z - mat(FerroFluidEmissiveHeightMax)) /
                                   (mat(FerroFluidEmissiveHeightMin) - mat(FerroFluidEmissiveHeightMax))),
                          mat(FerroFluidEmissiveDecay));
         vfxSetTexcoord(o, 8 + (kCount + 1) / 2,

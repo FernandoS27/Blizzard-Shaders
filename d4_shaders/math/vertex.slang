@@ -6,31 +6,58 @@
 
 implementing d4_shaders;
 
-/// Row r of view · [world; 0 0 0 1]: the translation's add comes last.
-public float4 d4ComposeRow(float4 viewRow, float4 w0, float4 w1, float4 w2)
+#define mat(name) D4_MAT_##name
+
+/// The wind noise's rates per axis, spread by VertAnimVariety from a base, and the
+/// frequencies of its second harmonic.
+public static const float3 kD4WindRateSpread = float3(0.993103981, 0.960434973, 0.0464029908);
+public static const float3 kD4WindRateBase = float3(0.00689599989, 0.0395650007, 0.953597009);
+public static const float3 kD4WindHarmonics = float3(0.206890807, 1.18696213, 2.86079097);
+
+/// The wind's noise: a third of its @p waves' energy and a sixth of its harmonics'.
+public float d4WindNoise(float3 waves, float3 harmonics)
 {
-    float4 m = mul(viewRow.xyz, float3x4(w0, w1, w2));
-    m.w = m.w + viewRow.w;
-    return m;
+    return dot(harmonics, harmonics) * 0.166666999 + dot(waves, waves) * 0.333332986;
 }
 
-/// One affine row applied to a point.
-public float d4ApplyRow(float4 m, float3 p) { return m.w + mad(m.z, p.z, mad(m.y, p.y, m.x * p.x)); }
+/// The wind's amplitude: VertAnimNoiseAmpl, toward VertAnimNoiseAmplDistanced by
+/// @p near where the material scales it by the player's proximity.
+public float d4WindAmplitude(float near)
+{
+    return mat(VertAnimNoiseAmplProximity) > 0.5
+               ? (mat(VertAnimNoiseAmplDistanced) - mat(VertAnimNoiseAmpl)) * near + mat(VertAnimNoiseAmpl)
+               : mat(VertAnimNoiseAmpl);
+}
+
+/// Row r of view · [world; 0 0 0 1]: the translation's add comes last.
+public float4 d4ComposeRow(float4 viewRow, float4 world0, float4 world1, float4 world2)
+{
+    float4 row = mul(viewRow.xyz, float3x4(world0, world1, world2));
+    row.w = row.w + viewRow.w;
+    return row;
+}
+
+/// One affine @p row applied to a point.
+public float d4ApplyRow(float4 row, float3 position)
+{
+    return row.w + mad(row.z, position.z, mad(row.y, position.y, row.x * position.x));
+}
 
 /// The appearance's box in world space: its centre through the world rows, and
 /// its radius at the largest of their scales.
-public float4 d4BoxInWorld(float4 w0, float4 w1, float4 w2)
+public float4 d4BoxInWorld(float4 world0, float4 world1, float4 world2)
 {
-    float3 c = d4AppearanceCenter();
-    float largest = max(dot(w0.xyz, w0.xyz), max(dot(w1.xyz, w1.xyz), dot(w2.xyz, w2.xyz)));
-    return float4(d4ApplyRow(w0, c), d4ApplyRow(w1, c), d4ApplyRow(w2, c), sqrt(largest) * d4AppearanceRadius());
+    float3 center = d4AppearanceCenter();
+    float largest = max(dot(world0.xyz, world0.xyz), max(dot(world1.xyz, world1.xyz), dot(world2.xyz, world2.xyz)));
+    return float4(d4ApplyRow(world0, center), d4ApplyRow(world1, center), d4ApplyRow(world2, center),
+                  sqrt(largest) * d4AppearanceRadius());
 }
 
-/// @p t at unit length, or zero where it has no length to speak of.
-public float3 d4UnitOrZero(float3 t)
+/// @p direction at unit length, or zero where it has no length to speak of.
+public float3 d4UnitOrZero(float3 direction)
 {
-    float len = sqrt(t.x * t.x + t.y * t.y + t.z * t.z);
-    return len > 1.1920929e-07 ? t / len : float3(0.0, 0.0, 0.0);
+    float len = sqrt(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
+    return len > kD4FloatEpsilon ? direction / len : float3(0.0, 0.0, 0.0);
 }
 
 /// The tangent the template passes on, and the bitangent's sign, flipped for

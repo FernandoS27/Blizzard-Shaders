@@ -13,9 +13,9 @@ implementing d4_shaders;
 #define mat(name) D4_MAT_##name
 
 [ForceInline]
-void vfxSetTexcoord(inout D4Interpolants o, int n, float4 value)
+void vfxSetTexcoord(inout D4Interpolants o, int index, float4 value)
 {
-    switch (n)
+    switch (index)
     {
     case 7: o.setTexcoord7(value); break;
     case 8: o.setTexcoord8(value); break;
@@ -34,29 +34,29 @@ void vfxSetTexcoord(inout D4Interpolants o, int n, float4 value)
 [ForceInline]
 void vfxSetColor(D4VertexIn v, inout D4Interpolants o)
 {
-    float4 c = v.color0();
-    o.setColor0(float4(pow(c.xyz, 2.2), c.w));
+    float4 color = v.color0();
+    o.setColor0(float4(d4GammaDecode(color.xyz), color.w));
 }
 
 /// Camera's world position [inferred: row 48 of CBStatic; the eye the fresnel looks from].
 float3 vfxEyePosition() { return gStatic[48].xyz; }
 
 /// 1 - N·V of a vertex, folded for a double-sided draw: both in view space, from the
-/// world rows @p world, the object-space point @p p and normal @p n.
-float vfxVertexFacing(float3x4 world, float3 p, float3 n)
+/// world rows @p world, the object-space point @p position and normal @p normal.
+float vfxVertexFacing(float3x4 world, float3 position, float3 normal)
 {
-    float3 toEye = (-float3(world[0].w, world[1].w, world[2].w) - mul((float3x3)world, p)) + vfxEyePosition();
+    float3 toEye = (-float3(world[0].w, world[1].w, world[2].w) - mul((float3x3)world, position)) + vfxEyePosition();
     float3x3 view = (float3x3)d4View();
-    float3 e = normalize(normalize(mul(view, toEye)));
-    float3 vn = normalize(mul(view, mul((float3x3)world, n)));
-    float d = dot(e, vn);
-    return (1.0 - d) - (abs(d) - d) * (mat(FresnelDoubleSided) < 0.5 ? 0.0 : 1.0);
+    float3 eyeDir = normalize(normalize(mul(view, toEye)));
+    float3 nv = normalize(mul(view, mul((float3x3)world, normal)));
+    float nDotV = dot(eyeDir, nv);
+    return (1.0 - nDotV) - (abs(nDotV) - nDotV) * (mat(FresnelDoubleSided) < 0.5 ? 0.0 : 1.0);
 }
 
 float vfxFresnelTerm(float logFacing, float power, float slope, float inverse)
 {
-    float f = saturate(exp2(logFacing * power) * slope);
-    return inverse * (f * -2.0 + 1.0) + f;
+    float fresnel = saturate(exp2(logFacing * power) * slope);
+    return d4InvertBy(fresnel, inverse);
 }
 
 /// What the actor forms pass of the fresnel: the emissive's (x) or, `_alphatest`,
@@ -79,9 +79,9 @@ public struct VfxFresnelAlphaEmissive : IVfxVertexFresnel
 {
     public static float4 value(float facing)
     {
-        float l = log2(facing);
-        return float4(vfxFresnelTerm(l, mat(FresnelPower), mat(FresnelSlope), mat(FresnelInverse)),
-                      vfxFresnelTerm(l, mat(FresnelPowerEmissive), mat(FresnelSlopeEmissive),
+        float logFacing = log2(facing);
+        return float4(vfxFresnelTerm(logFacing, mat(FresnelPower), mat(FresnelSlope), mat(FresnelInverse)),
+                      vfxFresnelTerm(logFacing, mat(FresnelPowerEmissive), mat(FresnelSlopeEmissive),
                                      mat(FresnelInverseEmissive)), 0.0, 0.0);
     }
 };
@@ -91,9 +91,10 @@ public struct VfxFresnelEmissiveAlpha : IVfxVertexFresnel
 {
     public static float4 value(float facing)
     {
-        float l = log2(facing);
-        return float4(vfxFresnelTerm(l, mat(FresnelPowerEmissive), mat(FresnelSlopeEmissive), mat(FresnelInverseEmissive)),
-                      vfxFresnelTerm(l, mat(FresnelPower), mat(FresnelSlope), mat(FresnelInverse)), 0.0, 0.0);
+        float logFacing = log2(facing);
+        return float4(vfxFresnelTerm(logFacing, mat(FresnelPowerEmissive), mat(FresnelSlopeEmissive),
+                                     mat(FresnelInverseEmissive)),
+                      vfxFresnelTerm(logFacing, mat(FresnelPower), mat(FresnelSlope), mat(FresnelInverse)), 0.0, 0.0);
     }
 };
 
@@ -102,10 +103,11 @@ public struct VfxFresnelColorEmissiveAlpha : IVfxVertexFresnel
 {
     public static float4 value(float facing)
     {
-        float l = log2(facing);
-        return float4(vfxFresnelTerm(l, mat(FresnelPowerColor), mat(FresnelSlopeColor), mat(FresnelInverseColor)),
-                      vfxFresnelTerm(l, mat(FresnelPowerEmissive), mat(FresnelSlopeEmissive), mat(FresnelInverseEmissive)),
-                      vfxFresnelTerm(l, mat(FresnelPower), mat(FresnelSlope), mat(FresnelInverse)), 0.0);
+        float logFacing = log2(facing);
+        return float4(vfxFresnelTerm(logFacing, mat(FresnelPowerColor), mat(FresnelSlopeColor), mat(FresnelInverseColor)),
+                      vfxFresnelTerm(logFacing, mat(FresnelPowerEmissive), mat(FresnelSlopeEmissive),
+                                     mat(FresnelInverseEmissive)),
+                      vfxFresnelTerm(logFacing, mat(FresnelPower), mat(FresnelSlope), mat(FresnelInverse)), 0.0);
     }
 };
 

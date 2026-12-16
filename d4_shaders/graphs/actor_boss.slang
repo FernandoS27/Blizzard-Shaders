@@ -35,10 +35,10 @@ public struct BossVampireLayout : IMonsterLayout
 /// The second, emissive layer: its map (at @p uvLayer's xy, or zw by the switch) masked,
 /// weighted by the mapped normal's fresnel; with the tint map it says where the albedo
 /// takes the tint colour (x). y is the layer's glow.
-float2 bossTintLayer(float3 v, float3 nv, float2 uvTint, float4 uvLayer, float2 uvMask)
+float2 bossTintLayer(float3 viewDir, float3 viewNormal, float2 uvTint, float4 uvLayer, float2 uvMask)
 {
-    float layerFresnel = d4ActorFresnel(dot(v, normalize(nv)), mat(FresnelDoubleSided), mat(FresnelPower), mat(FresnelSlope));
-    layerFresnel = saturate(ceil(mat(FresnelInverse))) * (layerFresnel * -2.0 + 1.0) + layerFresnel;
+    float layerFresnel = d4ActorFresnel(dot(viewDir, normalize(viewNormal)), mat(FresnelDoubleSided), mat(FresnelPower), mat(FresnelSlope));
+    layerFresnel = d4InvertBy(layerFresnel, d4Switch(mat(FresnelInverse)));
     float tintMap = saturate(d4SampleWith(tex11, dissolveSampler, uvTint).x * mat(ColorTintIntensity));
     float layer = d4SampleWith(tex201, dissolveSampler, mat(ZSwitchUVsetsEmissive1) == 1.0 ? uvLayer.zw : uvLayer.xy).x;
     float mask = d4SampleWith(tex86, dissolveSampler, uvMask).x;
@@ -121,41 +121,28 @@ public struct BossVampireWith<V : IBossVampireVariant> : ID4ActorGraph
     {
         MonsterUvs uv = V.uvs(i);
         float3 p = i.viewPosition(), g = i.viewNormal();
-        float4 t = i.viewTangent();
         float4 obj = i.texcoord7();
 
-        float2 nb = d4Sample(normal, uv.normal).xy * 2.0 - 1.0;
-        float3 n = float3(nb, sqrt(max(1.0 - nb.x * nb.x - nb.y * nb.y, 0.0)));
-        float3 bitangent = cross(g, t.xyz) * t.w;
-        float3x3 tbn = float3x3(t.xyz, bitangent, g);
+        float3 n = d4UnpackNormal(d4Sample(normal, uv.normal).xy);
+        float3x3 tbn = i.tangentFrame();
         float3 nv = mul(n, tbn);
 
         float3 vd = normalize(-p);
         float3 v = normalize(vd);
         float gDotV = dot(v, normalize(g));
 
-        // The hit flash's fresnel, the mapped normal leaning the geometric one by the influence.
-        float3 hn = float3(nv.z * g.x + nv.x * g.z, nv.z * g.y + nv.y * g.z, nv.z * g.z);
-        float3 flashN = (normalize(hn) - g) * mat(HitFlashNormalMapInfluence) + g;
-        float flash = saturate(exp2(log2(abs(dot(vd, flashN))) * mat(HitFlashFresnelPower)) * mat(HitFlashFresnelSlope));
+        float flash = d4HitFlashFresnel(nv, g, vd);
 
         float2 tintGlow = bossTintLayer(v, nv, V.tintUv(i), i.texcoord15(), V.maskUv(i));
         float tint = tintGlow.x, layerGlow = tintGlow.y;
 
         // Emission: the fresnel-weighted map and the colour.
-        float emFresnel = d4ActorFresnel(gDotV, mat(FresnelDoubleSided), mat(FresnelPowerEmissive), mat(FresnelSlopeEmissive));
-        float emMap = d4Sample(tex201, uv.emissive).x * (mat(FresnelInverseEmissive) * (emFresnel * -2.0 + 1.0) + emFresnel);
-        float2 uvColor = mat(EmissiveColorTextureUV) == 1.0 ? float2(d4BoundsAngle(obj), 1.0 - d4BoundsAt(obj, 2))
-                                                            : uv.emissiveColor;
+        float emMap = d4ActorEmissiveMap(uv.emissive, gDotV);
         float emLerp = mat(EmissiveColorLerp) * layerGlow + emMap;
-        float3 emColor = mat(EmissiveColorSource) == 1.0 ? d4Sample(tex11, d4MatTexTransform(D4_MATTEX_EMISSIVE, uvColor)).xyz
-                                                         : mat(EmissiveColor).xyz;
+        float3 emColor = d4ActorEmissiveColor(obj, uv.emissiveColor, D4_MATTEX_EMISSIVE);
 
         float blood = d4ActorBlood(tex159, obj, mat(BloodinessBias), mat(BloodColor).w);
-        float4 hf = d4HitFlash();
-        float flashAmount = (hf.w * exp2(log2(saturate(d4HitFlashByMode(hf.z, flash))) * hf.y)) * hf.x;
-        float flashBoosted = d4Wetness().x * (flashAmount * (d4HitFlashTintShape().z + 1.0) - flashAmount) + flashAmount;
-        float tintWeight = exp2(log2(saturate(d4HitFlashByMode(d4HitFlashTintShape().y, flash))) * hf.y);
+        D4ActorHitFlash hit = D4ActorHitFlash(flash, p);
         float metalMap = d4Sample(metal, uv.metal).x;
         float metalness = metalMap - metalMap * blood;
         float glow = d4ActorRimGlow(normalize(nv), d4BoundsHeight(obj));
@@ -164,30 +151,25 @@ public struct BossVampireWith<V : IBossVampireVariant> : ID4ActorGraph
         float3 color = lerp(d4Sample(albedo, uv.albedo).xyz, mat(ColorTint).xyz, tint);
         color = lerp(color, emColor, emLerp);
         color = lerp(color, mat(BloodColor).xyz, blood);
-        float flashMix = saturate(flashBoosted);
-        float3 flashColor = mat(ColorHitflashEnabled) > 0.5 ? d4HitFlashColor() : float3(0.0, 0.0, 0.0);
-        float3 tinted = saturate((d4HitFlashTint() - 1.0) * tintWeight + 1.0) * color;
-        float wet = saturate(d4ActorSurfaceState().x + mat(WetnessBias));
-        float proximity = d4HitProximity(p, mat(UseHitFlashProximityMask), mat(HitFlashProximityDistance));
-        float wetDarken = (saturate(0.600000024 - metalness * 0.180000007) * -0.649999976) * wet + 1.0;
-        color = (proximity * ((tinted - color) + (flashColor - tinted) * flashMix) + color) * wetDarken;
-        float3 highlight = d4HighlightColor() * exp2(log2(1.0 - gDotV) * mat(ChrHighlightFresnelPower));
+        float wet = d4ActorWetness();
+        color = hit.over(color) * d4WetDarkenMonster(metalness, wet);
+        float3 highlight = d4ActorHighlight(gDotV);
         float death = d4DeathDarken(mat(DeathDarkenDuration), d4DeathDarkenHeld());
 
         D4ActorSurface s;
-        s.albedo = V.albedo(mad(0.25, highlight, lerp(color, mat(DeathDarkenMultiplier) * color, death)), over, glow);
-        s.roughness = lerp(max(d4Sample(roughness, i.texcoord20().xy).x, tint), 0.100000001, blood) *
-                      (wet * (metalness * 0.108000003 - 0.360000014) + 1.0);
-        s.metal = saturate(metalness * 1.20000005);
+        s.albedo = V.albedo(d4DarkenAndHighlight(color, death, highlight), over, glow);
+        s.roughness = d4BloodiedRoughness(max(d4Sample(roughness, i.texcoord20().xy).x, tint), blood) *
+                      d4WetRoughnessMonster(metalness, wet);
+        s.metal = d4BoostedMetal(metalness);
         s.ao = d4Sample(ao, uv.ao).x * mat(AOMultiplier);
         s.viewNormal = nv;
         s.emission = V.emission(mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
                                     ((mat(EmissiveTextureMultiplier) * (emMap + layerGlow)) * mat(EmissiveMultiplier)) *
-                                            (1.0 - clamp(blood, 0.0, 1.0) * 0.920000017) +
-                                        proximity * flashBoosted) /
+                                            d4BloodEmissionScale(blood) +
+                                        hit.emission()) /
                                     d4Exposure(tex151, exposureSampler),
                                 glow);
-        s.visible = i.color0().x >= d4DitherThreshold(i.position().xy);
+        s.visible = d4FadeKept(i);
         s.alpha = V.alpha(d4Sample(albedo, uv.albedo).w, i);
         return s;
     }

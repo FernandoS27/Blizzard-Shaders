@@ -18,7 +18,7 @@ public struct EnvIgcPropVatNoise : ID4Graph
         float4 base = d4Sample(albedo, set0.xy);
         float3 dyed = d4WorldDye(base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), i.texcoord9().zw);
         float3 color = saturate((mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb) * mat(EnvAlbedoBrightness));
-        color = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        color = d4HelltideDesaturate(color);
         float2 uv = mat(StandardTextureUVType) == 0.0 ? set0.xy : float2(0.0, 0.0);
         float3 n = d4UnpackNormal(d4Sample(normal, uv).xy);
         float3 shifted = d4HsvToRgb(d4HsvShift(d4RgbToHsv(color), mat(HSVHueShift), mat(HSVSaturation), mat(HSVValue)));
@@ -26,7 +26,7 @@ public struct EnvIgcPropVatNoise : ID4Graph
         D4Surface s;
         s.albedo = lerp(color, shifted, i.texcoord10().y);
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, uv).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
         s.ao = d4Sample(ao, d4AoUv(uv, i.texcoord9().xy, set0.zw)).x;
         s.normal = float3(mat(IGCNormalIntensity) * n.x, mat(IGCNormalIntensity) * n.y, n.z);
         s.emission = 0.00999999977;

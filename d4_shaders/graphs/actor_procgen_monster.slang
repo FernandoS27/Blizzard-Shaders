@@ -24,19 +24,18 @@ public struct ProcgenMonster : ID4ActorGraph
             base = lerp(base, mat(Color).xyz, mat(ColorLerp));
         float3 color = lerp(base, f.emColor, f.emLerp);
         color = monsterFlashWet(f, color, i);
-        color = lerp(color, float3(0.267358005, 0.363604009, 0.388909996), f.frost);
-        float3 highlight = d4HighlightColor() * exp2(log2(1.0 - f.gDotV) * mat(ChrHighlightFresnelPower));
+        color = d4Frosted(color, f.frost);
+        float3 highlight = d4ActorHighlight(f.gDotV);
         float3 nvf = mul(f.nf, f.tbn);
         float glow = d4ActorRimGlow(normalize(nvf), f.height);
         float4 over = d4ActorOverrideColor();
-        float roughWet = rough * (f.wet * (f.metalness * 0.0840000138 - 0.280000031) + 1.0);
-        float metalSat = saturate(f.metalness * 1.20000005);
+        float roughWet = rough * d4WetRoughness(f.metalness, f.wet);
         float em = (mat(EmissiveTextureMultiplier) * (f.mask + f.emMap)) * mat(EmissiveMultiplier);
 
         D4ActorSurface s;
-        s.albedo = lerp(mad(0.25, highlight, lerp(color, mat(DeathDarkenMultiplier) * color, death)), over.xyz, over.w * glow);
-        s.roughness = lerp(roughWet, 0.800000012, f.frost);
-        s.metal = metalSat - metalSat * f.frost;
+        s.albedo = lerp(d4DarkenAndHighlight(color, death, highlight), over.xyz, over.w * glow);
+        s.roughness = d4FrostedRoughness(roughWet, f.frost);
+        s.metal = d4FrostedMetal(f.metalness, f.frost);
         s.ao = mat(AOMultiplier) * f.ao;
         s.viewNormal = nvf;
         s.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),

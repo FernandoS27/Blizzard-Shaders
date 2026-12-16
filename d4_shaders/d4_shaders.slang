@@ -22,7 +22,7 @@
 //
 // File layout:
 //   types/       constant buffers, interpolants, textures, the G-buffer
-//   math/        colour, sampling, the template's encodes
+//   math/        colour, sampling, the nodes every family shares, the template's encodes
 //   interfaces/  the policies roots are generic over, and the graph interface
 //   graphs/      the material graphs, one per shader family
 //   roots/       one entry point per root
@@ -38,6 +38,7 @@ __include "types/material_defaults";
 __include "math/portable";
 __include "math/color";
 __include "math/sampling";
+__include "math/nodes";
 __include "math/vertex";
 __include "interfaces/graph";
 __include "interfaces/alpha_test";

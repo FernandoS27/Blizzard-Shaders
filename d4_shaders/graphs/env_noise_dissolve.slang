@@ -51,31 +51,30 @@ public struct EnvPropNoiseDissolve : ID4Graph
         bool edgeOn = mat(UseDissolveEdge) > 0.5;
 
         float2 at = float2(saturate(glow * mat(ColorGradientUScalar)), 0.0);
-        float2 g = d4GradientScale();
-        float3 ramp = tex89.SampleGrad(rampSampler, at, d4DdxCoarse(at) * g.x, d4DdyCoarse(at) * g.y).xyz;
+        float3 ramp = d4SampleWith(tex89, rampSampler, at).xyz;
         float3 color = lerp(d4Sample(albedo, uv).rgb, mat(EmissiveColor).xyz * ramp, saturate(glow) * mat(EmissiveColorLerp));
         color = saturate(mat(EnvAlbedoBrightness) * color);
-        color = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        color = d4HelltideDesaturate(color);
         float3 edgeColor = mat(AlphaDissolveEdgeColor).xyz;
         if (mat(DissolveEdgeColorMode) == 1.0)
         {
             float2 e = float2(1.0 - edge, mat(AlphaDissolveEdgeColorGradientV));
-            edgeColor = tex89.SampleGrad(gradientSampler, e, d4DdxCoarse(e) * g.x, d4DdyCoarse(e) * g.y).xyz;
+            edgeColor = d4SampleWith(tex89, gradientSampler, e).xyz;
         }
 
         float threshold = d4DitherThreshold(i.position().xy);
         float e = lerp(mat(EmissiveMultiplierNight), mat(EmissiveMultiplierDay), d4Wetness().x) * glow;
-        e = e > 0.00499999989 ? e : (e * 200.0 >= threshold ? 0.00499999989 : 0.0);
+        e = e > kD4GlowFloor ? e : (e * 200.0 >= threshold ? kD4GlowFloor : 0.0);
         e = edgeOn ? mat(DissolveEmissiveIntensity) * (1.0 - edge) + e : e;
 
         D4Surface s;
         s.albedo = edgeOn ? lerp(edgeColor, color, edge) : color;
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, uv).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
         s.ao = d4Sample(ao, uv).x;
         s.normal = d4UnpackNormal(d4Sample(normal, uv).xy);
         s.emission = d4Unexposed(e);
-        s.coverage = (i.color1().x >= d4DitherThreshold(i.position().xy) ? 1.0 : 0.0) * keep;
+        s.coverage = (d4FadeKept(i) ? 1.0 : 0.0) * keep;
         s.alpha = keep;
         d4PropHitFlashWith(s, d4TangentToView(d4TangentToView(s.normal, i), i), i);
         return s;

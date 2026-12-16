@@ -13,8 +13,6 @@
 
 implementing d4_shaders;
 
-static const float kD4BrdfPi = 3.14159274;
-static const float kD4BrdfInvPi = 0.318309873;
 /// GGX's alpha never drops below 0.089².
 static const float kD4BrdfMinAlpha = 0.00792100001;
 
@@ -97,7 +95,7 @@ public D4Roughness d4SphereRoughness(D4Roughness r, float VoH, float sinAlpha, f
 public float d4DistributionGgx(float a2, float NoH)
 {
     float d = (a2 * NoH - NoH) * NoH + 1.0;
-    return a2 / (d * d * kD4BrdfPi);
+    return a2 / (d * d * kD4Pi);
 }
 
 /// GGX of alpha @p ax across the tangent and @p ay along it. The game keeps the
@@ -107,7 +105,7 @@ public float d4DistributionGgxAniso(float ax, float ay, float NoH, float BoH, fl
     float b = BoH / ax;
     float t = ToH / ay;
     float d = max(b * b + NoH * NoH + t * t, 1.0);
-    return 1.0 / (d * d * (ax * kD4BrdfPi * ay));
+    return 1.0 / (d * d * (ax * kD4Pi * ay));
 }
 
 public float3 d4FresnelSchlick(float3 f0, float VoH)
@@ -270,7 +268,7 @@ public D4LightResult d4ShadeSurface(D4GBufferPixel px, float3 V, D4LightDots d, 
     float3 lit = radiance * px.occlusion * saturate((wrap + d.NoL) / ((wrap + 1.0) * (wrap + 1.0)));
     D4LightResult o;
     o.specular = gStatic[2].y * specular * lit;
-    o.diffuse = (1.0 - F) * (px.diffuseColor * kD4BrdfInvPi) * lit * gStatic[2].x;
+    o.diffuse = (1.0 - F) * (px.diffuseColor * kD4InvPi) * lit * gStatic[2].x;
     return o;
 }
 

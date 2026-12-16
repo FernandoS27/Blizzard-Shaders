@@ -47,16 +47,16 @@ public struct EnvProcgenFireChain : ID4Graph
         float f = saturate((depth - bias) / ((1.0 - mat(OverrideFalloffHeight)) - bias));
         float falloff = mat(EnableOverrideFalloff) > 0.5 ? saturate(1.0 - f * f * (3.0 - f * 2.0)) : 1.0;
         float ring = saturate(((1.0 - sqrt(q.y * q.y + q.x * q.x)) * i.texcoord11().y + -0.5) * 2.0);
-        float opacity = saturate(mat(OverrideOpacity) * (1.0 - ring * ring * (3.0 - ring * 2.0)) * falloff);
+        float opacity = saturate(mat(OverrideOpacity) * (1.0 - d4SmoothCurve(ring)) * falloff);
         float d = dot(normalize(normalize(-i.viewPosition())), normalize(i.viewNormal()));
-        float rim = saturate(exp2(log2(1.0 - d) * 1.75));
-        float glow = saturate(rim * 3.0 * exp2(log2(noise) * 1.5));
+        float rim = saturate(d4Pow(1.0 - d, 1.75));
+        float glow = saturate(rim * 3.0 * d4Pow(noise, 1.5));
         float2 uv = mat(StandardTextureUVType) == 0.0 ? i.texcoord9().xy : float2(0.0, 0.0);
 
         D4Surface s;
-        s.albedo = d4SampleWith(tex193, gradientSampler, float2(saturate(noise * 1.20000005), 0.99)).xyz;
+        s.albedo = d4SampleWith(tex193, gradientSampler, float2(d4BoostedMetal(noise), 0.99)).xyz;
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, uv).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
         s.ao = d4Sample(ao, d4AoUv(uv, i.texcoord10().xy, i.texcoord9().zw)).x;
         s.normal = d4UnpackNormal(d4Sample(normal, uv).xy);
         s.emission = saturate(glow * opacity) * 5.0;

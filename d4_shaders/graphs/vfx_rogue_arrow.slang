@@ -35,13 +35,13 @@ implementing d4_shaders;
 /// the druid's and the exposure's, then the threshold), the glow over the exposure,
 /// Helltide's water by the dissolve, and the normal map's intensity.
 D4Surface vfxDissolvedSurface(D4Interpolants i, float3 recolored, float d, float glow, float roughness, float metal,
-                              float ao, float3 n)
+                              float ao, float3 normal)
 {
     float alpha = mat(UseVertexAlpha) > 0.5 ? d * i.color0().w : d;
     alpha = alpha * (mat(InvertSoftAlpha) > 0.5 ? 0.0 : 1.0);
     alpha = mat(UseAlphaSoftFadeOutDistance) > 0.5 ? 0.0 : alpha;
     float exposure = d4Exposure(tex151, exposureSampler);
-    float ev = saturate((min(max(exposure, 0.125), 2.0) - 0.125) * 0.533333361);
+    float ev = d4ExposureLevel(exposure);
     alpha = saturate((mat(AlphaBrightnessGlobal) * mat(DruidHumanFormAlpha)) * alpha);
     alpha = saturate((alpha * i.color1().x) * ((mat(HighEVAlpha) - mat(LowEVAlpha)) * ev + mat(LowEVAlpha)));
     alpha = (alpha < mat(AlphaTestThreshold) ? 0.0 : 1.0) * alpha;
@@ -59,8 +59,8 @@ D4Surface vfxDissolvedSurface(D4Interpolants i, float3 recolored, float d, float
     s.roughness = water ? wet * (0.100000001 - d) + d : roughness;
     s.metal = metal;
     s.ao = ao;
-    n = float3(n.x * mat(NormalIntensity), n.y * mat(NormalIntensity), (n.z - 1.0) * mat(NormalIntensity) + 1.0);
-    s.normal = rsqrt(dot(n, n)) * n;
+    normal = float3(normal.x * mat(NormalIntensity), normal.y * mat(NormalIntensity), (normal.z - 1.0) * mat(NormalIntensity) + 1.0);
+    s.normal = rsqrt(dot(normal, normal)) * normal;
     s.emission = emission * mat(RemotePlayerAlphaFadeValue);
     s.coverage = 1.0;
     s.alpha = alpha * mat(RemotePlayerAlphaFadeValue);

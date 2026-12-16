@@ -23,19 +23,13 @@ public struct EnvPropFlickerDissolve : ID4ViewGraph
         float mask = d4SharpenedMask(d4Sample(tex86, uv45.zw).x);
         float glow = mask * (mat(EnvEmissiveMultiplier) + mask * d4EnvFlicker(i.texcoord12().x));
         float threshold = d4DitherThreshold(i.position().xy);
-        glow = glow > 0.00499999989 ? glow : (glow * 200.0 >= threshold ? 0.00499999989 : 0.0);
+        glow = d4DitheredGlow(glow, threshold);
         bool edgeOn = mat(UseDissolveEdge) > 0.5;
 
         float3 dyed = d4WorldDye(base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), uv45.xy);
         float3 color = saturate((mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb) * mat(EnvAlbedoBrightness));
-        color = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
-        float3 edgeColor = mat(AlphaDissolveEdgeColor).xyz;
-        if (mat(DissolveEdgeColorMode) == 1.0)
-        {
-            float2 at = float2(1.0 - edge, mat(AlphaDissolveEdgeColorGradientV));
-            float2 g = d4GradientScale();
-            edgeColor = tex89.SampleGrad(gradientSampler, at, d4DdxCoarse(at) * g.x, d4DdyCoarse(at) * g.y).xyz;
-        }
+        color = d4HelltideDesaturate(color);
+        float3 edgeColor = d4DissolveEdgeColor(edge);
 
         float2 uv = mat(StandardTextureUVType) == 0.0 ? uv01.xy : float2(0.0, 0.0);
         float visible = d4DitherVisible(i, threshold);
@@ -44,8 +38,7 @@ public struct EnvPropFlickerDissolve : ID4ViewGraph
         D4Surface s;
         s.albedo = edgeOn ? lerp(edgeColor, color, edge) : color;
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = round(saturate(d4Sample(metal, uv).x * 1.20000005) * 7.0) * 0.125490203 +
-                  round(mat(SpecularReflectance) * 31.0) * 0.00392156886;
+        s.metal = d4EncodeMetalOver(d4BoostedMetal(d4Sample(metal, uv).x), mat(SpecularReflectance));
         s.ao = d4Sample(ao, d4AoUv(uv, uv23.xy, uv01.zw)).x;
         s.normal = d4TangentToView(d4UnpackNormal(d4Sample(normal, uv).xy), i);
         s.emission = edgeOn ? mat(DissolveEmissiveIntensity) * (1.0 - edge) + glow : glow;

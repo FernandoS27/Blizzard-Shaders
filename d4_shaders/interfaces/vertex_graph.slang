@@ -20,15 +20,14 @@ public interface ID4VertexGraph
 /// this frame's.
 public interface ID4VertexAnim
 {
-    static bool lastPose();
-    static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n);
+    static bool lastPose() { return true; }
+    static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal);
 }
 
 /// No vertex animation.
 public struct NoVertexAnim : ID4VertexAnim
 {
-    public static bool lastPose() { return true; }
-    public static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n) {}
+    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal) {}
 };
 
 /// The 3×3 that carries a vertex's normal and tangent into view space.

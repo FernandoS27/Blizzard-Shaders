@@ -23,7 +23,7 @@ public struct EnvActorAndariel : ID4Graph
         float4 base = d4Sample(albedo, uv01.zw);
         float3 flashColor = mat(ColorHitflashEnabled) > 0.5 ? d4HitFlashColor() : float3(0.0, 0.0, 0.0);
 
-        float fade = saturate(((1.0 - uv01.w) + actorHash(floor(uv01.z * 600.0) * 0.00166666671) +
+        float fade = saturate(((1.0 - uv01.w) + d4Hash(floor(uv01.z * 600.0) * 0.00166666671) +
                                d4DitherNoise(i.position().xy)) * 0.600000024);
         float dissolve = saturate((mat(AlphaDissolve) * 2.0 - 1.0) + d4Sample(tex94, uv23.zw).x);
         float cut = base.a * fade * dissolve;
@@ -37,7 +37,7 @@ public struct EnvActorAndariel : ID4Graph
         s.metal = d4Sample(metal, uv01.xy).x;
         s.ao = 1.0;
         s.normal = float3((t.x * 10.0 - 5.0) * tn.x, (t.y * 10.0 - 5.0) * tn.y, tn.z * tn.z * 5.0);
-        s.emission = exp2(log2(d4Sample(tex86, uv45.xy).x) * 4.0) / tex151.Sample(exposureSampler, float2(0.0, 0.0)).x;
+        s.emission = d4Pow(d4Sample(tex86, uv45.xy).x, 4.0) / tex151.Sample(exposureSampler, float2(0.0, 0.0)).x;
         s.coverage = cut * i.color0().x >= d4DitherThreshold(i.position().xy) ? 1.0 : 0.0;
         s.alpha = cut;
         return s;

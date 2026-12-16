@@ -14,8 +14,8 @@ implementing d4_shaders;
 /// The height at @p uv as EnvInvert flips it, in the game's order.
 float d4PomHeightInverted(float2 uv, float2 dx, float2 dy)
 {
-    float a = d4PomHeight(uv, dx, dy);
-    return (a * -2.0 + 1.0) * mat(EnvInvert) + a;
+    float height = d4PomHeight(uv, dx, dy);
+    return d4InvertBy(height, mat(EnvInvert));
 }
 
 /// The parallax's steps as d4PomSteps counts them, without the cap of 10.
@@ -33,28 +33,28 @@ public struct EnvParallaxOcclusionVat : ID4Graph
         float2 uv0 = i.texcoord11().xy, dx = d4DdxCoarse(uv0), dy = d4DdyCoarse(uv0);
         float height = mat(EnvPomHeight);
 
-        float3 nrm = i.viewNormal(), tv = d4TangentView(-i.viewPosition(), i);
-        float3 ray = float3(tv.x, -tv.y, tv.z);
-        float r = rsqrt(dot(ray, ray));
-        float z = ray.z * r;
-        float2 offset = ray.xy * height * r * (sqrt(1.0 - z * z) / z);
+        float3 g = i.viewNormal(), viewTs = d4TangentView(-i.viewPosition(), i);
+        float3 ray = float3(viewTs.x, -viewTs.y, viewTs.z);
+        float invLen = rsqrt(dot(ray, ray));
+        float rayZ = ray.z * invLen;
+        float2 offset = ray.xy * height * invLen * (sqrt(1.0 - rayZ * rayZ) / rayZ);
 
-        int steps = d4PomStepsUncapped(abs(nrm.z));
+        int steps = d4PomStepsUncapped(abs(g.z));
         float stepHeight = 1.0 / float(steps);
         float2 step = stepHeight * offset;
         float2 uv = uv0;
-        float layer = 1.0, previous = 1.0, h = 1.0;
+        float layer = 1.0, previous = 1.0, sampled = 1.0;
         for (int k = 0; k < steps; k++)
         {
             uv -= step;
-            h = d4PomHeightInverted(uv, dx, dy);
+            sampled = d4PomHeightInverted(uv, dx, dy);
             layer -= stepHeight;
-            if (h > layer)
+            if (sampled > layer)
                 break;
-            previous = h;
+            previous = sampled;
         }
         float above = layer + stepHeight;
-        float after = layer - h, before = above - previous;
+        float after = layer - sampled, before = above - previous;
         float hit = (before * layer - after * above) / ((before + 0.00100000005) - after);
         float2 shifted = uv0 - (1.0 - hit) * offset;
 
@@ -64,25 +64,25 @@ public struct EnvParallaxOcclusionVat : ID4Graph
             shadow = 0.0;
         else
         {
-            float3 l = float3(light.x, -light.y, light.z);
-            float lr = rsqrt(dot(l, l));
-            float lz = light.z * lr;
-            int lightSteps = d4PomStepsUncapped(abs(lz));
+            float3 toLight = float3(light.x, -light.y, light.z);
+            float lightInvLen = rsqrt(dot(toLight, toLight));
+            float lightZ = light.z * lightInvLen;
+            int lightSteps = d4PomStepsUncapped(abs(lightZ));
             float lightStep = 1.0 / float(lightSteps);
-            float2 march = l.xy * height * lr * (sqrt(1.0 - lz * lz) / lz) * lightStep;
+            float2 march = toLight.xy * height * lightInvLen * (sqrt(1.0 - lightZ * lightZ) / lightZ) * lightStep;
             float penumbra = mat(EnvPomShadowPenumbra) * 0.00999999978;
-            float a = d4PomHeight(shifted, dx, dy);
-            float level = (a + 0.00100000005) + (a * -2.0 + 1.0) * mat(EnvInvert);
+            float hitHeight = d4PomHeight(shifted, dx, dy);
+            float level = (hitHeight + 0.00100000005) + (hitHeight * -2.0 + 1.0) * mat(EnvInvert);
             float2 at = shifted;
             shadow = 1.0;
             for (int j = 0; j < lightSteps; j++)
             {
                 at += march;
-                float above2 = d4PomHeightInverted(at, dx, dy);
+                float marchedHeight = d4PomHeightInverted(at, dx, dy);
                 level += lightStep;
-                if (level < above2)
+                if (level < marchedHeight)
                 {
-                    float depth = (1.0 - float(j) / float(lightSteps)) * (above2 - level);
+                    float depth = (1.0 - float(j) / float(lightSteps)) * (marchedHeight - level);
                     shadow = min(shadow, penumbra * ((1.0 - depth) / depth));
                 }
             }

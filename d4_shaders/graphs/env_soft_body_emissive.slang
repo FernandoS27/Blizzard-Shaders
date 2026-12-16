@@ -17,7 +17,7 @@ public struct EnvPropDyedDayNight<S : IPropSets> : ID4Graph
         D4Surface s = d4DyedSurface<S>(i, threshold);
         float glow = lerp(mat(EmissiveMultiplierNight), mat(EmissiveMultiplierDay), d4Wetness().x) *
                      mat(EnvEmissiveMultiplier) * d4SharpenedMask(d4Sample(tex86, S.set2(i).xy).x);
-        s.emission = glow > 0.00499999989 ? glow : (glow * 200.0 >= threshold ? 0.00499999989 : 0.0);
+        s.emission = d4DitheredGlow(glow, threshold);
         return s;
     }
 };

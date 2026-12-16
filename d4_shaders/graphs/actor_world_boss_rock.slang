@@ -55,9 +55,9 @@ public struct WorldBossLayoutRock : IMonsterLayout
     }
 };
 
-float2 rockNormal(float2 m)
+float2 rockNormal(float2 texel)
 {
-    return m * 2.0 - 1.0;
+    return texel * 2.0 - 1.0;
 }
 
 public struct WorldBossRock : ID4ActorGraph
@@ -66,49 +66,38 @@ public struct WorldBossRock : ID4ActorGraph
     {
         MonsterUvs uv = WorldBossLayoutRock.uvs(i);
         float3 p = i.viewPosition(), g = i.viewNormal();
-        float4 t = i.viewTangent();
         float4 obj = i.texcoord7(), rock = i.texcoord18();
         float2 uvA = mat(LayeredTiling1) * i.texcoord15().xy, uvB = mat(LayeredTiling2) * i.texcoord15().zw;
 
         // The two rock layers, blended by rock.x.
         float2 na = rockNormal(d4Sample(tex49, uvA).xy), nb = rockNormal(d4Sample(tex50, uvB).xy);
-        float3 n = lerp(float3(na, sqrt(max(1.0 - na.x * na.x - na.y * na.y, 0.0))),
-                        float3(nb, sqrt(max(1.0 - nb.x * nb.x - nb.y * nb.y, 0.0))), rock.x);
+        float3 n = lerp(float3(na, d4NormalZ(na)),
+                        float3(nb, d4NormalZ(nb)), rock.x);
         float4 albedoMap = lerp(d4Sample(tex15, uvA), d4Sample(worldDye, uvB), rock.x);
         float roughMap = lerp(d4Sample(tex114, uvA).x, d4Sample(tex115, uvB).x, rock.x);
         float metalness = lerp(d4Sample(tex118, uvA).x, d4Sample(tex119, uvB).x, rock.x);
         float aoMap = lerp(d4Sample(tex122, uvA).x, d4Sample(tex123, uvB).x, rock.x);
 
-        float3 bitangent = cross(g, t.xyz) * t.w;
-        float3x3 tbn = float3x3(t.xyz, bitangent, g);
+        float3x3 tbn = i.tangentFrame();
         float3 nv = mul(n, tbn);
 
         float3 vd = normalize(-p);
         float3 v = normalize(vd);
         float gDotV = dot(v, normalize(g));
 
-        // The hit flash's fresnel, the mapped normal leaning the geometric one by the influence.
-        float3 hn = float3(nv.z * g.x + nv.x * g.z, nv.z * g.y + nv.y * g.z, nv.z * g.z);
-        float3 flashN = (normalize(hn) - g) * mat(HitFlashNormalMapInfluence) + g;
-        float flash = saturate(exp2(log2(abs(dot(vd, flashN))) * mat(HitFlashFresnelPower)) * mat(HitFlashFresnelSlope));
+        float flash = d4HitFlashFresnel(nv, g, vd);
 
         // Emission: the tint layer's mask, the fresnel-weighted map and the colour.
         float2 layer = bossTintLayer(v, nv, mat(ZSwitchUVsetsColor1) == 1.0 ? i.texcoord13().zw : i.texcoord12().zw,
                                      float4(i.texcoord11().zw, i.texcoord12().xy),
                                      mat(ZSwitchUVsetsEmissive) == 1.0 ? i.texcoord17().xy : i.texcoord16().zw);
         float mask = layer.y;
-        float emFresnel = d4ActorFresnel(gDotV, mat(FresnelDoubleSided), mat(FresnelPowerEmissive), mat(FresnelSlopeEmissive));
-        float emMap = d4Sample(tex201, uv.emissive).x * (mat(FresnelInverseEmissive) * (emFresnel * -2.0 + 1.0) + emFresnel);
-        float2 uvColor = mat(EmissiveColorTextureUV) == 1.0 ? float2(d4BoundsAngle(obj), 1.0 - d4BoundsAt(obj, 2))
-                                                            : uv.emissiveColor;
+        float emMap = d4ActorEmissiveMap(uv.emissive, gDotV);
         float emLerp = mat(EmissiveColorLerp) * mask + emMap;
-        float3 emColor = mat(EmissiveColorSource) == 1.0 ? d4Sample(tex11, d4MatTexTransform(D4_MATTEX_EMISSIVE, uvColor)).xyz
-                                                         : mat(EmissiveColor).xyz;
+        float3 emColor = d4ActorEmissiveColor(obj, uv.emissiveColor, D4_MATTEX_EMISSIVE);
 
         float4 hf = d4HitFlash();
-        float flashAmount = (hf.w * exp2(log2(saturate(d4HitFlashByMode(hf.z, flash))) * hf.y)) * hf.x;
-        float flashBoosted = d4Wetness().x * (flashAmount * (d4HitFlashTintShape().z + 1.0) - flashAmount) + flashAmount;
-        float tintWeight = exp2(log2(saturate(d4HitFlashByMode(d4HitFlashTintShape().y, flash))) * hf.y);
+        D4ActorHitFlash hit = D4ActorHitFlash(flash, p);
         float glow = d4ActorRimGlow(normalize(nv), d4BoundsHeight(obj));
         float4 over = d4ActorOverrideColor();
 
@@ -116,27 +105,21 @@ public struct WorldBossRock : ID4ActorGraph
         float3 stone = (albedoMap.xyz * (1.25 - rock.y * 0.600000024)) *
                        (rock.z * float3(0.852002025, 0.842719018, 0.753199995) + float3(0.147998005, 0.157280996, 0.246800005));
         float3 color = lerp(lerp(stone, mat(ColorTint).xyz, layer.x), emColor, emLerp);
-        float flashMix = saturate(flashBoosted);
-        float3 flashColor = mat(ColorHitflashEnabled) > 0.5 ? d4HitFlashColor() : float3(0.0, 0.0, 0.0);
-        float3 tinted = saturate((d4HitFlashTint() - 1.0) * tintWeight + 1.0) * color;
-        float wet = saturate(d4ActorSurfaceState().x + mat(WetnessBias));
-        float proximity = d4HitProximity(p, mat(UseHitFlashProximityMask), mat(HitFlashProximityDistance));
-        float wetDarken = (saturate(0.600000024 - metalness * 0.180000007) * -0.649999976) * wet + 1.0;
-        color = (proximity * ((tinted - color) + (flashColor - tinted) * flashMix) + color) * wetDarken;
+        float wet = d4ActorWetness();
+        color = hit.over(color) * d4WetDarkenMonster(metalness, wet);
         float highlight = exp2((hf.y * mat(MouseOverFresnelMultiplier)) * log2(1.0 - abs(dot(v, normalize(nv)))));
-        float emission = proximity * flashBoosted +
-                         (mat(EmissiveTextureMultiplier) * (mask + emMap)) * mat(EmissiveMultiplier);
+        float emission = hit.emission() + (mat(EmissiveTextureMultiplier) * (mask + emMap)) * mat(EmissiveMultiplier);
 
         D4ActorSurface s;
         s.albedo = lerp((highlight * 0.25) * d4HighlightColor() + color, over.xyz, over.w * glow);
-        s.roughness = max(roughMap, layer.x) * (wet * (metalness * 0.108000003 - 0.360000014) + 1.0);
-        s.metal = saturate(metalness * 1.20000005);
+        s.roughness = max(roughMap, layer.x) * d4WetRoughnessMonster(metalness, wet);
+        s.metal = d4BoostedMetal(metalness);
         s.ao = (aoMap * rock.w) * mat(AOMultiplier);
         s.viewNormal = nv;
         s.emission = (emission + (highlight * (1.0 - emission)) * d4LumaRec709(d4HighlightColor())) /
                          d4Exposure(tex151, exposureSampler) +
                      glow;
-        s.visible = i.color0().x >= d4DitherThreshold(i.position().xy);
+        s.visible = d4FadeKept(i);
         s.alpha = saturate(mat(AlphaScalar) * albedoMap.w);
         return s;
     }

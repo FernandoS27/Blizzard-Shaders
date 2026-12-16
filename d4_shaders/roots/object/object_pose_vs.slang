@@ -13,22 +13,22 @@ implementing d4_shaders;
 public interface ID4ObjectPose
 {
     /// This frame's object-space position and (unnormalised) normal.
-    static void pose(D4VertexIn v, out float3 p, out float3 n);
+    static void pose(D4VertexIn v, out float3 position, out float3 normal);
     /// The tangent the pixel half reads (TEXCOORD2), through @p normalMatrix.
     static float4 tangent(D4VertexIn v, float3x3 normalMatrix);
-    /// Last frame's object-space position, this frame's being @p p.
-    static float3 lastPosition(D4VertexIn v, float3 p);
+    /// Last frame's object-space position, this frame's being @p position.
+    static float3 lastPosition(D4VertexIn v, float3 position) { return position; }
 }
 
 /// The vertex as it comes, moved by A; last frame's is the same rest pose,
 /// moved by A as last frame's where A.lastPose() holds.
 public struct ObjectRestPose<A : ID4VertexAnim> : ID4ObjectPose
 {
-    public static void pose(D4VertexIn v, out float3 p, out float3 n)
+    public static void pose(D4VertexIn v, out float3 position, out float3 normal)
     {
-        p = v.position().xyz;
-        n = v.normal().xyz;
-        A.displace(v, false, p, n);
+        position = v.position().xyz;
+        normal = v.normal().xyz;
+        A.displace(v, false, position, normal);
     }
 
     public static float4 tangent(D4VertexIn v, float3x3 normalMatrix)
@@ -36,10 +36,10 @@ public struct ObjectRestPose<A : ID4VertexAnim> : ID4ObjectPose
         return d4TangentOut(mul(normalMatrix, v.tangent().xyz), v.tangent().w);
     }
 
-    public static float3 lastPosition(D4VertexIn v, float3 p)
+    public override static float3 lastPosition(D4VertexIn v, float3 position)
     {
         if (!A.lastPose())
-            return p;
+            return position;
         float3 q = v.position().xyz;
         float3 m = v.normal().xyz;
         A.displace(v, true, q, m);

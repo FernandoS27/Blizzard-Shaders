@@ -34,8 +34,7 @@ public struct EnvPropVtexMask : ID4Graph
         float3 vtColor = lerp(d4CacheAlbedo(fine.albedo), d4CacheAlbedo(coarse.albedo), mipBlend);
         float3 color = saturate(mat(EnvAlbedoBrightness) * (vtexOn ? lerp(c, vtColor, blend) : c));
         float3 vn = mul((float3x3)d4View(), d4CacheNormal(lerp(fine.normal, coarse.normal, mipBlend)));
-        float4 t = i.viewTangent();
-        float3 vt = mul(float3x3(t.xyz, cross(i.viewNormal(), t.xyz) * t.w, i.viewNormal()), vn);
+        float3 vt = d4ViewToTangent(vn, i);
         float3 n = d4UnpackNormal(d4Sample(normal, uv).xy);
         float2 roughMetal = lerp(fine.roughMetal, coarse.roughMetal, mipBlend);
         float aoMap = d4Sample(ao, d4AoUv(uv, i.texcoord9().xy, uv23.zw)).x;
@@ -44,9 +43,9 @@ public struct EnvPropVtexMask : ID4Graph
         float threshold = d4DitherThreshold(i.position().xy);
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(vtexOn ? lerp(rough, roughMetal.x, blend) : rough, mat(EnvRoughnessLerp));
-        s.metal = saturate((vtexOn ? lerp(metalMap, roughMetal.y, blend) : metalMap) * 1.20000005);
+        s.metal = d4BoostedMetal(vtexOn ? lerp(metalMap, roughMetal.y, blend) : metalMap);
         s.ao = mat(EnableAppearanceVAO) > 0.5 ? min(occlusion, i.color0().x) : occlusion;
         s.normal = vtexOn ? lerp(n, vt, blend) : n;
         s.emission = d4PropGlow(i.texcoord10().xy, threshold);

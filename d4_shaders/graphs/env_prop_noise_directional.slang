@@ -22,7 +22,7 @@ public struct EnvPropDyedFlashBlueNoise<S : IPropSets> : ID4Graph
     public static D4Surface evaluate(D4Interpolants i)
     {
         D4Surface s = EnvPropDyedFlash<S>.evaluate(i);
-        s.alpha = saturate(d4DitherNoise(i.position().xy) * -0.899999976 * mat(BluenoiseAlphaMult) + s.alpha);
+        s.alpha = saturate(d4BlueNoiseAlphaCut(d4DitherNoise(i.position().xy)) + s.alpha);
         return s;
     }
 };

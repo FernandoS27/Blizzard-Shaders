@@ -36,7 +36,7 @@ public struct EnvIgcBloodVat : ID4ViewTranslucentGraph
         D4Surface s;
         s.albedo = lerp(mat(IGCBloodColor1).xyz, mat(IGCBloodColor2).xyz, clamp(pow(r, 5.0) * 3.0, 0.0, 1.0));
         s.roughness = lerp(mat(Roughness), mat(RoughnessMax), lit(i));
-        s.metal = round(mat(Metalness) * 7.0) * 0.125490203 + round(mat(IGCSpecularIntensity) * 31.0) * 0.00392156886;
+        s.metal = d4EncodeMetalOver(mat(Metalness), mat(IGCSpecularIntensity));
         s.ao = 1.0;
         s.normal = i.viewNormal();
         s.emission = glow * 0.550000012 * mat(EmissiveMultiplier);

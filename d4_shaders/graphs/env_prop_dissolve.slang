@@ -19,6 +19,16 @@ implementing d4_shaders;
 #endif
 SamplerState gradientSampler : register(D4_S_gradientSampler);
 
+/// The dissolve edge's colour: AlphaDissolveEdgeColor, or where DissolveEdgeColorMode
+/// is 1 the gradient's at 1 - @p edge.
+public float3 d4DissolveEdgeColor(float edge)
+{
+    float3 color = mat(AlphaDissolveEdgeColor).xyz;
+    if (mat(DissolveEdgeColorMode) == 1.0)
+        color = d4SampleWith(tex89, gradientSampler, float2(1.0 - edge, mat(AlphaDissolveEdgeColorGradientV))).xyz;
+    return color;
+}
+
 /// Where along EnvDir a pixel sits, 0..1: in the appearance's bounds
 /// (DirectionalDissolveSpace 0) or in a world sphere (1, centre and radius
 /// from the vertex program).
@@ -86,18 +96,12 @@ public struct EnvPropDissolve : ID4Graph
         emission = mat(ExposureCompensationEnabled) > 0.5 ? d4Unexposed(emission) : emission;
 
         float3 color = d4PropAlbedo(base, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), uv45.xy);
-        float3 edgeColor = mat(AlphaDissolveEdgeColor).xyz;
-        if (mat(DissolveEdgeColorMode) == 1.0)
-        {
-            float2 at = float2(1.0 - edge, mat(AlphaDissolveEdgeColorGradientV));
-            float2 g = d4GradientScale();
-            edgeColor = tex89.SampleGrad(gradientSampler, at, d4DdxCoarse(at) * g.x, d4DdyCoarse(at) * g.y).xyz;
-        }
+        float3 edgeColor = d4DissolveEdgeColor(edge);
 
         D4Surface s;
         s.albedo = edgeOn ? lerp(edgeColor, color, edge) : color;
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, uv).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
         s.ao = d4Sample(ao, d4AoUv(uv, uv23.xy, uv01.zw)).x;
         s.normal = n;
         s.emission = emission;

@@ -73,13 +73,7 @@ public struct EnvIgcDissolve<L : IIgcDissolveLayout> : ID4TranslucentGraph
         emission = mat(ExposureCompensationEnabled) > 0.5 ? d4Unexposed(emission) : emission;
         float4 base = d4Sample(albedo, L.albedoUv(i));
 
-        float3 edgeColor = mat(AlphaDissolveEdgeColor).xyz;
-        if (mat(DissolveEdgeColorMode) == 1.0)
-        {
-            float2 at = float2(1.0 - edge, mat(AlphaDissolveEdgeColorGradientV));
-            float2 g = d4GradientScale();
-            edgeColor = tex89.SampleGrad(gradientSampler, at, d4DdxCoarse(at) * g.x, d4DdyCoarse(at) * g.y).xyz;
-        }
+        float3 edgeColor = d4DissolveEdgeColor(edge);
         float visible = d4DitherVisible(i, d4DitherThreshold(i.position().xy));
         float shown = visible * keep;
 

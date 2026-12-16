@@ -28,7 +28,7 @@ public struct EnvTriplanar : ID4ViewGraph
         float bx = nB.x * (dot(n, float3(0.0, 1.0, 0.0)) >= 0.0 ? -1.0 : 1.0);
         float3 proj = float3(lerp(bx, nA.x * (dot(n, float3(1.0, 0.0, 0.0)) >= 0.0 ? 1.0 : -1.0), towardsX),
                              towardsX * (nB.y - nA.y) - nB.y, lerp(nB.z, nA.z, towardsX));
-        bool alongUp = abs(dot(n, float3(0.0, 0.0, 1.0))) >= 0.999899983;
+        bool alongUp = d4AlongUp(n);
         float3 bitangent = alongUp ? float3(0.0, 1.0, 0.0) : normalize(float3(n.x * n.z, n.z * n.y, n.x * -n.x - n.y * n.y));
         float2 tangent = alongUp ? float2(1.0, 0.0) : normalize(float3(n.y, -n.x, 0.0)).xy;
         float3 world = float3(bitangent.xy * proj.y + proj.z * n.xy + tangent * proj.x,
@@ -47,7 +47,7 @@ public struct EnvTriplanar : ID4ViewGraph
         float3 color = saturate(saturate(albedo) * mat(EnvAlbedoBrightness));
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(saturate(rough), mat(EnvRoughnessLerp));
         s.metal = d4EncodeMetal(0.0);
         s.ao = 1.0;

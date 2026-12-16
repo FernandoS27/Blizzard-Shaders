@@ -14,20 +14,20 @@ implementing d4_shaders;
 /// The fresnel band the iridescence shows in, 0..1: the rim (inverted where
 /// IridescentFresnelInverse says), between IridescenceCutoff and 1, its edges
 /// softened by IridescenceCutoffContrast.
-float d4IridescentBand(float3 n, D4Interpolants i)
+float d4IridescentBand(float3 normal, D4Interpolants i)
 {
-    float inv = saturate(ceil(mat(IridescentFresnelInverse)));
+    float inv = d4Switch(mat(IridescentFresnelInverse));
     float power = lerp(mat(IridescentFresnelPower), 0.330000013 / mat(IridescentFresnelPower), inv);
-    float3 rimNormal = lerp(d4TangentToView(n, i), i.viewNormal(), mat(FresnelVertexNormalInfluence));
+    float3 rimNormal = lerp(d4TangentToView(normal, i), i.viewNormal(), mat(FresnelVertexNormalInfluence));
     float f = saturate(pow(1.0 - dot(normalize(normalize(-i.viewPosition())), normalize(rimNormal)), power));
-    f = (f * -2.0 + 1.0) * inv + f;
+    f = d4InvertBy(f, inv);
 
     float cut = 1.0 - mat(IridescenceCutoff);
     float soft = cut * 0.5 * mat(IridescenceCutoffContrast);
     float width = (1.0 - mat(IridescenceCutoffContrast)) * cut;
     float a = saturate(((-1.0 - soft) + f) / width);
     float b = saturate((((soft - 1.0) + width) + f) / width);
-    return (b * b) * (3.0 - b * 2.0) - (a * a) * (3.0 - a * 2.0);
+    return d4SmoothCurve(b) - d4SmoothCurve(a);
 }
 
 public struct EnvSceneIridescence : ID4Graph
@@ -56,12 +56,12 @@ public struct EnvSceneIridescence : ID4Graph
         float alpha = saturate(mat(AlphaScalar) * base.a);
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, uv).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
         s.ao = d4Sample(ao, d4AoUv(uv, uv23.xy, uv01.zw)).x;
         s.normal = n;
-        s.emission = threshold <= 0.0 ? 0.00499999989 : 0.0;
+        s.emission = threshold <= 0.0 ? kD4GlowFloor : 0.0;
         s.coverage = lerp(visible, visible * alpha, mat(EnvAlphaInfluence));
         s.alpha = alpha;
         return s;

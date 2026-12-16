@@ -48,24 +48,23 @@ public struct EnvSceneMult : ID4Graph
         float3 n = d4UnpackNormal(d4Sample(normal, uv8.xy).xy);
         float down = 1.0 - d4ViewToWorld(d4TangentToView(n, i)).z;
         float charred = mad(edge, burn * 2.0 - 1.0, aoTerm + edge) * 0.5 + 0.5;
-        float spread = saturate(charred * exp2(log2(down) * 3.0));
+        float spread = saturate(charred * d4Pow(down, 3.0));
         float glow = pow(spread, mat(CharredPower)) * i.color0().w;
-        float darkening = saturate(exp2(log2(down * 1.5) * 5.0)) * i.color0().w;
+        float darkening = d4DownDarkening(down) * i.color0().w;
 
         float3 dark = d4Sample(albedo, uv8.xy).rgb * darkening;
         float2 at = float2(glow, 0.0);
-        float2 g = d4GradientScale();
-        float3 ramp = tex89.SampleGrad(gradientSampler, at, d4DdxCoarse(at) * g.x, d4DdyCoarse(at) * g.y).xyz;
+        float3 ramp = d4SampleWith(tex89, gradientSampler, at).xyz;
         float3 color = saturate(lerp(dark * dark, mat(Color).xyz * ramp, glow) * mat(EnvAlbedoBrightness));
 
         float threshold = d4DitherThreshold(i.position().xy);
         glow = saturate(glow);
-        glow = glow > 0.00499999989 ? glow : (glow * 200.0 >= threshold ? 0.00499999989 : 0.0);
+        glow = glow > kD4GlowFloor ? glow : (glow * 200.0 >= threshold ? kD4GlowFloor : 0.0);
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv8.xy).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, uv8.xy).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, uv8.xy).x);
         s.ao = mat(EnvStaticSimpleAO) > 0.5 ? occlusion : saturate(darkening * 50.0 + 0.25);
         s.normal = n;
         s.emission = (1.0 / tex151.Sample(exposureSampler, float2(0.0, 0.0)).x) * glow;
@@ -89,24 +88,23 @@ public struct EnvSceneEmissiveNoMult : ID4Graph
         float3 n = d4UnpackNormal(d4Sample(normal, uv9.zw).xy);
         float down = 1.0 - d4ViewToWorld(d4TangentToView(n, i)).z;
         float charred = (aoTerm + edge) + edge * (burn * 2.0 - 1.0);
-        float slope = exp2(log2(down) * 3.0);
+        float slope = d4Pow(down, 3.0);
         float glow = saturate(slope * (charred * 0.5 + 0.5));
 
         float2 at = float2((charred * 0.625 + 0.625) * saturate(slope), mat(ColorGradientV));
-        float2 g = d4GradientScale();
-        float3 ramp = tex89.SampleGrad(gradientSampler, at, d4DdxCoarse(at) * g.x, d4DdyCoarse(at) * g.y).xyz;
+        float3 ramp = d4SampleWith(tex89, gradientSampler, at).xyz;
         float3 color = saturate(lerp(d4Sample(albedo, uv9.xy).rgb, mat(Color).xyz * ramp, glow) *
                                 mat(EnvAlbedoBrightness));
 
         float threshold = d4DitherThreshold(i.position().xy);
         float emission = mat(EmissiveMultiplier) * glow;
-        emission = emission > 0.00499999989 ? emission : (emission * 200.0 >= threshold ? 0.00499999989 : 0.0);
+        emission = emission > kD4GlowFloor ? emission : (emission * 200.0 >= threshold ? kD4GlowFloor : 0.0);
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(d4Sample(roughness, i.texcoord11().xy).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, uv8.xy).x * 1.20000005);
-        s.ao = saturate(saturate(exp2(log2(down * 1.5) * 5.0)) * 50.0 + 0.25);
+        s.metal = d4BoostedMetal(d4Sample(metal, uv8.xy).x);
+        s.ao = saturate(d4DownDarkening(down) * 50.0 + 0.25);
         s.normal = n;
         s.emission = (1.0 / tex151.Sample(exposureSampler, float2(0.0, 0.0)).x) * emission;
         s.coverage = d4DitherVisible(i, threshold);

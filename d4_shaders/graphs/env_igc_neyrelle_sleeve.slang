@@ -35,15 +35,9 @@ public struct EnvIgcNeyrelleSleeve : ID4Graph
 
         float3 color = d4WorldDye(base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), set2.zw);
         color = saturate((mat(EnvWorldDyeActive) > 0.5 ? color : base.rgb) * mat(EnvAlbedoBrightness));
-        color = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        color = d4HelltideDesaturate(color);
         color = lerp(color, d4Sample(tex15, i.texcoord8().xy).rgb, saturate(saturate(vat.y)) * 0.400000006);
-        float3 edgeColor = mat(AlphaDissolveEdgeColor).xyz;
-        if (mat(DissolveEdgeColorMode) == 1.0)
-        {
-            float2 at = float2(1.0 - edge, mat(AlphaDissolveEdgeColorGradientV));
-            float2 g = d4GradientScale();
-            edgeColor = tex89.SampleGrad(gradientSampler, at, d4DdxCoarse(at) * g.x, d4DdyCoarse(at) * g.y).xyz;
-        }
+        float3 edgeColor = d4DissolveEdgeColor(edge);
 
         // The normal map's tilt at 1.5 (its xy folded into one scale).
         float4 t = d4Sample(tex49, i.texcoord8().zw);
@@ -52,7 +46,7 @@ public struct EnvIgcNeyrelleSleeve : ID4Graph
         D4Surface s;
         s.albedo = edgeOn ? lerp(edgeColor, color, edge) : color;
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, uv).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
         s.ao = d4Sample(ao, d4AoUv(uv, i.texcoord10().xy, set0.zw)).x;
         s.normal = float3(t.x * 3.0 - 1.5, t.y * 3.0 - 1.5, (n.z - 1.0) * 1.5 + 1.0);
         s.emission = mat(ExposureCompensationEnabled) > 0.5 ? d4Unexposed(glow) : glow;

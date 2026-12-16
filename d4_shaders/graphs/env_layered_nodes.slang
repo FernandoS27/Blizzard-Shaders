@@ -8,42 +8,58 @@
 
 implementing d4_shaders;
 
-/// A smoothstep's curve of @p t, scaled by @p w: t * t * w * (3 - 2t).
-public float d4SmoothScaled(float t, float w) { return t * t * w * (3.0 - t * 2.0); }
-
-/// A tangent-space normal map's texel: xy from 0..1, z rebuilt.
-public float3 d4UnpackNormal(float2 texel)
-{
-    float2 n = texel * 2.0 - 1.0;
-    return float3(n, sqrt(max(1.0 - n.x * n.x - n.y * n.y, 0.0)));
-}
-
-/// The tangent-space @p n in view space, as the template transforms it.
-public float3 d4TangentToView(float3 n, D4Interpolants i)
-{
-    float4 t = i.viewTangent();
-    float3 bitangent = cross(i.viewNormal(), t.xyz) * t.w;
-    return mul(n, float3x3(t.xyz, bitangent, i.viewNormal()));
-}
-
-/// The view-space @p v in the template's tangent space.
-public float3 d4ViewToTangent(float3 v, D4Interpolants i)
-{
-    float4 t = i.viewTangent();
-    float3 bitangent = cross(i.viewNormal(), t.xyz) * t.w;
-    return mul(float3x3(t.xyz, bitangent, i.viewNormal()), v);
-}
-
-/// A view-space direction in world space.
-public float3 d4ViewToWorld(float3 v) { return mul((float3x3)d4InverseView(), v); }
-
-/// This pixel's world position.
-public float3 d4WorldPosition(D4Interpolants i) { return mul(d4InverseView(), float4(i.viewPosition(), 1.0)).xyz; }
+#define mat(name) D4_MAT_##name
 
 /// How far a surface faces @p dir: saturate(pow(saturate((saturate(dot) + bias) * 2), power)).
 public float d4FacingMask(float3 dir, float3 worldNormal, float bias, float power)
 {
     return saturate(pow(saturate((saturate(dot(dir, worldNormal)) + bias) * 2.0), power));
+}
+
+/// How much @p worldNormal takes the directional colour: its facing toward
+/// LayeredDirectionalVectorX..Z, by LayeredDirectionalOpacity.
+public float d4DirectionalAmount(float3 worldNormal)
+{
+    float3 dir = float3(mat(LayeredDirectionalVectorX), mat(LayeredDirectionalVectorY), mat(LayeredDirectionalVectorZ));
+    return d4FacingMask(dir, worldNormal, mat(LayeredDirectionalBias), mat(LayeredDirectionalPower)) *
+           mat(LayeredDirectionalOpacity);
+}
+
+/// How much @p worldNormal faces layer 2's direction (LayeredDirectionalVector2,
+/// biased by LayeredDirectionalBias2).
+public float d4Layer2Facing(float3 worldNormal)
+{
+    return saturate(saturate(exp2(log2(saturate(
+        (saturate(dot(mat(LayeredDirectionalVector2).xyz, worldNormal)) + mat(LayeredDirectionalBias2)) * 2.0)))));
+}
+
+/// Layer 2's blend: where it faces (@p facing2), above its height @p height2
+/// (inverted as LayeredDirectionalHeightInvert2 says).
+public float d4Layer2Blend(float facing2, float height2)
+{
+    return saturate(saturate(facing2 - saturate(d4InvertBy(height2, mat(LayeredDirectionalHeightInvert2)))) *
+                    mat(LayeredDirectionalPower2));
+}
+
+/// 1 faded toward the mask's 1B @p channel (or its inverse, as
+/// EnvDirectionalBlendMask1BInvert says) by EnvDirectionalBlendMask1BInfluence.
+public float d4DirectionalMask1B(float channel)
+{
+    return mat(EnvDirectionalBlendMask1BInfluence) *
+               ((channel - 1.0) + floor(mat(EnvDirectionalBlendMask1BInvert)) * (channel * -2.0 + 1.0)) + 1.0;
+}
+
+/// The base's UV with V pushed along the paint strokes (tex159), most at the
+/// middle of the mask's edge @p edgeMask, where EnvStaticUsePaintstrokesDistortion is on.
+public float2 d4PaintstrokeUv(float2 uv, float edgeMask)
+{
+    float strokes = d4Sample(tex159, uv * mat(LayeredPaintstrokesTiling)).x;
+    float edgeCurve = saturate((edgeMask - 0.5) * 2.0);
+    float v = mat(EnvStaticUsePaintstrokesDistortion) > 0.5
+                  ? edgeCurve * edgeCurve * ((strokes * 2.0 - 1.0) * mat(LayeredPaintstrokesDistortion)) *
+                            (3.0 - edgeCurve * 2.0) + uv.y
+                  : uv.y;
+    return float2(uv.x, v);
 }
 
 /// A layer's UV set by its switch: 0 the first, 1 the second, else none.
@@ -56,14 +72,3 @@ public float2 d4LayerUv(float which, float2 first, float2 second)
         uv = second;
     return uv;
 }
-
-/// The template's roughness lerp: below 0.5 it scales the roughness, above it
-/// lifts it towards 1.
-public float d4RoughnessLerp(float rough, float lerpValue)
-{
-    float l = lerpValue * 2.0;
-    return lerp(saturate(l) * rough, 1.0, saturate(l - 1.0));
-}
-
-/// The vertex fade: kept where the vertex colour reaches the dither threshold.
-public float d4DitherVisible(D4Interpolants i, float threshold) { return i.color0().x >= threshold ? 1.0 : 0.0; }

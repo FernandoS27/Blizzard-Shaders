@@ -34,13 +34,7 @@ public struct EnvLayered3SkipLayer2 : ID4Graph
     {
         float2 uv = i.texcoord7().xy;
         float4 mask = d4Sample(tex108, uv);
-        float strokes = d4Sample(tex159, mat(LayeredPaintstrokesTiling) * uv).x;
-        float edgeCurve = saturate((mask.x - 0.5) * 2.0);
-        float distortedV = mat(EnvStaticUsePaintstrokesDistortion) > 0.5
-                               ? edgeCurve * edgeCurve * ((strokes * 2.0 - 1.0) * mat(LayeredPaintstrokesDistortion)) *
-                                         (3.0 - edgeCurve * 2.0) + uv.y
-                               : uv.y;
-        float3 b = d4UnpackNormal(d4Sample(normal, float2(uv.x, distortedV)).xy);
+        float3 b = d4UnpackNormal(d4Sample(normal, d4PaintstrokeUv(uv, mask.x)).xy);
         float3 worldBase = d4ViewToWorld(d4TangentToView(b, i));
 
         float2 uv1 = d4Layer1Uv(uv, i.texcoord8().xy);
@@ -48,18 +42,11 @@ public struct EnvLayered3SkipLayer2 : ID4Graph
                                  float2(mat(Layer2UScale), mat(Layer2VScale)), mat(LayeredTiling2));
         float2 uv3 = float2(mat(Layer3UScale), mat(Layer3VScale)) * uv;
 
-        float facing2 = saturate(saturate(exp2(log2(saturate(
-            (saturate(dot(mat(LayeredDirectionalVector2).xyz, worldBase)) + mat(LayeredDirectionalBias2)) * 2.0)))));
+        float facing2 = d4Layer2Facing(worldBase);
         float height2 = d4Sample(tex13, uv2).w * mat(LayeredDirectionalHeightIntensity2);
-        float blend2 = saturate(saturate(facing2 - saturate(mat(LayeredDirectionalHeightInvert2) * (height2 * -2.0 + 1.0) +
-                                                            height2)) *
-                                mat(LayeredDirectionalPower2));
-        float mask1B = mat(EnvDirectionalBlendMask1BInfluence) *
-                           ((mask.z - 1.0) + floor(mat(EnvDirectionalBlendMask1BInvert)) * (mask.z * -2.0 + 1.0)) + 1.0;
-        float blend3 =
-            d4FacingMask(float3(mat(LayeredDirectionalVectorX), mat(LayeredDirectionalVectorY), mat(LayeredDirectionalVectorZ)),
-                         worldBase, mat(LayeredDirectionalBias), mat(LayeredDirectionalPower)) *
-            mat(LayeredDirectionalOpacity) * mask1B;
+        float blend2 = d4Layer2Blend(facing2, height2);
+        float mask1B = d4DirectionalMask1B(mask.z);
+        float blend3 = d4DirectionalAmount(worldBase) * mask1B;
 
         float3 n1 = d4UnpackNormal(d4Sample(tex47, uv1).xy);
         float strength = mat(EnvNormalBlendOverwriteStrength);
@@ -80,7 +67,7 @@ public struct EnvLayered3SkipLayer2 : ID4Graph
 
         float cavityCurve = saturate(mask.x * 2.0);
         float edgeRough = saturate(
-            d4SmoothScaled(saturate(((2.0 - mask.y) - cavityCurve * cavityCurve * (3.0 - cavityCurve * 2.0) -
+            d4SmoothScaled(saturate(((2.0 - mask.y) - d4SmoothCurve(cavityCurve) -
                                      mat(LayeredCavityRoughMin)) /
                                     (mat(LayeredCavityRoughMax) - mat(LayeredCavityRoughMin))),
                            mat(LayeredCavityRoughMultiplier)) +
@@ -98,7 +85,7 @@ public struct EnvLayered3SkipLayer2 : ID4Graph
         D4Surface s;
         s.albedo = d4Helltide(saturate(mat(EnvAlbedoBrightness) * color));
         s.roughness = d4RoughnessLerp(saturate(rough), mat(EnvRoughnessLerp));
-        s.metal = saturate(saturate(lerp(metalness, mat(EnvMetalness3), blend3)) * 1.20000005);
+        s.metal = d4BoostedMetal(saturate(lerp(metalness, mat(EnvMetalness3), blend3)));
         s.ao = saturate(lerp(1.0, mask.y, mat(EnvAOFromMask1Influence)));
         s.normal = surfaceNormal;
         s.emission = 0.0;

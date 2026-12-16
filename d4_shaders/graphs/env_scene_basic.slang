@@ -36,12 +36,12 @@ public struct EnvSceneNoHsv<S : IPropSets> : ID4Graph
         float alpha = saturate(mat(AlphaScalar) * base.a);
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, uv).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
         s.ao = d4Sample(ao, d4AoUv(uv, set1.xy, set0.zw)).x;
         s.normal = d4UnpackNormal(d4Sample(normal, uv).xy);
-        s.emission = threshold <= 0.0 ? 0.00499999989 : 0.0;
+        s.emission = threshold <= 0.0 ? kD4GlowFloor : 0.0;
         s.coverage = lerp(visible, visible * alpha, mat(EnvAlphaInfluence));
         s.alpha = alpha;
         return s;

@@ -45,7 +45,7 @@ public struct EnvPropCoinGlow<S : IPropSets> : ID4Graph
 
         // The two noises around the bounds' z axis (TEXCOORD7 the object position).
         float3 f = (i.texcoord7().xyz - d4BoundsMin().xyz) / (d4BoundsMax().xyz - d4BoundsMin().xyz);
-        float2 cyl = float2(atan2(f.y * 2.0 - 1.0, f.x * 2.0 - 1.0) * 0.159154937 + 0.5, 1.0 - f.z);
+        float2 cyl = float2(d4AngleTurns(f.y * 2.0 - 1.0, f.x * 2.0 - 1.0), 1.0 - f.z);
         float noise = pow(d4Sample(tex98, d4MatTexTransform(D4_MATTEX_COIN_NOISE1, cyl)).x *
                           d4Sample(tex99, d4MatTexTransform(D4_MATTEX_COIN_NOISE2, cyl)).x,
                           mat(NoiseMultiplyContrastFactor));

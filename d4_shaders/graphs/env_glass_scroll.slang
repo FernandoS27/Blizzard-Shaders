@@ -20,9 +20,9 @@ D4Glass d4GlassAt9(D4Interpolants i)
     g.normal = d4UnpackNormal(d4Sample(normal, standard ? uv : i.texcoord10().zw).xy);
     float d = dot(normalize(normalize(-i.viewPosition())), normalize(d4TangentToView(g.normal, i)));
     float doubleSided = mat(FresnelDoubleSided) < 0.5 ? 0.0 : 1.0;
-    g.fresnel = saturate(exp2(log2((1.0 - d) - (abs(d) - d) * doubleSided) * mat(FresnelPower)) * mat(FresnelSlope));
+    g.fresnel = saturate(d4Pow((1.0 - d) - (abs(d) - d) * doubleSided, mat(FresnelPower)) * mat(FresnelSlope));
     g.exponent = (mat(EmissiveMultiplierSun) + 2.0) + mat(EmissiveMultiplier);
-    g.glass = saturate(exp2(log2(d4Sample(tex108, uv).x) * g.exponent));
+    g.glass = saturate(d4Pow(d4Sample(tex108, uv).x, g.exponent));
     return g;
 }
 
@@ -63,7 +63,7 @@ public struct EnvGlassScroll : ID4TranslucentGraph
 
         float3 n = d4TangentToView(g.normal, i);
         float glint = saturate(saturate(d4SunStrength() * 0.00999999978) * 0.100000001 *
-                               exp2(log2(1.0 - dot(d4SunDirection(), n)) * 10.0));
+                               d4Pow(1.0 - dot(d4SunDirection(), n), 10.0));
         float rim = (1.0 - g.fresnel) * mat(EmissiveMultiplier);
         float glow = g.glass * (glint * mat(EmissiveMultiplierSun) + rim) * d4Sample(tex86, i.texcoord11().xy).x;
         float2 at = (i.texcoord7().yz - d4BoundsMin().yz) / (d4BoundsMax().yz - d4BoundsMin().yz);

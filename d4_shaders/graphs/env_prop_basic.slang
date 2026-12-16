@@ -94,14 +94,13 @@ float3 d4PropAlbedo(float4 base, float3 world, float3 worldNormal, float2 dyeMas
     float3 shifted = d4HsvToRgb(d4HsvShift(d4RgbToHsv(color * mat(ColorTint).xyz), mat(HSVHueShift),
                                            mat(HSVSaturation), mat(HSVValue)));
     color = saturate(mat(EnvAlbedoBrightness) * lerp(color, shifted, lerp(1.0, base.a, mat(UseAlphaColorAsHSVMask))));
-    return lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+    return d4HelltideDesaturate(color);
 }
 
 /// The emissive map's glow, its faint texels dithered against @p threshold.
 float d4PropGlow(float2 uv, float threshold)
 {
-    float glow = d4Sample(tex86, uv).x * mat(EmissiveMultiplier);
-    return glow > 0.00499999989 ? glow : (glow * 200.0 >= threshold ? 0.00499999989 : 0.0);
+    return d4DitheredGlow(d4Sample(tex86, uv).x * mat(EmissiveMultiplier), threshold);
 }
 
 /// An emission divided by the view's exposure.
@@ -136,7 +135,7 @@ public struct EnvPropBasic : ID4Graph
         D4Surface s;
         s.albedo = color;
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, uv).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
         s.ao = d4Sample(ao, d4AoUv(uv, uv23.xy, uv01.zw)).x;
         s.normal = n;
         s.emission = emission;

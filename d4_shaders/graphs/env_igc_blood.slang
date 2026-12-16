@@ -24,7 +24,7 @@ public struct EnvIgcBlood : ID4ViewTranslucentGraph
         D4Surface s;
         s.albedo = lerp(mat(IGCBloodColor1).xyz, mat(IGCBloodColor2).xyz, fresnel(i));
         s.roughness = mat(Roughness);
-        s.metal = round(mat(Metalness) * 7.0) * 0.125490203 + round(mat(IGCSpecularIntensity) * 31.0) * 0.00392156886;
+        s.metal = d4EncodeMetalOver(mat(Metalness), mat(IGCSpecularIntensity));
         s.ao = 1.0;
         s.normal = i.viewNormal();
         s.emission = mat(Emissive);
@@ -36,8 +36,6 @@ public struct EnvIgcBlood : ID4ViewTranslucentGraph
     /// The translucency colour (gamma 1/2.2, x and z in 4 bits), RT1.w left 0.
     public static float4 translucency(D4Surface s, D4Interpolants i)
     {
-        float3 c = pow(lerp(mat(TranslucencyMin).xyz, mat(TranslucencyMax).xyz, fresnel(i)), 0.454545438);
-        return float4(round(c.x * 15.0) * 0.0627451017 + 0.0470588244, 0.0, max(0.00392156886, c.y),
-                      round(c.z * 15.0) * 0.0627451017 + 0.0156862754);
+        return d4TranslucencyLanesLit(lerp(mat(TranslucencyMin).xyz, mat(TranslucencyMax).xyz, fresnel(i)));
     }
 };

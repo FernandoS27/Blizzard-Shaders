@@ -9,9 +9,9 @@
 implementing d4_shaders;
 
 [ForceInline]
-void d4SetActorTexcoord(inout D4Interpolants o, int n, float4 value)
+void d4SetActorTexcoord(inout D4Interpolants o, int index, float4 value)
 {
-    switch (n)
+    switch (index)
     {
     case 10: o.setTexcoord10(value); break;
     case 11: o.setTexcoord11(value); break;
@@ -33,7 +33,7 @@ void d4ActorRaw(D4VertexIn v, inout D4Interpolants o)
 {
 #ifdef D4_IO_AT_COLOR1
     float4 c = v.color0();
-    o.setColor0(float4(pow(c.xyz, 2.2), c.w));
+    o.setColor0(float4(d4GammaDecode(c.xyz), c.w));
 #endif
     o.setTexcoord7(v.position());
     o.setTexcoord8(float4(v.texcoord0().xy, 0.0, 0.0));
@@ -101,7 +101,7 @@ public struct ActorColorUvs<let kNormal : int, let kCount : int> : ID4VertexGrap
     public static void vertex(D4VertexIn v, inout D4Interpolants o)
     {
         float4 c = v.color0();
-        o.setColor0(float4(pow(c.xyz, 2.2), c.w));
+        o.setColor0(float4(d4GammaDecode(c.xyz), c.w));
         ActorUvs<kNormal, kCount>.vertex(v, o);
     }
 };

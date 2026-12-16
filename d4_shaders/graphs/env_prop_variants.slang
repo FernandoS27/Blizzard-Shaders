@@ -9,14 +9,6 @@ implementing d4_shaders;
 
 #define mat(name) D4_MAT_##name
 
-/// The dither's noise before it is kept off 0 and 1: the blue noise stepped by
-/// the golden ratio each frame (d4DitherThreshold's source).
-float d4DitherNoise(float2 screen)
-{
-    float noise = blueNoise.SampleLevel(d4Sampler1, screen * 0.015625, 0.0).x;
-    return frac(d4FrameCount() * 1.61802995 + noise);
-}
-
 /// `prop_def_gbuff_basic_bluenoise_alphatest`: the props' colour and hit flash
 /// (its rim from the normal taken through the tangent frame twice), the
 /// emissive map, and an alpha the blue noise eats into.
@@ -34,12 +26,12 @@ public struct EnvPropBlueNoise : ID4Graph
         D4Surface s;
         s.albedo = color;
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, uv).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
         s.ao = d4Sample(ao, d4AoUv(uv, uv23.xy, uv01.zw)).x;
         s.normal = n;
         s.emission = d4PropGlow(i.texcoord9().xy, threshold);
         s.coverage = d4DitherVisible(i, threshold);
-        s.alpha = saturate(d4DitherNoise(i.position().xy) * -0.899999976 * mat(BluenoiseAlphaMult) + base.a);
+        s.alpha = saturate(d4BlueNoiseAlphaCut(d4DitherNoise(i.position().xy)) + base.a);
         d4PropHitFlashWith(s, d4TangentToView(d4TangentToView(n, i), i), i);
         return s;
     }
@@ -96,9 +88,9 @@ D4Surface d4DyedSurface<S : IPropSets>(D4Interpolants i, float threshold)
     float2 uv = mat(StandardTextureUVType) == 0.0 ? set0.xy : float2(0.0, 0.0);
 
     D4Surface s;
-    s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+    s.albedo = d4HelltideDesaturate(color);
     s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-    s.metal = saturate(d4Sample(metal, uv).x * 1.20000005);
+    s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
     s.ao = d4Sample(ao, d4AoUv(uv, set1.xy, set0.zw)).x;
     s.normal = d4UnpackNormal(d4Sample(normal, uv).xy);
     s.emission = 0.0;
@@ -144,11 +136,11 @@ public struct EnvSceneDyed<S : IPropSets> : ID4Graph
 D4PropHitFlash d4PropHitFlashAt(float fresnel)
 {
     float4 flash = d4HitFlash(), shape = d4HitFlashTintShape();
-    D4PropHitFlash h;
-    h.strength = flash.w * pow(saturate(d4HitFlashRide(flash.z, fresnel)), flash.y) * flash.x;
-    h.strength = lerp(h.strength, h.strength * (shape.z + 1.0), d4Wetness().x);
-    h.tint = saturate(lerp(float3(1.0, 1.0, 1.0), d4HitFlashTint(), pow(saturate(d4HitFlashRide(shape.y, fresnel)), flash.y)));
-    return h;
+    D4PropHitFlash hit;
+    hit.strength = flash.w * pow(saturate(d4HitFlashRide(flash.z, fresnel)), flash.y) * flash.x;
+    hit.strength = lerp(hit.strength, hit.strength * (shape.z + 1.0), d4Wetness().x);
+    hit.tint = saturate(lerp(float3(1.0, 1.0, 1.0), d4HitFlashTint(), pow(saturate(d4HitFlashRide(shape.y, fresnel)), flash.y)));
+    return hit;
 }
 
 /// `actor_opaque_pbr` and its blockout: a plain PBR surface whose colour is
@@ -157,8 +149,8 @@ D4PropHitFlash d4PropHitFlashAt(float fresnel)
 D4Surface d4ActorPbr(D4Interpolants i, float lowest)
 {
     float4 uv01 = i.texcoord7(), uv23 = i.texcoord8(), uv45 = i.texcoord9();
-    float3 n = i.viewNormal();
-    float3 rim = n - mat(HitFlashNormalMapInfluence) * n;
+    float3 nv = i.viewNormal();
+    float3 rim = nv - mat(HitFlashNormalMapInfluence) * nv;
     float fresnel = saturate(pow(abs(dot(normalize(-i.viewPosition()), rim)), mat(HitFlashFresnelPower)) *
                              mat(HitFlashFresnelSlope));
     D4PropHitFlash hit = d4PropHitFlashAt(fresnel);
@@ -200,19 +192,19 @@ public struct EnvPropBlueNoiseDissolve : ID4Graph
         float2 uv = mat(StandardTextureUVType) == 0.0 ? uv01.xy : float2(0.0, 0.0);
         float3 dyed = d4WorldDye(base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), uv45.xy);
         float3 color = saturate((mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb) * mat(EnvAlbedoBrightness));
-        D4Dissolve d = d4Dissolve(i, uv23.zw);
-        float keep = d.value < d.progress ? 1.0 : 0.0;
+        D4Dissolve dissolve = d4Dissolve(i, uv23.zw);
+        float keep = dissolve.value < dissolve.progress ? 1.0 : 0.0;
         float threshold = d4DitherThreshold(i.position().xy);
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, uv).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
         s.ao = d4Sample(ao, d4AoUv(uv, uv23.xy, uv01.zw)).x;
         s.normal = d4UnpackNormal(d4Sample(normal, uv).xy);
         s.emission = d4PropGlow(uv45.zw, threshold);
         s.coverage = d4DitherVisible(i, threshold) * keep;
-        s.alpha = saturate(d4DitherNoise(i.position().xy) * -0.899999976 * mat(BluenoiseAlphaMult) +
+        s.alpha = saturate(d4BlueNoiseAlphaCut(d4DitherNoise(i.position().xy)) +
                            lerp(1.0, base.a, mat(EnvColorTextureAlphaInfluence)) * keep);
         d4PropHitFlashOn(s, i);
         return s;

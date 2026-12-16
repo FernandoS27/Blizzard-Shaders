@@ -22,13 +22,13 @@ float3 d4PlayerPosition() { return gStatic[11].xyz; }
 /// d4WorldToObject's rotation with its translation].
 float3x4 d4ObjectFromWorld() { return float3x4(gCommon[52], gCommon[53], gCommon[54]); }
 
-float d4EnvLength(float3 d) { return sqrt(d.x * d.x + d.y * d.y + d.z * d.z); }
+float d4EnvLength(float3 delta) { return sqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z); }
 
 /// smoothstep(0, 1, x) as the graphs spell it.
 float d4EnvSmooth(float x)
 {
-    float t = saturate(x);
-    return (t * t) * (3.0 - t * 2.0);
+    float clamped = saturate(x);
+    return d4SmoothCurve(clamped);
 }
 
 /// The wind in object space, kept off zero along x, and how hard it blows: its
@@ -42,10 +42,10 @@ struct D4LocalWind
 [ForceInline]
 D4LocalWind d4LocalWind(float3 local)
 {
-    D4LocalWind w;
-    w.dir = float3(local.x + 9.99999975e-05, local.y, local.z);
-    w.strength = saturate(d4EnvLength(w.dir) * 0.0833333358);
-    return w;
+    D4LocalWind wind;
+    wind.dir = float3(local.x + 9.99999975e-05, local.y, local.z);
+    wind.strength = saturate(d4EnvLength(wind.dir) * 0.0833333358);
+    return wind;
 }
 
 /// The wind through the instance's normal matrix (TEXCOORD13..15).
@@ -74,21 +74,21 @@ void d4EnvUv0Pairs(inout D4Interpolants o, float2 uv0, int first, int count, int
 /// each vertex's normal); the vertex colour's alpha masks both.
 public struct VertexBanner : ID4VertexAnim
 {
-    public static bool lastPose() { return false; }
-    public static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n)
+    public override static bool lastPose() { return false; }
+    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
         float wind = d4InstanceWind(v).strength;
-        float t = (mat(RandomRange) * v.texcoord16().w + p.z) + (mat(VertAnimSpeed) * 0.5) * d4Time();
-        float scroll = t * 0.100000001;
-        float noise = tex97.SampleLevel(d4Sampler0, d4UvTransform(2, float2(scroll + p.y, scroll + p.z)), 0.0).x - 0.5;
-        float wave = sin(mat(VertAnimFlutterWaveLength) * ((p.z + p.y) + t));
+        float phase = (mat(RandomRange) * v.texcoord16().w + position.z) + (mat(VertAnimSpeed) * 0.5) * d4Time();
+        float scroll = phase * 0.100000001;
+        float noise = tex97.SampleLevel(d4Sampler0, d4UvTransform(2, float2(scroll + position.y, scroll + position.z)), 0.0).x - 0.5;
+        float wave = sin(mat(VertAnimFlutterWaveLength) * ((position.z + position.y) + phase));
         float3 dir = mat(VertexAnimationUseVertNormal) > 0.5 ? v.normal().xyz
                                                               : normalize(mat(VertAnimFlutterWaveDirection).xyz);
-        float gust = (mat(VertAnimWindMultiplier) - 1.0) * exp2(log2(wind) * 3.0) + 1.0;
-        float a = v.color0().w;
-        float amount = (mat(VertAnimNoiseIntensity) * (noise + mat(VertAnimTextureBasedWaveBias))) * a +
-                       ((gust * a) * mat(VertAnimWaveAmp)) * (wave + mat(VertAnimWaveBias));
-        p = amount * dir + p;
+        float gust = (mat(VertAnimWindMultiplier) - 1.0) * d4Pow(wind, 3.0) + 1.0;
+        float alpha = v.color0().w;
+        float amount = (mat(VertAnimNoiseIntensity) * (noise + mat(VertAnimTextureBasedWaveBias))) * alpha +
+                       ((gust * alpha) * mat(VertAnimWaveAmp)) * (wave + mat(VertAnimWaveBias));
+        position = amount * dir + position;
     }
 };
 
@@ -140,67 +140,67 @@ struct D4PivotSwing
     float3 twist(float3 x) { return float3(twistC * x.x - twistS * x.y, twistC * x.y + twistS * x.x, x.z); }
 
     /// x and y turned about the axis (it has no z).
-    float2 turnXY(float3 q)
+    float2 turnXY(float3 twisted)
     {
-        float d = dot(q, float3(axis, 0.0));
-        return float2(((axis.y * q.z) * s + c * q.x) + (d * axis.x) * (1.0 - c),
-                      (c * q.y - (axis.x * q.z) * s) + (d * axis.y) * (1.0 - c));
+        float along = dot(twisted, float3(axis, 0.0));
+        return float2(((axis.y * twisted.z) * s + c * twisted.x) + (along * axis.x) * (1.0 - c),
+                      (c * twisted.y - (axis.x * twisted.z) * s) + (along * axis.y) * (1.0 - c));
     }
-    float crossZ(float3 q) { return q.y * axis.x - q.x * axis.y; }
+    float crossZ(float3 twisted) { return twisted.y * axis.x - twisted.x * axis.y; }
 
     /// The position about the pivot, turned and set back.
-    float3 position(float3 p)
+    float3 position(float3 objectPos)
     {
-        float3 q = twist(float3(p.xy, shift + p.z));
-        return float3(turnXY(q), (c * q.z - shift) + s * crossZ(q));
+        float3 twisted = twist(float3(objectPos.xy, shift + objectPos.z));
+        return float3(turnXY(twisted), (c * twisted.z - shift) + s * crossZ(twisted));
     }
-    float3 normal(float3 n)
+    float3 normal(float3 objectNormal)
     {
-        float3 q = twist(n);
-        return float3(turnXY(q), s * crossZ(q) + c * q.z);
+        float3 twisted = twist(objectNormal);
+        return float3(turnXY(twisted), s * crossZ(twisted) + c * twisted.z);
     }
 };
 
 [ForceInline]
-D4PivotSwing d4PivotSwing(D4VertexIn v, float3 p)
+D4PivotSwing d4PivotSwing(D4VertexIn v, float3 position)
 {
-    float t = d4Time();
+    float now = d4Time();
     D4LocalWind wind = d4InstanceWind(v);
     float shift = mat(VertAnimPivotShiftZ);
-    float spin = mat(VertAnimWindNoiseSpeed) * t;
+    float spin = mat(VertAnimWindNoiseSpeed) * now;
     float gust = pow(wind.strength, mat(VertAnimWindInterpolationCurve));
-    float phase = abs(shift + p.z) * mat(VertAnimPivotSwingDistanceLag) + v.texcoord16().w;
+    float phase = abs(shift + position.z) * mat(VertAnimPivotSwingDistanceLag) + v.texcoord16().w;
     float scroll = mad(gust, 0.800000012, 0.0);
     float size = mat(VertAnimWindNoiseSize);
     float noise = tex97.SampleLevel(d4Sampler0, float2(mad(scroll * sin(spin), size, phase),
                                                        mad(scroll * cos(spin), size, phase)), 0.0).x;
-    float twist = (mat(VertAnimPivotSwingTwistStrength) * (gust + 1.0)) * sin(t * mat(VertAnimPivotSwingTwistSpeed));
+    float twist = (mat(VertAnimPivotSwingTwistStrength) * (gust + 1.0)) * sin(now * mat(VertAnimPivotSwingTwistSpeed));
     float3 dir = normalize(wind.dir);
     float tilt = mat(VertAnimPivotSwingAxisVariation) * noise;
-    float swing = mad(t, mat(VertAnimPivotSwingSpeed) * (phase * 0.25 + 1.0), phase);
+    float swing = mad(now, mat(VertAnimPivotSwingSpeed) * (phase * 0.25 + 1.0), phase);
     float angle = mad(sin(swing), mad(phase, mat(VertAnimPivotSwingAmount) * gust, mat(VertAnimPivotSwingMin)),
                       mat(VertAnimPivotSwingPushMax) * gust) +
                   mat(VertAnimWindNoiseStrength) * noise;
 
-    D4PivotSwing r;
-    r.twistC = cos(twist);
-    r.twistS = sin(twist);
-    float tc = cos(tilt), ts = sin(tilt);
-    r.axis = float2(tc * dir.y + ts * dir.x, ts * dir.y - tc * dir.x);
-    r.c = cos(angle);
-    r.s = sin(angle);
-    r.shift = shift;
-    return r;
+    D4PivotSwing turn;
+    turn.twistC = cos(twist);
+    turn.twistS = sin(twist);
+    float tiltCos = cos(tilt), tiltSin = sin(tilt);
+    turn.axis = float2(tiltCos * dir.y + tiltSin * dir.x, tiltSin * dir.y - tiltCos * dir.x);
+    turn.c = cos(angle);
+    turn.s = sin(angle);
+    turn.shift = shift;
+    return turn;
 }
 
 public struct VertexWorldPivotSwing : ID4VertexAnim
 {
-    public static bool lastPose() { return false; }
-    public static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n)
+    public override static bool lastPose() { return false; }
+    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
-        D4PivotSwing swing = d4PivotSwing(v, p);
-        n = swing.normal(n);
-        p = swing.position(p);
+        D4PivotSwing swing = d4PivotSwing(v, position);
+        normal = swing.normal(normal);
+        position = swing.position(position);
     }
 };
 
@@ -223,9 +223,9 @@ public struct PivotSwingUvs : ID4VertexGraph
 
 /// The engine's sine past -pi..pi wrapping, its x^7 term spelled as the
 /// buoyancy's graph has it.
-float4 d4BuoyancySin(float4 a)
+float4 d4BuoyancySin(float4 angle)
 {
-    float4 x = frac(a * 0.159154937) * 6.28318548 + -3.14159274;
+    float4 x = frac(angle * kD4InvTwoPi) * kD4TwoPi + -kD4Pi;
     float4 x2 = x * x;
     float4 x3 = x2 * x;
     return ((x - x3 * 0.166666672) + (x2 * 0.00833333377) * x3) - ((x2 * x2) * 0.000198412701) * x3;
@@ -235,17 +235,19 @@ float4 d4BuoyancySin(float4 a)
 /// open water's swell fades in, 38.y and .z the surge's rate and height (39.z
 /// its clock), 39.x and .y two breaker widths, 39.w and 40.xyz four breakers'
 /// distances out].
-float4 d4ShoreRow(int r) { return gOther[38 + r]; }
+float4 d4ShoreRow(int row) { return gOther[38 + row]; }
 
-/// One breaker at distance @p r, for an object @p d from the shore: its crest
+/// One breaker at distance @p breakAt, for an object @p dist from the shore: its crest
 /// (capped by @p cap) less its trough (scaled by @p fall).
 [ForceInline]
-float d4Breaker(float d, float r, float cap, float fall)
+float d4Breaker(float dist, float breakAt, float cap, float fall)
 {
-    float4 w = d4ShoreRow(1);
-    float near = w.x * 0.300000012;
-    float crest = (d4EnvSmooth(((near + d) - r) / near) - d4EnvSmooth((d - r) / (w.x * 3.0))) * min(exp2(log2(r) * 0.5), cap);
-    float trough = (d4EnvSmooth(((w.y * 6.0 + d) - r) / (w.y * 5.0)) - d4EnvSmooth(((w.y + d) - r) / w.y)) * fall;
+    float4 shore = d4ShoreRow(1);
+    float near = shore.x * 0.300000012;
+    float crest = (d4EnvSmooth(((near + dist) - breakAt) / near) - d4EnvSmooth((dist - breakAt) / (shore.x * 3.0))) *
+                  min(d4Pow(breakAt, 0.5), cap);
+    float trough = (d4EnvSmooth(((shore.y * 6.0 + dist) - breakAt) / (shore.y * 5.0)) -
+                    d4EnvSmooth(((shore.y + dist) - breakAt) / shore.y)) * fall;
     return crest - trough;
 }
 
@@ -257,32 +259,33 @@ float d4Breaker(float d, float r, float cap, float fall)
 /// along the world's z; else about y, with x taking the position's y.
 public struct VertexBuoyancy : ID4VertexAnim
 {
-    public static bool lastPose() { return false; }
-    public static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n)
+    public override static bool lastPose() { return false; }
+    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
         float mask = pow(v.color0().w, mat(Power));
         float angle = (mat(Rotation) * mask) * cos(mad(mat(RandomRange), v.texcoord16().w, d4Time()));
-        float s = sin(angle), c = cos(angle);
+        float sinA = sin(angle), cosA = cos(angle);
 
-        float4 w0 = v.texcoord5(), w1 = v.texcoord6(), w2 = v.texcoord7();
+        float4 row0 = v.texcoord5(), row1 = v.texcoord6(), row2 = v.texcoord7();
         float4x4 view = d4View();
-        float4 originView = float4(d4ComposeRow(view[0], w0, w1, w2).w, d4ComposeRow(view[1], w0, w1, w2).w,
-                                   d4ComposeRow(view[2], w0, w1, w2).w, d4ComposeRow(view[3], w0, w1, w2).w);
+        float4 originView = float4(d4ComposeRow(view[0], row0, row1, row2).w, d4ComposeRow(view[1], row0, row1, row2).w,
+                                   d4ComposeRow(view[2], row0, row1, row2).w, d4ComposeRow(view[3], row0, row1, row2).w);
         float2 origin = mul(d4InverseView(), originView).xy;
         D4WaterWaves waves = d4WaterWaves();
         float swell = dot(clamp(waves.steepness, 0.0, 1.0) * waves.amplitude *
-                              d4BuoyancySin(waves.phase + 3.14159274 +
+                              d4BuoyancySin(waves.phase + kD4Pi +
                                             (waves.dirX * origin.x + waves.dirY * origin.y) * waves.wavenumber),
                           float4(1.0, 1.0, 1.0, 1.0));
 
-        float d = mat(EnvDistanceToTerrain);
-        float4 r0 = d4ShoreRow(0), r1 = d4ShoreRow(1), r2 = d4ShoreRow(2);
-        float open = exp2(log2(1.0 - saturate((r0.x * 0.5 - d) / r0.x)) * 8.0);
-        float surge = r0.z * sin(r0.y * r1.z) - r0.z;
-        float fall = 1.0 - exp2(log2(saturate(d)) * 0.340000004) * 0.5;
-        float cap = exp2(log2(saturate(d * 1.5)) * 0.330000013);
-        float breakers = ((d4Breaker(d, r1.w, cap, fall) + d4Breaker(d, r2.x, cap, fall)) + d4Breaker(d, r2.y, cap, fall)) +
-                         d4Breaker(d, r2.z, cap, fall);
+        float dist = mat(EnvDistanceToTerrain);
+        float4 shore0 = d4ShoreRow(0), shore1 = d4ShoreRow(1), shore2 = d4ShoreRow(2);
+        float open = d4Pow(1.0 - saturate((shore0.x * 0.5 - dist) / shore0.x), 8.0);
+        float surge = shore0.z * sin(shore0.y * shore1.z) - shore0.z;
+        float fall = 1.0 - d4Pow(saturate(dist), 0.340000004) * 0.5;
+        float cap = d4Pow(saturate(dist * 1.5), 0.330000013);
+        float breakers = ((d4Breaker(dist, shore1.w, cap, fall) + d4Breaker(dist, shore2.x, cap, fall)) +
+                          d4Breaker(dist, shore2.y, cap, fall)) +
+                         d4Breaker(dist, shore2.z, cap, fall);
         float shore = breakers * (1.0 - open);
         float lift = dot(float2(swell * mat(WaveMultiplier),
                                 (shore < 0.0 ? 0.5 : asfloat(0x3E4CCCCCu)) * shore + (1.0 - open) * surge),
@@ -290,14 +293,14 @@ public struct VertexBuoyancy : ID4VertexAnim
 
         if (mat(EnvStaticUseWorldUp) > 0.5)
         {
-            float3 q = float3(p.x, dot(p.yz, float2(c, -s)), dot(p.yz, float2(s, c)));
-            float3 world = float3(d4ApplyRow(w0, q), d4ApplyRow(w1, q), mad(mask, lift, d4ApplyRow(w2, q)));
-            p = mul(world - float3(w0.w, w1.w, w2.w),
+            float3 turned = float3(position.x, dot(position.yz, float2(cosA, -sinA)), dot(position.yz, float2(sinA, cosA)));
+            float3 world = float3(d4ApplyRow(row0, turned), d4ApplyRow(row1, turned), mad(mask, lift, d4ApplyRow(row2, turned)));
+            position = mul(world - float3(row0.w, row1.w, row2.w),
                     float3x3(v.texcoord13().xyz, v.texcoord14().xyz, v.texcoord15().xyz));
         }
         else
         {
-            p = float3(p.y, dot(p.xz, float2(c, s)), mad(mask, lift, dot(p.xz, float2(-s, c))));
+            position = float3(position.y, dot(position.xz, float2(cosA, sinA)), mad(mask, lift, dot(position.xz, float2(-sinA, cosA))));
         }
     }
 };
@@ -324,37 +327,35 @@ public struct BuoyancyUvs : ID4VertexGraph
 /// (alpha) and the pull (green), and offsets the wobble (blue).
 public struct VertexHatredDissolve : ID4VertexAnim
 {
-    public static bool lastPose() { return true; }
-    public static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n)
+    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
-        float4 c = v.color0();
-        float t = d4Time();
+        float4 color = v.color0();
+        float now = d4Time();
         float variety = mat(VertAnimVariety);
-        float3 rate = variety * float3(0.993103981, 0.960434973, 0.0464029908) +
-                      float3(0.00689599989, 0.0395650007, 0.953597009);
-        float3 phase = ((rate * t) * mat(VertAnimSpeed)) / max(variety, 1.0);
-        float3 s = sin(mat(VertAnimNoiseFrequency) * (d4VertexAnimSeed() * variety + p) + phase);
-        float3 s2 = sin(s * float3(0.206890807, 1.18696213, 2.86079097));
+        float3 rate = variety * kD4WindRateSpread + kD4WindRateBase;
+        float3 phase = ((rate * now) * mat(VertAnimSpeed)) / max(variety, 1.0);
+        float3 waves = sin(mat(VertAnimNoiseFrequency) * (d4VertexAnimSeed() * variety + position) + phase);
+        float3 waves2 = sin(waves * kD4WindHarmonics);
         float3x4 world = d4World();
-        float3 fromPlayer = (float3(world[0].w, world[1].w, world[2].w) - d4PlayerPosition()) + mul((float3x3)world, p);
+        float3 fromPlayer = (float3(world[0].w, world[1].w, world[2].w) - d4PlayerPosition()) + mul((float3x3)world, position);
         float near = saturate(d4EnvLength(fromPlayer) / mat(VertAnimNoiseAmplProximityDistance));
         float amplitude = mat(VertAnimNoiseAmplProximity) > 0.5 ?
             lerp(mat(VertAnimNoiseAmpl), mat(VertAnimNoiseAmplDistanced), near) : mat(VertAnimNoiseAmpl);
-        float noise = (dot(s2, s2) * 0.166666999 + dot(s, s) * 0.333332986) + mat(VertAnimNoiseBias);
-        p = ((n * c.w) * (amplitude * noise)) + p;
+        float noise = d4WindNoise(waves, waves2) + mat(VertAnimNoiseBias);
+        position = ((normal * color.w) * (amplitude * noise)) + position;
 
         float wobbleVariety = mat(MagnetWobbleVariety);
-        float wobble = (dot(p, float3(1.0, 1.0, 1.0)) * wobbleVariety + c.z) + d4VertexAnimSeed() * wobbleVariety;
-        float pause = pow(abs(sin(mat(MagnetWobbleNoiseFrequency) * wobble + t * mat(MagnetWobbleSpeed))),
+        float wobble = (dot(position, float3(1.0, 1.0, 1.0)) * wobbleVariety + color.z) + d4VertexAnimSeed() * wobbleVariety;
+        float pause = pow(abs(sin(mat(MagnetWobbleNoiseFrequency) * wobble + now * mat(MagnetWobbleSpeed))),
                           mat(MagnetWobbleNoisePause));
         float3 target = d4PlayerPosition() + float3(mat(MagnetPlayerPosOffsetX), mat(MagnetPlayerPosOffsetY),
                                                     mat(MagnetPlayerPosOffsetZ));
         float3x4 toObject = d4ObjectFromWorld();
         float3 pull = float3(d4ApplyRow(toObject[0], target), d4ApplyRow(toObject[1], target),
-                             d4ApplyRow(toObject[2], target)) - p;
+                             d4ApplyRow(toObject[2], target)) - position;
         float reach = d4EnvSmooth(d4EnvLength(pull) / mat(MagnetMaxDistance));
-        float3 move = pull * ((mat(MagnetWobbleContribution) * c.y) * pause);
-        p = (move + p) - reach * move;
+        float3 move = pull * ((mat(MagnetWobbleContribution) * color.y) * pause);
+        position = (move + position) - reach * move;
     }
 };
 
@@ -363,11 +364,11 @@ public struct VertexHatredDissolve : ID4VertexAnim
 /// from the player, the flicker running at the distanced speed far away.
 float2 d4HatredFlicker()
 {
-    float t = d4Time();
+    float now = d4Time();
     float3x4 world = d4World();
     float3 origin = float3(world[0].w, world[1].w, world[2].w);
-    float far = t * mat(EnvFlickerDistancedSpeedFinalMult);
-    float near = t * mat(EnvFlickerSpeedFinalMult);
+    float far = now * mat(EnvFlickerDistancedSpeedFinalMult);
+    float near = now * mat(EnvFlickerSpeedFinalMult);
     float offset = dot(origin, float3(1.0, 1.0, 1.0)) * mat(EnvFlickerPositionalOffsetMult);
     float farWaves = (sin(mat(EnvFlickerSpeed) * far) + sin(offset + mat(EnvFlickerSpeed2) * far)) * 0.25 + 0.5;
     float nearWaves = (sin(mat(EnvFlickerSpeed) * near) + sin(mat(EnvFlickerSpeed2) * near + offset)) * 0.25 + 0.5;
@@ -410,13 +411,13 @@ float d4FlutterNoise(float2 scroll, float size, float phase)
 /// moves alone: the skinning reaches the normal only.
 public struct VertexRigFlutter : ID4VertexAnim
 {
-    public static bool lastPose() { return false; }
-    public static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n)
+    public override static bool lastPose() { return false; }
+    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
         float3 bind = v.position().xyz;
         D4LocalWind wind = d4LocalWind(mul(d4WorldToObject(), d4WorldWind()));
         float rows = d4VrigRows();
-        float u = v.texcoord1().x;
+        float rigU = v.texcoord1().x;
         float spin = mat(VertAnimWindNoiseSpeed) * d4Time();
         float gust = mad(pow(wind.strength, mat(VertAnimWindInterpolationCurve)), 2.0, 0.0);
         float2 scroll = float2(gust * sin(spin), gust * cos(spin));
@@ -425,19 +426,19 @@ public struct VertexRigFlutter : ID4VertexAnim
         float3 dir = normalize(wind.dir);
         float facing = 1.0 - abs(dot(dir, normalize(float3(bind.x, bind.y, bind.z * 3.0))));
 
-        float4 pivotA = d4VrigPivot(u, 2.5, rows), pivotB = d4VrigPivot(u, 1.5, rows), pivotC = d4VrigPivot(u, 0.5, rows);
+        float4 pivotA = d4VrigPivot(rigU, 2.5, rows), pivotB = d4VrigPivot(rigU, 1.5, rows), pivotC = d4VrigPivot(rigU, 0.5, rows);
         float3 axis = normalize(cross(dir, normalize(pivotA.xyz)));
-        D4AxisTurn a = d4AxisTurn(pivotA.xyz, axis, (d4FlutterNoise(scroll, size, pivotA.w) * strength) * facing);
-        D4AxisTurn b = d4AxisTurn(pivotB.xyz, axis, ((facing * 0.5) * strength) * d4FlutterNoise(scroll, size, pivotB.w));
-        D4AxisTurn c = d4AxisTurn(pivotC.xyz, axis,
-                                  ((facing * 0.300000012) * strength) * d4FlutterNoise(scroll, size, pivotC.w));
+        D4AxisTurn turnA = d4AxisTurn(pivotA.xyz, axis, (d4FlutterNoise(scroll, size, pivotA.w) * strength) * facing);
+        D4AxisTurn turnB = d4AxisTurn(pivotB.xyz, axis, ((facing * 0.5) * strength) * d4FlutterNoise(scroll, size, pivotB.w));
+        D4AxisTurn turnC = d4AxisTurn(pivotC.xyz, axis,
+                                      ((facing * 0.300000012) * strength) * d4FlutterNoise(scroll, size, pivotC.w));
 
         float uv1y = v.texcoord1().y;
         float maskA = min(max(uv1y - 2.0, 0.0), 1.0);
         float maskB = min(max(uv1y - 1.0, 0.0), 1.0);
         float maskC = min(max(uv1y, 0.0), 1.0);
-        p = c.move(b.move(a.move(bind, maskA), maskB), maskC);
-        n = c.turn(b.turn(a.turn(n, maskA), maskB), maskC);
+        position = turnC.move(turnB.move(turnA.move(bind, maskA), maskB), maskC);
+        normal = turnC.turn(turnB.turn(turnA.turn(normal, maskA), maskB), maskC);
     }
 };
 

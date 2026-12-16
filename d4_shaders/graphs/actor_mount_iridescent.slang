@@ -40,16 +40,16 @@ public struct MountIridescent<O : IMountOpacity> : ID4ActorGraph
         float3 g = i.viewNormal();
         float3 v = normalize(normalize(-i.viewPosition()));
 
-        float inverse = saturate(ceil(mat(IridescentFresnelInverse)));
-        float power = (0.330000013 / mat(IridescentFresnelPower) - mat(IridescentFresnelPower)) * inverse + mat(IridescentFresnelPower);
+        float inverse = d4Switch(mat(IridescentFresnelInverse));
+        float power = d4IridescentPower(mat(IridescentFresnelPower), inverse);
         float3 n = (g - s.viewNormal) * mat(FresnelVertexNormalInfluence) + s.viewNormal;
-        float fresnel = saturate(exp2(log2(1.0 - dot(v, normalize(n))) * power));
-        fresnel = (fresnel * -2.0 + 1.0) * inverse + fresnel;
+        float fresnel = saturate(d4Pow(1.0 - dot(v, normalize(n)), power));
+        fresnel = d4InvertBy(fresnel, inverse);
         float cut = 1.0 - mat(IridescenceCutoff);
         float edge = cut * 0.5 * mat(IridescenceCutoffContrast);
         float width = (1.0 - mat(IridescenceCutoffContrast)) * cut;
-        float lo = heroSmooth01(saturate(((-1.0 - edge) + fresnel) / width));
-        float hi = heroSmooth01(saturate((((edge - 1.0) + width) + fresnel) / width));
+        float lo = d4SmoothCurve(saturate(((-1.0 - edge) + fresnel) / width));
+        float hi = d4SmoothCurve(saturate((((edge - 1.0) + width) + fresnel) / width));
         float shift = ((mat(IridescenceIntensity) * mat(IridescentFresnelSlope)) * (hi - lo)) *
                       d4Sample(worldDyeMask, i.texcoord17().zw).x;
 

@@ -166,12 +166,7 @@ public float d4NamedGlobal(uint hash)
 
 /// Row 111's y [inferred: a hostile player's colour, RGB8]: what a PvP-tinted actor's
 /// effects turn to.
-public float3 d4HostileColor()
-{
-    uint c = asuint(gStatic[111].y);
-    return float3(float(c & 255u) * 0.00392156886, float((c >> 8) & 255u) * 0.00392156886,
-                  float((c >> 16) & 255u) * 0.00392156886);
-}
+public float3 d4HostileColor() { return d4UnpackRgba8(asuint(gStatic[111].y)).xyz; }
 
 /// The projection, rows as stored at 72..75: `mul(d4Projection(), p)` is p in clip space.
 public float4x4 d4Projection() { return float4x4(gStatic[72], gStatic[73], gStatic[74], gStatic[75]); }
@@ -184,9 +179,9 @@ public float4x4 d4PrevProjection() { return float4x4(gStatic[80], gStatic[81], g
 
 /// Texture UV slot k's affine transform: rows 4k and 4k + 1 of CBMatTex, each
 /// (scale u, scale v, -, offset).
-public float2 d4UvTransform(int k, float2 uv)
+public float2 d4UvTransform(int transform, float2 uv)
 {
-    float4 r0 = gMatTex[4 * k], r1 = gMatTex[4 * k + 1];
+    float4 r0 = gMatTex[4 * transform], r1 = gMatTex[4 * transform + 1];
     return float2(mad(r0.y, uv.y, r0.x * uv.x) + r0.w, mad(r1.y, uv.y, r1.x * uv.x) + r1.w);
 }
 

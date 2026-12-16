@@ -19,7 +19,7 @@ public struct VfxHoudiniVatGradient : ID4ViewGraph
     {
         // The frame's row, as the vertex program steps it (noise_vanim.slang); the game
         // reads it through the exposure's sampler.
-        float row = floor(gAppearance[6].w * gAppearance[6].x) / (gAppearance[6].w + 1.1920929e-07) + i.texcoord7().y;
+        float row = floor(gAppearance[6].w * gAppearance[6].x) / (gAppearance[6].w + kD4FloatEpsilon) + i.texcoord7().y;
         float z = tex11.SampleLevel(exposureSampler, float2(i.texcoord7().x, row), 0.0).z;
         float span = mat(VertAnimScale) - mat(VertAnimMin);
         float g = saturate((saturate(saturate((z * span) / span) + mat(GradientOffset)) - 0.5) * mat(GradientContrast) + 0.5);

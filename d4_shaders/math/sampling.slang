@@ -7,16 +7,27 @@
 
 implementing d4_shaders;
 
-public float4 d4Sample(Texture2D<float4> t, float2 uv)
+public float4 d4Sample(Texture2D<float4> map, float2 uv)
 {
-    float2 g = d4GradientScale();
-    return t.SampleGrad(d4Sampler0, uv, d4DdxCoarse(uv) * g.x, d4DdyCoarse(uv) * g.y);
+    float2 gradScale = d4GradientScale();
+    return map.SampleGrad(d4Sampler0, uv, d4DdxCoarse(uv) * gradScale.x, d4DdyCoarse(uv) * gradScale.y);
 }
 
-/// The dither threshold this pixel's fade is compared with: the blue noise,
-/// stepped by the golden ratio each frame, kept inside (0.002, 0.998).
-public float d4DitherThreshold(float2 screen)
-{
-    float noise = blueNoise.SampleLevel(d4Sampler1, screen * 0.015625, 0.0).x;
-    return frac(d4FrameCount() * 1.61802995 + noise) * 0.995999992 + 0.00200000405;
-}
+/// The golden ratio: the dither steps the blue noise by it each frame.
+public static const float kD4GoldenRatio = 1.61802995;
+
+/// The engine's blue noise (64 pixels square, tiled) at pixel @p screen.
+public float d4BlueNoise(float2 screen) { return blueNoise.SampleLevel(d4Sampler1, screen * 0.015625, 0.0).x; }
+
+/// The blue noise at pixel @p screen, stepped by the golden ratio each frame, 0..1.
+public float d4DitherNoise(float2 screen) { return frac(d4FrameCount() * kD4GoldenRatio + d4BlueNoise(screen)); }
+
+/// The dither threshold this pixel's fade is compared with: the dither noise kept
+/// inside (0.002, 0.998).
+public float d4DitherThreshold(float2 screen) { return d4DitherNoise(screen) * 0.995999992 + 0.00200000405; }
+
+/// The vertex fade: kept where the draw's fade reaches the dither threshold.
+public float d4DitherVisible(D4Interpolants i, float threshold) { return i.fade() >= threshold ? 1.0 : 0.0; }
+
+/// The vertex fade against this pixel's own threshold.
+public bool d4FadeKept(D4Interpolants i) { return i.fade() >= d4DitherThreshold(i.position().xy); }

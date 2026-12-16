@@ -21,7 +21,7 @@ public struct EnvPropFresnelGlow : ID4Graph
         float f = saturate(pow(abs(dot(normalize(-i.viewPosition()), d4TangentToView(rimNormal, i))), mat(FresnelPower)));
         float shaped = pow(1.0 - f, mat(FresnelOut)) * pow(f, mat(FresnelIn));
         float glow = saturate(mat(Value) * (mat(FresnelInverse) > 0.5 ? shaped : 1.0 - shaped));
-        s.emission = glow > 0.00499999989 ? glow : (glow * 200.0 >= threshold ? 0.00499999989 : 0.0);
+        s.emission = d4DitheredGlow(glow, threshold);
         return s;
     }
 };

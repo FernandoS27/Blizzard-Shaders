@@ -28,25 +28,24 @@ SamplerState bubbleSampler : register(D4_S_bubbleSampler);
 SamplerState swipeSampler : register(D4_S_swipeSampler);
 
 /// The bounds' axes turned so the cylinder stands on the projection direction's.
-float3 liquidAxes(float3 v)
+float3 liquidAxes(float3 axes)
 {
     float dir = mat(CylindricalUVProjectionDirection);
-    return dir == 0.0 ? v.xyz : dir == 1.0 ? v.zxy : dir == 2.0 ? v.yzx : v.xyz;
+    return dir == 0.0 ? axes.xyz : dir == 1.0 ? axes.zxy : dir == 2.0 ? axes.yzx : axes.xyz;
 }
 
 /// The angle around the bounds' third axis and the height down it, 0..1.
-float2 liquidCylinderUv(float3 p, float3 lo, float3 hi)
+float2 liquidCylinderUv(float3 position, float3 boundsMin, float3 boundsMax)
 {
-    float3 t = (p - lo) / (hi - lo);
+    float3 t = (position - boundsMin) / (boundsMax - boundsMin);
     float x = t.x * 2.0 - 1.0, y = t.y * 2.0 - 1.0;
-    return float2(atan2(y, x) * 0.159154937 + 0.5, 1.0 - t.z);
+    return float2(d4AngleTurns(y, x), 1.0 - t.z);
 }
 
 /// Translucent with no colour of its own.
 public struct LiquidTranslucency : IActorTranslucency
 {
     public static float3 color(D4Interpolants i) { return float3(0.0, 0.0, 0.0); }
-    public static bool on(D4Interpolants i) { return true; }
 };
 
 public struct PropLiquidFill : ID4ActorGraph
@@ -61,8 +60,6 @@ public struct PropLiquidFill : ID4ActorGraph
         float2 uvCylinder = liquidCylinderUv(liquidAxes(obj.xyz), liquidAxes(d4BoundsMin().xyz),
                                              liquidAxes(d4BoundsMax().xyz));
         float2 uv = mat(UseTextureUV) > 0.5 ? i.texcoord8().xy : uvCylinder;
-        float2 nxy = d4Sample(tex48, uv).xy * 2.0 - 1.0;
-        float nz = sqrt(max(1.0 - nxy.x * nxy.x - nxy.y * nxy.y, 0.0));
 
         // The surface's height: the world's, waved and rippled.
         float flow = mat(LiquidSurfaceSpeed) * d4Time();
@@ -71,7 +68,7 @@ public struct PropLiquidFill : ID4ActorGraph
         float wave = sin(d4Time() * mat(LiquidWaveSpeed) + mat(LiquidWaveFrequency) * world.x);
         float3 v = normalize(-p);
         float3 bitangent = cross(g, t.xyz) * t.w;
-        float3 n = mul(float3(nxy, nz), float3x3(t.xyz, bitangent, g));
+        float3 n = mul(d4UnpackNormal(d4Sample(tex48, uv).xy), float3x3(t.xyz, bitangent, g));
         float facing = dot(n, v);
         float parallax = facing * mat(LiquidParallax);
         float level = (world.z + wave * mat(LiquidWaveHeightMovement)) + ripple * 0.00999999978 * mat(LiquidHeightSmoothness);

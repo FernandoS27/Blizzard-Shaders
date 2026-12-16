@@ -9,8 +9,6 @@
 implementing d4_shaders;
 
 static const uint kD4SplitSumSamples = 1024;
-static const float kD4TwoPi = 6.28318548;
-static const float kD4InvPi = 0.318309873;
 
 // ---- The split sum
 

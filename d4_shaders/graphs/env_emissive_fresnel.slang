@@ -23,7 +23,7 @@ public struct EnvSceneToEmissiveSkinned : ID4Graph
 
         float d = dot(normalize(normalize(-i.viewPosition())), normalize(i.viewNormal()));
         float fresnel = d4ActorFresnel(d, mat(FresnelDoubleSided), mat(FresnelPowerEmissive), mat(FresnelSlopeEmissive));
-        fresnel = saturate(ceil(mat(FresnelInverseEmissive))) * (fresnel * -2.0 + 1.0) + fresnel;
+        fresnel = d4InvertBy(fresnel, d4Switch(mat(FresnelInverseEmissive)));
         float m12 = d4Sample(tex12, uv9.zw).x;
         float mask1b = (1.0 - m12) * mat(EnvEmissiveMask1BInfluence) + m12;
         float burn = saturate(mask1b * 2.0 * d4Sample(tex19, uv9.xy).x);
@@ -37,13 +37,13 @@ public struct EnvSceneToEmissiveSkinned : ID4Graph
         float glow = mat(EmissiveTextureMultiplier) * edge * mat(EmissiveMultiplier);
         glow = min(max(glow, 0.0), glow);
         float threshold = d4DitherThreshold(i.position().xy);
-        glow = glow > 0.00499999989 ? glow : (glow * 200.0 >= threshold ? 0.00499999989 : 0.0);
+        glow = d4DitheredGlow(glow, threshold);
         float2 uv = mat(StandardTextureUVType) == 0.0 ? uv7.xy : float2(0.0, 0.0);
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, uv).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
         s.ao = d4Sample(ao, d4AoUv(uv, i.texcoord8().zw, i.texcoord8().xy)).x;
         s.normal = d4UnpackNormal(d4Sample(normal, uv).xy);
         s.emission = (1.0 / tex151.Sample(exposureSampler, float2(0.0, 0.0)).x) * glow;

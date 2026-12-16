@@ -17,7 +17,7 @@ public struct EnvIgcGenericMote : ID4ViewGraph
         D4Surface s;
         s.albedo = d4Sample(tex89, float2(gActor[58].w, gActor[58].w)).xyz * mat(EnvAlbedoBrightness);
         s.roughness = mat(Roughness);
-        s.metal = round(mat(IGCSpecularIntensity) * 31.0) * 0.00392156886;
+        s.metal = d4ByteLow5(mat(IGCSpecularIntensity));
         s.ao = 1.0;
         s.normal = cross(d4DdyCoarse(p), d4DdxCoarse(p));
         s.emission = mat(IGCEmissiveMax);

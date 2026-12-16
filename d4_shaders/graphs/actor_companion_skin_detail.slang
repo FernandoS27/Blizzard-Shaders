@@ -43,50 +43,20 @@ public struct CompanionSkinDetail : ID4ActorGraph
     {
         MonsterUvs uv = CompanionLayoutSkinDetail.uvs(i);
         float3 p = i.viewPosition(), g = i.viewNormal();
-        float4 t = i.viewTangent();
         float4 obj = i.texcoord7(), uv0 = float4(i.texcoord8().xy, i.texcoord9().xy);
         float vertexMask = i.texcoord11().z;
-        float2 uv1 = i.texcoord14().zw, uv2 = i.texcoord15().xy, uv3 = i.texcoord15().zw;
+        D4DetailSets sets = D4DetailSets(i.texcoord16().xy, i.texcoord14().zw, i.texcoord15().xy, i.texcoord15().zw);
+        float3 n = sets.laid(d4UnpackNormal(d4Sample(normal, uv.normal).xy));
 
-        // Which of three detail sets the dye mask's channel takes (CBAppearance 14..15).
-        uint set = uint(d4DetailSetOfChannel(d4DyeChannel(d4Sample(tex54, i.texcoord16().xy).x)));
-        float d1 = set == 1u ? 1.0 : 0.0, d2 = set == 2u ? 1.0 : 0.0, d3 = set == 3u ? 1.0 : 0.0;
-
-        float2 n1 = d4Sample(tex212, uv1).xy * 2.0 - 1.0;
-        float2 n2 = d4Sample(tex213, uv2).xy * 2.0 - 1.0;
-        float2 n3 = d4Sample(tex214, uv3).xy * 2.0 - 1.0;
-        float2 nb = d4Sample(normal, uv.normal).xy * 2.0 - 1.0;
-        float z1 = (sqrt(max(1.0 - n1.x * n1.x - n1.y * n1.y, 0.0)) - 1.0) * d1 + 1.0;
-        float zb = sqrt(max(1.0 - nb.x * nb.x - nb.y * nb.y, 0.0));
-        float z2 = (sqrt(max(1.0 - n2.x * n2.x - n2.y * n2.y, 0.0)) - 1.0) * d2 + 1.0;
-        float k1 = d1 * mat(NormalIntensityDetailMap1);
-        float3 a = float3(nb.x * z1 + k1 * n1.x * zb, nb.y * z1 + k1 * n1.y * zb, zb * z1);
-        float ra = rsqrt(dot(a, a));
-        float za = ra * a.z;
-        float z3 = (sqrt(max(1.0 - n3.x * n3.x - n3.y * n3.y, 0.0)) - 1.0) * d3 + 1.0;
-        float k2 = d2 * mat(NormalIntensityDetailMap2);
-        float3 b = float3((ra * z2) * a.x + k2 * n2.x * za, (ra * z2) * a.y + k2 * n2.y * za, za * z2);
-        float rb = rsqrt(dot(b, b));
-        float zb2 = b.z * rb;
-        float k3 = mat(NormalIntensityDetailMap3) * d3;
-        float3 c = float3((rb * z3) * b.x + k3 * n3.x * zb2, (rb * z3) * b.y + k3 * n3.y * zb2, zb2 * z3);
-        float3 n = c * rsqrt(dot(c, c));
-
-        float3 bitangent = cross(g, t.xyz) * t.w;
-        float3x3 tbn = float3x3(t.xyz, bitangent, g);
+        float3x3 tbn = i.tangentFrame();
         float3 nv = mul(n, tbn);
         float glow = d4ActorRimGlow(normalize(nv), d4BoundsHeight(obj));
 
         float3 v = normalize(normalize(-p));
         float gDotV = dot(v, normalize(g));
-        float emFresnel = d4ActorFresnel(gDotV, mat(FresnelDoubleSided), mat(FresnelPowerEmissive), mat(FresnelSlopeEmissive));
         float mask = d4Sample(tex86, mat(ZSwitchUVsetsEmissive) == 1.0 ? uv0.zw : uv0.xy).x;
-        float emMap = d4Sample(tex201, uv.emissive).x *
-                      (mat(FresnelInverseEmissive) * (emFresnel * -2.0 + 1.0) + emFresnel);
-        float2 uvColor = mat(EmissiveColorTextureUV) == 1.0 ? float2(d4BoundsAngle(obj), 1.0 - d4BoundsAt(obj, 2))
-                                                            : uv.emissiveColor;
-        float3 emColor = mat(EmissiveColorSource) == 1.0 ? d4Sample(tex11, d4MatTexTransform(D4_MATTEX_EMISSIVE, uvColor)).xyz
-                                                         : mat(EmissiveColor).xyz;
+        float emMap = d4ActorEmissiveMap(uv.emissive, gDotV);
+        float3 emColor = d4ActorEmissiveColor(obj, uv.emissiveColor, D4_MATTEX_EMISSIVE);
         float4 albedoMap = d4Sample(albedo, uv.albedo);
         float3 color = lerp(albedoMap.xyz, emColor, mat(EmissiveColorLerp) * mask + emMap);
         float4 over = d4ActorOverrideColor();
@@ -94,46 +64,30 @@ public struct CompanionSkinDetail : ID4ActorGraph
 
         // Frost, as the companion's, held off where the subsurface mask is set.
         float aoMap = d4Sample(ao, uv.ao).x;
-        float frostLow = saturate((vertexMask - 0.100000001) * 2.0);
-        float frostHigh = exp2(log2(saturate((saturate(vertexMask) - 0.349999994) * 2.0)) * 5.0);
-        float frostFine = frostLow * d4Sample(tex46, obj.xy * 1.25).x;
-        float frostCoarse = d4Sample(tex46, obj.xy * 2.5).x *
-                            saturate(saturate(1.0 - exp2(log2(aoMap) * 15.0)) * frostHigh + frostHigh);
-        float frostBase = d4Sample(tex46, mad(uv0.xy, 2.0, d4FrostScroll())).x;
-        float frost = (saturate(frostBase * (frostCoarse + frostLow * 0.699999988 * (frostFine * frostFine)) *
-                                saturate(exp2(log2(d4BoundsAt(obj, 2) * 1.25) * 10.0))) *
+        float frost = (d4FrostCover(vertexMask, aoMap, obj, uv0.xy) *
                        (1.0 - d4Sample(tex145, uv.subsurface).x)) *
                       d4ActorSurfaceState().y;
-        float2 ice = d4Sample(tex49, obj.xy * 3.0).xy;
-        float2 iceN = ice * 2.0 - 1.0;
-        float iceZ = sqrt(max(1.0 - iceN.x * iceN.x - iceN.y * iceN.y, 0.0));
-        float3 nf = float3(frost * ((-0.200000003 - n.x) + ice.x * 0.400000006) + n.x,
-                           frost * ((-0.200000003 - n.y) + ice.y * 0.400000006) + n.y,
-                           frost * ((1.0 - n.z) + (iceZ - 1.0) * 0.200000003) + n.z);
+        float3 nFrosted = d4FrostNormal(n, frost, obj);
 
-        float r1 = ((d4Sample(tex218, uv1).x * 2.0 - 1.0) * d1) * mat(RoughnessIntensityDetailMap1);
-        float r2 = ((d4Sample(tex219, uv2).x * 2.0 - 1.0) * d2) * mat(RoughnessIntensityDetailMap2);
-        float r3 = ((d4Sample(tex220, uv3).x * 2.0 - 1.0) * d3) * mat(RoughnessIntensityDetailMap3);
-        float rough = saturate(((r1 + r2) + r3) + d4Sample(roughness, uv0.xy).x);
+        float rough = sets.roughness(d4Sample(roughness, uv0.xy).x);
 
         float metalMap = d4Sample(metal, uv.metal).x;
-        float wet = saturate(d4ActorSurfaceState().x + mat(WetnessBias));
-        color = color * ((saturate(0.600000024 - metalMap * 0.180000007) * -0.649999976) * wet + 1.0);
-        color = lerp(color, float3(0.267358005, 0.363604009, 0.388909996), frost);
-        float3 highlight = d4HighlightColor() * exp2(log2(1.0 - gDotV) * mat(ChrHighlightFresnelPower));
-        float roughWet = rough * (wet * (metalMap * 0.108000003 - 0.360000014) + 1.0);
-        float metalSat = saturate(metalMap * 1.20000005);
+        float wet = d4ActorWetness();
+        color = color * d4WetDarkenMonster(metalMap, wet);
+        color = d4Frosted(color, frost);
+        float3 highlight = d4ActorHighlight(gDotV);
+        float roughWet = rough * d4WetRoughnessMonster(metalMap, wet);
 
         D4ActorSurface s;
-        s.albedo = mad(0.25, highlight, color);
-        s.roughness = lerp(roughWet, 0.800000012, frost);
-        s.metal = metalSat - metalSat * frost;
+        s.albedo = d4Highlighted(color, highlight);
+        s.roughness = d4FrostedRoughness(roughWet, frost);
+        s.metal = d4FrostedMetal(metalMap, frost);
         s.ao = mat(AOMultiplier) * aoMap;
-        s.viewNormal = mul(nf, tbn);
+        s.viewNormal = mul(nFrosted, tbn);
         s.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
                          (mat(EmissiveTextureMultiplier) * (emMap + mask)) * mat(EmissiveMultiplier) + glow) /
                      d4Exposure(tex151, exposureSampler);
-        s.visible = i.color0().x >= d4DitherThreshold(i.position().xy);
+        s.visible = d4FadeKept(i);
         s.alpha = albedoMap.w;
         return s;
     }

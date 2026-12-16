@@ -17,7 +17,7 @@ public struct EnvBannerIridescence : ID4TranslucentGraph
         float2 uv = i.texcoord10().zw;
         float4 base = d4Sample(albedo, uv);
         float3 color = saturate(d4BannerColor<BannerGlowNone>(base, 0.0, i) * mat(EnvAlbedoBrightness));
-        color = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        color = d4HelltideDesaturate(color);
 
         float3 n = d4UnpackNormal(d4Sample(normal, d4StandardUv(uv, i.texcoord12().xy)).xy);
         float k = mat(IridescenceIntensity) * mat(IridescentFresnelSlope) * d4IridescentBand(n, i) *
@@ -25,7 +25,7 @@ public struct EnvBannerIridescence : ID4TranslucentGraph
         float3 hsv = d4RgbToHsv(color);
         float saturation = lerp(hsv.y, min(max(hsv.y, 0.0), mat(IridescentMaximumSaturation)), k);
         float3 turned = d4HsvToRgb(float3(frac(hsv.x + k), saturation, hsv.z));
-        float m = saturate(d4Sample(metal, d4StandardUv(uv, i.texcoord9().xy)).x * 1.20000005);
+        float m = d4BoostedMetal(d4Sample(metal, d4StandardUv(uv, i.texcoord9().xy)).x);
         float g = mat(IridescentColorGradientBoost) * k;
         float3 ramp = d4SampleWith(tex89, gradientSampler, float2(g, g)).rgb;
         // Here type 1 lays the gradient on; the metal holds the turned hue back.
@@ -42,7 +42,7 @@ public struct EnvBannerIridescence : ID4TranslucentGraph
         s.metal = m;
         s.ao = d4Sample(ao, d4AoUv(d4StandardUv(uv, i.texcoord9().zw), aoSets.zw, aoSets.xy)).x;
         s.normal = n;
-        s.emission = threshold <= 0.0 ? 0.00499999989 : 0.0;
+        s.emission = threshold <= 0.0 ? kD4GlowFloor : 0.0;
         s.coverage = d4DitherVisible(i, threshold);
         s.alpha = saturate(mat(AlphaScalar) * a) * mat(AlphaScalar);
         return s;

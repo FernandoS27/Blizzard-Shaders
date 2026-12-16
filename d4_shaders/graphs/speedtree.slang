@@ -20,9 +20,9 @@ implementing d4_shaders;
 #endif
 SamplerState pigmentSampler : register(D4_S_pigmentSampler);
 
-/// The pigment map: its colour and, in alpha, its fade; @p p is its
+/// The pigment map: its colour and, in alpha, its fade; @p projection is its
 /// projection (xy over z).
-float4 d4PigmentAt(float4 p) { return tex144.Sample(pigmentSampler, p.xy / p.z); }
+float4 d4PigmentAt(float4 projection) { return tex144.Sample(pigmentSampler, projection.xy / projection.z); }
 
 /// The projection arrives in TEXCOORD9.
 float4 d4Pigment(D4Interpolants i) { return d4PigmentAt(i.texcoord9()); }
@@ -32,9 +32,9 @@ float4 d4Pigment(D4Interpolants i) { return d4PigmentAt(i.texcoord9()); }
 /// EnvClutterCutNoiseScale spreads around 0.5.
 float d4ClutterCoverageAt(D4Interpolants i, float4 pigment, float clutter)
 {
-    float noise = blueNoise.SampleLevel(d4Sampler1, i.position().xy * 0.015625, 0.0).x;
+    float noise = d4BlueNoise(i.position().xy);
     float threshold = min(mat(EnvClutterCutNoiseScale), 0.995999992) * 0.5 *
-                      (frac(d4FrameCount() * 1.61802995 + noise) * 2.0 - 1.0) + 0.5;
+                      (frac(d4FrameCount() * kD4GoldenRatio + noise) * 2.0 - 1.0) + 0.5;
     float fade = mat(UsePigmentAlphaFade) > 0.5 ? pow(pigment.a, mat(EnvPigmentColorAlphaPower)) : 1.0;
     return fade * clutter >= threshold ? 1.0 : 0.0;
 }
@@ -47,11 +47,11 @@ float d4ClutterCoverage(D4Interpolants i, float4 pigment)
 
 /// The mapped view-space normal bent towards the world's up, then towards the
 /// viewer.
-float3 d4FoliageNormal(float3 n)
+float3 d4FoliageNormal(float3 normal)
 {
     float4x4 v = d4View();
-    n = lerp(n, float3(v[0].z, v[1].z, v[2].z), mat(EnvNormalLerpToWorldUp));
-    return float3(n.xy - mat(EnvNormalLerpToView) * n.xy, lerp(n.z, 1.0, mat(EnvNormalLerpToView)));
+    normal = lerp(normal, float3(v[0].z, v[1].z, v[2].z), mat(EnvNormalLerpToWorldUp));
+    return float3(normal.xy - mat(EnvNormalLerpToView) * normal.xy, lerp(normal.z, 1.0, mat(EnvNormalLerpToView)));
 }
 
 /// The world dye, its map placed about a pivot.
@@ -77,12 +77,12 @@ float3 d4FoliageGradient(float height)
 float d4PigmentWeight(float height)
 {
     float t = saturate((1.0 - height - mat(PigmentGradientMin)) / (mat(PigmentGradientMax) - mat(PigmentGradientMin)));
-    return saturate(t * t * (3.0 - t * 2.0) + mat(PigmentScalar)) * (mat(PigmentScalar) < 0.00999999978 ? 0.0 : 1.0);
+    return saturate(d4SmoothCurve(t) + mat(PigmentScalar)) * (mat(PigmentScalar) < 0.00999999978 ? 0.0 : 1.0);
 }
 
 float3 d4FoliageHelltide(float3 color)
 {
-    return lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+    return d4HelltideDesaturate(color);
 }
 
 /// The alpha programs: maps in TEXCOORD11.xy, the dye mask in TEXCOORD8.xy;
@@ -138,15 +138,25 @@ public struct SpeedTreeAlphaBlend : ID4SpeedTreeGraph
 /// The hash of the global that thins `speed_tree_9_alpha_pbr`'s leaves [inferred: a setting].
 static const uint kFoliageThinning = 847879739;
 
+/// A leaf's @p alpha raised from AlphaScalar toward 1.3 from 30 to 40 units before
+/// the eye.
+float d4FoliageFarAlpha(D4Interpolants i, float alpha)
+{
+    float far = saturate((-30.0 - i.viewPosition().z) * 0.100000001);
+    return lerp(mat(AlphaScalar), 1.29999995, d4SmoothCurve(far)) * alpha;
+}
+
+/// A leaf's @p alpha thinned by up to 45% by the global.
+float d4ThinnedFoliage(float alpha) { return alpha * -0.449999988 * d4NamedGlobal(kFoliageThinning) + alpha; }
+
 /// `speed_tree_9_alpha_pbr`'s alpha (the albedo's, tested): raised from
 /// AlphaScalar towards 1.3 from 30 to 40 units before the eye, then thinned by
 /// up to 45% by a global.
 D4SpeedTreeSurface d4SpeedTree9Alpha(D4Interpolants i, bool blended)
 {
     D4SpeedTreeSurface t = d4SpeedTreeAlpha(i, blended);
-    float close = saturate((-30.0 - i.viewPosition().z) * 0.100000001);
-    float alpha = lerp(mat(AlphaScalar), 1.29999995, close * close * (3.0 - close * 2.0)) * t.surface.alpha;
-    t.surface.alpha = alpha * -0.449999988 * d4NamedGlobal(kFoliageThinning) + alpha;
+    float alpha = d4FoliageFarAlpha(i, t.surface.alpha);
+    t.surface.alpha = d4ThinnedFoliage(alpha);
     return t;
 }
 
@@ -290,6 +300,6 @@ public struct SpeedTree8LeafDepth : ID4SpeedTreeDepthGraph
         float4 pigment = d4PigmentAt(i.texcoord8());
         float a = d4Sample(albedo, i.texcoord10().xy).a * mat(AlphaScalar);
         d4Clip(d4ClutterCoverageAt(i, pigment, i.texcoord9().x) > 0.5 ? 1.0 : -1.0);
-        return a * -0.449999988 * d4NamedGlobal(kFoliageThinning) + a;
+        return d4ThinnedFoliage(a);
     }
 };

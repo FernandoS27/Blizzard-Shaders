@@ -121,9 +121,9 @@ SamplerState vfxShapeSampler : register(D4_S_vfxShapeSampler);
 #endif
 
 [ForceInline]
-float4 vfxTexcoord(D4Interpolants i, int n)
+float4 vfxTexcoord(D4Interpolants i, int index)
 {
-    switch (n)
+    switch (index)
     {
     case 8: return i.texcoord8();
     case 9: return i.texcoord9();
@@ -139,12 +139,12 @@ float4 vfxTexcoord(D4Interpolants i, int n)
     }
 }
 
-/// UV set @p k of the packed list.
+/// UV set @p pairIndex of the packed list.
 [ForceInline]
-float2 vfxPair(D4Interpolants i, int k)
+float2 vfxPair(D4Interpolants i, int pairIndex)
 {
-    float4 t = vfxTexcoord(i, 8 + k / 2);
-    return (k & 1) != 0 ? t.zw : t.xy;
+    float4 packed = vfxTexcoord(i, 8 + pairIndex / 2);
+    return (pairIndex & 1) != 0 ? packed.zw : packed.xy;
 }
 
 /// Where an effect's per-actor values come from, and whether it inherits the armour's dye.
@@ -153,8 +153,8 @@ public interface IVfxActor
     /// The emissive mask's scale (x), the UV distortion's strength (y), the colour
     /// gradient V's scale (z).
     static float3 values(D4Interpolants i);
-    /// The UV offset of distortion map value @p d (-1..1).
-    static float2 distortion(float3 values, float2 d);
+    /// The UV offset of distortion map value @p mapValue (-1..1).
+    static float2 distortion(float3 values, float2 mapValue);
     static float3 dye(float3 color);
 }
 
@@ -162,10 +162,10 @@ public interface IVfxActor
 public struct VfxActorVertex : IVfxActor
 {
     public static float3 values(D4Interpolants i) { return i.texcoord7().xyz; }
-    public static float2 distortion(float3 values, float2 d)
+    public static float2 distortion(float3 values, float2 mapValue)
     {
-        return float2(((d.x * values.y) * mat(UVDistortion1UStrength)) * mat(UVDistortionGlobalStrength),
-                      ((mat(UVDistortion1VStrength) * values.y) * d.y) * mat(UVDistortionGlobalStrength));
+        return float2(((mapValue.x * values.y) * mat(UVDistortion1UStrength)) * mat(UVDistortionGlobalStrength),
+                      ((mat(UVDistortion1VStrength) * values.y) * mapValue.y) * mat(UVDistortionGlobalStrength));
     }
     public static float3 dye(float3 color) { return color; }
 };
@@ -175,23 +175,24 @@ public struct VfxActorVertex : IVfxActor
 public struct VfxActorSkinned : IVfxActor
 {
     public static float3 values(D4Interpolants i) { return d4ActorVfxValues(); }
-    public static float2 distortion(float3 values, float2 d)
+    public static float2 distortion(float3 values, float2 mapValue)
     {
-        return float2(((mat(UVDistortion1UStrength) * d.x) * mat(UVDistortionGlobalStrength)) * values.y,
-                      ((d.y * mat(UVDistortion1VStrength)) * mat(UVDistortionGlobalStrength)) * values.y);
+        return float2(((mat(UVDistortion1UStrength) * mapValue.x) * mat(UVDistortionGlobalStrength)) * values.y,
+                      ((mapValue.y * mat(UVDistortion1VStrength)) * mat(UVDistortionGlobalStrength)) * values.y);
     }
     public static float3 dye(float3 color)
     {
         float luma = d4LumaRec709(color);
         uint ramp = uint(min(max(mat(VFXDyeGradient), 0.0), 1.0) + 8.5) * 3u;
-        float t = luma * 2.0;
+        float rampT = luma * 2.0;
         float3 dyed;
         if (luma > 0.5)
-            dyed = (d4DyeRamp(ramp + 2u).xyz - d4DyeRamp(ramp + 1u).xyz) * (t - 1.0) + d4DyeRamp(ramp + 1u).xyz;
+            dyed = (d4DyeRamp(ramp + 2u).xyz - d4DyeRamp(ramp + 1u).xyz) * (rampT - 1.0) + d4DyeRamp(ramp + 1u).xyz;
         else
-            dyed = (d4DyeRamp(ramp + 1u).xyz - d4DyeRamp(ramp).xyz) * t + d4DyeRamp(ramp).xyz;
-        float l = d4LumaRec709(dyed);
-        float3 tinted = ((l - color) + mat(VFXDyeColorSaturation) * (mat(VFXDyeColorIntensity) * dyed - l)) * ceil(l) + color;
+            dyed = (d4DyeRamp(ramp + 1u).xyz - d4DyeRamp(ramp).xyz) * rampT + d4DyeRamp(ramp).xyz;
+        float dyedLuma = d4LumaRec709(dyed);
+        float3 tinted = ((dyedLuma - color) + mat(VFXDyeColorSaturation) * (mat(VFXDyeColorIntensity) * dyed - dyedLuma)) *
+                        ceil(dyedLuma) + color;
         return mat(InheritArmorDyeColorNonStatic) > 0.5 ? tinted : color;
     }
 };
@@ -215,8 +216,8 @@ public struct VfxDistortionMapped : IVfxDistortion
 {
     public static float2 offset<A : IVfxActor>(D4Interpolants i, float3 values)
     {
-        float2 d = d4SampleWith(tex105, vfxNoiseSampler, vfxPair(i, D4_VFX_PAIR_distortion)).xy * 2.0 - 1.0;
-        return A.distortion(values, d);
+        float2 mapped = d4SampleWith(tex105, vfxNoiseSampler, vfxPair(i, D4_VFX_PAIR_distortion)).xy * 2.0 - 1.0;
+        return A.distortion(values, mapped);
     }
     public static float2 move(float2 uv, float2 offset, float strength) { return offset * strength + uv; }
 };
@@ -226,10 +227,10 @@ public struct VfxDistortionTwoMaps : IVfxDistortion
 {
     public static float2 offset<A : IVfxActor>(D4Interpolants i, float3 values)
     {
-        float2 d2 = d4SampleWith(tex106, vfxNoiseSampler, vfxPair(i, D4_VFX_PAIR_distortion2)).xy * 2.0 - 1.0;
-        float2 d1 = d4SampleWith(tex105, vfxNoiseSampler, vfxPair(i, D4_VFX_PAIR_distortion)).xy * 2.0 - 1.0;
-        float2 sum = float2(mat(UVDistortion1UStrength) * d1.x + mat(UVDistortion2UStrength) * d2.x,
-                            mat(UVDistortion1VStrength) * d1.y + mat(UVDistortion2VStrength) * d2.y);
+        float2 map2 = d4SampleWith(tex106, vfxNoiseSampler, vfxPair(i, D4_VFX_PAIR_distortion2)).xy * 2.0 - 1.0;
+        float2 map1 = d4SampleWith(tex105, vfxNoiseSampler, vfxPair(i, D4_VFX_PAIR_distortion)).xy * 2.0 - 1.0;
+        float2 sum = float2(mat(UVDistortion1UStrength) * map1.x + mat(UVDistortion2UStrength) * map2.x,
+                            mat(UVDistortion1VStrength) * map1.y + mat(UVDistortion2VStrength) * map2.y);
         return (mat(UVDistortionGlobalStrength) * values.y) * sum;
     }
     public static float2 move(float2 uv, float2 offset, float strength) { return offset * strength + uv; }
@@ -254,12 +255,12 @@ float vfxNoiseBlend(float first, float second)
     float weighted = first * mat(Noise1AlphaMultiply);
     float multiplied = (second * 2.0) * weighted;
     float overlay = ((multiplied - weighted) + (screen - multiplied) * weighted) * mat(Noise2AlphaMultiply) + weighted;
-    float second2 = second * mat(Noise2AlphaMultiply);
+    float secondWeighted = second * mat(Noise2AlphaMultiply);
     float mode = mat(NoiseUberBlendMode);
     if (mode == 0.0)
-        return weighted + second2;
+        return weighted + secondWeighted;
     if (mode == 2.0)
-        return weighted - second2;
+        return weighted - secondWeighted;
     if (mode == 4.0)
         return overlay;
     return (first * second) * mat(AlphaNoiseMultiplier);
@@ -290,7 +291,7 @@ float vfxDissolve(D4Interpolants i, float dissolveMap)
 {
     float amount = (mat(AlphaDissolve) * i.texcoord3().x) * (mat(InvertSoftAlpha2) > 0.5 ? 0.0 : 1.0);
     float ramp = amount * (1.0 / mat(AlphaDissolveHarshness) + 1.0) - 1.0;
-    return saturate(mat(AlphaDissolveHarshness) * (ramp + saturate(exp2(log2(dissolveMap) * mat(AlphaDissolvePowerMax)))));
+    return saturate(mat(AlphaDissolveHarshness) * (ramp + saturate(d4Pow(dissolveMap, mat(AlphaDissolvePowerMax)))));
 }
 
 /// A point of the colour gradient kept half a texel (at its mip) inside the map.
@@ -314,8 +315,8 @@ float3 vfxRecolor<A : IVfxActor>(float3 color)
     float luma = d4LumaRec709(rgb);
     float3 base = saturate(saturate((rgb - luma) * mat(ColorSaturation) + luma) * mat(ColorIntensity));
     base = A.dye(base);
-    float3 sv = d4RgbToHsv(base);
-    float4 remap = d4SampleWith(tex91, rampSampler, float2(sv.y, sv.z));
+    float3 baseHsv = d4RgbToHsv(base);
+    float4 remap = d4SampleWith(tex91, rampSampler, float2(baseHsv.y, baseHsv.z));
     return mat(EnableDamageRemap) > 0.5 ? (remap.xyz - base) * remap.w + base : base;
 }
 
@@ -384,10 +385,10 @@ float vfxGlow(float mask, float vertexFresnel)
 }
 
 /// The alphas of noise 1 and 2, each lerped toward white.
-float vfxAlphaNoise<N : IVfxNoise>(VfxShape v)
+float vfxAlphaNoise<N : IVfxNoise>(VfxShape shape)
 {
-    float white1 = (1.0 - v.noise1) * mat(Noise1AlphaLerpToWhite) + v.noise1;
-    float white2 = (1.0 - v.noise2) * mat(Noise2AlphaLerpToWhite) + v.noise2;
+    float white1 = (1.0 - shape.noise1) * mat(Noise1AlphaLerpToWhite) + shape.noise1;
+    float white2 = (1.0 - shape.noise2) * mat(Noise2AlphaLerpToWhite) + shape.noise2;
     return N.alpha(white1, white2);
 }
 
@@ -435,55 +436,45 @@ public struct VfxActorUber<A : IVfxActor, N : IVfxNoise, D : IVfxDistortion> : I
 public interface IVfxTestedForm
 {
     /// The fresnel's scales of the gradient's U (x) and of the colour (y).
-    static float2 fresnelColor(float4 f);
-    static float fresnelAlpha(float4 f);
-    static float fresnelEmissive(float4 f);
+    static float2 fresnelColor(float4 fresnel) { return float2(1.0, 1.0); }
+    static float fresnelAlpha(float4 fresnel);
+    static float fresnelEmissive(float4 fresnel) { return fresnel.y; }
     static float roughness(D4Interpolants i);
     static float metal(D4Interpolants i);
     /// The shape's alpha the vertex alpha and Helltide's water read.
-    static float shaped(D4Interpolants i, float shaped);
+    static float shaped(D4Interpolants i, float shaped) { return shaped; }
     /// The coverage out of the faded alpha.
-    static float coverage(D4Interpolants i, float alpha);
+    static float coverage(D4Interpolants i, float alpha) { return alpha; }
 }
 
 /// `_alphatest`: the fresnel's alpha (x) and emissive (y); roughness and metal maps.
 public struct VfxFormAlphaTest : IVfxTestedForm
 {
-    public static float2 fresnelColor(float4 f) { return float2(1.0, 1.0); }
-    public static float fresnelAlpha(float4 f) { return mat(ZSwitchActorFresnelAlphaMethod) == 0.0 ? 1.0 : f.x; }
-    public static float fresnelEmissive(float4 f) { return f.y; }
+    public static float fresnelAlpha(float4 fresnel) { return mat(ZSwitchActorFresnelAlphaMethod) == 0.0 ? 1.0 : fresnel.x; }
     public static float roughness(D4Interpolants i) { return d4Sample(tex112, vfxPair(i, D4_VFX_PAIR_roughness)).x; }
     public static float metal(D4Interpolants i) { return d4Sample(tex116, vfxPair(i, D4_VFX_PAIR_metal)).x; }
-    public static float shaped(D4Interpolants i, float shaped) { return shaped; }
-    public static float coverage(D4Interpolants i, float alpha) { return alpha; }
 };
 
 /// `vfx_actor_gbuff_dithered_uber_lit_pbr`: `_alphatest`'s fresnel, the shape's alpha
 /// dithered; the material's roughness and metalness.
 public struct VfxFormShapeDithered : IVfxTestedForm
 {
-    public static float2 fresnelColor(float4 f) { return float2(1.0, 1.0); }
-    public static float fresnelAlpha(float4 f) { return VfxFormAlphaTest.fresnelAlpha(f); }
-    public static float fresnelEmissive(float4 f) { return f.y; }
+    public static float fresnelAlpha(float4 fresnel) { return VfxFormAlphaTest.fresnelAlpha(fresnel); }
     public static float roughness(D4Interpolants i) { return mat(Roughness); }
     public static float metal(D4Interpolants i) { return mat(Metalness); }
-    public static float shaped(D4Interpolants i, float shaped)
+    public override static float shaped(D4Interpolants i, float shaped)
     {
         return shaped >= d4DitherThreshold(i.position().xy) ? 1.0 : 0.0;
     }
-    public static float coverage(D4Interpolants i, float alpha) { return alpha; }
 };
 
 /// `vfx_actor_gbuffer_uber_lit_dithered`: `_alphatest`'s, its coverage dithered.
 public struct VfxFormDithered : IVfxTestedForm
 {
-    public static float2 fresnelColor(float4 f) { return float2(1.0, 1.0); }
-    public static float fresnelAlpha(float4 f) { return VfxFormAlphaTest.fresnelAlpha(f); }
-    public static float fresnelEmissive(float4 f) { return f.y; }
+    public static float fresnelAlpha(float4 fresnel) { return VfxFormAlphaTest.fresnelAlpha(fresnel); }
     public static float roughness(D4Interpolants i) { return VfxFormAlphaTest.roughness(i); }
     public static float metal(D4Interpolants i) { return VfxFormAlphaTest.metal(i); }
-    public static float shaped(D4Interpolants i, float shaped) { return shaped; }
-    public static float coverage(D4Interpolants i, float alpha)
+    public override static float coverage(D4Interpolants i, float alpha)
     {
         return alpha >= d4DitherThreshold(i.position().xy) ? 1.0 : 0.0;
     }
@@ -493,13 +484,11 @@ public struct VfxFormDithered : IVfxTestedForm
 /// on, its alpha (z) and emissive (w); the material's roughness and metal.
 public struct VfxFormVertexAnim : IVfxTestedForm
 {
-    public static float2 fresnelColor(float4 f) { return mat(FresnelToggle) > 0.5 ? f.xy : float2(1.0, 1.0); }
-    public static float fresnelAlpha(float4 f) { return mat(ZSwitchActorFresnelAlphaMethod) == 0.0 ? 1.0 : f.z; }
-    public static float fresnelEmissive(float4 f) { return f.w; }
+    public override static float2 fresnelColor(float4 fresnel) { return mat(FresnelToggle) > 0.5 ? fresnel.xy : float2(1.0, 1.0); }
+    public static float fresnelAlpha(float4 fresnel) { return mat(ZSwitchActorFresnelAlphaMethod) == 0.0 ? 1.0 : fresnel.z; }
+    public override static float fresnelEmissive(float4 fresnel) { return fresnel.w; }
     public static float roughness(D4Interpolants i) { return mat(Roughness); }
     public static float metal(D4Interpolants i) { return mat(MultiMatMetallic00); }
-    public static float shaped(D4Interpolants i, float shaped) { return shaped; }
-    public static float coverage(D4Interpolants i, float alpha) { return alpha; }
 };
 
 /// The uber graph's alpha-tested forms (`vfx_actor_gbuffer_uber_lit_pbr_alphatest`,
@@ -532,7 +521,7 @@ public struct VfxActorUberTested<A : IVfxActor, N : IVfxNoise, D : IVfxDistortio
         alpha = alpha * (mat(InvertSoftAlpha) > 0.5 ? 0.0 : 1.0);
         alpha = mat(UseAlphaSoftFadeOutDistance) > 0.5 ? 0.0 : alpha;
         float exposure = d4Exposure(tex151, exposureSampler);
-        float ev = saturate((min(max(exposure, 0.125), 2.0) - 0.125) * 0.533333361);
+        float ev = d4ExposureLevel(exposure);
         alpha = saturate((mat(AlphaBrightnessGlobal) * mat(DruidHumanFormAlpha)) * alpha);
         alpha = saturate((alpha * i.color1().x) * ((mat(HighEVAlpha) - mat(LowEVAlpha)) * ev + mat(LowEVAlpha)));
         alpha = (alpha < mat(AlphaTestThreshold) ? 0.0 : 1.0) * alpha;
@@ -643,9 +632,9 @@ public struct VfxActorSimulation<P : IVfxSimulationForm> : IVfxTranslucentGraph
 };
 
 /// Map @p base's UV set, or its per-meter set where @p perMeter is on.
-float2 vfxRopeUv(D4Interpolants i, float perMeter, int pm, int base)
+float2 vfxRopeUv(D4Interpolants i, float perMeter, int perMeterSet, int base)
 {
-    return perMeter > 0.5 ? vfxPair(i, pm) : vfxPair(i, base);
+    return perMeter > 0.5 ? vfxPair(i, perMeterSet) : vfxPair(i, base);
 }
 
 /// A rope's UV distortion (`105`): the map's offset by U and V strengths and the
@@ -670,9 +659,9 @@ public struct VfxRopeDistortionMapped : IVfxRopeDistortion
     public static float2 offset(D4Interpolants i)
     {
         float2 uv = vfxRopeUv(i, mat(PerMeterUVUVDistortion1), D4_VFX_PAIR_distortionPM, D4_VFX_PAIR_distortion);
-        float2 d = d4SampleWith(tex105, vfxNoiseSampler, uv).xy * 2.0 - 1.0;
+        float2 mapped = d4SampleWith(tex105, vfxNoiseSampler, uv).xy * 2.0 - 1.0;
         float strength = i.texcoord7().y;
-        return float2((d.x * strength) * mat(UVDistortion1UStrength), (mat(UVDistortion1VStrength) * strength) * d.y);
+        return float2((mapped.x * strength) * mat(UVDistortion1UStrength), (mat(UVDistortion1VStrength) * strength) * mapped.y);
     }
     public static float2 move(float2 uv, float2 offset, float strength) { return uv + offset * strength; }
     public static float2 moveFused(float2 uv, float2 offset, float strength) { return mad(offset, strength, uv); }
@@ -693,8 +682,8 @@ public struct VfxRopeColorMapped : IVfxRopeColor
                                                        float dissolve)
     {
         float2 uv = vfxRopeUv(i, mat(PerMeterUVColor1), D4_VFX_PAIR_colorPM, D4_VFX_PAIR_color);
-        float3 c = d4SampleWith(tex11, vfxNoiseSampler, D.move(uv, offset, mat(UVDistortionColorStrength))).xyz;
-        return (fresnel * i.color0().xyz) * c;
+        float3 mapColor = d4SampleWith(tex11, vfxNoiseSampler, D.move(uv, offset, mat(UVDistortionColorStrength))).xyz;
+        return (fresnel * i.color0().xyz) * mapColor;
     }
 };
 
@@ -703,8 +692,8 @@ public struct VfxRopeColorGradient : IVfxRopeColor
     public static float3 color<D : IVfxRopeDistortion>(D4Interpolants i, float2 offset, float fresnel, float shaped,
                                                        float dissolve)
     {
-        float u = fresnel * ((shaped * dissolve - shaped) * mat(ColorDissolveInfluence) + shaped);
-        float2 uv = vfxGradientClamp(float2(u, 1.0 - i.texcoord7().z));
+        float gradientU = fresnel * ((shaped * dissolve - shaped) * mat(ColorDissolveInfluence) + shaped);
+        float2 uv = vfxGradientClamp(float2(gradientU, 1.0 - i.texcoord7().z));
         return d4SampleWith(tex11, vfxNoiseSampler, uv).xyz * i.color0().xyz;
     }
 };
@@ -716,37 +705,37 @@ float vfxRopeFacing(D4Interpolants i)
     v = rsqrt(dot(v, v)) * v;
     v = rsqrt(dot(v, v)) * v;
     float3 n = rsqrt(dot(i.viewNormal(), i.viewNormal())) * i.viewNormal();
-    float d = dot(v, n);
-    return (1.0 - d) - (abs(d) - d) * (mat(FresnelDoubleSided) < 0.5 ? 0.0 : 1.0);
+    float nDotV = dot(v, n);
+    return (1.0 - nDotV) - (abs(nDotV) - nDotV) * (mat(FresnelDoubleSided) < 0.5 ? 0.0 : 1.0);
 }
 
 /// A fresnel by power and slope; by the method, inverted by @p inverse, else 1.
 float vfxRopeFresnel(float facing, float power, float slope, float inverse)
 {
-    float f = saturate(exp2(log2(facing) * power) * slope);
-    return mat(ZSwitchRopeOrTrailFresnelMethod) == 2.0 ? inverse * (f * -2.0 + 1.0) + f : 1.0;
+    float fresnel = saturate(d4Pow(facing, power) * slope);
+    return mat(ZSwitchRopeOrTrailFresnelMethod) == 2.0 ? d4InvertBy(fresnel, inverse) : 1.0;
 }
 
 /// What a form's normal takes from its alpha before the fresnel.
 public interface IVfxDissolveNormal
 {
-    static float3 normal(float3 n, float alpha);
+    static float3 normal(float3 normal, float alpha);
 }
 
 public struct VfxNormalPlain : IVfxDissolveNormal
 {
-    public static float3 normal(float3 n, float alpha) { return n; }
+    public static float3 normal(float3 normal, float alpha) { return normal; }
 };
 
 /// `_dissolveNormal`: the map's z flattened where the alpha falls toward its edge (Normal
 /// Blend Thickness and Sharpness), turned back to the map's length.
 public struct VfxNormalDissolve : IVfxDissolveNormal
 {
-    public static float3 normal(float3 n, float alpha)
+    public static float3 normal(float3 normal, float alpha)
     {
         float edge = saturate((mat(AlphaBrightnessGlobal) * alpha - 0.5) / mat(NormalBlendThickness));
-        float3 m = float3(n.xy, saturate(exp2(log2(edge) * mat(NormalBlendSharpness))) * n.z);
-        return (rsqrt(dot(m, m)) * m) * sqrt((n.y * n.y + n.z * n.z) + n.x * n.x);
+        float3 flattened = float3(normal.xy, saturate(d4Pow(edge, mat(NormalBlendSharpness))) * normal.z);
+        return (rsqrt(dot(flattened, flattened)) * flattened) * sqrt((normal.y * normal.y + normal.z * normal.z) + normal.x * normal.x);
     }
 };
 
@@ -776,26 +765,26 @@ public struct VfxRopeUber<N : IVfxNoise, D : IVfxRopeDistortion, C : IVfxRopeCol
                                             mat(FresnelInverseColor));
         float amount = (1.0 / mat(AlphaDissolveHarshness) + 1.0) * i.texcoord3().x - 1.0;
         float dissolve = saturate(mat(AlphaDissolveHarshness) *
-                                  (amount + saturate(exp2(log2(dissolveMap) * mat(AlphaDissolvePowerMax)))));
+                                  (amount + saturate(d4Pow(dissolveMap, mat(AlphaDissolvePowerMax)))));
         float shaped = saturate((shape * N.shape(noise1, noise2)) * mat(AlphaShapeNoiseMultiplier));
         float3 color = C.color<D>(i, offset, colorFresnel, shaped, dissolve);
 
         // Saturation and intensity, the armour dye along the shape's alpha, the damage ramp.
         float luma = d4LumaRec709(color);
         float3 base = saturate(saturate((color - luma) * mat(ColorSaturation) + luma) * mat(ColorIntensity));
-        float t = shaped * dissolve;
+        float dyeT = shaped * dissolve;
         uint ramp = uint(min(max(mat(VFXDyeGradient), 0.0), 1.0) + 8.5) * 3u;
         float3 dyed;
-        if (t > 0.5)
-            dyed = (d4DyeRamp(ramp + 2u).xyz - d4DyeRamp(ramp + 1u).xyz) * (t * 2.0 - 1.0) + d4DyeRamp(ramp + 1u).xyz;
+        if (dyeT > 0.5)
+            dyed = (d4DyeRamp(ramp + 2u).xyz - d4DyeRamp(ramp + 1u).xyz) * (dyeT * 2.0 - 1.0) + d4DyeRamp(ramp + 1u).xyz;
         else
-            dyed = (d4DyeRamp(ramp + 1u).xyz - d4DyeRamp(ramp).xyz) * (t * 2.0) + d4DyeRamp(ramp).xyz;
+            dyed = (d4DyeRamp(ramp + 1u).xyz - d4DyeRamp(ramp).xyz) * (dyeT * 2.0) + d4DyeRamp(ramp).xyz;
         float dyeLuma = d4LumaRec709(dyed);
         float3 tinted = ((mat(VFXDyeColorSaturation) * (mat(VFXDyeColorIntensity) * dyed - dyeLuma) + dyeLuma) - base) *
                         ceil(dyeLuma) + base;
         base = mat(InheritArmorDyeColor) > 0.5 ? tinted : base;
-        float3 sv = d4RgbToHsv(base);
-        float4 remap = d4SampleWith(tex91, rampSampler, float2(sv.y, sv.z));
+        float3 baseHsv = d4RgbToHsv(base);
+        float4 remap = d4SampleWith(tex91, rampSampler, float2(baseHsv.y, baseHsv.z));
         base = mat(EnableDamageRemap) > 0.5 ? (remap.xyz - base) * remap.w + base : base;
 
         float white1 = (1.0 - noise1) * mat(Noise1AlphaLerpToWhite) + noise1;
@@ -803,7 +792,7 @@ public struct VfxRopeUber<N : IVfxNoise, D : IVfxRopeDistortion, C : IVfxRopeCol
         float shapedAlpha = saturate((mat(AlphaShapeNoiseMultiplier) * shape) * N.alpha(white1, white2)) * dissolve;
         float alpha = shapedAlpha * vfxRopeFresnel(facing, mat(FresnelPower), mat(FresnelSlope), mat(FresnelInverse));
         float exposure = d4Exposure(tex151, exposureSampler);
-        float ev = saturate((min(max(exposure, 0.125), 2.0) - 0.125) * 0.533333361);
+        float ev = d4ExposureLevel(exposure);
         alpha = saturate(alpha * ((mat(HighEVAlpha) - mat(LowEVAlpha)) * ev + mat(LowEVAlpha)));
         alpha = saturate(alpha * mat(AlphaBrightnessGlobal)) * i.color0().w;
         alpha = (alpha < mat(AlphaTestThreshold) ? 0.0 : 1.0) * alpha;

@@ -39,5 +39,4 @@ public struct IgcSnowTranslucency : IActorTranslucency
         return mat(IGCSnowTranslucencyColor).xyz * saturate(max(mat(TranslucencyIntensity),
                                                                 mat(TranslucencyMinimumBrightness)));
     }
-    public static bool on(D4Interpolants i) { return true; }
 };

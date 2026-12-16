@@ -32,40 +32,30 @@ D4_HAIR_ROLE(96)
 
 /// CBActor rows 8 and 9: the hair's colour sets (an NPC's one, `_2uv`'s two) as RGB8
 /// bytes, root (x), tip (y) and middle (z) [inferred: the dyes; writer not traced].
-float3 hairDyeBytes(uint row, uint k)
+float3 hairDyeBytes(uint row, uint column)
 {
-    uint c = asuint(gActor[row][k]);
-    return float3(float(c & 255u), float((c >> 8) & 255u), float((c >> 16) & 255u));
+    uint packed = asuint(gActor[row][column]);
+    return float3(float(packed & 255u), float((packed >> 8) & 255u), float((packed >> 16) & 255u));
 }
 
 /// The frost: as the NPCs' surface's, its coarse noise finer and the vertex mask raised
 /// by a quarter.
 float hairFrost(float4 obj, float2 uv0, float ao, float vertexMask)
 {
-    float high = exp2(log2(saturate((saturate(vertexMask) + 0.25) * 2.0)) * 5.0);
-    float coarse = d4Sample(tex46, obj.xy * 14.0).x * saturate(saturate(1.0 - exp2(log2(ao) * 15.0)) * high + high);
+    float high = d4Pow(saturate((saturate(vertexMask) + 0.25) * 2.0), 5.0);
+    float coarse = d4Sample(tex46, obj.xy * 14.0).x * saturate(saturate(1.0 - d4Pow(ao, 15.0)) * high + high);
     float base = d4Sample(tex46, mad(uv0, 2.0, d4FrostScroll())).x;
     return d4ActorSurfaceState().y *
-           saturate((coarse * base) * saturate(exp2(log2(d4BoundsAt(obj, 2) * 1.25) * 10.0)));
-}
-
-/// The tangent-space normal bent toward the ice map by the frost.
-float3 hairFrostBend(float2 nbRaw, float2 nb, float zb, float4 obj, float frost)
-{
-    float2 ice = d4Sample(tex49, obj.xy * 3.0).xy;
-    float2 iceN = ice * 2.0 - 1.0;
-    return float3(frost * ((0.800000012 - nbRaw.x) + ice.x * 0.400000006) + nb.x,
-                  frost * ((0.800000012 - nbRaw.y) + ice.y * 0.400000006) + nb.y,
-                  frost * ((1.0 - zb) + (sqrt(max(1.0 - iceN.x * iceN.x - iceN.y * iceN.y, 0.0)) - 1.0) * 0.200000003) + zb);
+           saturate((coarse * base) * saturate(d4Pow(d4BoundsAt(obj, 2) * 1.25, 10.0)));
 }
 
 /// The coverage, dithered: kept where it reaches the blue noise (stepped by the golden
 /// ratio each frame), spread about a half by the material's range.
 float hairDither(float coverage, float2 screen)
 {
-    float noise = blueNoise.SampleLevel(d4Sampler1, screen * 0.015625, 0.0).x;
+    float noise = d4BlueNoise(screen);
     float threshold = (min(mat(DitheredAlphaNoiseRangeScale), 0.995999992) * 0.5) *
-                          (frac(d4FrameCount() * 1.61802995 + noise) * 2.0 - 1.0) + 0.5;
+                          (frac(d4FrameCount() * kD4GoldenRatio + noise) * 2.0 - 1.0) + 0.5;
     return coverage >= threshold ? 1.0 : 0.0;
 }
 
@@ -97,9 +87,9 @@ float hairRoughness(float map)
 }
 
 /// RT2.y: the scattering's three bits over @p reflectance, the specular reflectance's five.
-float hairShading(float reflectance) { return round(mat(HairScattering) * 7.0) * 0.125490203 + reflectance; }
+float hairShading(float reflectance) { return d4ByteTop3(mat(HairScattering)) + reflectance; }
 
-float hairReflectance() { return round(mat(HairSpecularReflectance) * 31.0) * 0.00392156886; }
+float hairReflectance() { return d4ByteLow5(mat(HairSpecularReflectance)); }
 
 /// Where a hair program's maps sit.
 public interface IHairUvs
@@ -118,19 +108,19 @@ public interface IHairUvs
 public interface INpcHairLayout : IHairUvs
 {
     /// The coverage, before the facing's edge mask (@p albedoAlpha the albedo map's).
-    static float coverage(float albedoAlpha, D4Interpolants i);
+    static float coverage(float albedoAlpha, D4Interpolants i) { return albedoAlpha * i.color0().x; }
     /// The edge mask, from |dot(view, vertex normal)|.
-    static float edge(float facing);
-    /// The strand from its weights, @p n the final normal (normalised).
-    static float3 strand(float2 w, float3 n, float4 t, float3 bitangent, D4Interpolants i);
+    static float edge(float facing) { return saturate(facing * 10.0); }
+    /// The strand from its weights, @p normal the final normal (normalised).
+    static float3 strand(float2 weights, float3 normal, float4 tangent, float3 bitangent, D4Interpolants i);
     /// The strand's weights on the tangent (x) and bitangent (y).
     static float2 strandWeights(D4Interpolants i);
     /// The colour toward the emissive colour by the emissive mask.
     static float3 emissiveTint(float3 color, float emMask, D4Interpolants i);
     /// The emission from the emissive mask.
-    static float emissive(float emMask);
+    static float emissive(float emMask) { return npcHairEmissive(emMask); }
     /// The specular reflectance's bits of RT2.y.
-    static float reflectance();
+    static float reflectance() { return hairReflectance(); }
 }
 
 /// The NPCs' emissive colour and emission, and their strands' flow map.
@@ -150,19 +140,16 @@ public struct NpcHairStandard : INpcHairLayout
     public static float2 noiseUv(D4Interpolants i) { return i.texcoord12().xy; }
     public static float2 flowUv(D4Interpolants i) { return i.texcoord11().xy; }
     public static float roughnessMap(D4Interpolants i) { return 0.0; }
-    public static float coverage(float albedoAlpha, D4Interpolants i) { return albedoAlpha * i.color0().x; }
-    public static float edge(float facing) { return saturate(facing / mat(HairEdgeMaskingAmount)); }
-    public static float3 strand(float2 w, float3 n, float4 t, float3 bitangent, D4Interpolants i)
+    public override static float edge(float facing) { return saturate(facing / mat(HairEdgeMaskingAmount)); }
+    public static float3 strand(float2 weights, float3 normal, float4 tangent, float3 bitangent, D4Interpolants i)
     {
-        return w.x * t.xyz + bitangent * w.y;
+        return weights.x * tangent.xyz + bitangent * weights.y;
     }
     public static float2 strandWeights(D4Interpolants i) { return hairStrandWeights(noiseUv(i), flowUv(i)); }
     public static float3 emissiveTint(float3 color, float emMask, D4Interpolants i)
     {
         return npcHairEmissiveTint(color, emMask, emissiveUv(i));
     }
-    public static float emissive(float emMask) { return npcHairEmissive(emMask); }
-    public static float reflectance() { return hairReflectance(); }
 };
 
 /// `npc_hair_uv2Color`: an opacity map and a roughness map; the edge mask's amount fixed
@@ -176,31 +163,28 @@ public struct NpcHairUv2 : INpcHairLayout
     public static float2 noiseUv(D4Interpolants i) { return i.texcoord11().xy; }
     public static float2 flowUv(D4Interpolants i) { return i.texcoord13().zw; }
     public static float roughnessMap(D4Interpolants i) { return d4Sample(roughness, i.texcoord14().zw).x; }
-    public static float coverage(float albedoAlpha, D4Interpolants i)
+    public override static float coverage(float albedoAlpha, D4Interpolants i)
     {
         return d4Sample(tex19, i.texcoord12().xy).x * i.color0().x;
     }
-    public static float edge(float facing) { return saturate(facing * 10.0); }
-    public static float3 strand(float2 w, float3 n, float4 t, float3 bitangent, D4Interpolants i)
+    public static float3 strand(float2 weights, float3 normal, float4 tangent, float3 bitangent, D4Interpolants i)
     {
         // As the cloth's flow: the bitangent scaled by the larger of its frame's two axes.
         float3 p = i.viewPosition();
         float2 uv = i.texcoord8().xy;
         float3 dp1 = d4DdxCoarse(p), dp2 = d4DdyCoarse(p);
         float2 duv1 = d4DdxCoarse(uv), duv2 = d4DdyCoarse(uv);
-        float3 dp2perp = cross(dp2, n), dp1perp = cross(n, dp1);
-        float3 tu = dp1perp * duv2.x + dp2perp * duv1.x;
-        float3 b = dp1perp * duv2.y + dp2perp * duv1.y;
-        float invMax = 1.0 / (sqrt(max(dot(tu, tu), dot(b, b))) + 0.00100000005);
-        return (b * w.y) * invMax + w.x * t.xyz;
+        float3 dp2perp = cross(dp2, normal), dp1perp = cross(normal, dp1);
+        float3 frameT = dp1perp * duv2.x + dp2perp * duv1.x;
+        float3 frameB = dp1perp * duv2.y + dp2perp * duv1.y;
+        float invMax = 1.0 / (sqrt(max(dot(frameT, frameT), dot(frameB, frameB))) + 0.00100000005);
+        return (frameB * weights.y) * invMax + weights.x * tangent.xyz;
     }
     public static float2 strandWeights(D4Interpolants i) { return hairStrandWeights(noiseUv(i), flowUv(i)); }
     public static float3 emissiveTint(float3 color, float emMask, D4Interpolants i)
     {
         return npcHairEmissiveTint(color, emMask, emissiveUv(i));
     }
-    public static float emissive(float emMask) { return npcHairEmissive(emMask); }
-    public static float reflectance() { return hairReflectance(); }
 };
 
 /// `mount_hair`: the material's colours alone, a roughness map; no emissive colour, the
@@ -215,11 +199,9 @@ public struct MountHair : INpcHairLayout
     public static float2 noiseUv(D4Interpolants i) { return i.texcoord11().zw; }
     public static float2 flowUv(D4Interpolants i) { return i.texcoord11().zw; }
     public static float roughnessMap(D4Interpolants i) { return d4Sample(roughness, i.texcoord13().xy).x; }
-    public static float coverage(float albedoAlpha, D4Interpolants i) { return albedoAlpha * i.color0().x; }
-    public static float edge(float facing) { return saturate(facing * 10.0); }
-    public static float3 strand(float2 w, float3 n, float4 t, float3 bitangent, D4Interpolants i)
+    public static float3 strand(float2 weights, float3 normal, float4 tangent, float3 bitangent, D4Interpolants i)
     {
-        return w.x * t.xyz + bitangent * w.y;
+        return weights.x * tangent.xyz + bitangent * weights.y;
     }
     public static float2 strandWeights(D4Interpolants i)
     {
@@ -227,15 +209,15 @@ public struct MountHair : INpcHairLayout
         return float2(noise + 0.219520003, noise + 1.0);
     }
     public static float3 emissiveTint(float3 color, float emMask, D4Interpolants i) { return color; }
-    public static float emissive(float emMask) { return emMask; }
-    public static float reflectance() { return 0.0627451017; }
+    public override static float emissive(float emMask) { return emMask; }
+    public override static float reflectance() { return 0.0627451017; }
 };
 
 /// "Hair Color Source": 1 the dye's colour, 2 the dye's times the material's, else the
 /// material's.
-float3 npcHairColor(uint k, float3 material)
+float3 npcHairColor(uint column, float3 material)
 {
-    float3 dye = hairDyeBytes(8u, k) * 0.00392156886;
+    float3 dye = hairDyeBytes(8u, column) * 0.00392156886;
     float source = mat(HairColorSource);
     return source == 0.0 ? material : (source == 1.0 ? dye : (source == 2.0 ? dye * material : material));
 }
@@ -251,12 +233,12 @@ public struct NpcHair<L : INpcHairLayout> : ID4ActorHairGraph
         float4 obj = i.texcoord7();
         float2 uv0 = i.texcoord8().xy;
 
-        float2 nbRaw = d4Sample(normal, L.normalUv(i)).xy * 2.0;
-        float2 nb = nbRaw - 1.0;
-        float zb = sqrt(max(1.0 - nb.x * nb.x - nb.y * nb.y, 0.0));
+        float2 baseRaw = d4Sample(normal, L.normalUv(i)).xy * 2.0;
+        float2 baseXy = baseRaw - 1.0;
+        float baseZ = d4NormalZ(baseXy);
         float3 bitangent = cross(g, t.xyz) * t.w;
         float3x3 tbn = float3x3(t.xyz, bitangent, g);
-        float3 nv = mul(float3(nb, zb), tbn);
+        float3 nv = mul(float3(baseXy, baseZ), tbn);
         float3 vd = normalize(-p);
         float3 v = normalize(vd);
 
@@ -266,33 +248,32 @@ public struct NpcHair<L : INpcHairLayout> : ID4ActorHairGraph
 
         float grad = d4Sample(tex96, uv0).x;
         float3 hair = lerp(npcHairColor(0u, mat(HairRootColor).xyz), npcHairColor(2u, mat(HairMidColor).xyz),
-                           heroSmooth01(saturate(grad * 2.0)));
-        hair = lerp(hair, npcHairColor(1u, mat(HairTipColor).xyz), heroSmooth01(saturate((grad - 0.5) * 2.0)));
+                           d4SmoothCurve(saturate(grad * 2.0)));
+        hair = lerp(hair, npcHairColor(1u, mat(HairTipColor).xyz), d4SmoothCurve(saturate((grad - 0.5) * 2.0)));
         float4 albedoMap = d4Sample(albedo, uv0);
         float emMask = d4Sample(tex86, L.emissiveMaskUv(i)).x;
         float3 color = L.emissiveTint(albedoMap.xyz * hair, emMask, i);
         float4 over = d4ActorOverrideColor();
         color = lerp(color, over.xyz, over.w * glow);
-        float wet = saturate(d4ActorSurfaceState().x + mat(WetnessBias));
-        color = lerp((1.0 - wet * 0.649999976) * color, float3(0.267358005, 0.363604009, 0.388909996), frost);
-        float dying = saturate(d4AppearanceAge() / mat(DeathDarkenDuration));
+        float wet = d4ActorWetness();
+        color = d4HairWetFrosted(color, wet, frost);
         // Held off by row 59's x, where the NPCs' surface reads its y.
-        float death = saturate(dying * dying * (3.0 - dying * 2.0)) * (1.0 - floor(saturate(gActor[59].x * 10000.0)));
-        float3 highlight = d4HighlightColor() * exp2(log2(1.0 - dot(v, normalize(g))) * mat(ChrHighlightFresnelPower));
+        float death = d4DeathDarken(mat(DeathDarkenDuration), gActor[59].x);
+        float3 highlight = d4ActorHighlight(dot(v, normalize(g)));
 
         D4ActorHair h;
-        h.surface.albedo = mad(0.25, highlight, lerp(color, mat(DeathDarkenMultiplier) * color, death));
-        h.surface.roughness = lerp(hairRoughness(L.roughnessMap(i)) * (1.0 - wet * 0.600000024), 0.800000012, frost);
+        h.surface.albedo = d4DarkenAndHighlight(color, death, highlight);
+        h.surface.roughness = d4FrostedRoughness(d4WetHairRoughness(hairRoughness(L.roughnessMap(i)), wet), frost);
         h.surface.metal = 0.0;
         h.surface.ao = mat(AOMultiplier) * ao;
-        h.surface.viewNormal = mul(hairFrostBend(nbRaw, nb, zb, obj, frost), tbn);
+        h.surface.viewNormal = mul(d4FrostNormalFromRaw(baseRaw, baseXy, baseZ, frost, obj), tbn);
         h.surface.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul), L.emissive(emMask) + glow) /
                              d4Exposure(tex151, exposureSampler);
         h.surface.visible = true;
         h.surface.alpha = hairDither(L.coverage(albedoMap.w, i) * L.edge(abs(dot(vd, g))), i.position().xy);
         h.strand = L.strand(L.strandWeights(i), normalize(h.surface.viewNormal), t, bitangent, i);
         h.shading = hairShading(L.reflectance());
-        h.shift = mat(HairHighlightShift) * 0.104719996;
+        h.shift = d4HairShift();
         return h;
     }
 };
@@ -306,12 +287,11 @@ public struct HairDissolveDruid : IHeroDissolve
         float form = 0.0;
         if (mat(OverrideDruidForm) == 0.0)
         {
-            float4 d = d4ActorDissolve();
-            float2 uv = float2(angle, (1.5 - d4BoundsAt(i.texcoord7(), 2)) - d.y * 1.5);
-            float4 ramp = tex159.SampleGrad(dissolveSampler, uv, d4DdxCoarse(uv) * d4GradientScale().x,
-                                            d4DdyCoarse(uv) * d4GradientScale().y);
+            float4 dissolve = d4ActorDissolve();
+            float2 uv = float2(angle, (1.5 - d4BoundsAt(i.texcoord7(), 2)) - dissolve.y * 1.5);
+            float4 ramp = d4SampleWith(tex159, dissolveSampler, uv);
             float noise = d4Sample(tex160, float2(i.texcoord8().x * 4.0, i.texcoord8().y * 0.5)).x;
-            form = saturate(floor(ramp.y * 2.0 * (d.x == 0.0 ? 1.0 - ramp.x : ramp.x) - 1.0 + noise));
+            form = saturate(floor(ramp.y * 2.0 * (dissolve.x == 0.0 ? 1.0 - ramp.x : ramp.x) - 1.0 + noise));
         }
         else if (mat(OverrideDruidForm) == 1.0)
         {
@@ -334,13 +314,13 @@ public interface IHeroHairLayout : IHairUvs
     static bool cutout();
 }
 
-/// A hero's colour set @p row: root to middle along @p s1, then to the tip along @p s2,
+/// A hero's colour set @p row: root to middle along @p toMid, then to the tip along @p toTip,
 /// the first mix in bytes.
-float3 heroHairDye(uint row, float s1, float s2)
+float3 heroHairDye(uint row, float toMid, float toTip)
 {
     float3 root = hairDyeBytes(row, 0u), tip = hairDyeBytes(row, 1u), mid = hairDyeBytes(row, 2u);
-    float3 c = (mid - root) * s1 + root;
-    return ((tip - c) * 0.00392156886) * s2 + c * 0.00392156886;
+    float3 midMix = (mid - root) * toMid + root;
+    return ((tip - midMix) * 0.00392156886) * toTip + midMix * 0.00392156886;
 }
 
 /// `hero_hair_high`: the albedo map times the dye; cut out.
@@ -356,7 +336,7 @@ public struct HeroHairHigh : IHeroHairLayout
     public static float3 color(float grad, D4Interpolants i)
     {
         return d4Sample(albedo, i.texcoord11().zw).xyz *
-               heroHairDye(8u, heroSmooth01(saturate(grad * 2.0)), heroSmooth01(saturate((grad - 0.5) * 2.0)));
+               heroHairDye(8u, d4SmoothCurve(saturate(grad * 2.0)), d4SmoothCurve(saturate((grad - 0.5) * 2.0)));
     }
     public static float coverage(D4Interpolants i) { return d4Sample(tex19, i.texcoord12().zw).x * i.color0().x; }
     public static bool cutout() { return true; }
@@ -375,9 +355,9 @@ public struct HeroHair2Uv : IHeroHairLayout
     public static float roughnessMap(D4Interpolants i) { return d4Sample(roughness, i.texcoord14().xy).x; }
     public static float3 color(float grad, D4Interpolants i)
     {
-        float s2 = heroSmooth01(saturate((grad - 0.5) * 2.0));
-        return lerp(heroHairDye(8u, heroSmooth01(saturate(grad * 2.0)), s2),
-                    heroHairDye(9u, heroSmooth01(saturate(grad)), s2), d4Sample(tex93, i.texcoord12().zw).x);
+        float toTip = d4SmoothCurve(saturate((grad - 0.5) * 2.0));
+        return lerp(heroHairDye(8u, d4SmoothCurve(saturate(grad * 2.0)), toTip),
+                    heroHairDye(9u, d4SmoothCurve(saturate(grad)), toTip), d4Sample(tex93, i.texcoord12().zw).x);
     }
     public static float coverage(D4Interpolants i) { return d4Sample(tex19, i.texcoord12().xy).x * i.color0().x; }
     public static bool cutout() { return false; }
@@ -395,23 +375,17 @@ public struct HeroHair<D : IHeroDissolve, L : IHeroHairLayout, V : IClipVolume> 
         float4 obj = i.texcoord7();
         float2 uv0 = i.texcoord8().xy;
 
-        float2 nbRaw = d4Sample(normal, L.normalUv(i)).xy * 2.0;
-        float2 nb = nbRaw - 1.0;
-        float zb = sqrt(max(1.0 - nb.x * nb.x - nb.y * nb.y, 0.0));
+        float2 baseRaw = d4Sample(normal, L.normalUv(i)).xy * 2.0;
+        float2 baseXy = baseRaw - 1.0;
+        float baseZ = d4NormalZ(baseXy);
         float3 bitangent = cross(g, t.xyz) * t.w;
         float3x3 tbn = float3x3(t.xyz, bitangent, g);
-        float3 nv = mul(float3(nb, zb), tbn);
+        float3 nv = mul(float3(baseXy, baseZ), tbn);
         float3 vd = normalize(-p);
         float3 v = normalize(vd);
 
-        // The hit flash's fresnel, the mapped normal leaning the geometric one by the influence.
-        float3 hn = float3(nv.z * g.x + nv.x * g.z, nv.z * g.y + nv.y * g.z, nv.z * g.z);
-        float3 flashN = (normalize(hn) - g) * mat(HitFlashNormalMapInfluence) + g;
-        float flash = saturate(exp2(log2(abs(dot(vd, flashN))) * mat(HitFlashFresnelPower)) * mat(HitFlashFresnelSlope));
-        float4 hf = d4HitFlash();
-        float flashAmount = (hf.w * exp2(log2(saturate(d4HitFlashByMode(hf.z, flash))) * hf.y)) * hf.x;
-        float flashBoosted = d4Wetness().x * (flashAmount * (d4HitFlashTintShape().z + 1.0) - flashAmount) + flashAmount;
-        float tintWeight = exp2(log2(saturate(d4HitFlashByMode(d4HitFlashTintShape().y, flash))) * hf.y);
+        float flash = d4HitFlashFresnel(nv, g, vd);
+        D4ActorHitFlash hit = D4ActorHitFlash(flash, p);
 
         float blood = d4ActorBlood(tex161, obj, mat(BloodinessBias), mat(BloodColor).w);
         float glow = d4ActorRimGlow(normalize(nv), d4BoundsHeight(obj));
@@ -422,43 +396,39 @@ public struct HeroHair<D : IHeroDissolve, L : IHeroHairLayout, V : IClipVolume> 
         color = lerp(color, mat(BloodColor).xyz, blood);
         float4 over = d4ActorOverrideColor();
         color = lerp(color, over.xyz, over.w * glow);
-        float flashMix = saturate(flashBoosted);
-        float3 flashColor = mat(ColorHitflashEnabled) > 0.5 ? d4HitFlashColor() : float3(0.0, 0.0, 0.0);
-        float3 tinted = saturate((d4HitFlashTint() - 1.0) * tintWeight + 1.0) * color;
-        float proximity = d4HitProximity(p, mat(UseHitFlashProximityMask), mat(HitFlashProximityDistance));
-        color = proximity * ((tinted - color) + (flashColor - tinted) * flashMix) + color;
-        float wet = saturate(d4ActorSurfaceState().x + mat(WetnessBias));
+        color = hit.over(color);
+        float wet = d4ActorWetness();
         float ao = d4Sample(ao, L.aoUv(i)).x;
         float frost = hairFrost(obj, uv0, ao, i.texcoord10().z);
-        color = lerp((1.0 - wet * 0.649999976) * color, float3(0.267358005, 0.363604009, 0.388909996), frost);
-        float3 highlight = d4HighlightColor() * exp2(log2(1.0 - dot(v, normalize(g))) * mat(ChrHighlightFresnelPower));
-        float rough = lerp(hairRoughness(L.roughnessMap(i)), 0.100000001, blood) * (1.0 - wet * 0.600000024);
+        color = d4HairWetFrosted(color, wet, frost);
+        float3 highlight = d4ActorHighlight(dot(v, normalize(g)));
+        float rough = d4WetHairRoughness(d4BloodiedRoughness(hairRoughness(L.roughnessMap(i)), blood), wet);
         float emissive = ((mat(HairEmissiveTextureMultiplier) * emMask) * mat(HairEmissiveMultiplier)) *
-                         (1.0 - clamp(blood, 0.0, 1.0) * 0.920000017);
+                         d4BloodEmissionScale(blood);
 
         D4ActorHair h;
-        h.surface.albedo = mad(0.25, highlight, color);
-        h.surface.roughness = lerp(rough, 0.800000012, frost);
+        h.surface.albedo = d4Highlighted(color, highlight);
+        h.surface.roughness = d4FrostedRoughness(rough, frost);
         h.surface.metal = 0.0;
         h.surface.ao = mat(AOMultiplier) * ao;
-        h.surface.viewNormal = mul(hairFrostBend(nbRaw, nb, zb, obj, frost), tbn);
+        h.surface.viewNormal = mul(d4FrostNormalFromRaw(baseRaw, baseXy, baseZ, frost, obj), tbn);
         h.surface.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
-                                 (emissive + glow) + proximity * flashBoosted) /
+                                 (emissive + glow) + hit.emission()) /
                              d4Exposure(tex151, exposureSampler);
         h.surface.visible = true;
         float coverage = L.coverage(i);
         if (L.cutout())
             d4Clip(coverage - 0.5);
-        float a = V.apply(D.alpha(coverage, d4BoundsAngle(obj), i), i);
+        float dissolved = V.apply(D.alpha(coverage, d4BoundsAngle(obj), i), i);
         float edge = saturate(abs(dot(vd, g)) / mat(HairEdgeMaskingAmount));
-        float strands = hairDither((a * edge) * mat(AlphaBrightnessGlobal), i.position().xy);
+        float strands = hairDither((dissolved * edge) * mat(AlphaBrightnessGlobal), i.position().xy);
         if (L.cutout())
             d4Clip(strands - 1.0);
         h.surface.alpha = strands;
-        float2 w = hairStrandWeights(L.noiseUv(i), L.flowUv(i));
-        h.strand = w.x * t.xyz + bitangent * w.y;
+        float2 weights = hairStrandWeights(L.noiseUv(i), L.flowUv(i));
+        h.strand = weights.x * t.xyz + bitangent * weights.y;
         h.shading = hairShading(hairReflectance());
-        h.shift = mat(HairHighlightShift) * 0.104719996;
+        h.shift = d4HairShift();
         return h;
     }
 };

@@ -106,32 +106,26 @@ public struct EnvHatredDissolve<L : IHatredLayout> : ID4Graph
         float3 c36 = mat(EmissiveColor).xyz, c38 = mat(EmissiveColor2).xyz;
         float3 color = base.rgb + saturate(mat(EmissiveColorContribution) * mask) *
                                       ((c38 - base.rgb) + (c36 - c38) * pow(rim, mat(FresnelColorGradientFactor)));
-        float3 edgeColor = mat(AlphaDissolveEdgeColor).xyz;
-        if (mat(DissolveEdgeColorMode) == 1.0)
-        {
-            float2 at = float2(1.0 - edge, mat(AlphaDissolveEdgeColorGradientV));
-            float2 g = d4GradientScale();
-            edgeColor = tex89.SampleGrad(gradientSampler, at, d4DdxCoarse(at) * g.x, d4DdyCoarse(at) * g.y).xyz;
-        }
+        float3 edgeColor = d4DissolveEdgeColor(edge);
         bool edgeOn = mat(UseDissolveEdge) > 0.5;
         color = edgeOn ? lerp(edgeColor, color, edge) : color;
         color = saturate(color * mat(EnvAlbedoBrightness));
-        color = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        color = d4HelltideDesaturate(color);
 
         // The glow, day or night, the edge's added; its faint values dithered.
         float glow = mat(EnvEmissiveMultiplier) * mask;
         glow = edgeOn ? glow + mat(DissolveEmissiveIntensity) * (1.0 - edge) : glow;
         glow = lerp(mat(EmissiveMultiplierNight), mat(EmissiveMultiplierDay), d4Wetness().x) * glow;
         float threshold = d4DitherThreshold(i.position().xy);
-        glow = glow > 0.00499999989 ? glow : (glow * 200.0 >= threshold ? 0.00499999989 : 0.0);
+        glow = glow > kD4GlowFloor ? glow : (glow * 200.0 >= threshold ? kD4GlowFloor : 0.0);
 
         float metal = mat(EnvUseMetalnessTexture) > 0.5 ? mat(Metalness) * d4Sample(metal, uv).x : mat(Metalness);
-        float fade = saturate(base.a * i.color0().x + d4DitherNoise(i.position().xy) * -0.899999976 * mat(BluenoiseAlphaMult));
+        float fade = saturate(base.a * i.color0().x + d4BlueNoiseAlphaCut(d4DitherNoise(i.position().xy)));
 
         D4Surface s;
         s.albedo = color;
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(metal * 1.20000005);
+        s.metal = d4BoostedMetal(metal);
         s.ao = d4Sample(ao, uv).x;
         s.normal = n;
         s.emission = mat(ENVEmissiveExposureCompensation) > 0.5 ? d4Unexposed(glow) : glow;

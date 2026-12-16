@@ -13,7 +13,7 @@ implementing d4_shaders;
 public interface ID4VatPose
 {
     /// This frame's object-space position, normal and tangent.
-    static void pose(D4VertexIn v, out float3 p, out float3 n, out float3 t);
+    static void pose(D4VertexIn v, out float3 position, out float3 normal, out float3 t);
     /// Last frame's object-space position, before the animation.
     static float3 lastPose(D4VertexIn v);
 }
@@ -21,11 +21,11 @@ public interface ID4VatPose
 /// Through the palette (CBBones; last frame's CBTemporalBones).
 public struct VatSkinned : ID4VatPose
 {
-    public static void pose(D4VertexIn v, out float3 p, out float3 n, out float3 t)
+    public static void pose(D4VertexIn v, out float3 position, out float3 normal, out float3 t)
     {
         float3x4 skin = d4BlendBones(gBones, v.blendIndices(), v.blendWeight());
-        p = mul(skin, v.position());
-        n = mul((float3x3)skin, v.normal().xyz);
+        position = mul(skin, v.position());
+        normal = mul((float3x3)skin, v.normal().xyz);
         t = mul((float3x3)skin, v.tangent().xyz);
     }
 
@@ -38,10 +38,10 @@ public struct VatSkinned : ID4VatPose
 /// The mesh as it is: pieces without bones, which only the animation moves.
 public struct VatUnskinned : ID4VatPose
 {
-    public static void pose(D4VertexIn v, out float3 p, out float3 n, out float3 t)
+    public static void pose(D4VertexIn v, out float3 position, out float3 normal, out float3 t)
     {
-        p = v.position().xyz;
-        n = v.normal().xyz;
+        position = v.position().xyz;
+        normal = v.normal().xyz;
         t = v.tangent().xyz;
     }
 
@@ -54,10 +54,10 @@ public interface ID4VatAnim
     /// Whether last frame's position starts from last frame's pose.
     static bool readsLastPose();
     /// This frame's position moved, its normal and tangent turned (or replaced).
-    static void displace(D4VertexIn v, inout float3 p, inout float3 n, inout float3 t);
+    static void displace(D4VertexIn v, inout float3 position, inout float3 normal, inout float3 tangent);
     /// Last frame's position, from @p lastPose (last frame's pose where
-    /// readsLastPose, else this frame's) and this frame's moved @p p.
-    static float3 last(D4VertexIn v, float3 p, float3 lastPose);
+    /// readsLastPose, else this frame's) and this frame's moved @p position.
+    static float3 last(D4VertexIn v, float3 position, float3 lastPose);
 }
 
 [shader("vertex")]

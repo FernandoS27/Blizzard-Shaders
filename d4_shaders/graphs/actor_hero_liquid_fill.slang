@@ -52,24 +52,20 @@ public struct HeroLiquidFill<D : IHeroLiquidDissolve> : ID4ActorGraph
     public static D4ActorSurface evaluate(D4Interpolants i)
     {
         float3 p = i.viewPosition(), g = i.viewNormal();
-        float4 t = i.viewTangent();
         float4 obj = i.texcoord7();
         float3 world = mul(d4InverseView(), float4(p, 1.0)).xyz;
 
         float2 uvCylinder = liquidCylinderUv(liquidAxes(obj.xyz), liquidAxes(d4BoundsMin().xyz),
                                              liquidAxes(d4BoundsMax().xyz));
         float2 uv = mat(UseTextureUV) > 0.5 ? i.texcoord8().xy : uvCylinder;
-        float2 nxy = d4Sample(tex48, uv).xy * 2.0 - 1.0;
-        float nz = sqrt(max(1.0 - nxy.x * nxy.x - nxy.y * nxy.y, 0.0));
 
         float flow = mat(LiquidSurfaceSpeed) * d4Time();
         float freq = mat(LiquidFillSurfaceSmoothnessFreq);
         float ripple = d4Sample(worldDye, float2(freq * obj.x + flow, freq * obj.z + flow)).x;
         float wave = sin(d4Time() * mat(LiquidWaveSpeed) + mat(LiquidWaveFrequency) * world.x);
         float3 v = normalize(-p);
-        float3 bitangent = cross(g, t.xyz) * t.w;
-        float3x3 tbn = float3x3(t.xyz, bitangent, g);
-        float3 n = mul(float3(nxy, nz), tbn);
+        float3x3 tbn = i.tangentFrame();
+        float3 n = mul(d4UnpackNormal(d4Sample(tex48, uv).xy), tbn);
         float facing = dot(n, v);
         float parallax = facing * mat(LiquidParallax);
         float level = (world.z + wave * mat(LiquidWaveHeightMovement)) + ripple * 0.00999999978 * mat(LiquidHeightSmoothness);
@@ -103,14 +99,14 @@ public struct HeroLiquidFill<D : IHeroLiquidDissolve> : ID4ActorGraph
         float swipe = saturate(d4SampleWith(tex94, swipeSampler, uvDissolve).x + mat(CharacterDissolveSwipe));
 
         // The hero's layer: the rim glow reads the turned normal taken through the frame again.
-        float wet = saturate(d4ActorSurfaceState().x + mat(WetnessBias));
-        float3 highlight = d4HighlightColor() * exp2(log2(1.0 - dot(normalize(v), normalize(g))) * mat(ChrHighlightFresnelPower));
+        float wet = d4ActorWetness();
+        float3 highlight = d4ActorHighlight(dot(normalize(v), normalize(g)));
         float rim = d4ActorRimGlow(normalize(mul(turned, tbn)), d4BoundsHeight(obj));
         float4 over = d4ActorOverrideColor();
         float3 color = (1.0 - wet * 0.649999976) * (((top - under) + liquid) * above + under);
 
         D4ActorSurface s;
-        s.albedo = lerp(mad(0.25, highlight, color), over.xyz, over.w * rim);
+        s.albedo = lerp(d4Highlighted(color, highlight), over.xyz, over.w * rim);
         s.roughness = 0.0;
         s.metal = 0.0;
         s.ao = 1.0;

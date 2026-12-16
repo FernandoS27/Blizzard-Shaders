@@ -28,16 +28,16 @@ public struct EnvDurielBodyIntro : ID4Graph
         float emission = d4Sample(tex86, uv67.xy).x * mat(EmissiveMultiplier) + hit.strength;
 
         float3 f = (i.texcoord7().xyz - d4BoundsMin().xyz) / (d4BoundsMax().xyz - d4BoundsMin().xyz);
-        float u = atan2(f.y * 2.0 - 1.0, f.x * 2.0 - 1.0) * 0.159154937 + 0.5, v = 1.0 - f.z;
+        float u = d4AngleTurns(f.y * 2.0 - 1.0, f.x * 2.0 - 1.0), v = 1.0 - f.z;
         float rotation = mat(UseRandomRotation) > 0.5 ? 0.0 : mat(Rotation);
         float x = u * 20.0 - 1.0, y = (v * 0.600000024 - d4Time() * 0.100000001) * 2.0 - 1.0;
         float sn = sin(rotation), cs = cos(rotation);
         float2 at = float2(cs * x - sn * y, x * sn + cs * y) * 0.5 + 0.5;
 
-        float edge = max(saturate(exp2(log2(d4Sample(tex97, at).x) * 4.0) * 8.0), 0.0199999996);
+        float edge = max(saturate(d4Pow(d4Sample(tex97, at).x, 4.0) * 8.0), 0.0199999996);
         float gate = saturate(d4Sample(tex108, float2(u, v * 1.79999995 + -0.899999976)).x + edge);
         float noise = saturate(pow(d4SampleWith(tex94, dissolveNoiseSampler, at).x, mat(AlphaDissolvePowerMax)));
-        float burn = saturate(gate * exp2(log2((mat(AlphaDissolve) * 2.0 - 1.0) + noise) * 4.0));
+        float burn = saturate(gate * d4Pow((mat(AlphaDissolve) * 2.0 - 1.0) + noise, 4.0));
 
         // The pattern's normal: its raw texel over the map's, z its own.
         float4 nTexel = d4Sample(normal, uv45.zw), pTexel = d4Sample(tex52, at);

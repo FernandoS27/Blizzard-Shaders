@@ -19,7 +19,7 @@ public struct EnvPropBannerBlueNoise : ID4Graph
         D4Surface s = d4DyedSurface<PropSetsAt8>(i, threshold);
         float glow = d4PropGlow(PropSetsAt8.set2(i).xy, threshold);
         s.emission = mat(ENVEmissiveExposureCompensation) > 0.5 ? d4Unexposed(glow) : glow;
-        s.alpha = saturate(d4DitherNoise(i.position().xy) * -0.899999976 * mat(BluenoiseAlphaMult) + s.alpha);
+        s.alpha = saturate(d4BlueNoiseAlphaCut(d4DitherNoise(i.position().xy)) + s.alpha);
         d4PropHitFlashOn(s, i);
         return s;
     }

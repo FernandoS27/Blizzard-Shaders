@@ -12,9 +12,9 @@ implementing d4_shaders;
 #define mat(name) D4_MAT_##name
 
 [ForceInline]
-void d4SetListTexcoord(inout D4Interpolants o, int n, float4 value)
+void d4SetListTexcoord(inout D4Interpolants o, int index, float4 value)
 {
-    switch (n)
+    switch (index)
     {
     case 7: o.setTexcoord7(value); break;
     case 8: o.setTexcoord8(value); break;
@@ -57,9 +57,9 @@ float2 d4ListHalf(D4VertexIn v, int code)
 /// appearance's box in world space from the instance's or the object's rows,
 /// the flicker seed from either's origin), else its two halves.
 [ForceInline]
-float4 d4ListValue(D4VertexIn v, int a, int b)
+float4 d4ListValue(D4VertexIn v, int firstCode, int secondCode)
 {
-    switch (a)
+    switch (firstCode)
     {
     case 4: return v.position();
     case 5: return v.texcoord16();
@@ -72,7 +72,7 @@ float4 d4ListValue(D4VertexIn v, int a, int b)
     }
     case 9: return float4(dot(InstanceOrigin.origin(v), float3(1.0, 1.0, 1.0)), 0.0, 0.0, 0.0);
     case 10: return float4(dot(ObjectOrigin.origin(v), float3(1.0, 1.0, 1.0)), 0.0, 0.0, 0.0);
-    default: return float4(d4ListHalf(v, a), d4ListHalf(v, b));
+    default: return float4(d4ListHalf(v, firstCode), d4ListHalf(v, secondCode));
     }
 }
 
@@ -87,12 +87,12 @@ public struct EnvUvList<R : IEnvRawUvs, let kFirst : int, let kHalves : int, let
         R.raw(v, o);
         int codes[5] = { kC0, kC1, kC2, kC3, kC4 };
         [ForceUnroll]
-        for (int h = 0; h < kHalves; h += 2)
+        for (int halfAt = 0; halfAt < kHalves; halfAt += 2)
         {
-            int a = (codes[h / 5] >> (6 * (h % 5))) & 63;
-            int b = (codes[(h + 1) / 5] >> (6 * ((h + 1) % 5))) & 63;
-            if (a != 3)
-                d4SetListTexcoord(o, kFirst + h / 2, d4ListValue(v, a, b));
+            int firstCode = (codes[halfAt / 5] >> (6 * (halfAt % 5))) & 63;
+            int secondCode = (codes[(halfAt + 1) / 5] >> (6 * ((halfAt + 1) % 5))) & 63;
+            if (firstCode != 3)
+                d4SetListTexcoord(o, kFirst + halfAt / 2, d4ListValue(v, firstCode, secondCode));
         }
     }
 };
@@ -102,8 +102,8 @@ public struct RawLinearColor : IEnvRawUvs
 {
     public static void raw(D4VertexIn v, inout D4Interpolants o)
     {
-        float4 c = v.color0();
-        o.setColor0(float4(pow(c.xyz, 2.2), c.w));
+        float4 color = v.color0();
+        o.setColor0(float4(d4GammaDecode(color.xyz), color.w));
     }
 };
 
@@ -119,8 +119,7 @@ public struct HatredWorldUvs<G : ID4VertexGraph, let kAt : int> : ID4VertexGraph
         float3x4 world = d4World();
         float3 cell = frac(float3(world[0].w, world[1].w, world[2].w) * mat(EnvWorldSpaceVariationScale));
         float sum = dot(cell, float3(1.0, 1.0, 1.0));
-        float period = dot(float2(sum, sum), float2(23.1406918, 2.66514421)) * 256.0 + 1.00000001e-07;
-        d4SetListTexcoord(o, kAt, float4(frac(cos(fmod(123456792.0, period))), d4HatredFlicker(), 0.0));
+        d4SetListTexcoord(o, kAt, float4(d4Hash(sum), d4HatredFlicker(), 0.0));
     }
 };
 
@@ -237,9 +236,9 @@ public struct LocalHeightMaskUvs<G : ID4VertexGraph> : ID4VertexGraph
         G.vertex(v, o);
         float z = mul(d4BlendBones(gBones, v.blendIndices(), v.blendWeight()), v.position()).z;
         float width = mat(EnvLocalHeightWidth);
-        float h = saturate(((width + z) - mat(EnvLocalHeightCenter)) / (width * 2.0));
-        float s = (h * h) * (3.0 - h * 2.0);
-        d4SetListTexcoord(o, 9, float4(mat(EnvInvert) > 0.5 ? s : 1.0 - s, 0.0, 0.0, 0.0));
+        float band = saturate(((width + z) - mat(EnvLocalHeightCenter)) / (width * 2.0));
+        float eased = d4SmoothCurve(band);
+        d4SetListTexcoord(o, 9, float4(mat(EnvInvert) > 0.5 ? eased : 1.0 - eased, 0.0, 0.0, 0.0));
     }
 };
 
@@ -250,10 +249,10 @@ public struct BlendDirUvScaleUvs : ID4VertexGraph
     public static void vertex(D4VertexIn v, inout D4Interpolants o)
     {
         BasicUvScaleUvs.vertex(v, o);
-        float4 w0 = v.texcoord5(), w1 = v.texcoord6(), w2 = v.texcoord7();
-        float3 scale = float3(sqrt(w0.x * w0.x + w1.x * w1.x + w2.x * w2.x),
-                              sqrt(w0.y * w0.y + w1.y * w1.y + w2.y * w2.y),
-                              sqrt(w0.z * w0.z + w1.z * w1.z + w2.z * w2.z));
+        float4 row0 = v.texcoord5(), row1 = v.texcoord6(), row2 = v.texcoord7();
+        float3 scale = float3(sqrt(row0.x * row0.x + row1.x * row1.x + row2.x * row2.x),
+                              sqrt(row0.y * row0.y + row1.y * row1.y + row2.y * row2.y),
+                              sqrt(row0.z * row0.z + row1.z * row1.z + row2.z * row2.z));
         float3 t = v.tangent().xyz;
         float2 uv0 = v.texcoord0().xy * float2(d4DominantScale(t, scale),
                                                d4DominantScale(cross(v.normal().xyz, t), scale));
@@ -274,11 +273,11 @@ float3x4 d4RigidBone(float4 palette[384], uint index)
 /// at full weight, on this frame's palette and last frame's.
 public struct RigidBonePose : ID4ObjectPose
 {
-    public static void pose(D4VertexIn v, out float3 p, out float3 n)
+    public static void pose(D4VertexIn v, out float3 position, out float3 normal)
     {
         float3x4 bone = d4RigidBone(gBones, v.blendIndices().x);
-        p = mul(bone, v.position());
-        n = mul((float3x3)bone, v.normal().xyz);
+        position = mul(bone, v.position());
+        normal = mul((float3x3)bone, v.normal().xyz);
     }
 
     public static float4 tangent(D4VertexIn v, float3x3 normalMatrix)
@@ -287,7 +286,7 @@ public struct RigidBonePose : ID4ObjectPose
         return d4TangentOut(mul(normalMatrix, mul((float3x3)bone, v.tangent().xyz)), v.tangent().w);
     }
 
-    public static float3 lastPosition(D4VertexIn v, float3 p)
+    public override static float3 lastPosition(D4VertexIn v, float3 position)
     {
         return mul(d4RigidBone(gTemporalBones, v.blendIndices().x), v.position());
     }
@@ -312,9 +311,9 @@ public struct CylinderAxisUvs<G : ID4VertexGraph> : ID4VertexGraph
 /// d4HatredFlicker about @p origin.
 float2 d4HatredFlickerAt(float3 origin)
 {
-    float t = d4Time();
-    float far = t * mat(EnvFlickerDistancedSpeedFinalMult);
-    float near = t * mat(EnvFlickerSpeedFinalMult);
+    float now = d4Time();
+    float far = now * mat(EnvFlickerDistancedSpeedFinalMult);
+    float near = now * mat(EnvFlickerSpeedFinalMult);
     float offset = dot(origin, float3(1.0, 1.0, 1.0)) * mat(EnvFlickerPositionalOffsetMult);
     float farWaves = (sin(mat(EnvFlickerSpeed) * far) + sin(offset + mat(EnvFlickerSpeed2) * far)) * 0.25 + 0.5;
     float nearWaves = (sin(mat(EnvFlickerSpeed) * near) + sin(mat(EnvFlickerSpeed2) * near + offset)) * 0.25 + 0.5;
@@ -333,8 +332,7 @@ public struct HatredWorldInstanceUvs<G : ID4VertexGraph, let kAt : int> : ID4Ver
         float3 origin = InstanceOrigin.origin(v);
         float3 cell = frac(origin * mat(EnvWorldSpaceVariationScale));
         float sum = dot(cell, float3(1.0, 1.0, 1.0));
-        float period = dot(float2(sum, sum), float2(23.1406918, 2.66514421)) * 256.0 + 1.00000001e-07;
-        d4SetListTexcoord(o, kAt, float4(frac(cos(fmod(123456792.0, period))), d4HatredFlickerAt(origin), 0.0));
+        d4SetListTexcoord(o, kAt, float4(d4Hash(sum), d4HatredFlickerAt(origin), 0.0));
     }
 };
 
@@ -342,12 +340,12 @@ public struct HatredWorldInstanceUvs<G : ID4VertexGraph, let kAt : int> : ID4Ver
 /// facing (below zero mirrored), y an offset, zw a rotation's cos and sin], on
 /// its transform's uv.
 [ForceInline]
-float2 d4HeraldryLayer(float4 r, float2 uv)
+float2 d4HeraldryLayer(float4 row, float2 uv)
 {
-    float a = uv.x - (1.0 - abs(r.x));
-    float b = (uv.y * 2.0 + -1.5) + r.y;
-    float d = r.z * a - r.w * b;
-    return float2(r.x >= 0.0 ? d + 0.5 : 0.5 - d, (r.z * b + 0.5) + r.w * a);
+    float offsetX = uv.x - (1.0 - abs(row.x));
+    float offsetY = (uv.y * 2.0 + -1.5) + row.y;
+    float turnedX = row.z * offsetX - row.w * offsetY;
+    return float2(row.x >= 0.0 ? turnedX + 0.5 : 0.5 - turnedX, (row.z * offsetY + 0.5) + row.w * offsetX);
 }
 
 /// `prop_def_gbuff_heraldry`: G's sets, then five layers at TEXCOORD13-15,
@@ -384,13 +382,14 @@ public struct PulseProximityUvs<G : ID4VertexGraph> : ID4VertexGraph
         float3 at = mat(ZSwitchVertexProximity) > 0.5
                         ? float3(d4ApplyRow(world[0], p), d4ApplyRow(world[1], p), d4ApplyRow(world[2], p))
                         : float3(world[0].w, world[1].w, world[2].w);
-        float3 b = gStatic[12].xyz;
-        float3 db = float3(at.xy - b.xy, (-1.0 - b.z) + at.z);
-        float3 da = at - gStatic[11].xyz;
-        float near = min(sqrt((da.x * da.x + da.y * da.y) + da.z * da.z), sqrt((db.x * db.x + db.y * db.y) + db.z * db.z));
-        float t = saturate((near - mat(PlayerProximity1Distance)) /
-                           (mat(PlayerProximity0Distance) - mat(PlayerProximity1Distance)));
-        o.setTexcoord10(float4(1.0 - saturate((t * t) * (3.0 - t * 2.0)), 0.0, 0.0, 0.0));
+        float3 point2 = gStatic[12].xyz;
+        float3 toPoint2 = float3(at.xy - point2.xy, (-1.0 - point2.z) + at.z);
+        float3 toPlayer = at - gStatic[11].xyz;
+        float near = min(sqrt((toPlayer.x * toPlayer.x + toPlayer.y * toPlayer.y) + toPlayer.z * toPlayer.z),
+                         sqrt((toPoint2.x * toPoint2.x + toPoint2.y * toPoint2.y) + toPoint2.z * toPoint2.z));
+        float fade = saturate((near - mat(PlayerProximity1Distance)) /
+                              (mat(PlayerProximity0Distance) - mat(PlayerProximity1Distance)));
+        o.setTexcoord10(float4(1.0 - saturate(d4SmoothCurve(fade)), 0.0, 0.0, 0.0));
     }
 };
 
@@ -415,9 +414,9 @@ public struct VatSoftColorBlendUvs<G : ID4VertexGraph> : ID4VertexGraph
     public static void vertex(D4VertexIn v, inout D4Interpolants o)
     {
         G.vertex(v, o);
-        D4VatFrames f = d4VatFrames(v, d4AppearanceAge());
-        float4 a = worldDye.SampleLevel(d4Sampler0, f.uvA, 0.0);
-        o.setTexcoord10((worldDye.SampleLevel(d4Sampler0, f.uvB, 0.0) - a) * f.t + a);
+        D4VatFrames frames = d4VatFrames(v, d4AppearanceAge());
+        float4 colorA = worldDye.SampleLevel(d4Sampler0, frames.uvA, 0.0);
+        o.setTexcoord10((worldDye.SampleLevel(d4Sampler0, frames.uvB, 0.0) - colorA) * frames.t + colorA);
     }
 };
 
@@ -427,10 +426,10 @@ public struct ScreenSpaceUvScaleUvs : ID4VertexGraph
 {
     public static void vertex(D4VertexIn v, inout D4Interpolants o)
     {
-        float4 w0 = v.texcoord5(), w1 = v.texcoord6(), w2 = v.texcoord7();
-        float3 scale = float3(sqrt(w0.x * w0.x + w1.x * w1.x + w2.x * w2.x),
-                              sqrt(w0.y * w0.y + w1.y * w1.y + w2.y * w2.y),
-                              sqrt(w0.z * w0.z + w1.z * w1.z + w2.z * w2.z));
+        float4 row0 = v.texcoord5(), row1 = v.texcoord6(), row2 = v.texcoord7();
+        float3 scale = float3(sqrt(row0.x * row0.x + row1.x * row1.x + row2.x * row2.x),
+                              sqrt(row0.y * row0.y + row1.y * row1.y + row2.y * row2.y),
+                              sqrt(row0.z * row0.z + row1.z * row1.z + row2.z * row2.z));
         float3 t = v.tangent().xyz;
         float2 uv0 = v.texcoord0().xy * float2(d4DominantScale(t, scale),
                                                d4DominantScale(cross(v.normal().xyz, t), scale));

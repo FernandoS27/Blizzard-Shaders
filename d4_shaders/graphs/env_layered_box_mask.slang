@@ -23,7 +23,7 @@ float d4BoxHeightMaskOf(float4 box, D4Interpolants i, float noise)
     float3 p = i.viewPosition();
     float k = saturate((((-box.z - box.w) + r.w) + mad(r.z, p.z, mad(r.y, p.y, r.x * p.x))) /
                        (mat(EnvBoundingBoxMaskCenterBias) - box.w));
-    return pow(k * k * (3.0 - k * 2.0), mat(EnvBoundingBoxMaskPower)) < noise ? 0.0 : 1.0;
+    return pow(d4SmoothCurve(k), mat(EnvBoundingBoxMaskPower)) < noise ? 0.0 : 1.0;
 }
 
 /// EnvLayered1Fuzzy's velvet sheen over the layer at @p uv (its second set @p second).

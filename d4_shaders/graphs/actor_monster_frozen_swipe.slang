@@ -20,7 +20,6 @@ public struct MonsterFrozenSwipe : ID4ActorModelGraph
     {
         MonsterUvs uv = MonsterLayoutSkin.uvs(i);
         float3 p = i.viewPosition(), g = i.viewNormal();
-        float4 t = i.viewTangent();
         float4 obj = i.texcoord7(), uv0 = float4(i.texcoord8().xy, i.texcoord9().xy);
         float vertexMask = i.texcoord11().z;
 
@@ -30,17 +29,16 @@ public struct MonsterFrozenSwipe : ID4ActorModelGraph
         float lo = mad(mat(SwipeSmoothness), -0.5, 0.5), hi = mad(mat(SwipeSmoothness), 0.5, 0.5);
         float edge = saturate((((progress - d4BoundsAt(obj, 2)) + mat(SwipeNoiseContribution) * (noise * 2.0 - 1.0)) - lo) /
                               (hi - lo));
-        float swipe = (edge * edge) * (3.0 - edge * 2.0);
+        float swipe = d4SmoothCurve(edge);
 
         // The ice normal laid over the mapped one, behind the swipe.
         float2 nb = d4Sample(normal, uv.normal).xy * 2.0 - 1.0;
-        float zb = sqrt(max(1.0 - nb.x * nb.x - nb.y * nb.y, 0.0));
+        float zb = d4NormalZ(nb);
         float2 ni = d4Sample(tex159, uv0.xy * 3.0).xy * 2.0 - 1.0;
-        float zi = sqrt(max(1.0 - ni.x * ni.x - ni.y * ni.y, 0.0));
+        float zi = d4NormalZ(ni);
         float3 n = float3(nb, zb);
         float3 ice = normalize(float3(nb.x * zi + zb * ni.x, nb.y * zi + zb * ni.y, zb * zi));
-        float3 bitangent = cross(g, t.xyz) * t.w;
-        float3x3 tbn = float3x3(t.xyz, bitangent, g);
+        float3x3 tbn = i.tangentFrame();
         float3 nv = mul(lerp(n, ice, swipe), tbn);
 
         float3 vd = normalize(-p);
@@ -49,21 +47,16 @@ public struct MonsterFrozenSwipe : ID4ActorModelGraph
 
         // Snow: where the unswiped normal faces up in the world.
         float3 worldN = mul((float3x3)d4InverseView(), mul(n, tbn));
-        float top = saturate(saturate(exp2(log2(saturate((saturate(dot(float3(0.0, 0.0, 1.0), worldN)) - 0.300000012) * 2.0)) *
-                                           8.5)));
+        float top = saturate(saturate(d4Pow(saturate((saturate(dot(float3(0.0, 0.0, 1.0), worldN)) - 0.300000012) * 2.0), 8.5)));
         // The ice's fresnel, squared.
         float iceDot = dot(v, normalize(mul(ice, tbn)));
         float iceFresnel = (1.0 - iceDot) - (abs(iceDot) - iceDot) * (mat(FresnelDoubleSided) < 0.5 ? 0.0 : 1.0);
         iceFresnel = saturate(iceFresnel * iceFresnel);
 
-        // The hit flash's fresnel, the mapped normal leaning the geometric one by the influence.
-        float3 hn = float3(nv.z * g.x + nv.x * g.z, nv.z * g.y + nv.y * g.z, nv.z * g.z);
-        float3 flashN = (normalize(hn) - g) * mat(HitFlashNormalMapInfluence) + g;
-        float flash = saturate(exp2(log2(abs(dot(vd, flashN))) * mat(HitFlashFresnelPower)) * mat(HitFlashFresnelSlope));
+        float flash = d4HitFlashFresnel(nv, g, vd);
 
         float mask = MonsterSkinPlain.emissiveMask(uv0, i);
-        float emFresnel = d4ActorFresnel(gDotV, mat(FresnelDoubleSided), mat(FresnelPowerEmissive), mat(FresnelSlopeEmissive));
-        float emMap = d4Sample(tex201, uv.emissive).x * (mat(FresnelInverseEmissive) * (emFresnel * -2.0 + 1.0) + emFresnel);
+        float emMap = d4ActorEmissiveMap(uv.emissive, gDotV);
         float2 uvColor = mat(EmissiveColorTextureUV) == 1.0 ? float2(d4BoundsAngle(obj), 1.0 - d4BoundsAt(obj, 2))
                                                             : uv.emissiveColor;
         float emLerp = mat(EmissiveColorLerp) * mask + emMap;
@@ -71,25 +64,14 @@ public struct MonsterFrozenSwipe : ID4ActorModelGraph
                                                          : mat(EmissiveColor).xyz;
 
         float blood = d4ActorBlood(tex160, obj, mat(BloodinessBias), mat(BloodColor).w);
-        float4 hf = d4HitFlash();
-        float flashAmount = (hf.w * exp2(log2(saturate(d4HitFlashByMode(hf.z, flash))) * hf.y)) * hf.x;
-        float flashBoosted = d4Wetness().x * (flashAmount * (d4HitFlashTintShape().z + 1.0) - flashAmount) + flashAmount;
-        float tintWeight = exp2(log2(saturate(d4HitFlashByMode(d4HitFlashTintShape().y, flash))) * hf.y);
+        D4ActorHitFlash hit = D4ActorHitFlash(flash, p);
         float metalMap = d4Sample(metal, uv.metal).x;
         float metalness = (metalMap - metalMap * blood) + ((blood - top) * swipe) * metalMap;
         float glow = d4ActorRimGlow(normalize(nv), d4BoundsHeight(obj));
         float4 over = d4ActorOverrideColor();
 
         // Frost: an ice tint where the frozen state and the vertex mask allow.
-        float frostLow = saturate((vertexMask - 0.100000001) * 2.0);
-        float frostFine = frostLow * d4Sample(tex46, obj.xy * 1.25).x;
-        float frostCoarse = d4Sample(tex46, obj.xy * 2.5).x *
-                            saturate(exp2(log2(saturate((saturate(vertexMask) - 0.349999994) * 2.0)) * 5.0));
-        float frostBase = d4Sample(tex46, mad(uv0.xy, 2.0, d4FrostScroll())).x;
-        float frost = MonsterSkinPlain.frost(saturate(frostBase * (frostCoarse + frostLow * 0.699999988 * (frostFine * frostFine)) *
-                                                      saturate(exp2(log2(d4BoundsAt(obj, 2) * 1.25) * 10.0))),
-                                             uv) *
-                      d4ActorSurfaceState().y;
+        float frost = MonsterSkinPlain.frost(d4FrostCoverFlat(vertexMask, obj, uv0.xy), uv) * d4ActorSurfaceState().y;
 
         // Frozen: the albedo toward the ice's colour as the monster freezes, snowed on.
         float4 albedoMap = d4Sample(albedo, uv.albedo);
@@ -101,36 +83,30 @@ public struct MonsterFrozenSwipe : ID4ActorModelGraph
 
         float3 color = lerp(albedoMap.xyz, emColor, emLerp);
         color = lerp(lerp(color, mat(BloodColor).xyz, blood), frozen, swipe);
-        float flashMix = saturate(flashBoosted);
-        float3 flashColor = mat(ColorHitflashEnabled) > 0.5 ? d4HitFlashColor() : float3(0.0, 0.0, 0.0);
-        float3 tinted = saturate((d4HitFlashTint() - 1.0) * tintWeight + 1.0) * color;
-        float wet = saturate(d4ActorSurfaceState().x + mat(WetnessBias));
-        float proximity = d4HitProximity(p, mat(UseHitFlashProximityMask), mat(HitFlashProximityDistance));
-        float wetDarken = (saturate(0.600000024 - metalness * 0.180000007) * -0.649999976) * wet + 1.0;
-        color = proximity * ((tinted - color) + (flashColor - tinted) * flashMix) + color;
-        color = lerp(color, over.xyz, over.w * glow) * wetDarken;
-        color = lerp(color, float3(0.267358005, 0.363604009, 0.388909996), frost);
-        float3 highlight = d4HighlightColor() * exp2(log2(1.0 - gDotV) * mat(ChrHighlightFresnelPower));
+        float wet = d4ActorWetness();
+        color = hit.over(color);
+        color = lerp(color, over.xyz, over.w * glow) * d4WetDarkenMonster(metalness, wet);
+        color = d4Frosted(color, frost);
+        float3 highlight = d4ActorHighlight(gDotV);
         float death = d4DeathDarken(mat(DeathDarkenDuration), d4DeathDarkenHeld());
-        float metalSat = saturate(metalness * 1.20000005);
 
         float em = ((mat(EmissiveTextureMultiplier) * (mask + emMap)) * mat(EmissiveMultiplier)) *
-                   (1.0 - clamp(blood, 0.0, 1.0) * 0.920000017);
+                   d4BloodEmissionScale(blood);
         float iceGlow = ((1.0 - iceFresnel) * 0.0700000003) * iceAmount + mask;
         float frozenEm = iceGlow - iceGlow * top;
-        float rough = lerp(d4Sample(roughness, uv0.xy).x, 0.100000001, blood);
+        float rough = d4BloodiedRoughness(d4Sample(roughness, uv0.xy).x, blood);
         float iceRough = (0.899999976 - d4Sample(tex161, uv0.xy * 3.0).x) * top + 0.100000001;
 
         D4ActorSurface s;
-        s.albedo = mad(0.25, highlight, lerp(color, mat(DeathDarkenMultiplier) * color, death));
-        s.roughness = lerp(rough, iceRough, swipe) * (wet * (metalness * 0.108000003 - 0.360000014) + 1.0);
-        s.metal = metalSat - metalSat * frost;
+        s.albedo = d4DarkenAndHighlight(color, death, highlight);
+        s.roughness = lerp(rough, iceRough, swipe) * d4WetRoughnessMonster(metalness, wet);
+        s.metal = d4FrostedMetal(metalness, frost);
         s.ao = d4Sample(ao, uv.ao).x * mat(AOMultiplier);
         s.viewNormal = nv;
         s.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
-                         ((proximity * flashBoosted + glow) + em) + (frozenEm - em) * swipe) /
+                         ((hit.emission() + glow) + em) + (frozenEm - em) * swipe) /
                      d4Exposure(tex151, exposureSampler);
-        s.visible = i.color0().x >= d4DitherThreshold(i.position().xy);
+        s.visible = d4FadeKept(i);
         s.alpha = albedoMap.w;
 
         float translucent = saturate(max(d4Sample(tex104, uv.translucency).x * mat(TranslucencyIntensity),

@@ -19,15 +19,12 @@ public struct MountGlass : ID4ActorGraph
     public static D4ActorSurface evaluate(D4Interpolants i)
     {
         float3 p = i.viewPosition(), g = i.viewNormal();
-        float4 t = i.viewTangent();
         float4 obj = i.texcoord7(), uv0 = float4(i.texcoord8().xy, i.texcoord9().xy);
         float4 uvA = i.texcoord12(), uvB = i.texcoord13();
         float vertexMask = i.texcoord11().z;
 
-        float2 nm = d4Sample(normal, uvB.zw).xy * 2.0 - 1.0;
-        float3 n = float3(nm, sqrt(max(1.0 - nm.x * nm.x - nm.y * nm.y, 0.0)));
-        float3 bitangent = cross(g, t.xyz) * t.w;
-        float3x3 tbn = float3x3(t.xyz, bitangent, g);
+        float3 n = d4UnpackNormal(d4Sample(normal, uvB.zw).xy);
+        float3x3 tbn = i.tangentFrame();
 
         float ao = d4Sample(ao, uvB.xy).x;
         float3 vd = normalize(-p);
@@ -35,80 +32,45 @@ public struct MountGlass : ID4ActorGraph
         float gDotV = dot(v, normalize(g));
 
         // The dye: as the hero's.
-        float4 dyeTex = d4Sample(tex56, uv0.xy);
-        float lo = (dyeTex.x - mat(DyeRampLevelsMin)) * 0.5 / (mat(DyeRampLevelsMid) - mat(DyeRampLevelsMin));
-        float hi = (dyeTex.x - mat(DyeRampLevelsMid)) * 0.5 / (mat(DyeRampLevelsMax) - mat(DyeRampLevelsMid)) + 0.5;
-        float ramp = lerp(lo, hi, dyeTex.x);
-        float rough = d4Sample(roughness, uv0.xy).x;
         float4 albedoTex = d4Sample(albedo, uvA.zw);
-        float metalness = mat(UsesDyeOpacityPackedTexture) > 0.5 ? dyeTex.z : d4Sample(metal, uvA.xy).x;
-        float3 dyed = albedoTex.xyz;
-        float dyedRough = rough;
-        uint channel = (d4Sample(tex54, i.texcoord14().xy).x <= 0.0 || !d4DyesOn())
-                           ? 0u
-                           : (uint(d4Sample(tex54, i.texcoord14().xy).x * 255.0) >> 5) + 1u;
-        if (channel != 0u)
-        {
-            uint dye = channel - 1u;
-            uint row = dye * 3u;
-            float t2 = ramp * 2.0;
-            if (ramp > 0.5)
-                dyed = lerp(d4DyeRamp(row + 1u).xyz, d4DyeRamp(row + 2u).xyz, t2 - 1.0);
-            else
-                dyed = lerp(d4DyeRamp(row).xyz, d4DyeRamp(row + 1u).xyz, t2);
-            dyedRough = saturate(d4DyeRoughness(dye) + rough);
-        }
+        D4Dye dye = D4Dye(uv0.xy, d4Sample(tex54, i.texcoord14().xy).x, albedoTex.xyz, d4Sample(roughness, uv0.xy).x);
+        float metalness = mat(UsesDyeOpacityPackedTexture) > 0.5 ? dye.tex.z : d4Sample(metal, uvA.xy).x;
 
         // Emission: the mask, the fresnel-weighted map and the colour.
         float mask = d4Sample(tex86, mat(ZSwitchUVsetsEmissive) == 1.0 ? uv0.zw : uv0.xy).x;
-        float emFresnel = d4ActorFresnel(gDotV, mat(FresnelDoubleSided), mat(FresnelPowerEmissive), mat(FresnelSlopeEmissive));
-        float emMap = d4Sample(tex201, i.texcoord14().zw).x *
-                      (mat(FresnelInverseEmissive) * (emFresnel * -2.0 + 1.0) + emFresnel);
+        float emMap = d4ActorEmissiveMap(i.texcoord14().zw, gDotV);
         float emLerp = mat(EmissiveColorLerp) * mask + emMap;
         float3 emColor = mat(EmissiveColorSource) == 1.0 ? HeroEmissiveMapped.color(i.texcoord15().xy, obj, i)
                                                          : mat(EmissiveColor).xyz;
 
-        float3 base = lerp(albedoTex.xyz, dyed, mat(UsesDyeOpacityPackedTexture) > 0.5 ? dyeTex.y : 1.0);
+        float3 base = dye.over(albedoTex.xyz);
         float3 color = lerp(base, emColor, emLerp);
-        float wet = saturate(d4ActorSurfaceState().x + mat(WetnessBias));
-        float wetDarken = (saturate(0.800000012 - metalness * 0.24000001) * -0.649999976) * wet + 1.0;
-        if (mat(UseVertexColor) > 0.5)
-            color = (mat(VertexColorInfluence) * (i.color0().xyz - 1.0) + 1.0) * color;
-        color = color * wetDarken;
+        float wet = d4ActorWetness();
+        color = d4VertexColorTinted(color, i) * d4WetDarken(metalness, wet);
 
         // Frost: as the hero's tint; its ice normal laid over the map's.
-        float frostLow = saturate((vertexMask - 0.100000001) * 2.0);
-        float frostHigh = exp2(log2(saturate((saturate(vertexMask) - 0.349999994) * 2.0)) * 5.0);
-        float frostFine = frostLow * d4Sample(tex46, obj.xy * 1.25).x;
-        float frostCoarse = d4Sample(tex46, obj.xy * 2.5).x *
-                            saturate(saturate(1.0 - exp2(log2(ao) * 15.0)) * frostHigh + frostHigh);
-        float frostBase = d4Sample(tex46, mad(uv0.xy, 2.0, d4FrostScroll())).x;
-        float frost = d4ActorSurfaceState().y *
-                      saturate(frostBase * (frostCoarse + frostLow * 0.699999988 * (frostFine * frostFine)) *
-                               saturate(exp2(log2(d4BoundsAt(obj, 2) * 1.25) * 10.0)));
-        float2 ice = d4Sample(tex49, obj.xy * 3.0).xy;
+        float frost = d4ActorSurfaceState().y * d4FrostCover(vertexMask, ao, obj, uv0.xy);
+        float2 ice = d4IceTexel(obj);
         float2 iceN = ice * 2.0 - 1.0;
         float3 iceNormal = float3(ice.x * 0.400000006 - 0.200000003, ice.y * 0.400000006 - 0.200000003,
-                                  (sqrt(max(1.0 - iceN.x * iceN.x - iceN.y * iceN.y, 0.0)) - 1.0) * 0.200000003 + 1.0);
+                                  (d4NormalZ(iceN) - 1.0) * 0.200000003 + 1.0);
         float3 nf = (iceNormal - n) * frost + n;
-        color = lerp(color, float3(0.267358005, 0.363604009, 0.388909996), frost);
-        float3 highlight = d4HighlightColor() * exp2(log2(1.0 - gDotV) * mat(ChrHighlightFresnelPower));
+        color = d4Frosted(color, frost);
+        float3 highlight = d4ActorHighlight(gDotV);
 
         // Dead: darker over the darkening's duration, unless held off (row 59's x).
-        float dying = saturate(d4AppearanceAge() / mat(DeathDarkenDuration));
-        float death = saturate(dying * dying * (3.0 - dying * 2.0)) * (1.0 - floor(saturate(d4Bloodiness() * 10000.0)));
-        float metalSat = saturate(metalness * 1.20000005);
+        float death = d4DeathDarken(mat(DeathDarkenDuration), d4Bloodiness());
 
         D4ActorSurface s;
-        s.albedo = mad(0.25, highlight, lerp(color, mat(DeathDarkenMultiplier) * color, death));
-        s.roughness = lerp((wet * (metalness * 0.0840000138 - 0.280000031) + 1.0) * dyedRough, 0.800000012, frost);
-        s.metal = metalSat - metalSat * frost;
+        s.albedo = d4DarkenAndHighlight(color, death, highlight);
+        s.roughness = d4FrostedRoughness(d4WetRoughness(metalness, wet) * dye.roughness, frost);
+        s.metal = d4FrostedMetal(metalness, frost);
         s.ao = mat(AOMultiplier) * ao;
         s.viewNormal = mul(nf, tbn);
         s.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
                          HeroEmissiveMapped.term(mask, emMap, float4(0.0, 0.0, 0.0, 0.0))) /
                      d4Exposure(tex151, exposureSampler);
-        s.visible = i.color1().x >= d4DitherThreshold(i.position().xy);
+        s.visible = d4FadeKept(i);
         s.alpha = albedoTex.w;
         return s;
     }

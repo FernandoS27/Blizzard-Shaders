@@ -28,7 +28,7 @@ public struct EnvSceneDebugEmissive : ID4ViewGraph
         D4Surface s;
         s.albedo = lerp(color, mat(EmissiveColor).xyz * ramp, mat(EmissiveColorLerp) * saturate(glow));
         s.roughness = d4Sample(roughness, uv).x;
-        s.metal = round(d4Sample(metal, uv).x * 7.0) * 0.125490203 + round(mat(SpecularReflectance) * 31.0) * 0.00392156886;
+        s.metal = d4EncodeMetalOver(d4Sample(metal, uv).x, mat(SpecularReflectance));
         s.ao = d4Sample(ao, d4AoUv(uv, uv23.xy, uv01.zw)).x;
         s.normal = d4TangentToView(d4UnpackNormal(d4Sample(normal, uv).xy), i);
         s.emission = glow;
@@ -77,7 +77,7 @@ public struct GlowStaticUnexposed : IEmissiveGlow
 {
     static float glow(float mask, D4Interpolants i) { return GlowStatic.glow(mask, i); }
     static float exposed(float glow) { return glow; }
-    static float3 hitNormal(float3 n, D4Interpolants i) { return d4TangentToView(n, i); }
+    static float3 hitNormal(float3 normal, D4Interpolants i) { return d4TangentToView(normal, i); }
 }
 
 /// `scene_def_gbuff_basic_bluenoise_alphatest_emissive`: the scene's basic
@@ -89,7 +89,7 @@ public struct EnvSceneBlueNoiseEmissive : ID4ViewGraph
     {
         D4Surface s = d4BasicEmissive<GlowStaticUnexposed>(i);
         s.normal = d4TangentToView(s.normal, i);
-        s.alpha = saturate(s.alpha + d4DitherNoise(i.position().xy) * -0.899999976 * mat(BluenoiseAlphaMult));
+        s.alpha = saturate(s.alpha + d4BlueNoiseAlphaCut(d4DitherNoise(i.position().xy)));
         return s;
     }
 };

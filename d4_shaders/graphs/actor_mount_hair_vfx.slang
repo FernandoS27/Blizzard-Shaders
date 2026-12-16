@@ -23,7 +23,7 @@ public struct MountHairVfx : ID4ActorHairGraph
         HeroVfxLayerNode l = HeroVfxLayerNode.make(uv0, obj);
         float2 nbRaw = d4Sample(normal, i.texcoord13().xy).xy * 2.0;
         float2 nb = nbRaw - 1.0;
-        float zb = sqrt(max(1.0 - nb.x * nb.x - nb.y * nb.y, 0.0));
+        float zb = d4NormalZ(nb);
         float3 bitangent = cross(g, t.xyz) * t.w;
         float3x3 tbn = float3x3(t.xyz, bitangent, g);
         float3 nv = mul(float3(nb, zb), tbn);
@@ -36,18 +36,17 @@ public struct MountHairVfx : ID4ActorHairGraph
 
         // The strands' colour from the material alone, the layer's laid over it.
         float grad = d4Sample(tex96, uv0.xy).x;
-        float3 hair = lerp(mat(HairRootColor).xyz, mat(HairMidColor).xyz, heroSmooth01(saturate(grad * 2.0)));
-        hair = lerp(hair, mat(HairTipColor).xyz, heroSmooth01(saturate((grad - 0.5) * 2.0)));
+        float3 hair = lerp(mat(HairRootColor).xyz, mat(HairMidColor).xyz, d4SmoothCurve(saturate(grad * 2.0)));
+        hair = lerp(hair, mat(HairTipColor).xyz, d4SmoothCurve(saturate((grad - 0.5) * 2.0)));
         float4 albedoMap = d4Sample(albedo, uv0.xy);
         float3 color = lerp(albedoMap.xyz * hair, l.color, l.colorWeight);
         float4 over = d4ActorOverrideColor();
         color = lerp(color, over.xyz, over.w * glow);
-        float wet = saturate(d4ActorSurfaceState().x + mat(WetnessBias));
-        color = lerp((1.0 - wet * 0.649999976) * color, float3(0.267358005, 0.363604009, 0.388909996), frost);
-        float dying = saturate(d4AppearanceAge() / mat(DeathDarkenDuration));
+        float wet = d4ActorWetness();
+        color = d4HairWetFrosted(color, wet, frost);
         // Held off by row 59's x, as the NPCs' hair.
-        float death = saturate(dying * dying * (3.0 - dying * 2.0)) * (1.0 - floor(saturate(gActor[59].x * 10000.0)));
-        float3 highlight = d4HighlightColor() * exp2(log2(1.0 - dot(v, normalize(g))) * mat(ChrHighlightFresnelPower));
+        float death = d4DeathDarken(mat(DeathDarkenDuration), gActor[59].x);
+        float3 highlight = d4ActorHighlight(dot(v, normalize(g)));
 
         // Emission: the mask toward the layer's noise-weighted map, with the glow.
         float emMask = d4Sample(tex86, i.texcoord18().zw).x * mat(ChrVfxLayerEmissiveTextureMultiplier);
@@ -64,11 +63,11 @@ public struct MountHairVfx : ID4ActorHairGraph
         float base = mat(ChrVfxLayerAlphaLerp) * (coverage - 1.0) + 1.0;
 
         D4ActorHair h;
-        h.surface.albedo = mad(0.25, highlight, lerp(color, mat(DeathDarkenMultiplier) * color, death));
-        h.surface.roughness = lerp(rough * (1.0 - wet * 0.600000024), 0.800000012, frost);
+        h.surface.albedo = d4DarkenAndHighlight(color, death, highlight);
+        h.surface.roughness = d4FrostedRoughness(d4WetHairRoughness(rough, wet), frost);
         h.surface.metal = 0.0;
         h.surface.ao = mat(AOMultiplier) * ao;
-        h.surface.viewNormal = mul(hairFrostBend(nbRaw, nb, zb, obj, frost), tbn);
+        h.surface.viewNormal = mul(d4FrostNormalFromRaw(nbRaw, nb, zb, frost, obj), tbn);
         h.surface.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
                                  (emMask + glow) + (layerEm - emMask) * l.emWeight) /
                              d4Exposure(tex151, exposureSampler);
@@ -77,7 +76,7 @@ public struct MountHairVfx : ID4ActorHairGraph
         float hn = hairNoise(i.texcoord12().xy);
         h.strand = NpcHairUv2.strand(float2(hn + 0.219520003, hn + 1.0), normalize(h.surface.viewNormal), t, bitangent, i);
         h.shading = hairShading(0.0627451017);
-        h.shift = mat(HairHighlightShift) * 0.104719996;
+        h.shift = d4HairShift();
         return h;
     }
 };

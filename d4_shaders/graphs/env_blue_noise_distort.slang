@@ -33,9 +33,9 @@ public struct EnvSceneBlueNoiseDistort : ID4Graph
         D4Surface s = d4DyedSurface<PropSetsDistort>(i, threshold);
         float alpha = saturate(mat(AlphaScalar) * s.alpha);
         float visible = s.coverage;
-        s.emission = threshold <= 0.0 ? 0.00499999989 : 0.0;
+        s.emission = threshold <= 0.0 ? kD4GlowFloor : 0.0;
         s.coverage = lerp(visible, visible * alpha, mat(EnvAlphaInfluence));
-        s.alpha = saturate(alpha + noise * -0.899999976 * mat(BluenoiseAlphaMult));
+        s.alpha = saturate(alpha + d4BlueNoiseAlphaCut(noise));
         return s;
     }
 };

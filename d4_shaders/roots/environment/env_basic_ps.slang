@@ -47,27 +47,27 @@ public D4GBuffer env_view_translucent_ps_main<G : ID4ViewTranslucentGraph, A : I
 /// turned one.
 public interface IHairFacing
 {
-    static float3 turn(float3 n, D4Interpolants i);
+    static float3 turn(float3 normal, D4Interpolants i);
 }
 
 /// Turned when the draw is two-sided (CBAppearance's flag).
 public struct HairFacingTwoSided : IHairFacing
 {
-    public static float3 turn(float3 n, D4Interpolants i)
+    public static float3 turn(float3 normal, D4Interpolants i)
     {
-        return i.isFrontFace() || (d4AppearanceFlags() & 2u) == 0u ? n : -n;
+        return i.isFrontFace() || (d4AppearanceFlags() & 2u) == 0u ? normal : -normal;
     }
 };
 
 public struct HairFacingNone : IHairFacing
 {
-    public static float3 turn(float3 n, D4Interpolants i) { return n; }
+    public static float3 turn(float3 normal, D4Interpolants i) { return normal; }
 };
 
 /// Turned on every back face (the face read without CBAppearance's flag).
 public struct HairFacingAlways : IHairFacing
 {
-    public static float3 turn(float3 n, D4Interpolants i) { return i.isFrontFace() ? n : -n; }
+    public static float3 turn(float3 normal, D4Interpolants i) { return i.isFrontFace() ? normal : -normal; }
 };
 
 /// The cinematics' hair: the actors' hair template (actor_hair_ps_main) with the
@@ -78,17 +78,14 @@ public D4GBuffer env_hair_ps_main<G : ID4ActorHairGraph, A : IAlphaTest, F : IHa
     D4ActorHair h = G.evaluate(i);
     D4ActorSurface s = h.surface;
     A.apply(s.alpha);
-    float3 nf = F.turn(normalize(s.viewNormal), i);
-    float3 d = normalize(h.strand);
-    float3 o = d - nf * dot(d, nf);
-    float r = rsqrt(dot(o, o));
-    float e = sqrt((r * 8.0) * o.z + 8.0);
-    D4GBuffer g;
-    g.rt0 = float4(d4EncodeVelocity(i.viewPosition(), i.prevClip()).xyz, (o.x * r) / e + 0.5);
-    g.rt1 = float4(d4Spheremap(nf), d4EncodeEmission(s.emission), 1.0);
-    g.rt2 = float4(s.roughness, h.shading, s.ao, (o.y * r) / e + 0.5);
-    g.rt3 = float4(s.albedo, h.shift);
-    return g;
+    float3 turned = F.turn(normalize(s.viewNormal), i);
+    float2 strand = d4EncodeTangentDirection(normalize(h.strand), turned);
+    D4GBuffer o;
+    o.rt0 = float4(d4EncodeVelocity(i.viewPosition(), i.prevClip()).xyz, strand.x);
+    o.rt1 = float4(d4Spheremap(turned), d4EncodeEmission(s.emission), 1.0);
+    o.rt2 = float4(s.roughness, h.shading, s.ao, strand.y);
+    o.rt3 = float4(s.albedo, h.shift);
+    return o;
 }
 
 /// An anisotropic graph: the surface, and the flow's direction (xy, -1..1, along the
@@ -107,20 +104,23 @@ public D4GBuffer env_aniso_ps_main<G : ID4AnisoGraph, A : IAlphaTest, F : IHairF
     D4Surface s = G.evaluate(i);
     d4Clip(s.coverage > 0.5 ? 1.0 : -1.0);
     A.apply(s.alpha);
-    float4 t = i.viewTangent();
-    float3 bitangent = cross(i.viewNormal(), t.xyz) * t.w;
-    float3 nf = F.turn(normalize(mul(s.normal, float3x3(t.xyz, bitangent, i.viewNormal()))), i);
-    float3 f = G.flow(i);
-    float3 d = normalize(f.x * t.xyz + bitangent * f.y);
-    float3 o = d - nf * dot(d, nf);
-    float r = rsqrt(dot(o, o));
-    float e = sqrt((r * 8.0) * o.z + 8.0);
-    D4GBuffer g;
-    g.rt0 = float4(d4EncodeVelocity(i.viewPosition(), i.prevClip()).xyz, (o.x * r) / e + 0.5);
-    g.rt1 = float4(d4Spheremap(nf), d4EncodeEmission(s.emission), 0.666666687);
-    g.rt2 = float4(s.roughness, d4EncodeMetal(s.metal), s.ao, (o.y * r) / e + 0.5);
-    g.rt3 = float4(s.albedo, f.z);
-    return g;
+    float3x3 frame = i.tangentFrame();
+    float3 turned = F.turn(normalize(mul(s.normal, frame)), i);
+    float3 flow = G.flow(i);
+    return d4AnisoTargets(s, i, turned, normalize(flow.x * frame[0] + frame[1] * flow.y), flow.z);
+}
+
+/// The anisotropic model's targets: RT1.w marks it, the flow direction @p dir (unit) is
+/// encoded tangent to the turned normal into RT0.w and RT2.w, its strength into RT3.w.
+D4GBuffer d4AnisoTargets(D4Surface s, D4Interpolants i, float3 turned, float3 dir, float strength)
+{
+    float2 flow = d4EncodeTangentDirection(dir, turned);
+    D4GBuffer o;
+    o.rt0 = float4(d4EncodeVelocity(i.viewPosition(), i.prevClip()).xyz, flow.x);
+    o.rt1 = float4(d4Spheremap(turned), d4EncodeEmission(s.emission), kD4AnisotropicId);
+    o.rt2 = float4(s.roughness, d4EncodeMetal(s.metal), s.ao, flow.y);
+    o.rt3 = float4(s.albedo, strength);
+    return o;
 }
 
 /// An anisotropic graph whose flow is a view-space direction of its own.
@@ -138,16 +138,7 @@ public D4GBuffer env_aniso_view_ps_main<G : ID4AnisoViewGraph, A : IAlphaTest, F
     D4Surface s = G.evaluate(i);
     d4Clip(s.coverage > 0.5 ? 1.0 : -1.0);
     A.apply(s.alpha);
-    float3 nf = F.turn(normalize(d4TangentToView(s.normal, i)), i);
-    float4 f = G.flow(i);
-    float3 d = normalize(f.xyz);
-    float3 o = d - nf * dot(d, nf);
-    float r = rsqrt(dot(o, o));
-    float e = sqrt((r * 8.0) * o.z + 8.0);
-    D4GBuffer g;
-    g.rt0 = float4(d4EncodeVelocity(i.viewPosition(), i.prevClip()).xyz, (o.x * r) / e + 0.5);
-    g.rt1 = float4(d4Spheremap(nf), d4EncodeEmission(s.emission), 0.666666687);
-    g.rt2 = float4(s.roughness, d4EncodeMetal(s.metal), s.ao, (o.y * r) / e + 0.5);
-    g.rt3 = float4(s.albedo, f.w);
-    return g;
+    float3 turned = F.turn(normalize(d4TangentToView(s.normal, i)), i);
+    float4 flow = G.flow(i);
+    return d4AnisoTargets(s, i, turned, normalize(flow.xyz), flow.w);
 }

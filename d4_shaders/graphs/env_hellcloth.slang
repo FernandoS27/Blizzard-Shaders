@@ -23,7 +23,7 @@ public struct EnvPropHellcloth : ID4Graph
         float noise1 = d4SampleWith(tex97, uvNoiseSampler, mat(UVDistortionNoise1Strength) * shift + i.texcoord9().xy).x;
         float map = d4SampleWith(tex94, uvNoiseSampler, mat(UVDistortionDissolveStrength) * shift + i.texcoord16().xy).x;
         float noise = saturate(max(noise1 * mat(Noise1AlphaMultiply), noise2 * mat(Noise2AlphaMultiply)));
-        float dissolve = saturate(exp2(log2(map) * mat(AlphaDissolvePowerMax)));
+        float dissolve = saturate(d4Pow(map, mat(AlphaDissolvePowerMax)));
         float height = (i.texcoord7().z - d4BoundsMin().z) / (d4BoundsMax().z - d4BoundsMin().z);
         float g = d4Sample(tex103, float2(0.5, min(1.0 - height, 0.99000001))).x;
         float2 at = float2(lerp(noise, dissolve, mat(ColorDissolveInfluence)) * (1.0 - g),
@@ -34,18 +34,18 @@ public struct EnvPropHellcloth : ID4Graph
         float4 base = d4Sample(albedo, i.texcoord9().zw);
         float3 dyed = d4WorldDye(base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), i.texcoord14().zw);
         float3 color = saturate((mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb) * mat(EnvAlbedoBrightness));
-        color = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        color = d4HelltideDesaturate(color);
 
         float2 uv = mat(StandardTextureUVType) == 0.0 ? i.texcoord9().zw : float2(0.0, 0.0);
         float fade = saturate(saturate(height - mat(DitheredAlphaNoiseRangeScale)) *
                               (1.0 / (1.0 - mat(DitheredAlphaNoiseRangeScale))));
         float cut = (((g * 1.5) * dissolve) * noise) * mat(AlphaDissolveHarshness);
-        float shown = saturate(d4DitherNoise(i.position().xy) * -0.899999976 * mat(BluenoiseAlphaMult) + base.a);
+        float shown = saturate(d4BlueNoiseAlphaCut(d4DitherNoise(i.position().xy)) + base.a);
 
         D4Surface s;
         s.albedo = lerp(gradient.rgb, color, g);
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, uv).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
         s.ao = d4Sample(ao, d4AoUv(uv, i.texcoord11().xy, i.texcoord10().zw)).x;
         s.normal = d4UnpackNormal(d4Sample(normal, uv).xy);
         s.emission = (mat(EmissiveMultiplier) * gradient.x) *

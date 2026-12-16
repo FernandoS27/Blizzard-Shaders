@@ -54,10 +54,10 @@ public struct VinesTranslucency : IActorTranslucency
     public static float3 color(D4Interpolants i)
     {
         float3 vd = normalize(-i.viewPosition());
-        float facing = saturate(exp2(log2(abs(dot(vd, i.viewNormal())) * 1.29999995) * 1.29999995));
+        float facing = saturate(d4Pow(abs(dot(vd, i.viewNormal())) * 1.29999995, 1.29999995));
         return ((1.0 - facing) * vinesColor(i)) * mat(TranslucencyAlbedoMultiplier);
     }
-    public static bool on(D4Interpolants i) { return i.texcoord15().y > 0.5; }
+    public override static bool on(D4Interpolants i) { return i.texcoord15().y > 0.5; }
 };
 
 public struct VinesMonster : ID4ActorGraph
@@ -75,32 +75,30 @@ public struct VinesMonster : ID4ActorGraph
         float3 color = lerp(base, f.emColor, f.emLerp);
         color = lerp(color, mat(BloodColor).xyz, f.blood);
         color = monsterFlashWet(f, color, i);
-        color = lerp(color, float3(0.267358005, 0.363604009, 0.388909996), f.frost);
-        float3 highlight = d4HighlightColor() * exp2(log2(1.0 - f.gDotV) * mat(ChrHighlightFresnelPower));
+        color = d4Frosted(color, f.frost);
+        float3 highlight = d4ActorHighlight(f.gDotV);
         float3 nvf = mul(f.nf, f.tbn);
         float glow = d4ActorRimGlow(normalize(nvf), f.height);
         float4 over = d4ActorOverrideColor();
 
         // Rougher where the vertex is lush.
-        float rough = exp2(log2(d4Sample(roughness, uv0).x) * 1.29999995);
+        float rough = d4Pow(d4Sample(roughness, uv0).x, 1.29999995);
         rough = lerp(rough, saturate(rough + 0.300000012), saturate((i.texcoord15().y - 1.0) + vinesLush(i)));
-        float roughWet = lerp(rough, 0.100000001, f.blood) * (f.wet * (f.metalness * 0.0840000138 - 0.280000031) + 1.0);
-        float metalSat = saturate(f.metalness * 1.20000005);
+        float roughWet = d4BloodiedRoughness(rough, f.blood) * d4WetRoughness(f.metalness, f.wet);
         float em = (mat(EmissiveTextureMultiplier) * (f.mask + f.emMap)) * mat(EmissiveMultiplier);
 
         D4ActorSurface s;
-        s.albedo = lerp(mad(0.25, highlight, lerp(color, mat(DeathDarkenMultiplier) * color, f.death)), over.xyz,
-                        over.w * glow);
-        s.roughness = lerp(roughWet, 0.800000012, f.frost);
-        s.metal = metalSat - metalSat * f.frost;
+        s.albedo = lerp(d4DarkenAndHighlight(color, f.death, highlight), over.xyz, over.w * glow);
+        s.roughness = d4FrostedRoughness(roughWet, f.frost);
+        s.metal = d4FrostedMetal(f.metalness, f.frost);
         s.ao = mat(AOMultiplier) * f.ao;
         s.viewNormal = nvf;
         s.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
-                         (1.0 - clamp(f.blood, 0.0, 1.0) * 0.920000017) * (skin ? mat(EmissiveMin) * (1.0 - em) + em : em) +
+                         d4BloodEmissionScale(f.blood) * (skin ? mat(EmissiveMin) * (1.0 - em) + em : em) +
                              f.proximity * f.flashBoosted) /
                          d4Exposure(tex151, exposureSampler) +
                      glow;
-        s.visible = i.color1().x >= d4DitherThreshold(i.position().xy);
+        s.visible = d4FadeKept(i);
         s.alpha = d4Sample(albedo, uv.albedo).w;
         return s;
     }

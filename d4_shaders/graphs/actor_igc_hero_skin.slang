@@ -69,14 +69,8 @@ public struct IgcHeroSkinBlood : ID4ActorGraph
         color = float3(color.x + (0.0511219986 - color.x) * nn.cover, color.y - color.y * nn.cover,
                        color.z - color.z * nn.cover);
 
-        float4 hf = d4HitFlash();
-        float flashAmount = (hf.w * exp2(log2(saturate(d4HitFlashByMode(hf.z, nn.flash))) * hf.y)) * hf.x;
-        float flashBoosted = d4Wetness().x * (flashAmount * (d4HitFlashTintShape().z + 1.0) - flashAmount) + flashAmount;
-        float tintWeight = exp2(log2(saturate(d4HitFlashByMode(d4HitFlashTintShape().y, nn.flash))) * hf.y);
-        float3 flashColor = mat(ColorHitflashEnabled) > 0.5 ? d4HitFlashColor() : float3(0.0, 0.0, 0.0);
-        float3 tinted = saturate((d4HitFlashTint() - 1.0) * tintWeight + 1.0) * color;
-        float proximity = d4HitProximity(p, mat(UseHitFlashProximityMask), mat(HitFlashProximityDistance));
-        color = proximity * ((tinted - color) + (flashColor - tinted) * saturate(flashBoosted)) + color;
+        D4ActorHitFlash hit = D4ActorHitFlash(nn.flash, p);
+        color = hit.over(color);
 
         // Metal: the skin's where the mask covers (less by the mask's blue), the art's over it.
         float4 skinSurface = d4HeroSkinSurface();
@@ -84,19 +78,13 @@ public struct IgcHeroSkinBlood : ID4ActorGraph
         float skinMetal = skinSurface.z * ((skinMask.z - 1.0) * d4HeroSkin().w + 1.0);
         float metalSkin = (skinMetal - metalMap) * skinArea + metalMap;
         float metalness = (d4HeroSkinArtMetal() - metalSkin) * artAmount + metalSkin;
-        float wet = saturate(d4ActorSurfaceState().x + mat(WetnessBias));
-        float wetDarken = (saturate(0.600000024 - metalness * 0.180000007) * -0.649999976) * wet + 1.0;
-        if (mat(UseVertexColor) > 0.5)
-            color = color * (mat(VertexColorInfluence) * (i.color0().xyz - 1.0) + 1.0);
-        color = color * wetDarken;
+        float wet = d4ActorWetness();
+        color = d4VertexColorTinted(color, i) * d4WetDarkenMonster(metalness, wet);
 
         // Roughness: the detail sets' over the map, less in the cavities, plus the skin's;
         // the skin's own where the mask covers (kept by row 20's x), the art's offset over it.
-        float roughDetail = (((d4Sample(tex218, uv.c.zw).x * 2.0 - 1.0) * nn.d1) * mat(RoughnessIntensityDetailMap1) +
-                             ((d4Sample(tex219, uv.d.xy).x * 2.0 - 1.0) * nn.d2) * mat(RoughnessIntensityDetailMap2)) +
-                            ((d4Sample(tex220, uv.d.zw).x * 2.0 - 1.0) * nn.d3) * mat(RoughnessIntensityDetailMap3);
         float cavity = 1.0 - mat(CavityMapRoughnessBlend) * d4Sample(tex120, i.texcoord19().xy).x;
-        float rough = mat(SkinRoughness) + cavity * saturate(roughDetail + d4Sample(roughness, uv0.xy).x);
+        float rough = mat(SkinRoughness) + cavity * nn.sets.roughness(d4Sample(roughness, uv0.xy).x);
         float toSkin = (skinSurface.y - rough) * skinArea;
         float roughSkin = (toSkin + rough) - shade * toSkin;
         float roughArt = (saturate((skinSurface.w * 2.0 - 1.0) + roughSkin) - roughSkin) * artAmount + roughSkin;
@@ -108,20 +96,19 @@ public struct IgcHeroSkinBlood : ID4ActorGraph
         float2 uvEm = mat(ZSwitchUVsetsEmissive) == 1.0 ? uv0.zw : uv0.xy;
         float emMask = d4Sample(tex86, uvEm).x;
 
-        float dying = saturate(d4AppearanceAge() / mat(DeathDarkenDuration));
-        float death = saturate(dying * dying * (3.0 - dying * 2.0)) * (1.0 - floor(saturate(gActor[59].x * 10000.0)));
-        float3 highlight = d4HighlightColor() * exp2(log2(1.0 - dot(v, normalize(g))) * mat(ChrHighlightFresnelPower));
+        float death = d4DeathDarken(mat(DeathDarkenDuration), gActor[59].x);
+        float3 highlight = d4ActorHighlight(dot(v, normalize(g)));
 
         D4ActorSurface s;
-        s.albedo = mad(0.25, highlight, lerp(color, mat(DeathDarkenMultiplier) * color, death));
-        s.roughness = lerp(roughArt, 0.100000001, nn.cover) * (wet * (metalness * 0.108000003 - 0.360000014) + 1.0);
-        s.metal = saturate(metalness * 1.20000005);
+        s.albedo = d4DarkenAndHighlight(color, death, highlight);
+        s.roughness = lerp(roughArt, 0.100000001, nn.cover) * d4WetRoughnessMonster(metalness, wet);
+        s.metal = d4BoostedMetal(metalness);
         s.ao = mat(AOMultiplier) * saturate(d4Sample(ao, uv.b.zw).x + mat(SkinAOAdd));
         s.viewNormal = mul(nn.blood, nn.tbn);
         s.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
-                         (emMask + proximity * flashBoosted) + (skinGlow - emMask) * skinArea) /
+                         (emMask + hit.emission()) + (skinGlow - emMask) * skinArea) /
                      d4Exposure(tex151, exposureSampler);
-        s.visible = i.color1().x >= d4DitherThreshold(i.position().xy);
+        s.visible = d4FadeKept(i);
         s.alpha = albedoMap.w;
         return s;
     }

@@ -65,5 +65,5 @@ public struct IgcActorSubsurfaceTranslucency<L : IIgcActorSubsurfaceSets> : IAct
                                mat(TranslucencyMinimumBrightness)));
         return d4Sample(tex11, L.colorUv(i)).rgb * t;
     }
-    public static bool on(D4Interpolants i) { return d4Sample(tex145, i.texcoord10().zw).x > 0.5; }
+    public override static bool on(D4Interpolants i) { return d4Sample(tex145, i.texcoord10().zw).x > 0.5; }
 };

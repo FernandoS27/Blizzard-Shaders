@@ -14,10 +14,9 @@ implementing d4_shaders;
 /// (`hero_opaque_vfxLayer`: 4 and 3).
 public struct VertexNoiseDirectionalAt<let kNoise100 : int, let kNoise99 : int> : ID4VertexAnim
 {
-    public static bool lastPose() { return true; }
-    public static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n)
+    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
-        VertexNoiseDirectionalOn<kNoise100, kNoise99, 0>.displace(v, last, p, n);
+        VertexNoiseDirectionalOn<kNoise100, kNoise99, 0>.displace(v, last, position, normal);
     }
 };
 
@@ -26,38 +25,37 @@ public struct VertexNoiseDirectionalAt<let kNoise100 : int, let kNoise99 : int> 
 /// wind's, 1).
 public struct VertexNoiseDirectionalOn<let kNoise100 : int, let kNoise99 : int, let kSampler : int> : ID4VertexAnim
 {
-    public static bool lastPose() { return true; }
     [ForceInline]
-    public static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n)
+    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
         float4 obj = v.position();
-        float4 c = v.color0();
+        float4 color = v.color0();
         float source = mat(VertAnimNoiseSource);
         float2 uv = mad(v.texcoord1().xy, float(source == 2.0),
                         mad(float2(d4BoundsAngle(obj), 1.0 - d4BoundsAt(obj, 2)), float(source == 0.0),
                             v.texcoord0().xy * float(source == 1.0)));
-        float a, b;
+        float noise100, noise99;
         if (kSampler == 1)
         {
-            a = tex100.SampleLevel(d4Sampler1, d4UvTransform(kNoise100, uv), 0.0).x;
-            b = tex99.SampleLevel(d4Sampler1, d4UvTransform(kNoise99, uv), 0.0).x;
+            noise100 = tex100.SampleLevel(d4Sampler1, d4UvTransform(kNoise100, uv), 0.0).x;
+            noise99 = tex99.SampleLevel(d4Sampler1, d4UvTransform(kNoise99, uv), 0.0).x;
         }
         else
         {
-            a = tex100.SampleLevel(d4Sampler0, d4UvTransform(kNoise100, uv), 0.0).x;
-            b = tex99.SampleLevel(d4Sampler0, d4UvTransform(kNoise99, uv), 0.0).x;
+            noise100 = tex100.SampleLevel(d4Sampler0, d4UvTransform(kNoise100, uv), 0.0).x;
+            noise99 = tex99.SampleLevel(d4Sampler0, d4UvTransform(kNoise99, uv), 0.0).x;
         }
-        float noise = saturate((a * mat(VertAnimNoiseContrastFactor)) * b);
+        float noise = saturate((noise100 * mat(VertAnimNoiseContrastFactor)) * noise99);
         float amount = (mat(VertAnimNoiseMax) - mat(VertAnimNoiseMin)) * noise + mat(VertAnimNoiseMin);
         float mode = mat(VertAnimNoiseDirection);
-        float3 dir = mode == 0.0   ? p
-                     : mode == 1.0 ? n
-                     : mode == 2.0 ? mad(c.xyz, 2.0, -1.0)
+        float3 dir = mode == 0.0   ? position
+                     : mode == 1.0 ? normal
+                     : mode == 2.0 ? mad(color.xyz, 2.0, -1.0)
                      : mode == 3.0 ? float3(mat(VertAnimNoiseDirectionX), mat(VertAnimNoiseDirectionY),
                                             mat(VertAnimNoiseDirectionZ))
-                                   : n;
+                                   : normal;
         dir = dir + 9.99999975e-06;
-        p = ((dir * c.w) * rsqrt(dot(dir, dir))) * amount + p;
+        position = ((dir * color.w) * rsqrt(dot(dir, dir))) * amount + position;
     }
 };
 
@@ -65,41 +63,35 @@ public struct VertexNoiseDirectionalOn<let kNoise100 : int, let kNoise99 : int, 
 /// position is this frame's (`mount_opaque_alphatest_iridescent_pivotmovement`).
 public struct VertexPivotMovementOnce : ID4VertexAnim
 {
-    public static bool lastPose() { return false; }
-    public static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n)
+    public override static bool lastPose() { return false; }
+    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
-        VertexPivotMovement.displace(v, false, p, n);
+        VertexPivotMovement.displace(v, false, position, normal);
     }
 };
-
-/// The game's hash of @p x, 0..1.
-float actorHash(float x)
-{
-    return frac(cos(fmod(123456792.0, dot(float2(x, x), float2(23.1406918, 2.66514421)) * 256.0 + 1.00000001e-07)));
-}
 
 /// A lattice point's direction in -1..1, x, y and z hashed at their own points.
 float3 actorHashDir(float x, float y, float z)
 {
-    return mad(float3(actorHash(x), actorHash(y), actorHash(z)), 2.0, -1.0);
+    return mad(float3(d4Hash(x), d4Hash(y), d4Hash(z)), 2.0, -1.0);
 }
 
 /// A smooth wander through the lattice points from ceil(@p x) on (y 777 and
 /// z 666 points further), a cubic curve as the game spells its de Casteljau.
 float3 actorWander(float x)
 {
-    float n = ceil(x), f = frac(x);
-    float3 c = actorHashDir(n, n + 777.0, n + 666.0);
-    float3 b = actorHashDir(n + 1.0, n + 778.0, n + 667.0);
-    float3 a = actorHashDir(n + 2.0, n + 779.0, n + 668.0);
+    float cell = ceil(x), along = frac(x);
+    float3 c = actorHashDir(cell, cell + 777.0, cell + 666.0);
+    float3 b = actorHashDir(cell + 1.0, cell + 778.0, cell + 667.0);
+    float3 a = actorHashDir(cell + 2.0, cell + 779.0, cell + 668.0);
     float3 cb = c - b;
     float3 d = cb + c;
-    float3 ab = f * (b - a) + a;
-    float3 da = f * (a - d) + d;
-    float3 dc = f * cb + c;
-    float3 abd = (ab - da) * f + da;
-    float3 dac = (da - dc) * f + dc;
-    return (abd - dac) * f + dac;
+    float3 ab = along * (b - a) + a;
+    float3 da = along * (a - d) + d;
+    float3 dc = along * cb + c;
+    float3 abd = (ab - da) * along + da;
+    float3 dac = (da - dc) * along + dc;
+    return (abd - dac) * along + dac;
 }
 
 /// `hero_opaque_twoEmissive_vertanim_pivotMove_Breathe`: each vertex turns
@@ -111,22 +103,21 @@ float3 actorWander(float x)
 /// this frame's clock.
 public struct VertexPivotMoveBreathe : ID4VertexAnim
 {
-    public static bool lastPose() { return true; }
-    public static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n)
+    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
-        float4 c = v.color0();
+        float4 color = v.color0();
         float t = d4Time();
-        float3 axisWander = actorWander((d4AppearanceAge() + c.w) * mat(VertAnimPivotMoveRotationAxisWobbleSpeed));
-        float3 spotWander = actorWander(mat(VertAnimPivotMoveLocationWobbleSpeed) * (t + c.w));
-        float radius = (sin(mat(VertAnimPivotMoveTextureSpeed) * (t + c.w * 2500.0)) + 1.0) * 0.125 + 0.75;
-        float around = (t + mat(VertAnimPivotMoveTimeOffset) * c.w) * mat(VertAnimPivotMoveTextureSpeed);
+        float3 axisWander = actorWander((d4AppearanceAge() + color.w) * mat(VertAnimPivotMoveRotationAxisWobbleSpeed));
+        float3 spotWander = actorWander(mat(VertAnimPivotMoveLocationWobbleSpeed) * (t + color.w));
+        float radius = (sin(mat(VertAnimPivotMoveTextureSpeed) * (t + color.w * 2500.0)) + 1.0) * 0.125 + 0.75;
+        float around = (t + mat(VertAnimPivotMoveTimeOffset) * color.w) * mat(VertAnimPivotMoveTextureSpeed);
         float texture = tex97.SampleLevel(d4Sampler0, float2(sin(around) * radius, cos(around) * radius), 0.0).x;
-        float breathe = mad(sin((mat(VertAnimPivotMoveTimeOffset) * c.w +
-                                 sin((mat(VertAnimPivotMoveBreatheSpeed) * c.w) * (t + c.w * 50.0)) * 0.25) +
+        float breathe = mad(sin((mat(VertAnimPivotMoveTimeOffset) * color.w +
+                                 sin((mat(VertAnimPivotMoveBreatheSpeed) * color.w) * (t + color.w * 50.0)) * 0.25) +
                                 t * mat(VertAnimPivotMoveBreatheSpeed)),
                             0.5, 0.5);
         float amount = breathe * mat(VertAnimPivotMoveBreatheWeight) + texture * mat(VertAnimPivotMoveTextureWeight);
-        float3 offset = mad(c.xyz, 2.0, -1.0) / mat(VertAnimPivotEffectScale);
+        float3 offset = mad(color.xyz, 2.0, -1.0) / mat(VertAnimPivotEffectScale);
         float3 axis = normalize(float3(mat(VertAnimPivotMoveRotationAxisX), mat(VertAnimPivotMoveRotationAxisY),
                                        mat(VertAnimPivotMoveRotationAxisZ)));
         D4AxisTurn turn = d4AxisTurn(float3(0.0, 0.0, 0.0),
@@ -134,19 +125,19 @@ public struct VertexPivotMoveBreathe : ID4VertexAnim
                                      mat(VertAnimPivotMoveRotationStrength) * amount);
         float3 source = float3(mat(VertAnimPivotMoveSourceX), mat(VertAnimPivotMoveSourceY), mat(VertAnimPivotMoveSourceZ));
         float3 move = (mat(VertAnimPivotMoveStrength) * amount) *
-                      (normalize((p - offset) - source) + (spotWander * amount) * mat(VertAnimPivotMoveLocationWobbleAmount));
-        p = (turn.spin(offset) + move) * ceil(c.w) + p;
+                      (normalize((position - offset) - source) + (spotWander * amount) * mat(VertAnimPivotMoveLocationWobbleAmount));
+        position = (turn.spin(offset) + move) * ceil(color.w) + position;
     }
 };
 
-/// Transform @p k on the UV set a `zSwitch UVsets` value picks, uv2 among them:
+/// Transform @p transform on the UV set a `zSwitch UVsets` value picks, uv2 among them:
 /// 0 uv0, 1 uv1, 2 uv2, any other none.
 [ForceInline]
-float2 windNoiseUvOfThree(D4VertexIn v, float set, int k)
+float2 windNoiseUvOfThree(D4VertexIn v, float set, int transform)
 {
-    return set == 0.0   ? d4UvTransform(k, v.texcoord0().xy)
-           : set == 1.0 ? d4UvTransform(k, v.texcoord1().xy)
-           : set == 2.0 ? d4UvTransform(k, v.texcoord2().xy)
+    return set == 0.0   ? d4UvTransform(transform, v.texcoord0().xy)
+           : set == 1.0 ? d4UvTransform(transform, v.texcoord1().xy)
+           : set == 2.0 ? d4UvTransform(transform, v.texcoord2().xy)
                         : float2(0.0, 0.0);
 }
 
@@ -154,21 +145,20 @@ float2 windNoiseUvOfThree(D4VertexIn v, float set, int k)
 /// noises and mask read on any of three UV sets.
 public struct VertexWindNoiseNormal<let kNoise4 : int, let kNoise3 : int, let kMask : int> : ID4VertexAnim
 {
-    public static bool lastPose() { return true; }
-    public static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n)
+    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
         float3x3 toObject = d4WorldToObject();
         float3 offset = float3(mat(WorldXOffsetVertexAnim), mat(WorldYOffsetVertexAnim), mat(WorldZOffsetVertexAnim));
         offset = mat(ZSwitchActorOffsetSpace) == 1.0 ? offset : mul(toObject, offset);
         float2 wind = normalize(mul(toObject, d4WorldWind()) + 0.00999999978).xy * mat(WindDirectionOffsetMetersVertexAnim);
         float3 centre = float3(offset.xy + wind, offset.z);
-        float3 reach = n * mat(VertexNormalOffsetIntensityVertexAnimation);
+        float3 reach = normal * mat(VertexNormalOffsetIntensityVertexAnimation);
         float3 low = mat(VertexNormalClampMinTo0VertexAnim) > 0.5 ? float3(0.0, 0.0, 0.0) : centre - reach;
         float noise = saturate((tex100.SampleLevel(d4Sampler1, windNoiseUvOfThree(v, mat(ZSwitchUVsetsNoise4), kNoise4), 0.0).x *
                                 mat(NoiseMultiplyContrastFactorVertexAnimation)) *
                                tex99.SampleLevel(d4Sampler1, windNoiseUvOfThree(v, mat(ZSwitchUVsetsNoise3), kNoise3), 0.0).x);
         float mask = tex108.SampleLevel(d4Sampler0, windNoiseUvOfThree(v, mat(ZSwitchUVsetsMask1), kMask), 0.0).x;
-        p = (((centre + reach) - low) * noise + low) * mask + p;
+        position = (((centre + reach) - low) * noise + low) * mask + position;
     }
 };
 
@@ -178,14 +168,14 @@ float2 swarmerSeedPlace(D4VertexIn v)
 {
     float3x4 world = d4World();
     float4x4 view = d4View();
-    float3 at = float3(d4ApplyRow(world[0], v.position().xyz), d4ApplyRow(world[1], v.position().xyz),
-                       d4ApplyRow(world[2], v.position().xyz));
+    float3 worldPos = float3(d4ApplyRow(world[0], v.position().xyz), d4ApplyRow(world[1], v.position().xyz),
+                             d4ApplyRow(world[2], v.position().xyz));
     float3 origin = float3(world[0].w, world[1].w, world[2].w + 0.5);
-    float2 o = float2(mad(view[0].z, origin.z, mad(view[0].y, origin.y, view[0].x * origin.x)),
-                      mad(view[1].z, origin.z, mad(view[1].y, origin.y, view[1].x * origin.x)));
-    float2 a = float2(mad(view[0].z, at.z, mad(view[0].y, at.y, view[0].x * at.x)),
-                      mad(view[1].z, at.z, mad(view[1].y, at.y, view[1].x * at.x)));
-    return float2(((-view[0].w - o.x) + view[0].w) + a.x, ((-view[1].w - o.y) + view[1].w) + a.y);
+    float2 originView = float2(mad(view[0].z, origin.z, mad(view[0].y, origin.y, view[0].x * origin.x)),
+                               mad(view[1].z, origin.z, mad(view[1].y, origin.y, view[1].x * origin.x)));
+    float2 posView = float2(mad(view[0].z, worldPos.z, mad(view[0].y, worldPos.y, view[0].x * worldPos.x)),
+                            mad(view[1].z, worldPos.z, mad(view[1].y, worldPos.y, view[1].x * worldPos.x)));
+    return float2(((-view[0].w - originView.x) + view[0].w) + posView.x, ((-view[1].w - originView.y) + view[1].w) + posView.y);
 }
 
 /// The noise's UV: a tenth of the place, drifting with time.
@@ -201,13 +191,13 @@ float2 swarmerSeedUv(D4VertexIn v)
 /// and the whole grows with Reveal. No last pose of its own.
 public struct SwarmerSeedPose : ID4ObjectPose
 {
-    public static void pose(D4VertexIn v, out float3 p, out float3 n)
+    public static void pose(D4VertexIn v, out float3 position, out float3 normal)
     {
-        n = v.normal().xyz;
+        normal = v.normal().xyz;
         float u = v.texcoord1().x;
         float noise = tex105.SampleLevel(d4Sampler0, swarmerSeedUv(v), 0.0).x;
         float amount = (((1.0 - u) * 0.5) * ceil(u)) * (noise - 0.5);
-        p = (amount * n + v.position().xyz) * mat(Reveal);
+        position = (amount * normal + v.position().xyz) * mat(Reveal);
     }
 
     public static float4 tangent(D4VertexIn v, float3x3 normalMatrix)
@@ -215,27 +205,26 @@ public struct SwarmerSeedPose : ID4ObjectPose
         return d4TangentOut(mul(normalMatrix, v.tangent().xyz), v.tangent().w);
     }
 
-    public static float3 lastPosition(D4VertexIn v, float3 p) { return p; }
 };
 
 // ---- P32 (fork F1) ----
 
-/// VertexPulse's push of the vertex at @p p along @p n (`hero_opaque_colorNoise_emissive_vertanim_pulse`
+/// VertexPulse's push of the vertex at @p position along @p normal (`hero_opaque_colorNoise_emissive_vertanim_pulse`
 /// carries it to the pixel half too).
 [ForceInline]
-float3 d4PulseOffset(D4VertexIn v, float3 p, float3 n)
+float3 d4PulseOffset(D4VertexIn v, float3 position, float3 normal)
 {
-    float4 c = v.color0();
-    float3 d = float3(mat(LocalOffsetX), mat(LocalOffsetY), mat(LocalOffsetZ)) - p;
-    float dist = sqrt((d.y * d.y + d.z * d.z) + d.x * d.x);
-    float rate = mat(UseVertexColorB) > 0.5 ? min(max(c.z, 0.0), 1.0) * 1.5 + 0.5 : 1.0;
-    float t = d4Time() + mat(EnvVertexOffsetMultiplier) * c.x;
+    float4 color = v.color0();
+    float3 toCentre = float3(mat(LocalOffsetX), mat(LocalOffsetY), mat(LocalOffsetZ)) - position;
+    float dist = sqrt((toCentre.y * toCentre.y + toCentre.z * toCentre.z) + toCentre.x * toCentre.x);
+    float rate = mat(UseVertexColorB) > 0.5 ? min(max(color.z, 0.0), 1.0) * 1.5 + 0.5 : 1.0;
+    float t = d4Time() + mat(EnvVertexOffsetMultiplier) * color.x;
     float phase = (mat(VertexAnimationPulseRate) * t) * rate - mat(VertexAnimationPulseDistanceOffsetMultiplier) * dist;
-    float amplitude = (mat(UseVertexColorG) > 0.5 ? min(max(c.y, 0.0), 1.0) * 1.75 + 0.25 : 1.0) *
+    float amplitude = (mat(UseVertexColorG) > 0.5 ? min(max(color.y, 0.0), 1.0) * 1.75 + 0.25 : 1.0) *
                       mat(VertexAnimationPulseAmplitude);
-    float mask = (mat(VertAnimDistanceMask) > 0.5 ? saturate(dist * 0.333333343) : 0.140000001) * c.w;
+    float mask = (mat(VertAnimDistanceMask) > 0.5 ? saturate(dist * 0.333333343) : 0.140000001) * color.w;
     float wave = cos(phase) * 0.25 + 0.245000005;
-    return float3(((wave * n.x) * amplitude) * mask, ((wave * n.y) * amplitude) * mask, ((wave * n.z) * amplitude) * mask);
+    return float3(((wave * normal.x) * amplitude) * mask, ((wave * normal.y) * amplitude) * mask, ((wave * normal.z) * amplitude) * mask);
 }
 
 /// `brambles_monster_opaque_pbr`: each vertex turns about its branch's pivot
@@ -245,27 +234,28 @@ float3 d4PulseOffset(D4VertexIn v, float3 p, float3 n)
 /// frame's clock.
 public struct VertexBrambles : ID4VertexAnim
 {
-    public static bool lastPose() { return true; }
-    public static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n)
+    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
         float t = last ? d4LastFrameTime() : d4Time();
         float speed = mat(VertAnimVRIGNoiseSpeed);
         float seed = d4VertexAnimSeed();
         float phase = max(v.texcoord1().x, 0.00999999978);
-        float c = cos(t * 0.100000001), s = sin(t * 0.100000001);
+        float cosTime = cos(t * 0.100000001), sinTime = sin(t * 0.100000001);
         float scroll = (t * 0.00999999978) * speed + seed;
-        float k = (phase + seed) * 0.300000012;
-        float gust = tex98.SampleLevel(d4Sampler0, float2((phase + s) + seed, (phase + c) + seed), 0.0).x;
-        float noise = tex97.SampleLevel(d4Sampler0, float2(mad(s * speed, k, scroll), mad(c * speed, k, scroll)), 0.0).x;
+        float radius = (phase + seed) * 0.300000012;
+        float gust = tex98.SampleLevel(d4Sampler0, float2((phase + sinTime) + seed, (phase + cosTime) + seed), 0.0).x;
+        float noise = tex97.SampleLevel(d4Sampler0, float2(mad(sinTime * speed, radius, scroll),
+                                                           mad(cosTime * speed, radius, scroll)), 0.0).x;
         float3 dir = normalize(float3(phase, phase, phase));
         float push = noise * 5.0;
         float3 axis = normalize(float3(dir.x + (1.0 - push), dir.y - push, dir.z));
         float angle = (((gust + 1.0) * 0.300000012) * mat(VertAnimVRIGNoiseStrength)) * mad(noise, 2.0, -1.0);
         float3 bind = v.position().xyz;
         float3 pivot = float3(v.texcoord2().y, v.texcoord3().xy);
-        float3 q = bind - pivot;
-        float ca = cos(angle), sa = sin(angle);
-        p = ((((p - bind) + pivot) + ca * q) + sa * cross(axis, q)) + (dot(q, axis) * axis) * (1.0 - ca);
+        float3 arm = bind - pivot;
+        float cosAngle = cos(angle), sinAngle = sin(angle);
+        position = ((((position - bind) + pivot) + cosAngle * arm) + sinAngle * cross(axis, arm)) +
+                   (dot(arm, axis) * axis) * (1.0 - cosAngle);
     }
 };
 
@@ -274,8 +264,7 @@ public struct VertexBrambles : ID4VertexAnim
 public struct VertexWindNoiseMask2<F : IWindNoiseFrame, let kNoise4 : int, let kNoise3 : int, let kMask : int>
     : ID4VertexAnim
 {
-    public static bool lastPose() { return true; }
-    public static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n)
+    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
         float3x3 toObject = d4WorldToObject();
         float3 offset = float3(mat(WorldXOffsetVertexAnim), mat(WorldYOffsetVertexAnim), mat(WorldZOffsetVertexAnim));
@@ -284,10 +273,10 @@ public struct VertexWindNoiseMask2<F : IWindNoiseFrame, let kNoise4 : int, let k
         float3 centre = float3(offset.xy + wind, offset.z);
 
         float mode = mat(VertexMoveDirection);
-        float3 dir = mode == 0.0   ? n
+        float3 dir = mode == 0.0   ? normal
                      : mode == 1.0 ? F.tangent(v, last)
                      : mode == 2.0 ? v.color0().xyz * 2.0 - 1.0
-                                   : n;
+                                   : normal;
         float3 reach = dir * mat(VertexNormalOffsetIntensityVertexAnimation);
         float3 low = mat(VertexNormalClampMinTo0VertexAnim) > 0.5 ? float3(0.0, 0.0, 0.0) : centre - reach;
 
@@ -295,14 +284,14 @@ public struct VertexWindNoiseMask2<F : IWindNoiseFrame, let kNoise4 : int, let k
                                 mat(NoiseMultiplyContrastFactorVertexAnimation)) *
                                tex99.SampleLevel(d4Sampler1, windNoiseUv(v, mat(ZSwitchUVsetsNoise3), kNoise3), 0.0).x);
         float mask = worldDyeMask.SampleLevel(d4Sampler0, windNoiseUv(v, mat(ZSwitchUVsetsMask2), kMask), 0.0).x;
-        p = (((centre + reach) - low) * noise + low) * mask + p;
+        position = (((centre + reach) - low) * noise + low) * mask + position;
     }
 };
 
 /// `hatred_monster_opaque_pbr`'s dissolve swipe (its material's, plus the
 /// vertex colour's green) against the edge's width: the two smoothsteps either
-/// side of the edge, as the game multiplies them out: (3 - 2 s1), (3 - 2 s2)
-/// and (s1 s2)^2.
+/// side of the edge, as the game multiplies them out: (3 - 2 sideA), (3 - 2 sideB)
+/// and (sideA sideB)^2.
 struct HatredSwipe
 {
     float swipe;
@@ -310,18 +299,18 @@ struct HatredSwipe
 };
 
 [ForceInline]
-HatredSwipe hatredSwipe(float4 c)
+HatredSwipe hatredSwipe(float4 color)
 {
-    HatredSwipe h;
-    h.swipe = mat(HatredPorcgenDissolveSwipe) + c.y;
-    float w = mat(AlphaDissolveEdgeWidth);
-    float s1 = saturate((h.swipe - w) / (w * -0.5));
-    float s2 = saturate(h.swipe / (w * 0.5));
-    h.a = 3.0 - s1 * 2.0;
-    h.b = 3.0 - s2 * 2.0;
-    float s = s1 * s2;
-    h.ab2 = s * s;
-    return h;
+    HatredSwipe o;
+    o.swipe = mat(HatredPorcgenDissolveSwipe) + color.y;
+    float width = mat(AlphaDissolveEdgeWidth);
+    float sideA = saturate((o.swipe - width) / (width * -0.5));
+    float sideB = saturate(o.swipe / (width * 0.5));
+    o.a = 3.0 - sideA * 2.0;
+    o.b = 3.0 - sideB * 2.0;
+    float sides = sideA * sideB;
+    o.ab2 = sides * sides;
+    return o;
 }
 
 /// `hatred_monster_opaque_pbr`: where the hatred add-on is on, the swipe's edge
@@ -332,35 +321,32 @@ HatredSwipe hatredSwipe(float4 c)
 /// Last frame's pose takes this frame's clock.
 public struct VertexHatredMonster : ID4VertexAnim
 {
-    public static bool lastPose() { return true; }
-    public static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n)
+    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
-        float4 c = v.color0();
-        HatredSwipe h = hatredSwipe(c);
-        float edge = saturate((((h.a * c.y) * h.b) * mat(DissolveEdgeMaskAlphaContribution)) * h.ab2);
+        float4 color = v.color0();
+        HatredSwipe hatred = hatredSwipe(color);
+        float edge = saturate((((hatred.a * color.y) * hatred.b) * mat(DissolveEdgeMaskAlphaContribution)) * hatred.ab2);
         float3 push = mat(EnableHatredAddonLerpFunction) > 0.5
-                          ? (mat(VertexNormalOffsetIntensityVertexAnimation) * n) * edge
+                          ? (mat(VertexNormalOffsetIntensityVertexAnimation) * normal) * edge
                           : float3(0.0, 0.0, 0.0);
-        float3 q = push + p;
+        float3 pushed = push + position;
 
         float t = d4Time();
         float variety = mat(VertAnimVariety);
-        float3 rate = variety * float3(0.993103981, 0.960434973, 0.0464029908) +
-                      float3(0.00689599989, 0.0395650007, 0.953597009);
+        float3 rate = variety * kD4WindRateSpread + kD4WindRateBase;
         float3 phase = ((rate * t) * mat(VertAnimSpeed)) / max(variety, 1.0);
-        float3 s = sin(mat(VertAnimNoiseFrequency) * (d4VertexAnimSeed() * variety + q) + phase);
-        float3 s2 = sin(s * float3(0.206890807, 1.18696213, 2.86079097));
-        float3x4 w = d4World();
+        float3 waves = sin(mat(VertAnimNoiseFrequency) * (d4VertexAnimSeed() * variety + pushed) + phase);
+        float3 waves2 = sin(waves * kD4WindHarmonics);
+        float3x4 world = d4World();
         float3 player = d4PlayerPosition();
-        float3 d = float3((w[0].w - player.x) + mad(w[0].z, p.z, mad(w[0].y, p.y, w[0].x * p.x)),
-                          (w[1].w - player.y) + mad(w[1].z, p.z, mad(w[1].y, p.y, w[1].x * p.x)),
-                          (w[2].w - player.z) + mad(w[2].z, p.z, mad(w[2].y, p.y, w[2].x * p.x)));
-        float near = saturate(d4EnvLength(d) / mat(VertAnimNoiseAmplProximityDistance));
-        float noise = (dot(s2, s2) * 0.166666999 + dot(s, s) * 0.333332986) + mat(VertAnimNoiseBias);
-        float amplitude = mat(VertAnimNoiseAmplProximity) > 0.5
-                              ? (mat(VertAnimNoiseAmplDistanced) - mat(VertAnimNoiseAmpl)) * near + mat(VertAnimNoiseAmpl)
-                              : mat(VertAnimNoiseAmpl);
-        p = ((n * c.w) * (amplitude * noise)) + q;
+        float3 fromPlayer = float3(
+            (world[0].w - player.x) + mad(world[0].z, position.z, mad(world[0].y, position.y, world[0].x * position.x)),
+            (world[1].w - player.y) + mad(world[1].z, position.z, mad(world[1].y, position.y, world[1].x * position.x)),
+            (world[2].w - player.z) + mad(world[2].z, position.z, mad(world[2].y, position.y, world[2].x * position.x)));
+        float near = saturate(d4EnvLength(fromPlayer) / mat(VertAnimNoiseAmplProximityDistance));
+        float noise = d4WindNoise(waves, waves2) + mat(VertAnimNoiseBias);
+        float amplitude = d4WindAmplitude(near);
+        position = ((normal * color.w) * (amplitude * noise)) + pushed;
     }
 };
 
@@ -369,14 +355,13 @@ public struct VertexHatredMonster : ID4VertexAnim
 /// its blue (inverted) slowing it and its green offsetting its phase.
 public struct VertexMalignantPulse : ID4VertexAnim
 {
-    public static bool lastPose() { return true; }
-    public static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n)
+    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
-        float4 c = v.color0();
-        float k = min(max(1.0 - c.z, 0.0), 1.0);
-        float phase = ((d4Time() * (k + 0.5)) * mat(VertexAnimationPulseRate)) + (k * 20.0 + 5.0) * c.y;
+        float4 color = v.color0();
+        float invBlue = min(max(1.0 - color.z, 0.0), 1.0);
+        float phase = ((d4Time() * (invBlue + 0.5)) * mat(VertexAnimationPulseRate)) + (invBlue * 20.0 + 5.0) * color.y;
         float wave = cos(phase) * 0.25 + 0.245000005;
-        p = (n * c.x) * (wave * mat(VertexAnimationPulseAmplitude)) + p;
+        position = (normal * color.x) * (wave * mat(VertexAnimationPulseAmplitude)) + position;
     }
 };
 
@@ -390,8 +375,7 @@ public struct VertexMalignantPulse : ID4VertexAnim
 /// takes last frame's clock.
 public struct VertexDurielAbdomen : ID4VertexAnim
 {
-    public static bool lastPose() { return true; }
-    public static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n)
+    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
         float damage = saturate(1.5 - gActor[59].x * 1.5);
         float angle = (last ? d4LastFrameTime() : d4Time()) * 0.100000001;
@@ -400,7 +384,7 @@ public struct VertexDurielAbdomen : ID4VertexAnim
         float noise = tex99.SampleLevel(d4Sampler1, float2(speed * sin(angle) + uv.x, speed * cos(angle) + uv.y), 0.0).x;
         noise = noise * 2.0 + -1.0;
         float mask = tex108.SampleLevel(d4Sampler0, d4UvTransform(11, v.texcoord0().xy), 0.0).x;
-        p = (((damage * n) * noise) * mat(VertAnimIntensity)) * mask + p;
+        position = (((damage * normal) * noise) * mat(VertAnimIntensity)) * mask + position;
     }
 };
 
@@ -410,14 +394,13 @@ public struct VertexDurielAbdomen : ID4VertexAnim
 /// takes last frame's clock.
 public struct VertexVines : ID4VertexAnim
 {
-    public static bool lastPose() { return true; }
-    public static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n)
+    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
-        float4 c = v.color0();
+        float4 color = v.color0();
         float t = last ? d4LastFrameTime() : d4Time();
-        float row = c.w * 1000.0;
-        float noise = tex99.SampleLevel(d4Sampler0, float2(row, (mat(VertAnimWindNoiseSpeed) * c.w) * t + row), 0.0).x;
+        float row = color.w * 1000.0;
+        float noise = tex99.SampleLevel(d4Sampler0, float2(row, (mat(VertAnimWindNoiseSpeed) * color.w) * t + row), 0.0).x;
         float amount = noise * (mat(VertAnimNoiseMax) - mat(VertAnimNoiseMin)) + mat(VertAnimNoiseMin);
-        p = (n * exp2(log2(c.y * c.x))) * amount + p;
+        position = (normal * exp2(log2(color.y * color.x))) * amount + position;
     }
 };

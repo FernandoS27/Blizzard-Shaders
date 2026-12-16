@@ -17,7 +17,7 @@ public struct EnvSceneAbsoluteBasic : ID4ViewGraph
         D4Surface s;
         s.albedo = mat(Color).xyz;
         s.roughness = mat(Roughness);
-        s.metal = round(mat(SpecularReflectance) * 31.0) * 0.00392156886 + round(mat(Metalness) * 7.0) * 0.125490203;
+        s.metal = d4EncodeMetalOver(mat(Metalness), mat(SpecularReflectance));
         s.ao = 1.0;
         s.normal = i.viewNormal();
         s.emission = mat(EnvEmissive);

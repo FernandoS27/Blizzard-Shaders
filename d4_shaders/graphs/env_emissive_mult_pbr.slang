@@ -17,8 +17,7 @@ public struct EnvSceneEmissiveMultPbr : ID4Graph
         float glow = saturate(d4Sample(tex12, uv45.zw).x * 2.0 * d4Sample(tex19, uv23.zw).x) *
                      mat(EmissiveMultiplier) * d4Sample(tex86, uv67.xy).x;
         float2 at = float2(saturate(glow), 0.0);
-        float2 g = d4GradientScale();
-        float3 ramp = tex89.SampleGrad(gradientSampler, at, d4DdxCoarse(at) * g.x, d4DdyCoarse(at) * g.y).xyz;
+        float3 ramp = d4SampleWith(tex89, gradientSampler, at).xyz;
 
         D4Surface s;
         s.albedo = lerp(d4Sample(albedo, uv01.zw).xyz, mat(EmissiveColor).xyz * ramp, mat(EmissiveColorLerp) * saturate(glow));

@@ -35,9 +35,9 @@ public struct VfxLayeredDissolve<let kPortal : bool> : ID4Graph
         float d = saturate(((i.texcoord3().x * 2.0) * mat(AlphaDissolve) - 1.0) +
                            d4Sample(tex94, vfxLayeredDissolveUv(i)).x * d4Sample(tex97, i.texcoord10().zw).x);
         float inner = (mat(DissolveLayer1Thickness) + mat(DissolveLayer2Thickness)) + d;
-        float first = saturate(ceil(d + mat(DissolveLayer1Thickness)));
-        float second = saturate(ceil(inner));
-        float skin = saturate(ceil(inner + mat(DissolveLayer3Thickness)));
+        float first = d4Switch(d + mat(DissolveLayer1Thickness));
+        float second = d4Switch(inner);
+        float skin = d4Switch(inner + mat(DissolveLayer3Thickness));
 
         float glow = vfxGlow(d4Sample(tex86, i.texcoord11().zw).x * d4ActorVfxValues().x, i.texcoord14().x) +
                      mat(DissolveEmissiveIntensity) * (1.0 - second);
@@ -55,7 +55,7 @@ public struct VfxLayeredDissolve<let kPortal : bool> : ID4Graph
         color = mat(UseVertexColor) > 0.5 ? color * i.color0().xyz : color;
         float3 recolored = vfxRecolor<VfxActorSkinned>(color * mat(ColorGlobalTint).xyz);
 
-        float alpha = saturate(((saturate(ceil(d)) * base.w) * mat(DruidHumanFormAlpha)) * mat(AlphaBrightnessGlobal)) *
+        float alpha = saturate(((d4Switch(d) * base.w) * mat(DruidHumanFormAlpha)) * mat(AlphaBrightnessGlobal)) *
                       i.color1().x;
         float threshold = d4DitherThreshold(i.position().xy);
 

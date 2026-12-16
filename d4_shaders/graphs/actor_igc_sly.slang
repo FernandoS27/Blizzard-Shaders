@@ -62,8 +62,7 @@ struct IgcSlyFlow
 
 float3 igcSlyNormal(float2 uv)
 {
-    float2 nb = d4Sample(normal, uv).xy * 2.0 - 1.0;
-    return float3(nb, sqrt(max(1.0 - nb.x * nb.x - nb.y * nb.y, 0.0)));
+    return d4UnpackNormal(d4Sample(normal, uv).xy);
 }
 
 public struct IgcSlySkin : ID4ActorGraph
@@ -81,8 +80,7 @@ public struct IgcSlySkin : ID4ActorGraph
         float3 n = mat(FunctionIGCToggleFlowNormal) > 0.5
                        ? lerp(igcSlyNormal(f.offA + uv.normal), igcSlyNormal(f.offB + uv.normal), f.w)
                        : igcSlyNormal(uv.normal);
-        float3 cr = cross(g, t.xyz);
-        float3 bitangent = cr * t.w;
+        float3 bitangent = cross(g, t.xyz) * t.w;
         float3x3 tbn = float3x3(t.xyz, bitangent, g);
         float3 nv = mul(n, tbn);
 
@@ -91,15 +89,10 @@ public struct IgcSlySkin : ID4ActorGraph
         float3 v = normalize(vd);
         float gDotV = dot(v, normalize(g));
 
-        // The hit flash's fresnel, the mapped normal leaning the geometric one by the influence.
-        float3 hn = float3(nv.z * g.x + nv.x * g.z, nv.z * g.y + nv.y * g.z, nv.z * g.z);
-        float3 flashN = (normalize(hn) - g) * mat(HitFlashNormalMapInfluence) + g;
-        float flash = saturate(exp2(log2(abs(dot(vd, flashN))) * mat(HitFlashFresnelPower)) * mat(HitFlashFresnelSlope));
+        float flash = d4HitFlashFresnel(nv, g, vd);
 
         // The emissive mask's UV: dithered, then offset along the view in tangent space.
-        float3 vt = float3(mad(t.z, mp.z, mad(t.y, mp.y, t.x * mp.x)),
-                           mad(bitangent.z, mp.z, mad(bitangent.y, mp.y, (t.w * mp.x) * cr.x)),
-                           mad(g.z, mp.z, mad(g.y, mp.y, g.x * mp.x)));
+        float3 vt = d4TangentView(mp, g, t);
         float rv = rsqrt(dot(vt, vt));
         float height = (mat(FunctionIGCBumpHeight) - 0.5) * mat(FunctionIGCHeightRatio);
         float2 dither = d4Sample(tex48, i.texcoord15().zw).xy * 2.0 - 1.0;
@@ -113,36 +106,22 @@ public struct IgcSlySkin : ID4ActorGraph
 
         // The soul stone: its map glowing as its dissolve runs.
         float stone = saturate((mat(IGCEmissiveSoulStoneDissolveAnim) * 2.0 - 1.0) +
-                               saturate(exp2(log2(d4SampleWith(tex94, dissolveSampler, i.texcoord18().zw).x) *
-                                             mat(AlphaDissolvePowerMax))));
+                               saturate(d4Pow(d4SampleWith(tex94, dissolveSampler, i.texcoord18().zw).x, mat(AlphaDissolvePowerMax))));
         float mask = mat(IGCEmissivePerShotMult) *
                      ((d4Sample(tex99, i.texcoord13().xy).x * stone) * mat(IGCEmissiveSoulStoneAnimMult) + emMask);
 
-        float emFresnel = d4ActorFresnel(gDotV, mat(FresnelDoubleSided), mat(FresnelPowerEmissive), mat(FresnelSlopeEmissive));
-        float emMap = d4Sample(tex201, uv.emissive).x * (mat(FresnelInverseEmissive) * (emFresnel * -2.0 + 1.0) + emFresnel);
-        float2 uvColor = mat(EmissiveColorTextureUV) == 1.0 ? float2(d4BoundsAngle(obj), 1.0 - d4BoundsAt(obj, 2))
-                                                            : uv.emissiveColor;
+        float emMap = d4ActorEmissiveMap(uv.emissive, gDotV);
         float emLerp = mat(EmissiveColorLerp) * mask + emMap;
-        float3 emColor = mat(EmissiveColorSource) == 1.0 ? d4Sample(tex11, d4MatTexTransform(D4_MATTEX_EMISSIVE, uvColor)).xyz
-                                                         : mat(EmissiveColor).xyz;
+        float3 emColor = d4ActorEmissiveColor(obj, uv.emissiveColor, D4_MATTEX_EMISSIVE);
 
         float blood = d4ActorBlood(tex159, obj, mat(BloodinessBias), mat(BloodColor).w);
-        float4 hf = d4HitFlash();
-        float flashAmount = (hf.w * exp2(log2(saturate(d4HitFlashByMode(hf.z, flash))) * hf.y)) * hf.x;
-        float flashBoosted = d4Wetness().x * (flashAmount * (d4HitFlashTintShape().z + 1.0) - flashAmount) + flashAmount;
-        float tintWeight = exp2(log2(saturate(d4HitFlashByMode(d4HitFlashTintShape().y, flash))) * hf.y);
+        D4ActorHitFlash hit = D4ActorHitFlash(flash, p);
         float metalMap = mat(FunctionIGCToggleFlowMetalness) > 0.5 ? d4Sample(metal, f.offA + uv.metal).x
                                                                    : d4Sample(metal, uv.metal).x;
         float metalness = metalMap - metalMap * blood;
 
         // Frost: an ice tint where the frozen state and the vertex mask allow, off the subsurface.
-        float frostLow = saturate((vertexMask - 0.100000001) * 2.0);
-        float frostFine = frostLow * d4Sample(tex46, obj.xy * 1.25).x;
-        float frostCoarse = d4Sample(tex46, obj.xy * 2.5).x *
-                            saturate(exp2(log2(saturate((saturate(vertexMask) - 0.349999994) * 2.0)) * 5.0));
-        float frostBase = d4Sample(tex46, mad(uv0, 2.0, d4FrostScroll())).x;
-        float frost = (saturate(frostBase * (frostCoarse + frostLow * 0.699999988 * (frostFine * frostFine)) *
-                                saturate(exp2(log2(d4BoundsAt(obj, 2) * 1.25) * 10.0))) *
+        float frost = (d4FrostCoverFlat(vertexMask, obj, uv0) *
                        (1.0 - d4Sample(tex145, uv.subsurface).x)) *
                       d4ActorSurfaceState().y;
 
@@ -154,21 +133,14 @@ public struct IgcSlySkin : ID4ActorGraph
                           : albedoMap.xyz * ((1.0 - bloat) * mat(FunctionIGCNoiseEmissiveBloat1) + bloat);
         float3 color = lerp(base, emColor, emLerp);
         color = lerp(color, mat(BloodColor).xyz, blood);
-        float flashMix = saturate(flashBoosted);
-        float3 flashColor = mat(ColorHitflashEnabled) > 0.5 ? d4HitFlashColor() : float3(0.0, 0.0, 0.0);
-        float3 tinted = saturate((d4HitFlashTint() - 1.0) * tintWeight + 1.0) * color;
-        float wet = saturate(d4ActorSurfaceState().x + mat(WetnessBias));
-        float proximity = d4HitProximity(p, mat(UseHitFlashProximityMask), mat(HitFlashProximityDistance));
-        float wetDarken = (saturate(0.600000024 - metalness * 0.180000007) * -0.649999976) * wet + 1.0;
-        color = (proximity * ((tinted - color) + (flashColor - tinted) * flashMix) + color) * wetDarken;
-        float highlightFresnel = exp2(log2(1.0 - gDotV) * mat(ChrHighlightFresnelPower));
-        color = lerp(color, float3(0.267358005, 0.363604009, 0.388909996), frost);
+        float wet = d4ActorWetness();
+        color = hit.over(color) * d4WetDarkenMonster(metalness, wet);
+        float highlightFresnel = d4ActorHighlightFresnel(gDotV);
+        color = d4Frosted(color, frost);
         float3 highlight = d4HighlightColor() * highlightFresnel;
 
         // Dead: darker over the darkening's duration, unless held off.
-        float dying = saturate(d4AppearanceAge() / mat(DeathDarkenDuration));
-        float death = saturate(dying * dying * (3.0 - dying * 2.0)) * (1.0 - floor(saturate(d4DeathDarkenHeld() * 10000.0)));
-        float metalSat = saturate(metalness * 1.20000005);
+        float death = d4DeathDarken(mat(DeathDarkenDuration), d4DeathDarkenHeld());
 
         float2 uvRough = i.texcoord18().xy;
         float rough = mat(FunctionIGCToggleFlowRoughness) > 0.5
@@ -176,19 +148,18 @@ public struct IgcSlySkin : ID4ActorGraph
                           : d4Sample(roughness, uvRough).x;
 
         D4ActorSurface s;
-        s.albedo = exp2(log2(mad(0.25, highlight, lerp(color, mat(DeathDarkenMultiplier) * color, death))) * mat(Power)) *
-                   mat(ColorIntensity);
-        s.roughness = lerp(rough, 0.100000001, blood) * (wet * (metalness * 0.108000003 - 0.360000014) + 1.0);
-        s.metal = metalSat - metalSat * frost;
+        s.albedo = d4Pow(d4DarkenAndHighlight(color, death, highlight), mat(Power)) * mat(ColorIntensity);
+        s.roughness = d4BloodiedRoughness(rough, blood) * d4WetRoughnessMonster(metalness, wet);
+        s.metal = d4FrostedMetal(metalness, frost);
         s.ao = mat(FunctionIGCToggleFlowAO) > 0.5 ? lerp(d4Sample(ao, f.offA + uv.ao).x, d4Sample(ao, f.offB + uv.ao).x, f.w)
                                                   : d4Sample(ao, uv.ao).x;
         s.viewNormal = nv;
         s.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
                          ((mat(EmissiveTextureMultiplier) * (emMap + mask)) * mat(EmissiveMultiplier)) *
-                                 (1.0 - clamp(blood, 0.0, 1.0) * 0.920000017) +
-                             proximity * flashBoosted) /
+                                 d4BloodEmissionScale(blood) +
+                             hit.emission()) /
                      d4Exposure(tex151, exposureSampler);
-        s.visible = i.color0().x >= d4DitherThreshold(i.position().xy);
+        s.visible = d4FadeKept(i);
         s.alpha = mat(FunctionIGCToggleFlowAlpha) > 0.5 ? lerp(albedoA.w, albedoB.w, f.w) : albedoMap.w;
         return s;
     }

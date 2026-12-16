@@ -34,7 +34,7 @@ public struct EnvScenePulsingMaskBlend : ID4Graph
         D4Surface s;
         s.albedo = d4PulseColor(base.rgb, wave, saturate(glow));
         s.roughness = d4RoughnessLerp(saturate(d4Sample(roughness, uv).x), mat(EnvRoughnessLerp));
-        s.metal = saturate(saturate(d4Sample(metal, uv).x) * 1.20000005);
+        s.metal = d4BoostedMetal(saturate(d4Sample(metal, uv).x));
         s.ao = mask.y;
         s.normal = d4UnpackNormal(d4Sample(normal, uv).xy) + d4UnpackNormal(d4Sample(tex212, uv).xy);
         s.emission = d4PulseEmission(glow, d4DitherThreshold(i.position().xy));

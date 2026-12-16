@@ -27,7 +27,7 @@ public struct EnvBannerHsv : ID4TranslucentGraph
         float2 uv = i.texcoord9().zw;
         float4 base = d4Sample(albedo, uv);
         float3 color = saturate(d4BannerHsvColor(base, i) * mat(EnvAlbedoBrightness));
-        color = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        color = d4HelltideDesaturate(color);
 
         float threshold = d4DitherThreshold(i.position().xy);
         float4 aoSets = i.texcoord10();
@@ -35,10 +35,10 @@ public struct EnvBannerHsv : ID4TranslucentGraph
         D4Surface s;
         s.albedo = color;
         s.roughness = d4RoughnessLerp(d4Sample(roughness, d4StandardUv(uv, i.texcoord12().xy)).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, d4StandardUv(uv, i.texcoord8().xy)).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, d4StandardUv(uv, i.texcoord8().xy)).x);
         s.ao = d4Sample(ao, d4AoUv(d4StandardUv(uv, i.texcoord8().zw), aoSets.xy, aoSets.zw)).x;
         s.normal = d4UnpackNormal(d4Sample(normal, d4StandardUv(uv, i.texcoord11().xy)).xy);
-        s.emission = threshold <= 0.0 ? 0.00499999989 : 0.0;
+        s.emission = threshold <= 0.0 ? kD4GlowFloor : 0.0;
         s.coverage = d4DitherVisible(i, threshold);
         s.alpha = mat(AlphaScalar) * base.a;
         return s;
@@ -50,9 +50,6 @@ public struct EnvBannerHsv : ID4TranslucentGraph
         float2 uv = i.texcoord9().zw;
         float3 color = d4BannerHsvColor(d4Sample(albedo, uv), i);
         float4 t = d4Sample(tex104, uv);
-        float luma = d4LumaRec709(t.rgb);
-        float3 tint = mat(ColorFromTranslucency) > 0.5 ? t.rgb : mat(TranslucencyColor).xyz * (luma * 3.0);
-        bool on = (saturate(luma * 30.0) < 0.100000001 ? 0.0 : 1.0) > 0.5;
-        return d4ThinTranslucency(on, t.a * color * tint);
+        return d4ThinTranslucency(t, t.a * color * d4TranslucencyTint(t));
     }
 };

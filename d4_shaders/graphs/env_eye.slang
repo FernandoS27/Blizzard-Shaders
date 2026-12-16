@@ -34,16 +34,14 @@ D4_EYE_ROLE(44)
 #endif
 SamplerState eyeSampler : register(D4_S_eyeSampler);
 
-float eyeSmooth(float x) { return (x * x) * (3.0 - x * 2.0); }
-
 /// @p uv about its centre, turned by @p degrees.
 float2 eyeTurn(float2 uv, float degrees)
 {
     // Not the nearest float to pi/180: the game's constant, one ulp above it.
-    float a = degrees * asfloat(0x3C8EFA36u);
-    float s = sin(a), c = cos(a);
-    float2 q = uv - 0.5;
-    return float2(dot(q, float2(c, -s)) + 0.5, dot(q, float2(s, c)) + 0.5);
+    float radians = degrees * asfloat(0x3C8EFA36u);
+    float sinA = sin(radians), cosA = cos(radians);
+    float2 centred = uv - 0.5;
+    return float2(dot(centred, float2(cosA, -sinA)) + 0.5, dot(centred, float2(sinA, cosA)) + 0.5);
 }
 
 public struct EnvNpcEye : ID4Graph
@@ -57,40 +55,37 @@ public struct EnvNpcEye : ID4Graph
         float override = mat(EyeOverrideLeftParams) * left;
 
         // The bulge: the iris's height, highest at its centre.
-        float2 c = (mat(IrisSizeEye) * (uv - 0.5) + 0.5) * 2.0 - 1.0;
-        float bulge = exp2(log2(saturate(1.0 - sqrt(c.x * c.x + c.y * c.y))) * 0.5);
+        float2 irisPos = (mat(IrisSizeEye) * (uv - 0.5) + 0.5) * 2.0 - 1.0;
+        float bulge = d4Pow(saturate(1.0 - sqrt(irisPos.x * irisPos.x + irisPos.y * irisPos.y)), 0.5);
         float height = saturate(bulge * 0.100000001);
 
-        // The view in tangent space (its bitangent row reassociated as the game's).
-        float3 v = -p;
-        float3 cr = cross(g, t.xyz);
-        float3 b = cr * t.w;
-        float3 viewTs = float3(mad(t.z, v.z, mad(t.y, v.y, t.x * v.x)),
-                               mad(b.z, v.z, mad(b.y, v.y, (t.w * v.x) * cr.x)),
-                               mad(g.z, v.z, mad(g.y, v.y, g.x * v.x)));
-        float r = rsqrt(dot(viewTs, viewTs));
-        float2 puv = float2(uv.x - (viewTs.x * height) * r, (viewTs.y * height) * r + uv.y);
-        float2 d = puv - 0.5;
-        float radius = sqrt(d.x * d.x + d.y * d.y);
-        float cat = abs(0.5 - puv.x) * 0.800000012 + abs(0.5 - puv.y) * exp2(log2(radius) * 0.800000012);
+        // The view in tangent space.
+        float3 bitangent = cross(g, t.xyz) * t.w;
+        float3 viewTs = d4TangentView(-p, g, t);
+        float invLen = rsqrt(dot(viewTs, viewTs));
+        float2 parallaxUv = float2(uv.x - (viewTs.x * height) * invLen, (viewTs.y * height) * invLen + uv.y);
+        float2 centred = parallaxUv - 0.5;
+        float radius = sqrt(centred.x * centred.x + centred.y * centred.y);
+        float cat = abs(0.5 - parallaxUv.x) * 0.800000012 + abs(0.5 - parallaxUv.y) * d4Pow(radius, 0.800000012);
 
         // The pupil: round, or squeezed into a slit by the cat shape.
-        float k = mat(PupilSizeEye) * 1.66666675;
+        float pupil = mat(PupilSizeEye) * 1.66666675;
         float irisRadius = 0.449999988 / mat(IrisSizeEye);
         float3 refr = refract(normalize(p), g, 0.666666687);
         float catShape = lerp(mat(EyeCatShapeRight), mat(EyeCatShapeLeft), left);
-        float mask = lerp(eyeSmooth(saturate(radius / irisRadius)), eyeSmooth(saturate((cat * 1.29999995) / irisRadius)),
+        float mask = lerp(d4SmoothCurve(saturate(radius / irisRadius)), d4SmoothCurve(saturate((cat * 1.29999995) / irisRadius)),
                           catShape);
-        float dilate = exp2(log2(mask) * (5.0 - saturate(5.0 - k) * 4.80000019)) * (k - 4.0) + (5.0 - k);
+        float dilate = d4Pow(mask, (5.0 - saturate(5.0 - pupil) * 4.80000019)) * (pupil - 4.0) + (5.0 - pupil);
         float sclera = (1.0 - mask) * 0.699999988;
         float refrT = mad(t.z, refr.z, mad(t.y, refr.y, refr.x * t.x));
-        float refrB = mad(b.z, refr.z, mad(b.y, refr.y, b.x * refr.x));
+        float refrB = mad(bitangent.z, refr.z, mad(bitangent.y, refr.y, bitangent.x * refr.x));
         float scale = dilate * mat(IrisSizeEye);
-        float2 irisUv = float2((scale * d.x + sclera * refrT) * 0.800000012 + 0.5,
-                               (lerp(1.0, mask, catShape) * 0.800000012) * (scale * d.y - sclera * refrB) + 0.5);
+        float2 irisUv = float2((scale * centred.x + sclera * refrT) * 0.800000012 + 0.5,
+                               (lerp(1.0, mask, catShape) * 0.800000012) * (scale * centred.y - sclera * refrB) + 0.5);
         float limbusWidth = mat(IrisSizeEye) * mat(LimbusThicknessEye);
-        float2 lq = float2(limbusWidth * d.x + sclera * refrT, limbusWidth * d.y - sclera * refrB) * 1.60000002;
-        float limbusRadius = sqrt(lq.x * lq.x + lq.y * lq.y);
+        float2 limbusPos = float2(limbusWidth * centred.x + sclera * refrT,
+                                  limbusWidth * centred.y - sclera * refrB) * 1.60000002;
+        float limbusRadius = sqrt(limbusPos.x * limbusPos.x + limbusPos.y * limbusPos.y);
 
         float4 iris = d4Sample(albedo, eyeTurn(irisUv, mat(IrisRotationEye)));
         float2 redUv = eyeTurn(i.texcoord8().xy, mat(RednessRotationEye));
@@ -99,7 +94,7 @@ public struct EnvNpcEye : ID4Graph
         float3 inner = lerp(mat(IrisInnerColorEye).xyz, mat(IrisInnerColorLeft).xyz, override);
         float3 outer = lerp(mat(IrisOuterColorEye).xyz, mat(IrisOuterColorLeft).xyz, override);
         float3 irisColor = d4LumaRec709(iris.xyz) * lerp(inner, outer, d4Sample(tex44, irisUv).x) * mat(IrisBrightnessEye);
-        float limbus = eyeSmooth(saturate((exp2(log2(limbusRadius)) - mat(LimbusBlurEye)) / (1.0 - mat(LimbusBlurEye))));
+        float limbus = d4SmoothCurve(saturate((exp2(log2(limbusRadius)) - mat(LimbusBlurEye)) / (1.0 - mat(LimbusBlurEye))));
         float3 whiteRing = lerp(mat(LimbusBrightnessEye) * mat(IrisOuterColorEye).xyz,
                                 saturate(mat(ScleraBrightnessEye) * white), saturate(limbus));
         float3 tint = lerp(mat(EyeScleraTintColor).xyz, mat(EyeScleraTintColorLeft).xyz, override);
@@ -110,15 +105,15 @@ public struct EnvNpcEye : ID4Graph
 
         // The iris's normal, bulged along the view, under the sclera's.
         float lift = saturate(bulge) * 5.0;
-        float2 nuv = float2((lift * viewTs.x) * r + i.texcoord10().x, i.texcoord10().y - (lift * viewTs.y) * r);
-        float3 n1 = d4UnpackNormal(d4SampleWith(normal, eyeSampler, nuv).xy);
-        float3 n2 = d4UnpackNormal(d4SampleWith(normal, eyeSampler, i.texcoord9().zw).xy);
+        float2 bulgeUv = float2((lift * viewTs.x) * invLen + i.texcoord10().x, i.texcoord10().y - (lift * viewTs.y) * invLen);
+        float3 irisTn = d4UnpackNormal(d4SampleWith(normal, eyeSampler, bulgeUv).xy);
+        float3 scleraTn = d4UnpackNormal(d4SampleWith(normal, eyeSampler, i.texcoord9().zw).xy);
         float irisN = iris.w * 0.100000001;
         float scleraN = mat(NormalIntensityEye) * (1.0 - iris.w);
-        float n1z = (n1.z - 1.0) * irisN + 1.0;
-        float n2z = (n2.z - 1.0) * scleraN + 1.0;
-        float3 n = float3((n1.x * irisN) * n2z + (n1z * scleraN) * n2.x, (n1.y * irisN) * n2z + (n1z * scleraN) * n2.y,
-                          n2z * n1z);
+        float irisZ = (irisTn.z - 1.0) * irisN + 1.0;
+        float scleraZ = (scleraTn.z - 1.0) * scleraN + 1.0;
+        float3 n = float3((irisTn.x * irisN) * scleraZ + (irisZ * scleraN) * scleraTn.x,
+                          (irisTn.y * irisN) * scleraZ + (irisZ * scleraN) * scleraTn.y, scleraZ * irisZ);
 
         D4Surface s;
         s.albedo = lerp(color, mat(EyeBlindColor).xyz, blind * mat(EyeBlindColor).w);

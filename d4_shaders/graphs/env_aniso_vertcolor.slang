@@ -16,7 +16,7 @@ public struct EnvSceneAnisoVertColor : ID4AnisoViewGraph
     {
         float4 uv01 = i.texcoord8(), uv23 = i.texcoord9(), uv45 = i.texcoord10(), uv67 = i.texcoord11();
         D4Surface s = d4VaSubSurface(i, uv01.zw, uv23.xy, uv45.xy, uv23.zw, uv45.zw, uv67.zw, uv01.xy, uv67.xy);
-        s.coverage = i.color1().x >= d4DitherThreshold(i.position().xy) ? 1.0 : 0.0;
+        s.coverage = d4FadeKept(i) ? 1.0 : 0.0;
         return s;
     }
     public static float4 flow(D4Interpolants i)

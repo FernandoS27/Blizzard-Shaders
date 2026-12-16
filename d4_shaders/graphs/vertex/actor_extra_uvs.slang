@@ -61,26 +61,26 @@ public struct ActorTwitchUvs<G : ID4VertexGraph, let kMask : int, let kAt : int>
     {
         G.vertex(v, o);
         float2 uv0 = v.texcoord0().xy;
-        float2 at = d4UvTransform(kMask, uv0);
-        float mask = worldDyeMask.SampleLevel(d4Sampler1, at, 0.0).x;
-        float2 dir = worldDyeMask.SampleLevel(d4Sampler0, at, 0.0).yz - 0.5;
+        float2 maskUv = d4UvTransform(kMask, uv0);
+        float mask = worldDyeMask.SampleLevel(d4Sampler1, maskUv, 0.0).x;
+        float2 dir = worldDyeMask.SampleLevel(d4Sampler0, maskUv, 0.0).yz - 0.5;
         float t = d4Time() * mat(EyeballTwitchSpeed);
-        float hash = actorHash(mask);
+        float hash = d4Hash(mask);
         float phase = mask + t * 2.0;
         float hi = (min(max(sin(phase), -1.0), 1.0) + 1.0) * 0.075000003 + 0.150000006;
         float lo = (min(max(cos(phase), -1.0), 1.0) + 1.0) * 0.075000003 + -0.300000012;
-        float a = min(max(sin((min(max(mask * 2.0, 0.0), 1.0) + 2.0) * t), lo), hi);
-        float b = min(max(cos((t * 4.0) * hash), lo), hi);
-        float c = cos(t * 150.0), s = sin(t * 150.0);
-        float q = (min(max(cos(mask * t), -1.0), 1.0) + 1.0) * 0.0599999987 + -0.0599999987;
-        float k = 0.0399999991 - min(max(phase, 0.0), 2.0) * asfloat(0x3BF5C28Eu);
-        float m = abs(a) / hi;
+        float jitterU = min(max(sin((min(max(mask * 2.0, 0.0), 1.0) + 2.0) * t), lo), hi);
+        float jitterV = min(max(cos((t * 4.0) * hash), lo), hi);
+        float cosFast = cos(t * 150.0), sinFast = sin(t * 150.0);
+        float drift = (min(max(cos(mask * t), -1.0), 1.0) + 1.0) * 0.0599999987 + -0.0599999987;
+        float swing = 0.0399999991 - min(max(phase, 0.0), 2.0) * asfloat(0x3BF5C28Eu);
+        float jitterFrac = abs(jitterU) / hi;
         float2 uv = d4UvTransform(2, uv0);
         d4SetActorTexcoord(o, kAt, float4(float(sign(mask)),
-                                          (uv.x - ((dir.x * 0.0799999982) * q) * m) +
-                                              (k * a + c * 0.000150000007) * mat(EyeballTwitchScale),
-                                          (uv.y - ((dir.y * -0.0799999982) * q) * m) +
-                                              (k * b + (c + s) * 0.000150000007) * mat(EyeballTwitchScale),
+                                          (uv.x - ((dir.x * 0.0799999982) * drift) * jitterFrac) +
+                                              (swing * jitterU + cosFast * 0.000150000007) * mat(EyeballTwitchScale),
+                                          (uv.y - ((dir.y * -0.0799999982) * drift) * jitterFrac) +
+                                              (swing * jitterV + (cosFast + sinFast) * 0.000150000007) * mat(EyeballTwitchScale),
                                           0.0));
     }
 };
@@ -131,7 +131,7 @@ public struct CelestialOriginUvs<G : ID4VertexGraph> : ID4VertexGraph
         float3 origin = float3(world[0].w, world[1].w, world[2].w);
         float facing = vfxVertexFacing(world, VfxActorSkinnedSpace.position(v), VfxActorSkinnedSpace.normal(v));
         o.setTexcoord18(float4(d4ApplyRow(view[0], origin), d4ApplyRow(view[1], origin), d4ApplyRow(view[2], origin),
-                               1.0 - saturate(exp2(log2(facing) * 0.100000001))));
+                               1.0 - saturate(d4Pow(facing, 0.100000001))));
     }
 };
 
@@ -157,8 +157,8 @@ public struct ActorSetList<R : IEnvRawUvs, let kFirst : int, let kHalves : int, 
     {
         if (code == 0)
             return float2(0.0, 0.0);
-        int k = (code - 1) / 3, s = (code - 1) % 3;
-        return d4UvTransform(k, s == 0 ? v.texcoord0().xy : (s == 1 ? v.texcoord1().xy : v.texcoord2().xy));
+        int transform = (code - 1) / 3, uvSet = (code - 1) % 3;
+        return d4UvTransform(transform, uvSet == 0 ? v.texcoord0().xy : (uvSet == 1 ? v.texcoord1().xy : v.texcoord2().xy));
     }
 
     public static void vertex(D4VertexIn v, inout D4Interpolants o)
@@ -168,9 +168,9 @@ public struct ActorSetList<R : IEnvRawUvs, let kFirst : int, let kHalves : int, 
         [ForceUnroll]
         for (int h = 0; h < kHalves; h += 2)
         {
-            int a = (codes[h / 5] >> (6 * (h % 5))) & 63;
-            int b = (codes[(h + 1) / 5] >> (6 * ((h + 1) % 5))) & 63;
-            d4SetListTexcoord(o, kFirst + h / 2, float4(half(v, a), half(v, b)));
+            int codeA = (codes[h / 5] >> (6 * (h % 5))) & 63;
+            int codeB = (codes[(h + 1) / 5] >> (6 * ((h + 1) % 5))) & 63;
+            d4SetListTexcoord(o, kFirst + h / 2, float4(half(v, codeA), half(v, codeB)));
         }
     }
 };
@@ -195,22 +195,22 @@ public struct SwarmerSeedUvs : ID4VertexGraph
         float fresnel = vfxFresnelTerm(log2(facing), mat(FresnelPower), mat(FresnelSlope), mat(FresnelInverse));
         float seed = gActor[58].w;
         float sense = ceil(seed - 0.5) * 2.0 - 1.0;
-        float angle = ((d4Time() * 0.300000012) * sense + seed * 12.0) * 3.14159274;
-        float s = sin(angle), c = cos(angle);
+        float angle = ((d4Time() * 0.300000012) * sense + seed * 12.0) * kD4Pi;
+        float sinRot = sin(angle), cosRot = cos(angle);
         float2 place = swarmerSeedPlace(v);
         float2 uv = swarmerSeedUv(v);
-        o.setTexcoord13(float4(uv, fresnel, (mad(-s, place.y, c * place.x) + 0.5) * 0.600000024));
-        o.setTexcoord14(float4((mad(c, place.y, s * place.x) + 0.5) * 0.600000024, 0.0, 0.0, 0.0));
+        o.setTexcoord13(float4(uv, fresnel, (mad(-sinRot, place.y, cosRot * place.x) + 0.5) * 0.600000024));
+        o.setTexcoord14(float4((mad(cosRot, place.y, sinRot * place.x) + 0.5) * 0.600000024, 0.0, 0.0, 0.0));
     }
 };
 
 /// The bounds' (or the material's own box's) corner a direction picks per axis:
-/// the high end where @p d is above 0, else the low.
-float3 liquidCorner(float3 d, float3 lo, float3 hi)
+/// the high end where @p dir is above 0, else the low.
+float3 liquidCorner(float3 dir, float3 boundsMin, float3 boundsMax)
 {
-    float3 pick = float3(min(max(float(sign(d.x)), 0.0), 1.0), min(max(float(sign(d.y)), 0.0), 1.0),
-                         min(max(float(sign(d.z)), 0.0), 1.0));
-    return (hi - lo) * pick + lo;
+    float3 pick = float3(min(max(float(sign(dir.x)), 0.0), 1.0), min(max(float(sign(dir.y)), 0.0), 1.0),
+                         min(max(float(sign(dir.z)), 0.0), 1.0));
+    return (boundsMax - boundsMin) * pick + boundsMin;
 }
 
 /// `prop_def_gbuff_LiquidFill`: the position and uv0 raw, then on TEXCOORD9.x
@@ -264,8 +264,8 @@ public struct ActorPlaneSideUvs<G : ID4VertexGraph, let kAt : int> : ID4VertexGr
         float3x4 world = d4World();
         float3 p = VfxActorSkinnedSpace.position(v);
         float4 plane = mat(PowerEffectCustomValue);
-        float3 w = float3(d4ApplyRow(world[0], p), d4ApplyRow(world[1], p), d4ApplyRow(world[2], p));
-        d4SetActorTexcoord(o, kAt, float4(dot(normalize(plane.xyz), w) + plane.w, 0.0, 0.0, 0.0));
+        float3 worldPos = float3(d4ApplyRow(world[0], p), d4ApplyRow(world[1], p), d4ApplyRow(world[2], p));
+        d4SetActorTexcoord(o, kAt, float4(dot(normalize(plane.xyz), worldPos) + plane.w, 0.0, 0.0, 0.0));
     }
 };
 
@@ -277,12 +277,12 @@ public struct ActorBoxRaw<let kNormal : int> : IEnvRawUvs
     public static void raw(D4VertexIn v, inout D4Interpolants o)
     {
 #ifdef D4_IO_AT_COLOR1
-        float4 c = v.color0();
-        o.setColor0(float4(pow(c.xyz, 2.2), c.w));
+        float4 color = v.color0();
+        o.setColor0(float4(d4GammaDecode(color.xyz), color.w));
 #endif
-        float3x4 w = d4World();
+        float3x4 world = d4World();
         o.setTexcoord7(v.position());
-        o.setTexcoord8(d4BoxInWorld(w[0], w[1], w[2]));
+        o.setTexcoord8(d4BoxInWorld(world[0], world[1], world[2]));
         o.setTexcoord9(float4(v.texcoord0().xy, 0.0, 0.0));
         o.setTexcoord10(float4(v.texcoord1().xy, 0.0, 0.0));
         d4SetActorTexcoord(o, kNormal, float4(v.normal().xyz, 0.0));
@@ -322,14 +322,15 @@ public struct HatredMonsterUvs<G : ID4VertexGraph> : ID4VertexGraph
     public static void vertex(D4VertexIn v, inout D4Interpolants o)
     {
         G.vertex(v, o);
-        float4 c = v.color0();
-        HatredSwipe h = hatredSwipe(c);
-        float band = (h.b * h.a) * h.ab2;
-        float edge = band * c.y;
-        float at = saturate((mat(EmissiveGradientColorMidPoint) - 0.5) + edge);
+        float4 color = v.color0();
+        HatredSwipe hatred = hatredSwipe(color);
+        float band = (hatred.b * hatred.a) * hatred.ab2;
+        float edge = band * color.y;
+        float gradientAt = saturate((mat(EmissiveGradientColorMidPoint) - 0.5) + edge);
         float3 start = mat(EmissiveGradientColorStart).xyz;
-        o.setTexcoord17(float4(edge * mat(DissolveEdgeMaskEmissiveMul), (mat(EmissiveGradientColorEnd).xyz - start) * at + start));
-        o.setTexcoord18(float4(band, h.swipe, 0.0, 0.0));
+        o.setTexcoord17(float4(edge * mat(DissolveEdgeMaskEmissiveMul),
+                               (mat(EmissiveGradientColorEnd).xyz - start) * gradientAt + start));
+        o.setTexcoord18(float4(band, hatred.swipe, 0.0, 0.0));
     }
 };
 
@@ -342,15 +343,15 @@ public struct MalignantTubeUvs<G : ID4VertexGraph> : ID4VertexGraph
     public static void vertex(D4VertexIn v, inout D4Interpolants o)
     {
         G.vertex(v, o);
-        float4 c = v.color0();
+        float4 color = v.color0();
         float t = d4Time();
         float speed = mat(MalignantTextureSpeed);
-        float k = min(max(1.0 - c.z, 0.0), 1.0);
+        float invBlue = min(max(1.0 - color.z, 0.0), 1.0);
         float2 uv = d4UvTransform(0, v.texcoord0().xy);
-        float u = ((k * 0.100000001) * speed) * t + uv.x;
-        float w = (speed * (min(max(c.z, 0.0), 1.0) * 0.150000006 + 0.0500000007)) * t + uv.y;
-        float glow = (min(max(c.x, 0.0), 1.0) * 0.800000012 + 0.200000003) * (k * 0.600000024 + 0.400000006);
-        o.setTexcoord16(float4(u, w, glow, 0.0));
+        float uScrolled = ((invBlue * 0.100000001) * speed) * t + uv.x;
+        float vScrolled = (speed * (min(max(color.z, 0.0), 1.0) * 0.150000006 + 0.0500000007)) * t + uv.y;
+        float glow = (min(max(color.x, 0.0), 1.0) * 0.800000012 + 0.200000003) * (invBlue * 0.600000024 + 0.400000006);
+        o.setTexcoord16(float4(uScrolled, vScrolled, glow, 0.0));
     }
 };
 
@@ -388,7 +389,7 @@ public struct ActorFresnelCelestialRim : IVfxVertexFresnel
 {
     public static float4 value(float facing)
     {
-        return float4(1.0 - saturate(exp2(log2(facing) * 0.100000001)), 0.0, 0.0, 0.0);
+        return float4(1.0 - saturate(d4Pow(facing, 0.100000001)), 0.0, 0.0, 0.0);
     }
 };
 

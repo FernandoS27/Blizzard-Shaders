@@ -59,12 +59,12 @@ public struct EnvSceneHatredFlow : ID4Graph
         float3 color = base.rgb + saturate(mat(EmissiveColorContribution) * mask) *
                                       ((c37 - base.rgb) + (c36 - c37) * pow(rim, mat(FresnelColorGradientFactor)));
         color = saturate(color * mat(EnvAlbedoBrightness));
-        color = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        color = d4HelltideDesaturate(color);
 
         float glow = mat(EnvEmissiveMultiplier) * mask;
         glow = lerp(mat(EmissiveMultiplierNight), mat(EmissiveMultiplierDay), d4Wetness().x) * glow;
         float threshold = d4DitherThreshold(i.position().xy);
-        glow = glow > 0.00499999989 ? glow : (glow * 200.0 >= threshold ? 0.00499999989 : 0.0);
+        glow = glow > kD4GlowFloor ? glow : (glow * 200.0 >= threshold ? kD4GlowFloor : 0.0);
 
         float metal = mat(EnvUseMetalnessTexture) > 0.5 ? mat(Metalness) * d4Sample(metal, uv).x : mat(Metalness);
         float cut = base.a * i.color0().x;
@@ -72,7 +72,7 @@ public struct EnvSceneHatredFlow : ID4Graph
         D4Surface s;
         s.albedo = color;
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(metal * 1.20000005);
+        s.metal = d4BoostedMetal(metal);
         s.ao = d4Sample(ao, uv).x;
         s.normal = n;
         s.emission = glow;

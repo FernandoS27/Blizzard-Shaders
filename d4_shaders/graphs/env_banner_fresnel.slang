@@ -23,7 +23,7 @@ public struct EnvBannerBlueNoiseFresnel : ID4TranslucentGraph
         float d = dot(normalize(view), normalize(i.viewNormal()));
         float doubleSided = mat(FresnelDoubleSided) < 0.5 ? 0.0 : 1.0;
         float fresnel = saturate(pow((1.0 - d) - (abs(d) - d) * doubleSided, mat(FresnelPower)) * mat(FresnelSlope));
-        fresnel = saturate(ceil(mat(FresnelInverse))) * (fresnel * -2.0 + 1.0) + fresnel;
+        fresnel = d4InvertBy(fresnel, d4Switch(mat(FresnelInverse)));
         float3 color = ((mat(EnvFresnelColorBoost) - 1.0) * fresnel + 1.0) * (mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb);
         color = saturate(saturate(color) * mat(EnvAlbedoBrightness));
 
@@ -32,14 +32,14 @@ public struct EnvBannerBlueNoiseFresnel : ID4TranslucentGraph
         float visible = d4DitherVisible(i, threshold);
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(d4Sample(roughness, d4StandardUv(uv, i.texcoord12().xy)).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, d4StandardUv(uv, i.texcoord8().xy)).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, d4StandardUv(uv, i.texcoord8().xy)).x);
         s.ao = d4Sample(ao, d4AoUv(d4StandardUv(uv, i.texcoord8().zw), i.texcoord10().xy, i.texcoord10().zw)).x;
         s.normal = d4UnpackNormal(d4Sample(normal, d4StandardUv(uv, i.texcoord11().xy)).xy);
         s.emission = 0.0;
         s.coverage = visible * visible * d4NearMask(i, noise);
-        s.alpha = saturate(noise * -0.899999976 * mat(BluenoiseAlphaMult) + mat(AlphaScalar) * base.a);
+        s.alpha = saturate(d4BlueNoiseAlphaCut(noise) + mat(AlphaScalar) * base.a);
         return s;
     }
 

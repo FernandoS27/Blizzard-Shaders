@@ -47,11 +47,11 @@ VfxTendril vfxTendril(D4VertexIn v)
     float2 uv0 = v.texcoord0().xy;
     float2 uv1 = v.texcoord1().xy;
     float seed = gActor[58].w;
-    float4 s = tex240.SampleLevel(d4Sampler0, float2(frac(seed * 21.2000008) + uv1.x, frac(seed * 13.1999998) + uv1.y), 0.0);
+    float4 seeds = tex240.SampleLevel(d4Sampler0, float2(frac(seed * 21.2000008) + uv1.x, frac(seed * 13.1999998) + uv1.y), 0.0);
 
     // The life cycle: a ping-pong at the seed's own pace, or always grown.
-    float phase = frac((s.x + s.w) * 3.75999999);
-    float shift = (s.z + s.w) * 10.0;
+    float phase = frac((seeds.x + seeds.w) * 3.75999999);
+    float shift = (seeds.z + seeds.w) * 10.0;
     float life = (mat(TendrilLifeTimeMax) - mat(TendrilLifeTimeMin)) * phase + mat(TendrilLifeTimeMin);
     float cycle = (shift + d4Time()) / life;
     float wave = abs(frac(cycle) * 2.0 + -1.0);
@@ -60,20 +60,20 @@ VfxTendril vfxTendril(D4VertexIn v)
     float reveal = saturate((wave * grow) * alive);
     float shown = mat(InfiniteLifetime) > 0.5 ? 1.0 : reveal;
 
-    float speed = (mat(TendrilDeformSpeedMax) - mat(TendrilDeformSpeedMin)) * s.w + mat(TendrilDeformSpeedMin);
-    float len = (mat(TendrilLengthMax) - mat(TendrilLengthMin)) * s.x + mat(TendrilLengthMin);
-    float amp = s.z * 0.0500000007 + 0.0500000007;
+    float speed = (mat(TendrilDeformSpeedMax) - mat(TendrilDeformSpeedMin)) * seeds.w + mat(TendrilDeformSpeedMin);
+    float len = (mat(TendrilLengthMax) - mat(TendrilLengthMin)) * seeds.x + mat(TendrilLengthMin);
+    float amp = seeds.z * 0.0500000007 + 0.0500000007;
     float reach = shown * gActor[0].x;
-    float waves = s.x * 6.0 + 6.0;
+    float waves = seeds.x * 6.0 + 6.0;
     float aim = mat(CameraVsUpFacing) > 0.5 ? 0.0 : 1.0;
     float sway = len * amp;
-    float radius = (mat(RadiusPosMin) - mat(RadiusPosMax)) * s.x + mat(RadiusPosMax);
-    float width = (mat(TendrilWidthMax) - mat(TendrilWidthMin)) * s.y + mat(TendrilWidthMin);
+    float radius = (mat(RadiusPosMin) - mat(RadiusPosMax)) * seeds.x + mat(RadiusPosMax);
+    float width = (mat(TendrilWidthMax) - mat(TendrilWidthMin)) * seeds.y + mat(TendrilWidthMin);
     float freq = reach * waves;
-    float phase0 = s.w * 10.0;
-    float pick = frac(s.w * 3000.0);
-    float turn = frac(s.w * 1278.90002) * 6.28318548;
-    float spin = (speed * 3.14159274) * d4Time();
+    float phase0 = seeds.w * 10.0;
+    float pick = frac(seeds.w * 3000.0);
+    float turn = frac(seeds.w * 1278.90002) * kD4TwoPi;
+    float spin = (speed * kD4Pi) * d4Time();
     float vNext = uv0.y + 0.0625;
 
     float3 eye = float3(d4ApplyRow(gCommon[52], vfxEyePosition()), d4ApplyRow(gCommon[53], vfxEyePosition()),
@@ -85,68 +85,71 @@ VfxTendril vfxTendril(D4VertexIn v)
     float lean = abs(side);
     float bend = (mat(TendrilMaxAngle) * -1.27323949) * lean + 1.5915494;
     float coil = (len * sense) * bend;
-    float step = len / (coil * 6.28318548);
-    float a0 = ((uv0.y * 6.28318548) * reach) * step;
-    float a1 = ((vNext * 6.28318548) * reach) * step;
+    float step = len / (coil * kD4TwoPi);
+    float angle0 = ((uv0.y * kD4TwoPi) * reach) * step;
+    float angle1 = ((vNext * kD4TwoPi) * reach) * step;
 
     // Where the tendril roots: out from the axis, towards a seeded heading.
-    float ax = -(sense * cos(abs(lean * 1.57079637)));
-    float ay = sin(pick * 12.566371 + -6.28318548);
-    float inv0 = rsqrt(dot(float3(ax, ay, 0.0), float3(ax, ay, 0.0)));
-    float hx = inv0 * ax, hy = inv0 * ay;
-    float tz = pick * 0.100000001;
-    float tx = cos(turn), ty = sin(turn);
-    float inv1 = rsqrt(dot(float3(tx, ty, tz), float3(tx, ty, tz)));
-    float3 base = float3(tendrilMix(hx, inv1 * tx, aim) * radius, tendrilMix(hy, inv1 * ty, aim) * radius,
-                         ((tz * radius) * aim) * inv1);
+    float rawHeadX = -(sense * cos(abs(lean * kD4HalfPi)));
+    float rawHeadY = sin(pick * 12.566371 + -kD4TwoPi);
+    float invLenHead = rsqrt(dot(float3(rawHeadX, rawHeadY, 0.0), float3(rawHeadX, rawHeadY, 0.0)));
+    float headX = invLenHead * rawHeadX, headY = invLenHead * rawHeadY;
+    float turnZ = pick * 0.100000001;
+    float turnX = cos(turn), turnY = sin(turn);
+    float invLenTurn = rsqrt(dot(float3(turnX, turnY, turnZ), float3(turnX, turnY, turnZ)));
+    float3 base = float3(tendrilMix(headX, invLenTurn * turnX, aim) * radius, tendrilMix(headY, invLenTurn * turnY, aim) * radius,
+                         ((turnZ * radius) * aim) * invLenTurn);
 
-    float ph = spin + phase0;
-    float c0 = cos(ph);
-    float r0 = (cos(ph + freq * uv0.y) - c0) * sway + coil;
-    float r1 = (cos(ph + freq * vNext) - c0) * sway + coil;
-    float ca0 = cos(a0), sa0 = sin(a0), ca1 = cos(a1), sa1 = sin(a1);
+    float wavePhase = spin + phase0;
+    float cosPhase = cos(wavePhase);
+    float coilRadius0 = (cos(wavePhase + freq * uv0.y) - cosPhase) * sway + coil;
+    float coilRadius1 = (cos(wavePhase + freq * vNext) - cosPhase) * sway + coil;
+    float cosAngle0 = cos(angle0), sinAngle0 = sin(angle0), cosAngle1 = cos(angle1), sinAngle1 = sin(angle1);
 
     // The coil's frame: its axis between the root's heading and the eye.
     float eyeInv = rsqrt(dot(eye, eye));
     float3 eyeDir = float3(eyeInv * eye.x, eyeInv * eye.y, eyeInv * eye.z);
     float baseInv = rsqrt(dot(base, base));
-    float3 f = float3(tendrilMix(eyeDir.x, baseInv * base.x, aim), tendrilMix(eyeDir.y, baseInv * base.y, aim),
-                      tendrilMix(eyeDir.z, baseInv * base.z, aim));
-    float sInv = rsqrt(dot(float3(-f.y, f.x, 0.0), float3(-f.y, f.x, 0.0)));
-    float sx = sInv * -f.y, sy = f.x * sInv;
-    float3 u = float3(-(f.z * sy), sx * f.z, sy * f.x - sx * f.y);
-    float uInv = rsqrt(dot(u, u));
-    float3 un = float3(uInv * u.x, u.y * uInv, u.z * uInv);
-    float3 up = float3(tendrilMix(un.x, f.x, aim), tendrilMix(un.y, f.y, aim), tendrilMix(un.z, f.z, aim));
+    float3 coilAxis = float3(tendrilMix(eyeDir.x, baseInv * base.x, aim), tendrilMix(eyeDir.y, baseInv * base.y, aim),
+                             tendrilMix(eyeDir.z, baseInv * base.z, aim));
+    float invLenSide = rsqrt(dot(float3(-coilAxis.y, coilAxis.x, 0.0), float3(-coilAxis.y, coilAxis.x, 0.0)));
+    float sideX = invLenSide * -coilAxis.y, sideY = coilAxis.x * invLenSide;
+    float3 upRaw = float3(-(coilAxis.z * sideY), sideX * coilAxis.z, sideY * coilAxis.x - sideX * coilAxis.y);
+    float invLenUp = rsqrt(dot(upRaw, upRaw));
+    float3 upUnit = float3(invLenUp * upRaw.x, upRaw.y * invLenUp, upRaw.z * invLenUp);
+    float3 up = float3(tendrilMix(upUnit.x, coilAxis.x, aim), tendrilMix(upUnit.y, coilAxis.y, aim),
+                       tendrilMix(upUnit.z, coilAxis.z, aim));
 
     // The eye's frame in the ground plane, for the root (Camera Vs Up Facing).
-    float eInv = rsqrt(dot(float3(eye.x, eye.y, 0.0), float3(eye.x, eye.y, 0.0)));
-    float ex = eInv * eye.x, ey = eInv * eye.y;
-    float tInv = rsqrt(dot(float3(-ey, ex, 0.0), float3(-ey, ex, 0.0)));
-    float qx = tInv * -ey, qy = tInv * ex;
-    float qz = qy * ex - qx * ey;
-    float qzn = qz * rsqrt(dot(float3(0.0, 0.0, qz), float3(0.0, 0.0, qz)));
+    float invLenEye = rsqrt(dot(float3(eye.x, eye.y, 0.0), float3(eye.x, eye.y, 0.0)));
+    float eyeX = invLenEye * eye.x, eyeY = invLenEye * eye.y;
+    float invLenGround = rsqrt(dot(float3(-eyeY, eyeX, 0.0), float3(-eyeY, eyeX, 0.0)));
+    float groundX = invLenGround * -eyeY, groundY = invLenGround * eyeX;
+    float groundZ = groundY * eyeX - groundX * eyeY;
+    float groundZUnit = groundZ * rsqrt(dot(float3(0.0, 0.0, groundZ), float3(0.0, 0.0, groundZ)));
 
-    float rc0 = r0 * ca0 - coil, rs0 = r0 * sa0;
-    float3 p0 = float3(mad(rs0, up.x, sx * rc0), mad(rs0, up.y, sy * rc0), mad(rs0, up.z, 0.0));
-    float3 root = float3(mad(base.y, ex, qx * base.x), mad(base.y, ey, qy * base.x), mad(base.z, qzn, 0.0));
-    float3 curve = float3((root.x + p0.x) + (base.x - root.x) * aim, (root.y + p0.y) + (base.y - root.y) * aim,
-                          (root.z + p0.z) + (base.z - root.z) * aim);
-    float rc1 = r1 * ca1 - coil, rs1 = sa1 * r1;
-    float3 p1 = float3(mad(rs1, up.x, sx * rc1), mad(rs1, up.y, sy * rc1), mad(rs1, up.z, 0.0));
-    float3 d = p1 - p0;
-    float dInv = rsqrt(dot(d, d));
-    float3 dn = float3(dInv * d.x, dInv * d.y, dInv * d.z);
+    float ringCos0 = coilRadius0 * cosAngle0 - coil, ringSin0 = coilRadius0 * sinAngle0;
+    float3 point0 = float3(mad(ringSin0, up.x, sideX * ringCos0), mad(ringSin0, up.y, sideY * ringCos0),
+                           mad(ringSin0, up.z, 0.0));
+    float3 root = float3(mad(base.y, eyeX, groundX * base.x), mad(base.y, eyeY, groundY * base.x), mad(base.z, groundZUnit, 0.0));
+    float3 curve = float3((root.x + point0.x) + (base.x - root.x) * aim, (root.y + point0.y) + (base.y - root.y) * aim,
+                          (root.z + point0.z) + (base.z - root.z) * aim);
+    float ringCos1 = coilRadius1 * cosAngle1 - coil, ringSin1 = sinAngle1 * coilRadius1;
+    float3 point1 = float3(mad(ringSin1, up.x, sideX * ringCos1), mad(ringSin1, up.y, sideY * ringCos1),
+                           mad(ringSin1, up.z, 0.0));
+    float3 segment = point1 - point0;
+    float invLenSeg = rsqrt(dot(segment, segment));
+    float3 segmentDir = float3(invLenSeg * segment.x, invLenSeg * segment.y, invLenSeg * segment.z);
 
     // The ribbon faces the eye, or up.
-    float3 te = eye - curve;
-    float teInv = rsqrt(dot(te, te));
-    float3 ten = float3(teInv * te.x, teInv * te.y, teInv * te.z);
-    float3 n = float3(ten.x - ten.x * aim, ten.y - ten.y * aim, (1.0 - ten.z) * aim + ten.z);
+    float3 toEye = eye - curve;
+    float invLenToEye = rsqrt(dot(toEye, toEye));
+    float3 toEyeDir = invLenToEye * toEye;
+    float3 n = float3(toEyeDir.x - toEyeDir.x * aim, toEyeDir.y - toEyeDir.y * aim, (1.0 - toEyeDir.z) * aim + toEyeDir.z);
 
     VfxTendril t;
     t.curve = curve;
-    t.across = float3(n.y * dn.z - n.z * dn.y, n.z * dn.x - n.x * dn.z, n.x * dn.y - n.y * dn.x);
+    t.across = cross(n, segmentDir);
     t.acrossInv = rsqrt(dot(t.across, t.across));
     t.offset = -((uv0.x + -0.25) * width);
     t.normal = n;
@@ -160,12 +163,12 @@ VfxTendril vfxTendril(D4VertexIn v)
 /// out again in the listing's other order.
 public struct VfxTendrilPose : ID4ObjectPose
 {
-    public static void pose(D4VertexIn v, out float3 p, out float3 n)
+    public static void pose(D4VertexIn v, out float3 position, out float3 normal)
     {
         VfxTendril t = vfxTendril(v);
         float3 unit = float3(t.across.x * t.acrossInv, t.across.y * t.acrossInv, t.across.z * t.acrossInv);
-        p = unit * t.offset + t.curve;
-        n = t.normal;
+        position = unit * t.offset + t.curve;
+        normal = t.normal;
     }
 
     public static float4 tangent(D4VertexIn v, float3x3 normalMatrix)
@@ -175,7 +178,7 @@ public struct VfxTendrilPose : ID4ObjectPose
         return d4TangentOut(mul(normalMatrix, -unit), v.tangent().w);
     }
 
-    public static float3 lastPosition(D4VertexIn v, float3 p)
+    public override static float3 lastPosition(D4VertexIn v, float3 position)
     {
         VfxTendril t = vfxTendril(v);
         return t.position();
@@ -189,8 +192,8 @@ public struct VfxTendrilUvs : ID4VertexGraph
     public static void vertex(D4VertexIn v, inout D4Interpolants o)
     {
         VfxTendril t = vfxTendril(v);
-        float4 c = v.color0();
-        o.setColor0(float4(pow(c.xyz, 2.2), c.w));
+        float4 color = v.color0();
+        o.setColor0(float4(d4GammaDecode(color.xyz), color.w));
         o.setTexcoord3(float4(gActor[0].x, 0.0, 0.0, 0.0));
         o.setTexcoord7(float4(v.texcoord0().xy, 0.0, 0.0));
         o.setTexcoord9(float4(t.grown, frac(t.shift), t.phase, 0.0));

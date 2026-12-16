@@ -26,33 +26,19 @@ public struct CompanionCloth : ID4ActorAnisoGraph
     public static D4ActorSurface evaluate(D4Interpolants i)
     {
         float3 p = i.viewPosition(), g = i.viewNormal();
-        float4 t = i.viewTangent();
         float4 obj = i.texcoord7(), uv0 = float4(i.texcoord8().xy, i.texcoord9().xy);
         float vertexMask = i.texcoord11().z;
 
         float aoMap = d4Sample(ao, i.texcoord12().zw).x;
-        float frostLow = saturate((vertexMask - 0.100000001) * 2.0);
-        float frostHigh = exp2(log2(saturate((saturate(vertexMask) - 0.349999994) * 2.0)) * 5.0);
-        float frostFine = frostLow * d4Sample(tex46, obj.xy * 1.25).x;
-        float frostCoarse = d4Sample(tex46, obj.xy * 2.5).x *
-                            saturate(saturate(1.0 - exp2(log2(aoMap) * 15.0)) * frostHigh + frostHigh);
-        float frostBase = d4Sample(tex46, mad(uv0.xy, 2.0, d4FrostScroll())).x;
-        float frost = d4ActorSurfaceState().y *
-                      saturate(frostBase * (frostCoarse + frostLow * 0.699999988 * (frostFine * frostFine)) *
-                               saturate(exp2(log2(d4BoundsAt(obj, 2) * 1.25) * 10.0)));
-        float2 ice = d4Sample(tex49, obj.xy * 3.0).xy;
-        float2 iceN = ice * 2.0 - 1.0;
+        float frost = d4ActorSurfaceState().y * d4FrostCover(vertexMask, aoMap, obj, uv0.xy);
 
         // The base normal alone (the frost folds its unpacking's offset).
         float2 nb2 = d4Sample(normal, i.texcoord14().xy).xy * 2.0;
         float2 nb = nb2 - 1.0;
-        float zb = sqrt(max(1.0 - nb.x * nb.x - nb.y * nb.y, 0.0));
-        float3 bitangent = cross(g, t.xyz) * t.w;
-        float3x3 tbn = float3x3(t.xyz, bitangent, g);
+        float zb = d4NormalZ(nb);
+        float3x3 tbn = i.tangentFrame();
         float3 nv = mul(float3(nb, zb), tbn);
-        float3 nf = float3(frost * ((0.800000012 - nb2.x) + ice.x * 0.400000006) + nb.x,
-                           frost * ((0.800000012 - nb2.y) + ice.y * 0.400000006) + nb.y,
-                           frost * ((1.0 - zb) + (sqrt(max(1.0 - iceN.x * iceN.x - iceN.y * iceN.y, 0.0)) - 1.0) * 0.200000003) + zb);
+        float3 nf = d4FrostNormalFromRaw(nb2, nb, zb, frost, obj);
         float3 nvf = mul(nf, tbn);
         float3 nfin = normalize(nvf);
 
@@ -60,16 +46,11 @@ public struct CompanionCloth : ID4ActorAnisoGraph
         float3 v = normalize(vd);
         float fresnel = d4ActorFresnel(dot(v, normalize(nv)), mat(FresnelDoubleSided), mat(FresnelPower), mat(FresnelSlope));
         float gDotV = dot(v, normalize(g));
-        float emFresnel = d4ActorFresnel(gDotV, mat(FresnelDoubleSided), mat(FresnelPowerEmissive), mat(FresnelSlopeEmissive));
         float height = d4BoundsHeight(obj);
 
         float mask = d4Sample(tex86, mat(ZSwitchUVsetsEmissive) == 1.0 ? uv0.zw : uv0.xy).x;
-        float emMap = d4Sample(tex201, i.texcoord13().xy).x *
-                      (mat(FresnelInverseEmissive) * (emFresnel * -2.0 + 1.0) + emFresnel);
-        float2 uvColor = mat(EmissiveColorTextureUV) == 1.0 ? float2(d4BoundsAngle(obj), 1.0 - d4BoundsAt(obj, 2))
-                                                            : i.texcoord14().zw;
-        float3 emColor = mat(EmissiveColorSource) == 1.0 ? d4Sample(tex11, d4MatTexTransform(D4_MATTEX_EMISSIVE, uvColor)).xyz
-                                                         : mat(EmissiveColor).xyz;
+        float emMap = d4ActorEmissiveMap(i.texcoord13().xy, gDotV);
+        float3 emColor = d4ActorEmissiveColor(obj, i.texcoord14().zw, D4_MATTEX_EMISSIVE);
 
         float4 albedoMap = d4Sample(albedo, i.texcoord13().zw);
         float rough = d4Sample(roughness, uv0.xy).x;
@@ -80,19 +61,18 @@ public struct CompanionCloth : ID4ActorAnisoGraph
         float glowBefore = d4ActorRimGlow(normalize(nv), height);
         float4 over = d4ActorOverrideColor();
         color = lerp(color, over.xyz, over.w * glowBefore);
-        float wet = saturate(d4ActorSurfaceState().x + mat(WetnessBias));
-        color = color * ((saturate(0.800000012 - metalMap * 0.24000001) * -0.649999976) * wet + 1.0);
-        color = lerp(color, float3(0.267358005, 0.363604009, 0.388909996), frost);
-        float3 highlight = d4HighlightColor() * exp2(log2(1.0 - gDotV) * mat(ChrHighlightFresnelPower));
+        float wet = d4ActorWetness();
+        color = color * d4WetDarken(metalMap, wet);
+        color = d4Frosted(color, frost);
+        float3 highlight = d4ActorHighlight(gDotV);
         float glow = d4ActorRimGlow(nfin, height);
-        float3 overlaid = lerp(mad(0.25, highlight, color), over.xyz, over.w * glow);
+        float3 overlaid = lerp(d4Highlighted(color, highlight), over.xyz, over.w * glow);
         float3 fuzzy = d4ClothFuzz(overlaid, vd, nfin, mat(FuzzyShadingEffect), mat(FuzzyShadingPower));
-        float roughWet = (wet * (metalMap * 0.0840000138 - 0.280000031) + 1.0) * rough;
-        float metalSat = saturate(metalMap * 1.20000005);
+        float roughWet = d4WetRoughness(metalMap, wet) * rough;
 
         D4ActorSurface s;
-        s.roughness = lerp(roughWet, 0.800000012, frost);
-        s.metal = metalSat - metalSat * frost;
+        s.roughness = d4FrostedRoughness(roughWet, frost);
+        s.metal = d4FrostedMetal(metalMap, frost);
         s.albedo = lerp(fuzzy, overlaid, saturate((s.metal + 1.0) - d4Sample(tex108, uv0.xy).x));
         s.ao = mat(AOMultiplier) * aoMap;
         s.viewNormal = nvf;
@@ -100,7 +80,7 @@ public struct CompanionCloth : ID4ActorAnisoGraph
                          (mat(EmissiveTextureMultiplier) * (emMap + mask)) * mat(EmissiveMultiplier) + glowBefore) /
                          d4Exposure(tex151, exposureSampler) +
                      glow;
-        s.visible = i.color0().x >= d4DitherThreshold(i.position().xy);
+        s.visible = d4FadeKept(i);
         s.alpha = albedoMap.w;
         return s;
     }

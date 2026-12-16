@@ -28,20 +28,20 @@ public interface IIgcSubsurfaceForm
 /// IgcSubsurface's own TEXCOORDs (and its translucency's).
 IgcSubsurfaceUvs igcSubsurfaceUvs(D4Interpolants i)
 {
-    IgcSubsurfaceUvs u;
-    u.scalar = i.texcoord18().xy;
-    u.dyeMask = i.texcoord16().xy;
-    u.normal = i.texcoord14().xy;
-    u.set1 = i.texcoord14().zw;
-    u.set2 = i.texcoord15().xy;
-    u.set3 = i.texcoord15().zw;
-    u.albedo = i.texcoord12().zw;
-    u.metal = i.texcoord12().xy;
-    u.ao = i.texcoord13().xy;
-    u.subsurface = i.texcoord13().zw;
-    u.translucency = i.texcoord16().zw;
-    u.translucencyColor = i.texcoord17().xy;
-    return u;
+    IgcSubsurfaceUvs uv;
+    uv.scalar = i.texcoord18().xy;
+    uv.dyeMask = i.texcoord16().xy;
+    uv.normal = i.texcoord14().xy;
+    uv.set1 = i.texcoord14().zw;
+    uv.set2 = i.texcoord15().xy;
+    uv.set3 = i.texcoord15().zw;
+    uv.albedo = i.texcoord12().zw;
+    uv.metal = i.texcoord12().xy;
+    uv.ao = i.texcoord13().xy;
+    uv.subsurface = i.texcoord13().zw;
+    uv.translucency = i.texcoord16().zw;
+    uv.translucencyColor = i.texcoord17().xy;
+    return uv;
 }
 
 /// `_albedoMult`: IgcSubsurface with the albedo map scaled by the tint intensity.
@@ -65,20 +65,20 @@ public struct IgcSubsurfaceErode : IIgcSubsurfaceForm
 {
     public static IgcSubsurfaceUvs uvs(D4Interpolants i)
     {
-        IgcSubsurfaceUvs u;
-        u.scalar = i.texcoord17().zw;
-        u.dyeMask = i.texcoord15().xy;
-        u.normal = i.texcoord13().xy;
-        u.set1 = i.texcoord13().zw;
-        u.set2 = i.texcoord14().xy;
-        u.set3 = i.texcoord14().zw;
-        u.albedo = i.texcoord11().zw;
-        u.metal = i.texcoord11().xy;
-        u.ao = i.texcoord12().xy;
-        u.subsurface = i.texcoord12().zw;
-        u.translucency = i.texcoord16().zw;
-        u.translucencyColor = i.texcoord17().xy;
-        return u;
+        IgcSubsurfaceUvs uv;
+        uv.scalar = i.texcoord17().zw;
+        uv.dyeMask = i.texcoord15().xy;
+        uv.normal = i.texcoord13().xy;
+        uv.set1 = i.texcoord13().zw;
+        uv.set2 = i.texcoord14().xy;
+        uv.set3 = i.texcoord14().zw;
+        uv.albedo = i.texcoord11().zw;
+        uv.metal = i.texcoord11().xy;
+        uv.ao = i.texcoord12().xy;
+        uv.subsurface = i.texcoord12().zw;
+        uv.translucency = i.texcoord16().zw;
+        uv.translucencyColor = i.texcoord17().xy;
+        return uv;
     }
     public static float3 tint(float3 albedo) { return albedo; }
     public static void finish(inout D4ActorSurface s, float3 highlight, float flashGlow, D4Interpolants i)
@@ -97,11 +97,11 @@ public struct IgcSubsurfaceVat : IIgcSubsurfaceForm
 {
     public static IgcSubsurfaceUvs uvs(D4Interpolants i)
     {
-        IgcSubsurfaceUvs u = igcSubsurfaceUvs(i);
-        u.scalar = i.texcoord18().zw;
-        u.translucency = i.texcoord17().zw;
-        u.translucencyColor = i.texcoord18().xy;
-        return u;
+        IgcSubsurfaceUvs uv = igcSubsurfaceUvs(i);
+        uv.scalar = i.texcoord18().zw;
+        uv.translucency = i.texcoord17().zw;
+        uv.translucencyColor = i.texcoord18().xy;
+        return uv;
     }
     public static float3 tint(float3 albedo) { return albedo; }
     public static void finish(inout D4ActorSurface s, float3 highlight, float flashGlow, D4Interpolants i)
@@ -118,11 +118,11 @@ public struct IgcSubsurfaceTranslucencyOf<F : IIgcSubsurfaceForm> : IActorTransl
     public static float3 color(D4Interpolants i)
     {
         IgcSubsurfaceUvs uv = F.uvs(i);
-        float t = saturate(max(d4Sample(tex104, uv.translucency).x * mat(TranslucencyIntensity),
-                               mat(TranslucencyMinimumBrightness)));
-        return d4Sample(tex11, uv.translucencyColor).xyz * t;
+        float strength = saturate(max(d4Sample(tex104, uv.translucency).x * mat(TranslucencyIntensity),
+                                      mat(TranslucencyMinimumBrightness)));
+        return d4Sample(tex11, uv.translucencyColor).xyz * strength;
     }
-    public static bool on(D4Interpolants i) { return d4Sample(tex145, F.uvs(i).subsurface).x > 0.5; }
+    public override static bool on(D4Interpolants i) { return d4Sample(tex145, F.uvs(i).subsurface).x > 0.5; }
 };
 
 /// IgcSubsurface (graphs/actor_igc_subsurface.slang), its maps where form @p F reads them.
@@ -132,108 +132,75 @@ public struct IgcSubsurfaceOf<F : IIgcSubsurfaceForm> : ID4ActorSpecularGraph
     {
         IgcSubsurfaceUvs uv = F.uvs(i);
         float3 p = i.viewPosition(), g = i.viewNormal();
-        float4 t = i.viewTangent();
-        float2 uvS = uv.scalar;
+        float2 uvScalar = uv.scalar;
 
-        float2 uv1 = igcScalarUv(uvS, float2(mat(IGCUVPositionX), mat(IGCUVPositionY)),
+        float2 uv1 = igcScalarUv(uvScalar, float2(mat(IGCUVPositionX), mat(IGCUVPositionY)),
                                  float2(mat(IGCUVScaleX), mat(IGCUVScaleY)), mat(IGCUVRotate));
-        float2 uv2 = igcScalarUv(uvS, float2(mat(IGCUVPositionX2), mat(IGCUVPositionY2)),
+        float2 uv2 = igcScalarUv(uvScalar, float2(mat(IGCUVPositionX2), mat(IGCUVPositionY2)),
                                  float2(mat(IGCUVScaleX2), mat(IGCUVScaleY2)), mat(IGCUVRotate2));
-        float2 uv3 = igcScalarUv(uvS, float2(mat(IGCUVPositionX3), mat(IGCUVPositionY3)),
+        float2 uv3 = igcScalarUv(uvScalar, float2(mat(IGCUVPositionX3), mat(IGCUVPositionY3)),
                                  float2(mat(IGCUVScaleX3), mat(IGCUVScaleY3)), mat(IGCUVRotate3));
-        float s1 = d4SampleWith(tex45, uvNoiseSampler, uv1).x;
-        float s2 = d4SampleWith(tex216, uvNoiseSampler, uv2).x;
-        float s3 = d4SampleWith(tex217, uvNoiseSampler, uv3).x;
-        float step1 = mat(IGCScalarFrame) < s1 ? 1.0 : 0.0;
-        float step2 = mat(IGCScalarFrame2) < s2 ? 1.0 : 0.0;
-        float step3 = mat(IGCScalarFrame3) < s3 ? 1.0 : 0.0;
-        float remap1 = saturate((s1 - mat(IGCScalarRemapMin)) / (mat(IGCScalarRemapMax) - mat(IGCScalarRemapMin)));
-        float remap2 = saturate((s2 - mat(IGCScalarRemapMin2)) / (mat(IGCScalarRemapMax2) - mat(IGCScalarRemapMin2)));
-        float remap3 = saturate((s3 - mat(IGCScalarRemapMin3)) / (mat(IGCScalarRemapMax3) - mat(IGCScalarRemapMin3)));
-        float m1 = mat(IGCScalarUseMap) > 0.5 ? remap1 * step1 : step1;
+        float scalar1 = d4SampleWith(tex45, uvNoiseSampler, uv1).x;
+        float scalar2 = d4SampleWith(tex216, uvNoiseSampler, uv2).x;
+        float scalar3 = d4SampleWith(tex217, uvNoiseSampler, uv3).x;
+        float step1 = mat(IGCScalarFrame) < scalar1 ? 1.0 : 0.0;
+        float step2 = mat(IGCScalarFrame2) < scalar2 ? 1.0 : 0.0;
+        float step3 = mat(IGCScalarFrame3) < scalar3 ? 1.0 : 0.0;
+        float remap1 = saturate((scalar1 - mat(IGCScalarRemapMin)) / (mat(IGCScalarRemapMax) - mat(IGCScalarRemapMin)));
+        float remap2 = saturate((scalar2 - mat(IGCScalarRemapMin2)) / (mat(IGCScalarRemapMax2) - mat(IGCScalarRemapMin2)));
+        float remap3 = saturate((scalar3 - mat(IGCScalarRemapMin3)) / (mat(IGCScalarRemapMax3) - mat(IGCScalarRemapMin3)));
+        float cover1 = mat(IGCScalarUseMap) > 0.5 ? remap1 * step1 : step1;
         float bloodMix = max(max(remap1, remap2 * step2), remap3 * step3);
-        float cover = max(max(m1, step2), step3);
+        float cover = max(max(cover1, step2), step3);
 
-        uint set = uint(d4DetailSetOfChannel(d4DyeChannel(d4Sample(tex54, uv.dyeMask).x)));
-        float d1 = set == 1u ? 1.0 : 0.0, d2 = set == 2u ? 1.0 : 0.0, d3 = set == 3u ? 1.0 : 0.0;
+        D4DetailSets sets = D4DetailSets(uv.dyeMask, uv.set1, uv.set2, uv.set3);
 
-        float2 n1 = d4Sample(tex212, uv.set1).xy * 2.0 - 1.0;
-        float2 n2 = d4Sample(tex213, uv.set2).xy * 2.0 - 1.0;
-        float2 n3 = d4Sample(tex214, uv.set3).xy * 2.0 - 1.0;
-        float2 nb = d4Sample(normal, uv.normal).xy * 2.0 - 1.0;
-        float z1 = (sqrt(max(1.0 - n1.x * n1.x - n1.y * n1.y, 0.0)) - 1.0) * d1 + 1.0;
-        float zb = sqrt(max(1.0 - nb.x * nb.x - nb.y * nb.y, 0.0));
-        float z2 = (sqrt(max(1.0 - n2.x * n2.x - n2.y * n2.y, 0.0)) - 1.0) * d2 + 1.0;
-        float k1 = d1 * mat(NormalIntensityDetailMap1);
-        float3 a = float3(nb.x * z1 + k1 * n1.x * zb, nb.y * z1 + k1 * n1.y * zb, zb * z1);
-        float ra = rsqrt(dot(a, a));
-        float za = ra * a.z;
-        float z3 = (sqrt(max(1.0 - n3.x * n3.x - n3.y * n3.y, 0.0)) - 1.0) * d3 + 1.0;
-        float k2 = d2 * mat(NormalIntensityDetailMap2);
-        float3 b = float3((ra * z2) * a.x + k2 * n2.x * za, (ra * z2) * a.y + k2 * n2.y * za, za * z2);
-        float rb = rsqrt(dot(b, b));
-        float zb2 = b.z * rb;
-        float k3 = mat(NormalIntensityDetailMap3) * d3;
-        float3 c = float3((rb * z3) * b.x + k3 * n3.x * zb2, (rb * z3) * b.y + k3 * n3.y * zb2, zb2 * z3);
-        float3 n = c * rsqrt(dot(c, c));
+        float3 n = sets.laid(d4UnpackNormal(d4Sample(normal, uv.normal).xy));
 
-        float3 sn1 = igcUnpack(d4SampleWith(tex52, uvNoiseSampler, uv1));
-        float3 sn2 = igcUnpack(d4SampleWith(tex49, uvNoiseSampler, uv2));
-        float3 sn3 = igcUnpack(d4SampleWith(tex214, uvNoiseSampler, uv3));
-        float j1 = m1 * mat(IGCNormalIntensity), j2 = mat(IGCNormalIntensity2) * step2, j3 = mat(IGCNormalIntensity3) * step3;
-        float3 sp = float3((j1 * sn2.z) * sn1.x + (sn2.x * j2) * sn1.z, (j1 * sn2.z) * sn1.y + (sn2.y * j2) * sn1.z,
-                           sn1.z * sn2.z);
-        float rp = rsqrt(dot(sp, sp));
-        float pz = rp * sp.z;
-        float3 sq = float3((sn3.z * sp.x) * rp + (sn3.x * j3) * pz, (sn3.z * sp.y) * rp + (sn3.y * j3) * pz, pz * sn3.z);
-        float rq = rsqrt(dot(sq, sq));
-        float qz = rq * sq.z;
-        float3 r = float3(n.x * qz + (n.z * sq.x) * rq, n.y * qz + (n.z * sq.y) * rq, qz * n.z);
-        float3 nfin = r * rsqrt(dot(r, r));
+        float3 layer1 = igcUnpack(d4SampleWith(tex52, uvNoiseSampler, uv1));
+        float3 layer2 = igcUnpack(d4SampleWith(tex49, uvNoiseSampler, uv2));
+        float3 layer3 = igcUnpack(d4SampleWith(tex214, uvNoiseSampler, uv3));
+        float weight1 = cover1 * mat(IGCNormalIntensity), weight2 = mat(IGCNormalIntensity2) * step2,
+              weight3 = mat(IGCNormalIntensity3) * step3;
+        float3 over12 = float3((weight1 * layer2.z) * layer1.x + (layer2.x * weight2) * layer1.z,
+                               (weight1 * layer2.z) * layer1.y + (layer2.y * weight2) * layer1.z, layer1.z * layer2.z);
+        float invLen12 = rsqrt(dot(over12, over12));
+        float overZ12 = invLen12 * over12.z;
+        float3 over123 = float3((layer3.z * over12.x) * invLen12 + (layer3.x * weight3) * overZ12,
+                                (layer3.z * over12.y) * invLen12 + (layer3.y * weight3) * overZ12, overZ12 * layer3.z);
+        float invLen123 = rsqrt(dot(over123, over123));
+        float overZ123 = invLen123 * over123.z;
+        float3 layered = float3(n.x * overZ123 + (n.z * over123.x) * invLen123,
+                                n.y * overZ123 + (n.z * over123.y) * invLen123, overZ123 * n.z);
+        float3 nFinal = layered * rsqrt(dot(layered, layered));
 
-        float3 bitangent = cross(g, t.xyz) * t.w;
-        float3x3 tbn = float3x3(t.xyz, bitangent, g);
-        float3 nv = mul(nfin, tbn);
+        float3x3 tbn = i.tangentFrame();
+        float3 nv = mul(nFinal, tbn);
         float3 vd = normalize(-p);
         float3 v = normalize(vd);
 
-        float3 hn = float3(nv.z * g.x + nv.x * g.z, nv.z * g.y + nv.y * g.z, nv.z * g.z);
-        float3 flashN = (normalize(hn) - g) * mat(HitFlashNormalMapInfluence) + g;
-        float flash = saturate(exp2(log2(abs(dot(vd, flashN))) * mat(HitFlashFresnelPower)) * mat(HitFlashFresnelSlope));
-        float4 hf = d4HitFlash();
-        float flashAmount = (hf.w * exp2(log2(saturate(d4HitFlashByMode(hf.z, flash))) * hf.y)) * hf.x;
-        float flashBoosted = d4Wetness().x * (flashAmount * (d4HitFlashTintShape().z + 1.0) - flashAmount) + flashAmount;
-        float tintWeight = exp2(log2(saturate(d4HitFlashByMode(d4HitFlashTintShape().y, flash))) * hf.y);
+        float flash = d4HitFlashFresnel(nv, g, vd);
+        D4ActorHitFlash hit = D4ActorHitFlash(flash, p);
 
         float4 albedoMap = d4Sample(albedo, uv.albedo);
         float3 color = lerp(F.tint(albedoMap.xyz), mat(IGCBloodColor1).xyz * bloodMix, cover);
         float metalness = d4Sample(metal, uv.metal).x;
-        float3 flashColor = mat(ColorHitflashEnabled) > 0.5 ? d4HitFlashColor() : float3(0.0, 0.0, 0.0);
-        float3 tinted = saturate((d4HitFlashTint() - 1.0) * tintWeight + 1.0) * color;
-        float proximity = d4HitProximity(p, mat(UseHitFlashProximityMask), mat(HitFlashProximityDistance));
-        color = proximity * ((tinted - color) + (flashColor - tinted) * saturate(flashBoosted)) + color;
-        float wet = saturate(d4ActorSurfaceState().x + mat(WetnessBias));
-        float wetDarken = (saturate(0.600000024 - metalness * 0.180000007) * -0.649999976) * wet + 1.0;
-        if (mat(UseVertexColor) > 0.5)
-            color = color * (mat(VertexColorInfluence) * (i.color0().xyz - 1.0) + 1.0);
-        color = color * wetDarken;
+        color = hit.over(color);
+        float wet = d4ActorWetness();
+        color = d4VertexColorTinted(color, i) * d4WetDarkenMonster(metalness, wet);
 
-        float roughDetail = saturate((((d4Sample(tex218, uv.set1).x * 2.0 - 1.0) * d1) * mat(RoughnessIntensityDetailMap1) +
-                                      ((d4Sample(tex219, uv.set2).x * 2.0 - 1.0) * d2) * mat(RoughnessIntensityDetailMap2)) +
-                                     ((d4Sample(tex220, uv.set3).x * 2.0 - 1.0) * d3) * mat(RoughnessIntensityDetailMap3) +
-                                     d4Sample(roughness, i.texcoord8().xy).x);
-        float dying = saturate(d4AppearanceAge() / mat(DeathDarkenDuration));
-        float death = saturate(dying * dying * (3.0 - dying * 2.0)) * (1.0 - floor(saturate(d4Bloodiness() * 10000.0)));
-        float3 highlight = d4HighlightColor() * exp2(log2(1.0 - dot(v, normalize(g))) * mat(ChrHighlightFresnelPower));
+        float roughDetail = sets.roughness(d4Sample(roughness, i.texcoord8().xy).x);
+        float death = d4DeathDarken(mat(DeathDarkenDuration), d4Bloodiness());
+        float3 highlight = d4ActorHighlight(dot(v, normalize(g)));
 
         D4ActorSurface s;
-        s.albedo = mad(0.25, highlight, lerp(color, mat(DeathDarkenMultiplier) * color, death));
-        s.roughness = lerp(roughDetail, mat(FluidRoughness), cover) * (wet * (metalness * 0.108000003 - 0.360000014) + 1.0);
-        s.metal = saturate(metalness * 1.20000005);
+        s.albedo = d4DarkenAndHighlight(color, death, highlight);
+        s.roughness = lerp(roughDetail, mat(FluidRoughness), cover) * d4WetRoughnessMonster(metalness, wet);
+        s.metal = d4BoostedMetal(metalness);
         s.ao = d4Sample(ao, uv.ao).x;
         s.viewNormal = nv;
-        s.visible = i.color1().x >= d4DitherThreshold(i.position().xy);
-        F.finish(s, highlight, proximity * flashBoosted, i);
+        s.visible = d4FadeKept(i);
+        F.finish(s, highlight, hit.emission(), i);
         specular = min(max(mat(IGCSpecularIntensity) * cover, 0.5), mat(IGCSpecularIntensity));
         return s;
     }

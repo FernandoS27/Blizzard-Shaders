@@ -62,24 +62,18 @@ public struct EnvPropBlendDirDissolve : ID4Graph
         float3 dyed = d4WorldDye(base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), uv45.zw);
         float3 color = mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb;
         color = saturate(lerp(color, layer.albedo.rgb, blend) * mat(EnvAlbedoBrightness));
-        color = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
-        float3 edgeColor = mat(AlphaDissolveEdgeColor).xyz;
-        if (mat(DissolveEdgeColorMode) == 1.0)
-        {
-            float2 at = float2(1.0 - edge, mat(AlphaDissolveEdgeColorGradientV));
-            float2 g = d4GradientScale();
-            edgeColor = tex89.SampleGrad(gradientSampler, at, d4DdxCoarse(at) * g.x, d4DdyCoarse(at) * g.y).xyz;
-        }
+        color = d4HelltideDesaturate(color);
+        float3 edgeColor = d4DissolveEdgeColor(edge);
 
         bool edgeOn = mat(UseDissolveEdge) > 0.5;
         float threshold = d4DitherThreshold(i.position().xy);
-        float faint = threshold <= 0.0 ? 0.00499999989 : 0.0;
+        float faint = threshold <= 0.0 ? kD4GlowFloor : 0.0;
         float emission = edgeOn ? mat(DissolveEmissiveIntensity) * (1.0 - edge) + faint : faint;
 
         D4Surface s;
         s.albedo = edgeOn ? lerp(edgeColor, color, edge) : color;
         s.roughness = d4RoughnessLerp(lerp(d4Sample(roughness, uv01.xy).x, layer.roughness, blend), mat(EnvRoughnessLerp));
-        s.metal = saturate(lerp(d4Sample(metal, uv01.xy).x, layer.metal, blend) * 1.20000005);
+        s.metal = d4BoostedMetal(lerp(d4Sample(metal, uv01.xy).x, layer.metal, blend));
         s.ao = lerp(d4Sample(ao, d4AoUv(uv01.xy, uv23.xy, uv01.zw)).x, layer.ao, blend);
         s.normal = lerp(n, layer.normal, blend);
         s.emission = mat(ExposureCompensationEnabled) > 0.5 ? d4Unexposed(emission) : emission;

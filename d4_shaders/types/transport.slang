@@ -34,7 +34,7 @@ public struct D4Absent {};
 
 public float4 d4_widen(float v)    { return float4(v, 0, 0, 0); }
 public float4 d4_widen(float2 v)   { return float4(v, 0, 0); }
-public float4 d4_widen(float3 v)   { return float4(v, 0); }
+public float4 d4_widen(float3 viewDir)   { return float4(viewDir, 0); }
 public float4 d4_widen(float4 v)   { return v; }
 public float4 d4_widen(D4Absent v) { return float4(0, 0, 0, 0); }
 
@@ -581,4 +581,24 @@ public struct D4Interpolants
     public float4 viewTangent() { return texcoord2(); }
     /// Last frame's clip position: x, y and w.
     public float3 prevClip() { return texcoord4().xyz; }
+
+    /// The draw's fade: COLOR1's x where the slot declares it (its graph passes the
+    /// vertex colour in COLOR0), else COLOR0's, as d4SetFade writes it.
+    public float fade()
+    {
+#ifdef D4_HAS_COLOR1
+        return color1().x;
+#else
+        return color0().x;
+#endif
+    }
+
+    /// The tangent frame's rows: the tangent, the bitangent (cross(normal, tangent),
+    /// signed by the tangent's w) and the normal. `mul(n, tangentFrame())` takes a
+    /// tangent-space n into view space.
+    public float3x3 tangentFrame()
+    {
+        float4 t = viewTangent();
+        return float3x3(t.xyz, cross(viewNormal(), t.xyz) * t.w, viewNormal());
+    }
 };

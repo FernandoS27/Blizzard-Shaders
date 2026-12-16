@@ -50,12 +50,12 @@ public struct WindNoiseRest : IWindNoiseFrame
     public static float3 tangent(D4VertexIn v, bool last) { return v.tangent().xyz; }
 };
 
-/// Transform @p k on the UV set a `zSwitch UVsets` value picks: 0 uv0, 1 uv1, any other none.
+/// Transform @p transform on the UV set a `zSwitch UVsets` value picks: 0 uv0, 1 uv1, any other none.
 [ForceInline]
-float2 windNoiseUv(D4VertexIn v, float set, int k)
+float2 windNoiseUv(D4VertexIn v, float set, int transform)
 {
-    return set == 0.0 ? d4UvTransform(k, v.texcoord0().xy)
-         : set == 1.0 ? d4UvTransform(k, v.texcoord1().xy)
+    return set == 0.0 ? d4UvTransform(transform, v.texcoord0().xy)
+         : set == 1.0 ? d4UvTransform(transform, v.texcoord1().xy)
                       : float2(0.0, 0.0);
 }
 
@@ -69,8 +69,7 @@ float2 windNoiseUv(D4VertexIn v, float set, int k)
 /// 0" puts the low end at the vertex itself.
 public struct VertexWindNoise<F : IWindNoiseFrame, let kNoise4 : int, let kNoise3 : int, let kMask : int> : ID4VertexAnim
 {
-    public static bool lastPose() { return true; }
-    public static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n)
+    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
         float3x3 toObject = d4WorldToObject();
         float3 offset = float3(mat(WorldXOffsetVertexAnim), mat(WorldYOffsetVertexAnim), mat(WorldZOffsetVertexAnim));
@@ -79,10 +78,10 @@ public struct VertexWindNoise<F : IWindNoiseFrame, let kNoise4 : int, let kNoise
         float3 centre = float3(offset.xy + wind, offset.z);
 
         float mode = mat(VertexMoveDirection);
-        float3 dir = mode == 0.0   ? n
+        float3 dir = mode == 0.0   ? normal
                      : mode == 1.0 ? F.tangent(v, last)
                      : mode == 2.0 ? v.color0().xyz * 2.0 - 1.0
-                                   : n;
+                                   : normal;
         float3 reach = dir * mat(VertexNormalOffsetIntensityVertexAnimation);
         float3 low = mat(VertexNormalClampMinTo0VertexAnim) > 0.5 ? float3(0.0, 0.0, 0.0) : centre - reach;
 
@@ -90,7 +89,7 @@ public struct VertexWindNoise<F : IWindNoiseFrame, let kNoise4 : int, let kNoise
                                 mat(NoiseMultiplyContrastFactorVertexAnimation)) *
                                tex99.SampleLevel(d4Sampler1, windNoiseUv(v, mat(ZSwitchUVsetsNoise3), kNoise3), 0.0).x);
         float mask = tex108.SampleLevel(d4Sampler0, windNoiseUv(v, mat(ZSwitchUVsetsMask1), kMask), 0.0).x;
-        p = (((centre + reach) - low) * noise + low) * mask + p;
+        position = (((centre + reach) - low) * noise + low) * mask + position;
     }
 };
 
@@ -99,18 +98,17 @@ public struct VertexWindNoise<F : IWindNoiseFrame, let kNoise4 : int, let kNoise
 public struct VertexWindNoisePulse<F : IWindNoiseFrame, let kNoise4 : int, let kNoise3 : int, let kMask : int>
     : ID4VertexAnim
 {
-    public static bool lastPose() { return true; }
-    public static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n)
+    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
-        VertexWindNoise<F, kNoise4, kNoise3, kMask>.displace(v, last, p, n);
-        VertexPulse.displace(v, last, p, n);
+        VertexWindNoise<F, kNoise4, kNoise3, kMask>.displace(v, last, position, normal);
+        VertexPulse.displace(v, last, position, normal);
     }
 };
 
 [ForceInline]
-void windNoiseSetTexcoord(inout D4Interpolants o, int n, float4 value)
+void windNoiseSetTexcoord(inout D4Interpolants o, int index, float4 value)
 {
-    switch (n)
+    switch (index)
     {
     case 8: o.setTexcoord8(value); break;
     case 9: o.setTexcoord9(value); break;
@@ -129,16 +127,16 @@ void windNoiseSetTexcoord(inout D4Interpolants o, int n, float4 value)
     }
 }
 
-/// Pair @p j of a packed list: the uv1 pairs sit at the set bits of @p uv1At,
+/// Pair @p pair of a packed list: the uv1 pairs sit at the set bits of @p uv1At,
 /// the k-th of them taking the transform in bits 5k.. of @p uv1Of; the others
 /// take the uv0 transforms in order.
 [ForceInline]
-float2 windNoisePair(D4VertexIn v, int j, int uv1At, int uv1Of)
+float2 windNoisePair(D4VertexIn v, int pair, int uv1At, int uv1Of)
 {
-    int before = int(countbits(uint(uv1At) & ((1u << uint(j)) - 1u)));
-    if (((uv1At >> j) & 1) != 0)
+    int before = int(countbits(uint(uv1At) & ((1u << uint(pair)) - 1u)));
+    if (((uv1At >> pair) & 1) != 0)
         return d4UvTransform((uv1Of >> (5 * before)) & 31, v.texcoord1().xy);
-    return d4UvTransform(j - before, v.texcoord0().xy);
+    return d4UvTransform(pair - before, v.texcoord0().xy);
 }
 
 /// @p count pairs, two to an interpolant from TEXCOORD @p first (an odd count's last lanes 0).
@@ -166,7 +164,7 @@ public struct WindNoiseUv0Raw : IWindNoiseRaw
     {
 #ifdef D4_IO_AT_COLOR1
         float4 c = v.color0();
-        o.setColor0(float4(pow(c.xyz, 2.2), c.w));
+        o.setColor0(float4(d4GammaDecode(c.xyz), c.w));
 #endif
         o.setTexcoord7(float4(v.texcoord0().xy, 0.0, 0.0));
     }
@@ -249,22 +247,22 @@ public struct VfxSimulationPose : ID4ObjectPose
     /// The first row of the frame at @p time, over CBAppearance 6.w [inferred:
     /// the frames]; this frame's time is 6.x, last frame's 7.x [inferred: 0..1].
     static float frameAt(float time) { return floor(gAppearance[6].w * time); }
-    static float frames() { return gAppearance[6].w + 1.1920929e-07; }
+    static float frames() { return gAppearance[6].w + kD4FloatEpsilon; }
     static float2 uv(D4VertexIn v)
     {
         return float2(v.texcoord0().x, frameAt(gAppearance[6].x) / frames() + v.texcoord0().y);
     }
 
-    public static void pose(D4VertexIn v, out float3 p, out float3 n)
+    public static void pose(D4VertexIn v, out float3 position, out float3 normal)
     {
         float4 s = tex11.SampleLevel(d4Sampler0, uv(v), 0.0);
         float range = mat(VertAnimScale) - mat(VertAnimMin);
-        p = float3(range * s.y + mat(VertAnimMin), range * s.x + mat(VertAnimMin), range * s.z + mat(VertAnimMin));
+        position = float3(range * s.y + mat(VertAnimMin), range * s.x + mat(VertAnimMin), range * s.z + mat(VertAnimMin));
         float high = floor(s.w * 31.96875);
         float2 f = float2(high, s.w * 1023.0 - high * 32.0) * 0.129032254 - 2.0;
         float d = dot(f, f);
         float k = sqrt(1.0 - d * 0.25);
-        n = clamp(float3(k * f.x, f.y * k, 1.0 - d * 0.5), -1.0, 1.0).yxz;
+        normal = clamp(float3(k * f.x, f.y * k, 1.0 - d * 0.5), -1.0, 1.0).yxz;
     }
 
     public static float4 tangent(D4VertexIn v, float3x3 normalMatrix)
@@ -272,11 +270,11 @@ public struct VfxSimulationPose : ID4ObjectPose
         return d4TangentOut(float3(normalMatrix[0].x, normalMatrix[1].x, normalMatrix[2].x), 1.0);
     }
 
-    public static float3 lastPosition(D4VertexIn v, float3 p)
+    public override static float3 lastPosition(D4VertexIn v, float3 position)
     {
         float3 step = tex13.SampleLevel(d4Sampler0, uv(v), 0.0).xyz * 2.0 - 1.0;
         float back = (frameAt(gAppearance[6].x) - frameAt(gAppearance[7].x)) / frames();
-        return (step * mat(VertAnimScale)) * back + p;
+        return (step * mat(VertAnimScale)) * back + position;
     }
 };
 
@@ -314,18 +312,18 @@ public struct SubObjectPose : ID4ObjectPose
         return float4(q.y, q.x, q.z, q.w);
     }
 
-    /// How far @p x moves when @p q turns it about the origin.
-    static float3 delta(float4 q, float3 x) { return cross(q.xyz, cross(q.xyz, x) + q.w * x) * 2.0; }
+    /// How far @p vec moves when @p quat turns it about the origin.
+    static float3 delta(float4 quat, float3 vec) { return cross(quat.xyz, cross(quat.xyz, vec) + quat.w * vec) * 2.0; }
 
-    public static void pose(D4VertexIn v, out float3 p, out float3 n)
+    public static void pose(D4VertexIn v, out float3 position, out float3 normal)
     {
         float4 q = turn(v);
         float3 pos = v.position().xyz;
         float3 local = (pos - mat(BBOXMin)) - (mat(BBOXMax) - mat(BBOXMin)) * v.color0().yxz;
         float3 move = tex43.SampleLevel(d4Sampler0, uv(v), 0.0).yxz * (mat(BBOXMax1) - mat(BBOXMin1));
-        p = ((mat(BBOXMin1) + pos) + move) + delta(q, local);
-        float3 normal = v.normal().xyz;
-        n = normalize(delta(q, normal) + normal);
+        position = ((mat(BBOXMin1) + pos) + move) + delta(q, local);
+        float3 restNormal = v.normal().xyz;
+        normal = normalize(delta(q, restNormal) + restNormal);
     }
 
     public static float4 tangent(D4VertexIn v, float3x3 normalMatrix)
@@ -334,5 +332,4 @@ public struct SubObjectPose : ID4ObjectPose
         return d4TangentOut(mul(normalMatrix, normalize(delta(turn(v), t) + t)), v.tangent().w);
     }
 
-    public static float3 lastPosition(D4VertexIn v, float3 p) { return p; }
 };

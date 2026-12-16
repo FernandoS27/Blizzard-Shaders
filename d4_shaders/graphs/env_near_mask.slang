@@ -14,7 +14,7 @@ implementing d4_shaders;
 float d4NearMask(D4Interpolants i, float noise)
 {
     float k = saturate((-i.viewPosition().z - mat(NearMaskMinENV)) / (mat(NearMaskMaxENV) - mat(NearMaskMinENV)));
-    return pow(saturate(k * k * (3.0 - k * 2.0)), mat(NearMaskPowerENV)) < noise ? 0.0 : 1.0;
+    return pow(saturate(d4SmoothCurve(k)), mat(NearMaskPowerENV)) < noise ? 0.0 : 1.0;
 }
 
 /// `prop_def_gbuff_basic_bluenoise_alphatest_masking_nearMask` and its
@@ -28,8 +28,7 @@ public struct EnvPropBlueNoiseNearMask : ID4Graph
         float noise = d4DitherNoise(i.position().xy);
         D4Surface s = d4DyedSurface<PropSetsAt7>(i, threshold);
         s.emission = d4PropGlow(PropSetsAt7.set2(i).xy, threshold);
-        s.alpha = s.coverage * d4NearMask(i, noise) *
-                  saturate(noise * -0.899999976 * mat(BluenoiseAlphaMult) + s.alpha);
+        s.alpha = s.coverage * d4NearMask(i, noise) * saturate(d4BlueNoiseAlphaCut(noise) + s.alpha);
         s.coverage = 1.0;
         return s;
     }
@@ -46,7 +45,7 @@ public struct EnvSceneNearMask : ID4Graph
         D4Surface s = d4DyedSurface<PropSetsAt7>(i, threshold);
         float alpha = saturate(mat(AlphaScalar) * s.alpha);
         float visible = s.coverage;
-        s.emission = threshold <= 0.0 ? 0.00499999989 : 0.0;
+        s.emission = threshold <= 0.0 ? kD4GlowFloor : 0.0;
         s.alpha = alpha * d4NearMask(i, d4DitherNoise(i.position().xy)) * visible *
                   lerp(visible, visible * alpha, mat(EnvAlphaInfluence));
         s.coverage = 1.0;

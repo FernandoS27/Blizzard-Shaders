@@ -41,21 +41,15 @@ public struct HeroArmorHairVfx<V : IClipVolume, L : IArmorHairVfxAlbedo> : ID4Ac
         HeroVfxLayerNode l = HeroVfxLayerNode.make(uv0, obj);
         float2 nbRaw = d4Sample(normal, i.texcoord13().xy).xy * 2.0;
         float2 nb = nbRaw - 1.0;
-        float zb = sqrt(max(1.0 - nb.x * nb.x - nb.y * nb.y, 0.0));
+        float zb = d4NormalZ(nb);
         float3 bitangent = cross(g, t.xyz) * t.w;
         float3x3 tbn = float3x3(t.xyz, bitangent, g);
         float3 nv = mul(float3(nb, zb), tbn);
         float3 vd = normalize(-p);
         float3 v = normalize(vd);
 
-        // The hit flash's fresnel, the mapped normal leaning the geometric one by the influence.
-        float3 hn = float3(nv.z * g.x + nv.x * g.z, nv.z * g.y + nv.y * g.z, nv.z * g.z);
-        float3 flashN = (normalize(hn) - g) * mat(HitFlashNormalMapInfluence) + g;
-        float flash = saturate(exp2(log2(abs(dot(vd, flashN))) * mat(HitFlashFresnelPower)) * mat(HitFlashFresnelSlope));
-        float4 hf = d4HitFlash();
-        float flashAmount = (hf.w * exp2(log2(saturate(d4HitFlashByMode(hf.z, flash))) * hf.y)) * hf.x;
-        float flashBoosted = d4Wetness().x * (flashAmount * (d4HitFlashTintShape().z + 1.0) - flashAmount) + flashAmount;
-        float tintWeight = exp2(log2(saturate(d4HitFlashByMode(d4HitFlashTintShape().y, flash))) * hf.y);
+        float flash = d4HitFlashFresnel(nv, g, vd);
+        D4ActorHitFlash hit = D4ActorHitFlash(flash, p);
 
         float blood = d4ActorBlood(tex161, obj, mat(BloodinessBias), mat(BloodColor).w);
         float glow = d4ActorRimGlow(normalize(nv), d4BoundsHeight(obj));
@@ -66,18 +60,7 @@ public struct HeroArmorHairVfx<V : IClipVolume, L : IArmorHairVfxAlbedo> : ID4Ac
         float rough = hairRoughness(0.0);
         float ramp = d4Sample(tex56, i.texcoord18().xy).x;
         float dyeMask = d4Sample(tex54, i.texcoord17().zw).x;
-        uint channel = (dyeMask <= 0.0 || !d4DyesOn()) ? 0u : (uint(dyeMask * 255.0) >> 5) + 1u;
-        if (channel != 0u)
-        {
-            uint dye = channel - 1u;
-            uint row = dye * 3u;
-            float t2 = ramp * 2.0;
-            if (ramp > 0.5)
-                color = lerp(d4DyeRamp(row + 1u).xyz, d4DyeRamp(row + 2u).xyz, t2 - 1.0);
-            else
-                color = lerp(d4DyeRamp(row).xyz, d4DyeRamp(row + 1u).xyz, t2);
-            rough = saturate(d4DyeRoughness(dye) + rough);
-        }
+        d4ApplyDye(dyeMask, ramp, color, rough);
 
         float emMask = d4Sample(tex86, i.texcoord17().xy).x;
         color = lerp(color, hairEmissiveColor(i.texcoord16().xy), mat(HairEmissiveColorLerp) * emMask);
@@ -85,23 +68,19 @@ public struct HeroArmorHairVfx<V : IClipVolume, L : IArmorHairVfxAlbedo> : ID4Ac
         color = lerp(color, mat(BloodColor).xyz, blood);
         float4 over = d4ActorOverrideColor();
         color = lerp(color, over.xyz, over.w * glow);
-        float flashMix = saturate(flashBoosted);
-        float3 flashColor = mat(ColorHitflashEnabled) > 0.5 ? d4HitFlashColor() : float3(0.0, 0.0, 0.0);
-        float3 tinted = saturate((d4HitFlashTint() - 1.0) * tintWeight + 1.0) * color;
-        float proximity = d4HitProximity(p, mat(UseHitFlashProximityMask), mat(HitFlashProximityDistance));
-        color = proximity * ((tinted - color) + (flashColor - tinted) * flashMix) + color;
-        float wet = saturate(d4ActorSurfaceState().x + mat(WetnessBias));
+        color = hit.over(color);
+        float wet = d4ActorWetness();
         float ao = d4Sample(ao, i.texcoord16().zw).x;
         float frost = hairFrost(obj, uv0.xy, ao, i.texcoord11().z);
-        color = lerp((1.0 - wet * 0.649999976) * color, float3(0.267358005, 0.363604009, 0.388909996), frost);
-        float3 highlight = d4HighlightColor() * exp2(log2(1.0 - dot(v, normalize(g))) * mat(ChrHighlightFresnelPower));
-        float roughWet = lerp(rough, 0.100000001, blood) * (1.0 - wet * 0.600000024);
+        color = d4HairWetFrosted(color, wet, frost);
+        float3 highlight = d4ActorHighlight(dot(v, normalize(g)));
+        float roughWet = d4WetHairRoughness(d4BloodiedRoughness(rough, blood), wet);
 
         // Emission: the hair's toward the layer's noise-weighted map.
         float hairEm = (((mat(HairEmissiveTextureMultiplier) * emMask) * mat(HairEmissiveMultiplier)) *
                         mat(ChrVfxLayerEmissiveTextureMultiplier));
         float layerEm = (mat(ChrVfxLayerEmissiveMultiplier) * l.emNoise) * l.emissiveMap();
-        float emissive = (1.0 - clamp(blood, 0.0, 1.0) * 0.920000017) * ((layerEm - hairEm) * l.emWeight + hairEm);
+        float emissive = d4BloodEmissionScale(blood) * ((layerEm - hairEm) * l.emWeight + hairEm);
 
         // Coverage: the albedo's alpha by the vertex colour's, toward the layer's noises
         // by the shape.
@@ -112,13 +91,13 @@ public struct HeroArmorHairVfx<V : IClipVolume, L : IArmorHairVfxAlbedo> : ID4Ac
         float layer = (l.emNoise - noise) * mat(FresnelAlphaInfluence) + noise;
 
         D4ActorHair h;
-        h.surface.albedo = mad(0.25, highlight, color);
-        h.surface.roughness = lerp(roughWet, 0.800000012, frost);
+        h.surface.albedo = d4Highlighted(color, highlight);
+        h.surface.roughness = d4FrostedRoughness(roughWet, frost);
         h.surface.metal = 0.0;
         h.surface.ao = mat(AOMultiplier) * ao;
-        h.surface.viewNormal = mul(hairFrostBend(nbRaw, nb, zb, obj, frost), tbn);
+        h.surface.viewNormal = mul(d4FrostNormalFromRaw(nbRaw, nb, zb, frost, obj), tbn);
         h.surface.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
-                                 (emissive + glow) + proximity * flashBoosted) /
+                                 (emissive + glow) + hit.emission()) /
                              d4Exposure(tex151, exposureSampler);
         h.surface.visible = true;
         float a = V.apply((layer * coverage - coverage) * l.mask + coverage, i);
@@ -126,7 +105,7 @@ public struct HeroArmorHairVfx<V : IClipVolume, L : IArmorHairVfxAlbedo> : ID4Ac
         float2 w = hairStrandWeights(i.texcoord12().xy, i.texcoord18().zw);
         h.strand = w.x * t.xyz + bitangent * w.y;
         h.shading = hairShading(hairReflectance());
-        h.shift = mat(HairHighlightShift) * 0.104719996;
+        h.shift = d4HairShift();
         return h;
     }
 };

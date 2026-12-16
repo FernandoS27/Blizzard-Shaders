@@ -18,7 +18,7 @@ public struct EnvSubsurfaceFresnel : ID4TranslucentGraph
         float4 base = d4Sample(albedo, uv);
         float3 n = d4UnpackNormal(d4Sample(normal, d4StandardUv(uv, i.texcoord9().zw)).xy);
         float d = saturate(dot(normalize(-i.viewPosition()), d4TangentToView(n, i)));
-        float rim = exp2(log2(1.0 - d) * mat(F1Power)) * mat(F1Strength) + exp2(log2(d) * mat(F2Power)) * mat(F2Strength);
+        float rim = d4Pow(1.0 - d, mat(F1Power)) * mat(F1Strength) + d4Pow(d, mat(F2Power)) * mat(F2Strength);
         float fresnel = saturate(rim * 2.0 - 1.0);
         fresnel = mat(FresnelInverse) > 0.5 ? 1.0 - fresnel : fresnel;
         float occlusion = d4Sample(ao, d4AoUv(d4StandardUv(uv, i.texcoord7().zw), i.texcoord8().zw, i.texcoord9().xy)).x;
@@ -29,9 +29,9 @@ public struct EnvSubsurfaceFresnel : ID4TranslucentGraph
         color = saturate(color * mat(EnvAlbedoBrightness));
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(d4Sample(roughness, d4StandardUv(uv, i.texcoord11().xy)).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, d4StandardUv(uv, i.texcoord7().xy)).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, d4StandardUv(uv, i.texcoord7().xy)).x);
         s.ao = occlusion;
         s.normal = n;
         s.emission = 0.0;
@@ -43,9 +43,6 @@ public struct EnvSubsurfaceFresnel : ID4TranslucentGraph
     public static float4 translucency(D4Surface s, D4Interpolants i)
     {
         float4 t = d4Sample(tex104, i.texcoord10().xy);
-        float luma = d4LumaRec709(t.rgb);
-        float3 tint = mat(ColorFromTranslucency) > 0.5 ? t.rgb : mat(TranslucencyColor).xyz * (luma * 3.0);
-        bool on = (saturate(luma * 30.0) < 0.100000001 ? 0.0 : 1.0) > 0.5;
-        return d4ThinTranslucency(on, (t.a * s.ao) * tint);
+        return d4ThinTranslucency(t, (t.a * s.ao) * d4TranslucencyTint(t));
     }
 };

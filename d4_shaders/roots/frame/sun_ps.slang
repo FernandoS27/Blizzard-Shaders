@@ -148,7 +148,7 @@ D4SkinProfile d4SkinProfile(float3 extras)
     D4SkinProfile p;
     p.density = d4ProfileScale(frac(bits0) * 7.46666718);
     p.strength = d4ProfileScale(frac(bits3) * 4.26666689) * 0.2;
-    p.color = pow(float3(floor(bits0) * 0.0666666701, extras.y, floor(bits3) * 0.0666666701), 2.2) * kD4BrdfInvPi;
+    p.color = d4GammaDecode(float3(floor(bits0) * 0.0666666701, extras.y, floor(bits3) * 0.0666666701)) * kD4InvPi;
     return p;
 }
 

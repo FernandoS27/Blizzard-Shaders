@@ -29,13 +29,13 @@ public struct EnvPivotSwing : ID4TranslucentGraph
         float threshold = d4DitherThreshold(i.position().xy);
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(d4Sample(roughness, d4StandardUv(uv, PivotSwingGlow.roughnessUv(i))).x,
                                       mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, d4StandardUv(uv, i.texcoord8().xy)).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, d4StandardUv(uv, i.texcoord8().xy)).x);
         s.ao = d4Sample(ao, d4AoUv(d4StandardUv(uv, i.texcoord9().xy), i.texcoord10().xy, i.texcoord9().zw)).x;
         s.normal = d4UnpackNormal(d4Sample(normal, d4StandardUv(uv, i.texcoord10().zw)).xy);
-        s.emission = glow > 0.00499999989 ? glow : (glow * 200.0 >= threshold ? 0.00499999989 : 0.0);
+        s.emission = d4DitheredGlow(glow, threshold);
         s.coverage = d4DitherVisible(i, threshold);
         s.alpha = mat(AlphaScalar) * base.a;
         return s;

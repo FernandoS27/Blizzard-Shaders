@@ -20,9 +20,9 @@ public struct EnvPropVaSoft : ID4ViewGraph
         float w = i.viewTangent().w;
         s.normal = float3(n.z * v.x - w * v.z * n.x, n.z * v.y + n.y, n.z * v.z + v.x * w * n.x);
         s.roughness = mat(RoughnessIntensityMulitplyer) * s.roughness;
-        s.metal = round(mat(SpecularReflectance) * 31.0) * 0.00392156886 + round(s.metal * 7.0) * 0.125490203;
+        s.metal = d4EncodeMetalOver(s.metal, mat(SpecularReflectance));
         s.ao = mat(EnableAppearanceVAO) > 0.5 ? min(s.ao, i.color0().x) : s.ao;
-        s.coverage = i.color1().x >= d4DitherThreshold(i.position().xy) ? 1.0 : 0.0;
+        s.coverage = d4FadeKept(i) ? 1.0 : 0.0;
         return s;
     }
 };

@@ -68,10 +68,10 @@ public struct EnvPropPulsingSoft<S : IPulseSoftSets> : ID4Graph
         D4Surface s;
         s.albedo = d4PulseColor(d4Sample(albedo, S.albedo(i)).rgb, wave, saturate(glow));
         s.roughness = d4RoughnessLerp(d4Sample(roughness, S.roughness(i)).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, S.metal(i)).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, S.metal(i)).x);
         s.ao = d4Sample(ao, S.ao(i)).x;
         s.normal = d4UnpackNormal(d4Sample(normal, S.normal(i)).xy);
-        s.emission = lit > 0.00499999989 ? lit : (lit * 200.0 >= threshold ? 0.00499999989 : 0.0);
+        s.emission = d4DitheredGlow(lit, threshold);
         s.coverage = d4DitherVisible(i, threshold);
         s.alpha = 1.0;
         return s;

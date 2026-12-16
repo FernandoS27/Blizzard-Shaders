@@ -96,5 +96,5 @@ public struct IgcActorEmberTranslucency<L : IIgcEmberLayout> : IActorTranslucenc
                                mat(TranslucencyMinimumBrightness)));
         return d4Sample(tex45, L.colorUv(i)).rgb * t;
     }
-    public static bool on(D4Interpolants i) { return d4Sample(tex145, L.maskUv(i)).x > 0.5; }
+    public override static bool on(D4Interpolants i) { return d4Sample(tex145, L.maskUv(i)).x > 0.5; }
 };

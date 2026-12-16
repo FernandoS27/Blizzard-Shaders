@@ -19,7 +19,7 @@ float3 d4PhysicalTranslucencyColor(D4Interpolants i)
     float3 base = d4Sample(albedo, i.texcoord7().zw).rgb;
     float3 dyed = d4WorldDye(base, world, worldNormal, i.texcoord9().xy);
     float3 color = saturate((mat(EnvWorldDyeActive) > 0.5 ? dyed : base) * mat(EnvAlbedoBrightness));
-    return lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+    return d4HelltideDesaturate(color);
 }
 
 /// `scene_def_gbuff_PhysicalTranslucency`: EnvWorldDyeHsv's surface on other
@@ -47,12 +47,12 @@ public struct EnvPhysicalTranslucency : ID4TranslucentGraph
         float visible = i.color0().x >= threshold ? 1.0 : 0.0;
         float alpha = saturate(mat(AlphaScalar) * base.a);
         float roughnessLerp = mat(EnvRoughnessLerp) * 2.0;
-        float glow = threshold <= 0.0 ? 0.00499999989 : 0.0;
+        float glow = threshold <= 0.0 ? kD4GlowFloor : 0.0;
 
         D4Surface s;
         s.albedo = color;
         s.roughness = lerp(d4Sample(roughness, uv).x * saturate(roughnessLerp), 1.0, saturate(roughnessLerp - 1.0));
-        s.metal = saturate(d4Sample(metal, uv).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
         s.ao = d4Sample(ao, aoUv).x;
         s.normal = d4UnpackNormal(d4Sample(normal, uv).xy);
         s.emission = mat(ENVEmissiveExposureCompensation) > 0.5 ? d4Unexposed(glow) : glow;
@@ -74,9 +74,7 @@ public struct EnvPhysicalTranslucency : ID4TranslucentGraph
 /// RT2.w; RT1.w 0.
 float4 d4ClearLight(float3 tint)
 {
-    float3 c = pow(tint, 0.454545438);
-    return float4(round(c.x * 15.0) * 0.0627451017 + 0.0470588244, 0.0, max(0.00392156886, c.y),
-                  round(c.z * 15.0) * 0.0627451017 + 0.0156862754);
+    return d4TranslucencyLanesLit(tint);
 }
 
 /// Glass's shares of a texel: the glass map raised to a power the emissive
@@ -95,15 +93,15 @@ D4Glass d4Glass(D4Interpolants i)
 {
     bool standard = mat(StandardTextureUVType) == 0.0;
     float2 uv = i.texcoord8().xy;
-    D4Glass g;
-    g.base = d4Sample(albedo, uv);
-    g.normal = d4UnpackNormal(d4Sample(normal, standard ? uv : i.texcoord9().zw).xy);
-    float d = dot(normalize(normalize(-i.viewPosition())), normalize(d4TangentToView(g.normal, i)));
+    D4Glass texel;
+    texel.base = d4Sample(albedo, uv);
+    texel.normal = d4UnpackNormal(d4Sample(normal, standard ? uv : i.texcoord9().zw).xy);
+    float nDotV = dot(normalize(normalize(-i.viewPosition())), normalize(d4TangentToView(texel.normal, i)));
     float doubleSided = mat(FresnelDoubleSided) < 0.5 ? 0.0 : 1.0;
-    g.fresnel = saturate(exp2(log2((1.0 - d) - (abs(d) - d) * doubleSided) * mat(FresnelPower)) * mat(FresnelSlope));
-    g.exponent = (mat(EmissiveMultiplierSun) + 2.0) + mat(EmissiveMultiplier);
-    g.glass = saturate(exp2(log2(d4Sample(tex108, uv).x) * g.exponent));
-    return g;
+    texel.fresnel = saturate(d4Pow((1.0 - nDotV) - (abs(nDotV) - nDotV) * doubleSided, mat(FresnelPower)) * mat(FresnelSlope));
+    texel.exponent = (mat(EmissiveMultiplierSun) + 2.0) + mat(EmissiveMultiplier);
+    texel.glass = saturate(d4Pow(d4Sample(tex108, uv).x, texel.exponent));
+    return texel;
 }
 
 /// `scene_def_gbuff_glass`: the world-dyed albedo where the glass map is clear,
@@ -115,47 +113,48 @@ public struct EnvGlass : ID4TranslucentGraph
     {
         bool standard = mat(StandardTextureUVType) == 0.0;
         float4 uv01 = i.texcoord7(), uv23 = i.texcoord8();
-        D4Glass g = d4Glass(i);
-        float a = g.base.a;
-        float3 dyed = d4WorldDye(g.base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), i.texcoord10().zw);
-        float3 color = mat(EnvWorldDyeActive) > 0.5 ? dyed : g.base.rgb;
+        D4Glass texel = d4Glass(i);
+        float baseAlpha = texel.base.a;
+        float3 dyed = d4WorldDye(texel.base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), i.texcoord10().zw);
+        float3 color = mat(EnvWorldDyeActive) > 0.5 ? dyed : texel.base.rgb;
 
         float3 tint = mat(TranslucencyColor).xyz;
-        float3 lit = saturate(tint * g.exponent * color) * (g.glass * a);
-        float3 through = (g.glass * (1.0 - a)) * tint;
-        float3 clear = ((1.0 - g.glass) * a) * color;
+        float3 lit = saturate(tint * texel.exponent * color) * (texel.glass * baseAlpha);
+        float3 through = (texel.glass * (1.0 - baseAlpha)) * tint;
+        float3 clear = ((1.0 - texel.glass) * baseAlpha) * color;
         color = float3((lit.x + through.x) + clear.x, (clear.y + through.y) + lit.y, (clear.z + through.z) + lit.z);
         color = saturate(mat(EnvAlbedoBrightness) * color);
 
-        float3 n = d4TangentToView(g.normal, i);
+        float3 nv = d4TangentToView(texel.normal, i);
         float glint = saturate(saturate(d4SunStrength() * 0.00999999978) * 0.100000001 *
-                               exp2(log2(1.0 - dot(d4SunDirection(), n)) * 10.0));
-        float rim = (1.0 - g.fresnel) * mat(EmissiveMultiplier);
-        float glow = g.glass * mat(EmissiveMultiplier) * (glint * mat(EmissiveMultiplierSun) + rim) *
+                               d4Pow(1.0 - dot(d4SunDirection(), nv), 10.0));
+        float rim = (1.0 - texel.fresnel) * mat(EmissiveMultiplier);
+        float glow = texel.glass * mat(EmissiveMultiplier) * (glint * mat(EmissiveMultiplierSun) + rim) *
                      d4Sample(tex86, i.texcoord10().xy).x;
         float threshold = d4DitherThreshold(i.position().xy);
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(d4Sample(roughness, standard ? uv23.xy : i.texcoord11().xy).x,
                                       mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, standard ? uv23.xy : uv01.xy).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, standard ? uv23.xy : uv01.xy).x);
         s.ao = d4Sample(ao, d4AoUv(standard ? uv23.xy : uv01.zw, uv23.zw, i.texcoord9().xy)).x;
-        s.normal = g.normal;
-        s.emission = glow > 0.00499999989 ? glow : (glow * 200.0 >= threshold ? 0.00499999989 : 0.0);
+        s.normal = texel.normal;
+        s.emission = d4DitheredGlow(glow, threshold);
         s.coverage = d4DitherVisible(i, threshold);
-        s.alpha = saturate(saturate(rim - 1.0) + a);
+        s.alpha = saturate(saturate(rim - 1.0) + baseAlpha);
         return s;
     }
 
     /// Light passes where the glass outshines its rim, dithered; RT1.w stays 0.
     public static float4 translucency(D4Surface s, D4Interpolants i)
     {
-        D4Glass g = d4Glass(i);
-        float4 w = float4(0.0, 0.0, 0.0, 0.0);
-        if (saturate(g.glass * (1.0 - g.fresnel) - mat(EmissiveMultiplier)) >= d4DitherNoise(i.position().xy) * 0.25 + 0.375)
-            w = d4ClearLight((g.glass * g.base.a) * mat(TranslucencyColor).xyz);
-        return w;
+        D4Glass texel = d4Glass(i);
+        float4 packed = float4(0.0, 0.0, 0.0, 0.0);
+        if (saturate(texel.glass * (1.0 - texel.fresnel) - mat(EmissiveMultiplier)) >=
+            d4DitherNoise(i.position().xy) * 0.25 + 0.375)
+            packed = d4ClearLight((texel.glass * texel.base.a) * mat(TranslucencyColor).xyz);
+        return packed;
     }
 };
 
@@ -167,18 +166,6 @@ public struct EnvGlass : ID4TranslucentGraph
 [[vk::binding(D4_VK_S_pomSampler, 2)]]
 #endif
 SamplerState pomSampler : register(D4_S_pomSampler);
-
-/// The view-space @p v in tangent space, unnormalised, as the parallax and the
-/// gems' bump read it (the bitangent's first term associated as the game's
-/// compiler did).
-float3 d4TangentView(float3 v, D4Interpolants i)
-{
-    float4 t = i.viewTangent();
-    float3 n = i.viewNormal(), c = cross(n, t.xyz);
-    return float3(mad(t.z, v.z, mad(t.y, v.y, t.x * v.x)),
-                  mad(c.z * t.w, v.z, mad(c.y * t.w, v.y, (t.w * v.x) * c.x)),
-                  mad(n.z, v.z, mad(n.y, v.y, n.x * v.x)));
-}
 
 /// The height at @p uv, its gradients those of the unshifted UV.
 float d4PomHeight(float2 uv, float2 dx, float2 dy) { return albedo.SampleGrad(pomSampler, uv, dx, dy).a; }
@@ -204,28 +191,28 @@ public struct EnvParallaxOcclusion : ID4Graph
         float2 uv0 = uv01.zw, dx = d4DdxCoarse(uv0), dy = d4DdyCoarse(uv0);
         float height = mat(EnvPomHeight);
 
-        float3 nrm = i.viewNormal(), tv = d4TangentView(-i.viewPosition(), i);
-        float3 ray = float3(tv.x, -tv.y, tv.z);
-        float r = rsqrt(dot(ray, ray));
-        float z = ray.z * r;
-        float2 offset = ray.xy * height * r * (sqrt(1.0 - z * z) / z);
+        float3 g = i.viewNormal(), viewTs = d4TangentView(-i.viewPosition(), i);
+        float3 ray = float3(viewTs.x, -viewTs.y, viewTs.z);
+        float invLen = rsqrt(dot(ray, ray));
+        float rayZ = ray.z * invLen;
+        float2 offset = ray.xy * height * invLen * (sqrt(1.0 - rayZ * rayZ) / rayZ);
 
-        int steps = d4PomSteps(abs(nrm.z));
+        int steps = d4PomSteps(abs(g.z));
         float stepHeight = 1.0 / float(steps);
         float2 step = stepHeight * offset;
         float2 uv = uv0;
-        float layer = 1.0, previous = 1.0, h = 1.0;
+        float layer = 1.0, previous = 1.0, sampled = 1.0;
         for (int k = 0; k < steps; k++)
         {
             uv -= step;
-            h = d4PomHeight(uv, dx, dy);
+            sampled = d4PomHeight(uv, dx, dy);
             layer -= stepHeight;
-            if (h > layer)
+            if (sampled > layer)
                 break;
-            previous = h;
+            previous = sampled;
         }
         float above = layer + stepHeight;
-        float after = layer - h, before = above - previous;
+        float after = layer - sampled, before = above - previous;
         float hit = (before * layer - after * above) / ((before + 0.00100000005) - after);
         float2 shifted = uv0 - (1.0 - hit) * offset;
 
@@ -236,12 +223,12 @@ public struct EnvParallaxOcclusion : ID4Graph
             shadow = 0.0;
         else
         {
-            float3 l = float3(light.x, -light.y, light.z);
-            float lr = rsqrt(dot(l, l));
-            float lz = light.z * lr;
-            int lightSteps = d4PomSteps(abs(lz));
+            float3 toLight = float3(light.x, -light.y, light.z);
+            float lightInvLen = rsqrt(dot(toLight, toLight));
+            float lightZ = light.z * lightInvLen;
+            int lightSteps = d4PomSteps(abs(lightZ));
             float lightStep = 1.0 / float(lightSteps);
-            float2 march = l.xy * height * lr * (sqrt(1.0 - lz * lz) / lz) * lightStep;
+            float2 march = toLight.xy * height * lightInvLen * (sqrt(1.0 - lightZ * lightZ) / lightZ) * lightStep;
             float penumbra = mat(EnvPomShadowPenumbra) * 0.00999999978;
             float level = d4PomHeight(shifted, dx, dy) + 0.00100000005;
             float2 at = shifted;
@@ -249,11 +236,11 @@ public struct EnvParallaxOcclusion : ID4Graph
             for (int j = 0; j < lightSteps; j++)
             {
                 at += march;
-                float above2 = d4PomHeight(at, dx, dy);
+                float marchedHeight = d4PomHeight(at, dx, dy);
                 level += lightStep;
-                if (level < above2)
+                if (level < marchedHeight)
                 {
-                    float depth = (1.0 - float(j) / float(lightSteps)) * (above2 - level);
+                    float depth = (1.0 - float(j) / float(lightSteps)) * (marchedHeight - level);
                     shadow = min(shadow, penumbra * ((1.0 - depth) / depth));
                 }
             }
@@ -294,14 +281,14 @@ struct D4GemFresnel
 
 D4GemFresnel d4GemFresnel(D4Interpolants i)
 {
-    float d = dot(normalize(normalize(-i.viewPosition())), normalize(i.viewNormal()));
+    float nDotV = dot(normalize(normalize(-i.viewPosition())), normalize(i.viewNormal()));
     float doubleSided = mat(FresnelDoubleSided) < 0.5 ? 0.0 : 1.0;
-    float rim = log2((1.0 - d) - (abs(d) - d) * doubleSided);
-    D4GemFresnel f;
-    f.env = saturate(exp2(rim * mat(EnvFresnelPower)) * mat(EnvFresnelSlope));
+    float rim = log2((1.0 - nDotV) - (abs(nDotV) - nDotV) * doubleSided);
+    D4GemFresnel fresnel;
+    fresnel.env = saturate(exp2(rim * mat(EnvFresnelPower)) * mat(EnvFresnelSlope));
     float bonus = saturate(exp2(rim * mat(FresnelPower)) * mat(FresnelSlope));
-    f.bonus = saturate(ceil(mat(FresnelInverse))) * (bonus * -2.0 + 1.0) + bonus;
-    return f;
+    fresnel.bonus = d4InvertBy(bonus, d4Switch(mat(FresnelInverse)));
+    return fresnel;
 }
 
 /// `prop_def_gbuff_gem`, `scene_def_gbuff_gem`: a faceted surface (the detail
@@ -315,48 +302,50 @@ public struct EnvGem : ID4ViewTranslucentGraph
     {
         float4 uv01 = i.texcoord7(), uv23 = i.texcoord8();
         float3 p = i.viewPosition(), g = i.viewNormal();
-        float3 tv = d4TangentView(-p, i);
-        float r = rsqrt(dot(tv, tv));
+        float3 viewTs = d4TangentView(-p, i);
+        float invLen = rsqrt(dot(viewTs, viewTs));
         float bump = mat(BumpHeight) - 0.5;
-        float2 uvBump = float2(((tv.x * 0.0500000007) * bump) * r + uv01.x, uv01.y - ((bump * 0.0500000007) * tv.y) * r);
-        float3 nx = d4UnpackNormal(d4Sample(tex49, uvBump).xy), nb = d4UnpackNormal(d4Sample(normal, uv01.zw).xy);
-        float k = mat(NormalIntensityDetailMap1);
-        float3 sum = float3(nb.x + nx.x * k, nb.y + nx.y * k, ((nx.z - 1.0) * k + 1.0) + nb.z);
+        float2 uvBump = float2(((viewTs.x * 0.0500000007) * bump) * invLen + uv01.x,
+                               uv01.y - ((bump * 0.0500000007) * viewTs.y) * invLen);
+        float3 detailN = d4UnpackNormal(d4Sample(tex49, uvBump).xy), baseN = d4UnpackNormal(d4Sample(normal, uv01.zw).xy);
+        float strength = mat(NormalIntensityDetailMap1);
+        float3 sum = float3(baseN.x + detailN.x * strength, baseN.y + detailN.y * strength,
+                            ((detailN.z - 1.0) * strength + 1.0) + baseN.z);
         float3 facet = floor(sum * mat(QuantizeValue)) / mat(QuantizeValue);
-        float3 n = d4TangentToView(sum, i);
+        float3 nv = d4TangentToView(sum, i);
 
         float3 vd = normalize(-p);
-        float d = dot(normalize(vd), normalize(d4TangentToView(facet, i)));
+        float nDotV = dot(normalize(vd), normalize(d4TangentToView(facet, i)));
         float doubleSided = mat(FresnelDoubleSided) < 0.5 ? 0.0 : 1.0;
         float facetFresnel =
-            saturate(exp2(log2((1.0 - d) - (abs(d) - d) * doubleSided) * mat(FresnelPower)) * mat(FresnelSlope));
-        D4GemFresnel f = d4GemFresnel(i);
+            saturate(d4Pow((1.0 - nDotV) - (abs(nDotV) - nDotV) * doubleSided, mat(FresnelPower)) * mat(FresnelSlope));
+        D4GemFresnel fresnel = d4GemFresnel(i);
 
         // The highlight: where the half vector to the sun meets the normal, wider up close.
         float near = saturate((-20.0 - p.z) * -0.100000001);
-        float wider = near * near * (3.0 - near * 2.0) * (mat(EnvHighlightSizeMultiplierWhenClose) - 1.0) + 1.0;
+        float wider = d4SmoothCurve(near) * (mat(EnvHighlightSizeMultiplierWhenClose) - 1.0) + 1.0;
         float size = saturate(mad(mat(EnvHighlightSize) * wider, 0.100000001, 0.899999976));
         float highlight = abs(dot(normalize(d4SunDirection() + vd), g)) < size ? 0.0 : 1.0;
         float sun = saturate(d4SunStrength() * 0.5 - 1.0);
-        float sunFade = (sun * sun * (3.0 - sun * 2.0) - 1.0) * mat(EnvHighlightAlphaSunInfluence) + 1.0;
+        float sunFade = (d4SmoothCurve(sun) - 1.0) * mat(EnvHighlightAlphaSunInfluence) + 1.0;
         float mask = d4Sample(tex45, uv23.xy).x;
         float curve = mask >= 0.5 ? ((mask * 2.0 - 1.0) / (7.00000095 - mask * 6.00000095)) * 0.5 + 0.5
                                   : ((mask * 2.0) / (mask * 1.5 + 0.25)) * 0.5;
         float shine = mat(EnvHighlightMultiplier) * highlight;
 
         float3 gem = saturate((mat(GemTranslucencyColor).xyz * facetFresnel +
-                               (facetFresnel * 0.0200000014) * (1.0 - saturate(0.5 - n.y * 0.5))) + mat(GemColor).xyz);
-        float glow = (lerp(mat(EnvEmissiveInner), mat(EnvEmissiveOuter), mask * mat(EnvEmissiveMaskPower) + f.env) + shine) +
-                     mat(EnvBonusFresnelMult) * (f.bonus < mat(EnvBonusFresnelSize) ? 0.0 : 1.0);
+                               (facetFresnel * 0.0200000014) * (1.0 - saturate(0.5 - nv.y * 0.5))) + mat(GemColor).xyz);
+        float glow = (lerp(mat(EnvEmissiveInner), mat(EnvEmissiveOuter), mask * mat(EnvEmissiveMaskPower) + fresnel.env) + shine) +
+                     mat(EnvBonusFresnelMult) * (fresnel.bonus < mat(EnvBonusFresnelSize) ? 0.0 : 1.0);
         float rough = mat(GemUseRoughnessTexture) > 0.5 ? d4Sample(roughness, uv23.zw).x * mat(GemRoughnessMult)
                                                          : mat(GemRoughnessMult);
 
         D4Surface s;
         s.albedo = lerp(gem, d4SunColor(), ((curve * mat(EnvHighlightAlpha)) * sunFade) * saturate(shine));
-        s.roughness = rough * saturate(lerp(mat(EnvRoughnessModifierInner), mat(EnvRoughnessModifierOutter), f.env));
-        s.metal = round(mat(GemSpecularReflectance) * 31.0) * 0.00392156886 + 0.250980407;
+        s.roughness = rough * saturate(lerp(mat(EnvRoughnessModifierInner), mat(EnvRoughnessModifierOutter), fresnel.env));
+        s.metal = d4ByteLow5(mat(GemSpecularReflectance)) + 0.250980407;
         s.ao = 1.0;
-        s.normal = n;
+        s.normal = nv;
         s.emission = (1.0 / tex151.Sample(exposureSampler, float2(0.0, 0.0)).x) * glow;
         s.coverage = d4DitherVisible(i, d4DitherThreshold(i.position().xy));
         s.alpha = 1.0;
@@ -370,8 +359,8 @@ public struct EnvGem : ID4ViewTranslucentGraph
         float4 row = d4InverseView()[2];
         float3 p = i.viewPosition();
         float above = ((row.w - d4GemBaseHeight()) + mad(row.z, p.z, mad(row.y, p.y, row.x * p.x))) / d4BoundsMax().z;
-        float t = mat(EnvDirectionalEmissive) * clamp(above + 0.5, 0.0, 1.0) + d4GemFresnel(i).env;
-        return d4ClearLight(saturate(lerp(mat(EnvIceTranslucencyColorInner).xyz, mat(EnvIceTranslucencyColorOutter).xyz, t) +
+        float toOuter = mat(EnvDirectionalEmissive) * clamp(above + 0.5, 0.0, 1.0) + d4GemFresnel(i).env;
+        return d4ClearLight(saturate(lerp(mat(EnvIceTranslucencyColorInner).xyz, mat(EnvIceTranslucencyColorOutter).xyz, toOuter) +
                                      mat(EnvIceTranslucencyBase)));
     }
 };

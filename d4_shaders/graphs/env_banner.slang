@@ -58,13 +58,23 @@ float4 d4ThinTranslucency(bool on, float3 color)
 {
     float4 w = float4(0.0, 0.0, 0.0, 0.0);
     if (on)
-    {
-        float3 c = pow(color, 0.454545438);
-        w = float4(round(c.x * 15.0) * 0.0627451017 + 0.0470588244, 0.0, c.y,
-                   round(c.z * 15.0) * 0.0627451017 + 0.0156862754);
-    }
-    w.y = (on ? 1.0 : 0.0) * 0.333333343;
+        w = d4TranslucencyLanes(color);
+    w.y = (on ? 1.0 : 0.0) * kD4ShadingIdStep;
     return w;
+}
+
+/// d4ThinTranslucency where the translucency map @p map is bright enough.
+float4 d4ThinTranslucency(float4 map, float3 color)
+{
+    return d4ThinTranslucency((saturate(d4LumaRec709(map.rgb) * 30.0) < 0.100000001 ? 0.0 : 1.0) > 0.5, color);
+}
+
+/// The translucency map @p map's tint: its colour where ColorFromTranslucency is
+/// on, else TranslucencyColor by three times its luma.
+float3 d4TranslucencyTint(float4 map)
+{
+    float luma = d4LumaRec709(map.rgb);
+    return mat(ColorFromTranslucency) > 0.5 ? map.rgb : mat(TranslucencyColor).xyz * (luma * 3.0);
 }
 
 /// The banners: the scene's colour (world dye, HSV shift on the tinted colour,
@@ -81,7 +91,7 @@ public struct EnvBanner<G : IBannerGlow> : ID4TranslucentGraph
         float3 shifted = d4HsvToRgb(d4HsvShift(d4RgbToHsv(color * mat(ColorTint).xyz), mat(HSVHueShift),
                                                mat(HSVSaturation), mat(HSVValue)));
         color = saturate(lerp(color, shifted, lerp(1.0, base.a, mat(UseAlphaColorAsHSVMask))) * mat(EnvAlbedoBrightness));
-        color = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        color = d4HelltideDesaturate(color);
 
         float threshold = d4DitherThreshold(i.position().xy);
         float a = lerp(base.a, d4Sample(tex19, i.texcoord7().xy).x, mat(AlphaTextureInfluence));
@@ -90,10 +100,10 @@ public struct EnvBanner<G : IBannerGlow> : ID4TranslucentGraph
         D4Surface s;
         s.albedo = color;
         s.roughness = d4RoughnessLerp(d4Sample(roughness, d4StandardUv(uv, G.roughnessUv(i))).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, d4StandardUv(uv, i.texcoord9().xy)).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, d4StandardUv(uv, i.texcoord9().xy)).x);
         s.ao = d4Sample(ao, d4AoUv(d4StandardUv(uv, i.texcoord9().zw), aoSets.zw, aoSets.xy)).x;
         s.normal = d4UnpackNormal(d4Sample(normal, d4StandardUv(uv, i.texcoord12().xy)).xy);
-        s.emission = glow > 0.00499999989 ? glow : (glow * 200.0 >= threshold ? 0.00499999989 : 0.0);
+        s.emission = d4DitheredGlow(glow, threshold);
         s.coverage = d4DitherVisible(i, threshold);
         s.alpha = saturate(mat(AlphaScalar) * a) * mat(AlphaScalar);
         return s;
@@ -113,10 +123,7 @@ float4 d4BannerTranslucency(D4Interpolants i, float2 uv, float2 dyeMaskUv)
     float3 color = mat(EnvWorldDyeActive) > 0.5 ?
         d4WorldDye(base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), dyeMaskUv) : base.rgb;
     float4 t = d4Sample(tex104, uv);
-    float luma = d4LumaRec709(t.rgb);
-    float3 tint = mat(ColorFromTranslucency) > 0.5 ? t.rgb : mat(TranslucencyColor).xyz * (luma * 3.0);
-    bool on = (saturate(luma * 30.0) < 0.100000001 ? 0.0 : 1.0) > 0.5;
-    return d4ThinTranslucency(on, t.a * color * tint);
+    return d4ThinTranslucency(t, t.a * color * d4TranslucencyTint(t));
 }
 
 /// Where a blue-noise banner's maps sit, and what masks its alpha: perm 4 adds
@@ -153,13 +160,12 @@ public struct EnvBannerBlueNoise<L : IBannerNoiseLayout> : ID4TranslucentGraph
         float3 dyed = d4WorldDye(base.rgb, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), L.dyeMaskUv(i));
         float3 color = saturate((mat(EnvWorldDyeActive) > 0.5 ? dyed : base.rgb) * mat(EnvAlbedoBrightness));
         float threshold = d4DitherThreshold(i.position().xy);
-        float alpha = saturate(d4DitherNoise(i.position().xy) * -0.899999976 * mat(BluenoiseAlphaMult) +
-                               mat(AlphaScalar) * base.a);
+        float alpha = saturate(d4BlueNoiseAlphaCut(d4DitherNoise(i.position().xy)) + mat(AlphaScalar) * base.a);
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(d4Sample(roughness, d4StandardUv(uv, L.roughnessUv(i))).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, d4StandardUv(uv, i.texcoord8().xy)).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, d4StandardUv(uv, i.texcoord8().xy)).x);
         s.ao = d4Sample(ao, d4AoUv(d4StandardUv(uv, i.texcoord8().zw), i.texcoord10().xy, i.texcoord10().zw)).x;
         s.normal = d4UnpackNormal(d4Sample(normal, d4StandardUv(uv, i.texcoord11().xy)).xy);
         s.emission = 0.0;

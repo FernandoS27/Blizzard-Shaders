@@ -22,7 +22,7 @@ float monsterPulseBand(float4 obj)
     float gradient = axis == 0.0 ? d4BoundsAt(obj, 0) : axis == 1.0 ? d4BoundsAt(obj, 1) : d4BoundsAt(obj, 2);
     float lo = saturate((gradient - at) / width);
     float hi = saturate(((width - at) + gradient) / width);
-    return exp2(log2(hi * hi * (3.0 - hi * 2.0) - lo * lo * (3.0 - lo * 2.0)) * mat(EnvPulseMaskPower));
+    return d4Pow(d4SmoothCurve(hi) - d4SmoothCurve(lo), mat(EnvPulseMaskPower));
 }
 
 /// Two reads of the noise scrolling apart.
@@ -31,7 +31,7 @@ float monsterPulseNoise(float2 uv0)
     float scroll = d4Time() * mat(Speed1);
     float a = d4Sample(tex19, float2(uv0.x - scroll * 0.899999976, uv0.y - scroll * 1.05299997)).x;
     float b = d4Sample(tex19, float2(scroll + uv0.x * 1.10000002, scroll + uv0.y * 1.10000002)).x;
-    return saturate(exp2(log2((a * 2.0) * b) * mat(Power)));
+    return saturate(d4Pow((a * 2.0) * b, mat(Power)));
 }
 
 /// The plain monster's order, the band's colour and then the ramp's laid over the
@@ -57,28 +57,26 @@ public struct MonsterPulseVertically : ID4ActorGraph
         color = lerp(color, mat(EmissiveColor).xyz * ramp, mat(EmissiveColorLerp) * rampAt);
         color = lerp(color, mat(BloodColor).xyz, f.blood);
         color = monsterFlashWet(f, color, i);
-        color = lerp(color, float3(0.267358005, 0.363604009, 0.388909996), f.frost);
-        float3 highlight = d4HighlightColor() * exp2(log2(1.0 - f.gDotV) * mat(ChrHighlightFresnelPower));
+        color = d4Frosted(color, f.frost);
+        float3 highlight = d4ActorHighlight(f.gDotV);
         float3 nvf = mul(f.nf, f.tbn);
         float rim = d4ActorRimGlow(normalize(nvf), f.height);
         float4 over = d4ActorOverrideColor();
-        float roughWet = lerp(d4Sample(roughness, i.texcoord8().xy).x, 0.100000001, f.blood) *
-                         (f.wet * (f.metalness * 0.0840000138 - 0.280000031) + 1.0);
-        float metalSat = saturate(f.metalness * 1.20000005);
+        float roughWet = d4BloodiedRoughness(d4Sample(roughness, i.texcoord8().xy).x, f.blood) *
+                         d4WetRoughness(f.metalness, f.wet);
         float dayNight = lerp(mat(EmissiveMultiplierNight), mat(EmissiveMultiplierDay), d4Wetness().x);
 
         D4ActorSurface s;
-        s.albedo = lerp(mad(0.25, highlight, lerp(color, mat(DeathDarkenMultiplier) * color, f.death)), over.xyz,
-                        over.w * rim);
-        s.roughness = lerp(roughWet, 0.800000012, f.frost);
-        s.metal = metalSat - metalSat * f.frost;
+        s.albedo = lerp(d4DarkenAndHighlight(color, f.death, highlight), over.xyz, over.w * rim);
+        s.roughness = d4FrostedRoughness(roughWet, f.frost);
+        s.metal = d4FrostedMetal(f.metalness, f.frost);
         s.ao = mat(AOMultiplier) * f.ao;
         s.viewNormal = nvf;
         s.emission = mad(d4LumaRec709(highlight), mat(ChrHighlightFresnelEmissiveMul),
-                         (dayNight * glow) * (1.0 - clamp(f.blood, 0.0, 1.0) * 0.920000017) + f.proximity * f.flashBoosted) /
+                         (dayNight * glow) * d4BloodEmissionScale(f.blood) + f.proximity * f.flashBoosted) /
                          d4Exposure(tex151, exposureSampler) +
                      rim;
-        s.visible = i.color1().x >= d4DitherThreshold(i.position().xy);
+        s.visible = d4FadeKept(i);
         s.alpha = 1.0;
         return s;
     }

@@ -57,9 +57,9 @@ public struct EnvLegendaryFish : ID4TranslucentGraph
 
         float threshold = d4DitherThreshold(i.position().xy);
         D4Surface s;
-        s.albedo = lerp(fish, saturate(d4LumaRec709(fish)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(fish);
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, uv).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
         s.ao = d4Sample(ao, d4AoUv(uv, uv8.zw, uv8.xy)).x;
         s.normal = n;
         s.emission = d4PropGlow(uv9.zw, threshold);
@@ -69,8 +69,8 @@ public struct EnvLegendaryFish : ID4TranslucentGraph
 
         float d = dot(normalize(normalize(-i.viewPosition())), normalize(d4TangentToView(n, i)));
         float doubleSided = mat(FresnelDoubleSided) < 0.5 ? 0.0 : 1.0;
-        float rim = saturate(exp2(log2((1.0 - d) - (abs(d) - d) * doubleSided) * rimPower));
-        float occluded = exp2(log2(1.0 - s.ao) * 3.0);
+        float rim = saturate(d4Pow((1.0 - d) - (abs(d) - d) * doubleSided, rimPower));
+        float occluded = d4Pow(1.0 - s.ao, 3.0);
         s.emission = (1.0 / tex151.Sample(exposureSampler, float2(0.0, 0.0)).x) *
                      ((s.emission + occluded * aoGlow) + rimGlow * rim);
         return s;

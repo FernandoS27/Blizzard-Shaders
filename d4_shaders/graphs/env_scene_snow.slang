@@ -60,9 +60,9 @@ public struct EnvSceneSnow : ID4ViewTranslucentGraph
         float a = saturate((curvature - mat(LayeredEdgeColorMin)) / (mat(LayeredEdgeColorMax) - mat(LayeredEdgeColorMin)));
         float b = saturate(((1.0 - curvature) - mat(LayeredCavityColorMin)) /
                            (mat(LayeredCavityColorMax) - mat(LayeredCavityColorMin)));
-        float3 edgeShift = (mat(LayeredEdgeColor).xyz - color) * (((a * a) * mat(LayeredEdgeColorOpacity)) * (3.0 - a * 2.0));
+        float3 edgeShift = (mat(LayeredEdgeColor).xyz - color) * d4SmoothScaled(a, mat(LayeredEdgeColorOpacity));
         float3 cavityShift = (mat(LayeredCavityColor).xyz - (edgeShift + color)) *
-                             (((b * b) * mat(LayeredCavityColorOpacity)) * (3.0 - b * 2.0));
+                             d4SmoothScaled(b, mat(LayeredCavityColorOpacity));
         color = saturate(mat(EnvAlbedoBrightness) * ((edgeShift + cavityShift) * mat(EnvCurvatureColorInfluence) + color));
 
         float threshold = d4DitherThreshold(i.position().xy);
@@ -70,15 +70,15 @@ public struct EnvSceneSnow : ID4ViewTranslucentGraph
         float4x4 v = d4View();
 
         D4Surface s;
-        s.albedo = lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+        s.albedo = d4HelltideDesaturate(color);
         s.roughness = d4RoughnessLerp(
             d4RoughnessLerp(d4Sample(roughness, standard ? uv0 : i.texcoord11().zw).x, mat(EnvPreRoughnessLerp)) *
                 (1.0 - glint),
             mat(EnvRoughnessLerp));
-        s.metal = d4EncodeMetal(saturate(d4Sample(metal, standard ? uv0 : i.texcoord8().xy).x * 1.20000005));
+        s.metal = d4EncodeMetal(d4BoostedMetal(d4Sample(metal, standard ? uv0 : i.texcoord8().xy).x));
         s.ao = d4Sample(ao, d4AoUv(standard ? uv0 : i.texcoord8().zw, i.texcoord9().zw, i.texcoord10().xy)).x;
         s.normal = lerp(viewNormal, float3(v[0].z, v[1].z, v[2].z), mat(EnvNormalLerpToWorldUp));
-        s.emission = glow > 0.00499999989 ? glow : (glow * 200.0 >= threshold ? 0.00499999989 : 0.0);
+        s.emission = d4DitheredGlow(glow, threshold);
         s.coverage = d4DitherVisible(i, threshold);
         s.alpha = 1.0;
         return s;

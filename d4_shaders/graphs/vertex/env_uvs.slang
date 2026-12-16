@@ -11,9 +11,9 @@ implementing d4_shaders;
 #define mat(name) D4_MAT_##name
 
 [ForceInline]
-void d4SetEnvTexcoord(inout D4Interpolants o, int n, float4 value)
+void d4SetEnvTexcoord(inout D4Interpolants o, int index, float4 value)
 {
-    switch (n)
+    switch (index)
     {
     case 7: o.setTexcoord7(value); break;
     case 8: o.setTexcoord8(value); break;
@@ -60,7 +60,7 @@ public struct RawPosition : IEnvRawUvs
     {
 #ifdef D4_IO_AT_COLOR1
         float4 c = v.color0();
-        o.setColor0(float4(pow(c.xyz, 2.2), c.w));
+        o.setColor0(float4(d4GammaDecode(c.xyz), c.w));
 #endif
         o.setTexcoord7(v.position());
     }
@@ -189,10 +189,9 @@ float3x3 d4WorldToObject() { return float3x3(gCommon[52].xyz, gCommon[53].xyz, g
 
 public struct PropVertexOffset : ID4VertexAnim
 {
-    public static bool lastPose() { return true; }
-    public static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n)
+    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
-        p = d4EnvVertexOffset(d4WorldToObject()) + p;
+        position = d4EnvVertexOffset(d4WorldToObject()) + position;
     }
 };
 
@@ -200,9 +199,9 @@ public struct PropVertexOffset : ID4VertexAnim
 /// transposed normal matrix (TEXCOORD13..15).
 public struct InstanceVertexOffset : ID4VertexAnim
 {
-    public static bool lastPose() { return false; }
-    public static void displace(D4VertexIn v, bool last, inout float3 p, inout float3 n)
+    public override static bool lastPose() { return false; }
+    public static void displace(D4VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
-        p = d4EnvVertexOffset(transpose(float3x3(v.texcoord13().xyz, v.texcoord14().xyz, v.texcoord15().xyz))) + p;
+        position = d4EnvVertexOffset(transpose(float3x3(v.texcoord13().xyz, v.texcoord14().xyz, v.texcoord15().xyz))) + position;
     }
 };

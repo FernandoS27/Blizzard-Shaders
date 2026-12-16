@@ -33,7 +33,7 @@ public struct PropSandFill : ID4ActorSpecularGraph
 
         float bias = gStatic[107].w;
         float2 nxy = tex48.SampleBias(d4Sampler0, uv, bias - 1.0).xy * 2.0 - 1.0;
-        float nz = sqrt(max(1.0 - nxy.x * nxy.x - nxy.y * nxy.y, 0.0));
+        float nz = d4NormalZ(nxy);
         float r = rsqrt(dot(-p, -p));
         float parallax = r * (-p.y - p.x);
         float depth = (pow(abs(obj.x), 1.39999998) * mat(LiquidFillConcaveFactor) + i.texcoord8().x) - level;

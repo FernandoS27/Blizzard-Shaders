@@ -52,7 +52,7 @@ float3 d4TranslucencyDissolveColor(D4Interpolants i)
     float3 base = d4Sample(albedo, i.texcoord9().zw).rgb;
     float3 dyed = d4WorldDye(base, d4WorldPosition(i), d4ViewToWorld(i.viewNormal()), i.texcoord11().zw);
     float3 color = saturate((mat(EnvWorldDyeActive) > 0.5 ? dyed : base) * mat(EnvAlbedoBrightness));
-    return lerp(color, saturate(d4LumaRec709(color)), mat(EnvDoHelltideMods) * d4HelltideDesaturation());
+    return d4HelltideDesaturate(color);
 }
 
 public struct EnvPropTranslucencyDissolve : ID4TranslucentGraph
@@ -74,18 +74,12 @@ public struct EnvPropTranslucencyDissolve : ID4TranslucentGraph
         emission = mat(ExposureCompensationEnabled) > 0.5 ? d4Unexposed(emission) : emission;
 
         float3 color = d4TranslucencyDissolveColor(i);
-        float3 edgeColor = mat(AlphaDissolveEdgeColor).xyz;
-        if (mat(DissolveEdgeColorMode) == 1.0)
-        {
-            float2 at = float2(1.0 - edge, mat(AlphaDissolveEdgeColorGradientV));
-            float2 g = d4GradientScale();
-            edgeColor = tex89.SampleGrad(gradientSampler, at, d4DdxCoarse(at) * g.x, d4DdyCoarse(at) * g.y).xyz;
-        }
+        float3 edgeColor = d4DissolveEdgeColor(edge);
 
         D4Surface s;
         s.albedo = edgeOn ? lerp(edgeColor, color, edge) : color;
         s.roughness = d4RoughnessLerp(d4Sample(roughness, uv).x, mat(EnvRoughnessLerp));
-        s.metal = saturate(d4Sample(metal, uv).x * 1.20000005);
+        s.metal = d4BoostedMetal(d4Sample(metal, uv).x);
         s.ao = d4Sample(ao, d4AoUv(uv, uv23.zw, uv23.xy)).x;
         s.normal = n;
         s.emission = emission;

@@ -106,7 +106,7 @@ public float4 light_spot_ps_main(D4Interpolants i) : SV_Target
         float sinAlpha = saturate((1.0 - r.a) * invDist * sourceRadius);
         float sinAlphaSoft = saturate(softRadius * invDist);
         float3 R = reflect(-p.V, px.normal);
-        d = d4LightDots(px.normal, p.V, d4SphereLightDirection(L, R, sourceRadius * kD4BrdfInvPi));
+        d = d4LightDots(px.normal, p.V, d4SphereLightDirection(L, R, sourceRadius * kD4InvPi));
         if (sourceRadius > 0.0 && px.model != kD4ShadingAnisotropic)
             d.NoL = d4SphereHorizonNoL(d.NoL, saturate(sourceRadius * invDist));
         r = d4SphereRoughness(r, d.VoH, sinAlpha, sinAlphaSoft);
@@ -159,6 +159,6 @@ public float4 light_character_ps_main(D4Interpolants i) : SV_Target
     float3 local = -offset - mul(frame, p.position) + gLights[743].xyz;
     float4 bounds = gLights[746];
     float t = saturate(1.0 - saturate((length(local.xy) - bounds.x) / (bounds.y - bounds.x)));
-    float cylinder = t * t * (3.0 - t * 2.0) * (1.0 - saturate((abs(local.z) - bounds.z) / (bounds.w - bounds.z)));
+    float cylinder = d4SmoothCurve(t) * (1.0 - saturate((abs(local.z) - bounds.z) / (bounds.w - bounds.z)));
     return float4(cylinder * (o.diffuse + o.specular * specularScale), 0.0);
 }

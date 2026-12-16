@@ -54,13 +54,13 @@ D4VatLayout d4VatLayout()
 {
     float4 bounds = d4BoundsMin();
     float x = d4VatEmbedded(bounds.x), y = d4VatEmbedded(bounds.y), z = d4VatEmbedded(bounds.z);
-    uint w, h;
-    tex149.GetDimensions(w, h);
-    D4VatLayout l;
-    l.width = (x + 1.0) - ceil(x);
-    l.height = 1.0 - (ceil(y) - y);
-    l.frames = round(float(int(h)) * l.height) / round((ceil(z) - z) * 100.0);
-    return l;
+    uint texWidth, texHeight;
+    tex149.GetDimensions(texWidth, texHeight);
+    D4VatLayout layout;
+    layout.width = (x + 1.0) - ceil(x);
+    layout.height = 1.0 - (ceil(y) - y);
+    layout.frames = round(float(int(texHeight)) * layout.height) / round((ceil(z) - z) * 100.0);
+    return layout;
 }
 
 /// The material's playback speed, over its frame skip.
@@ -70,22 +70,23 @@ float d4VatSpeed() { return mat(VertAnimVATPlaybackSpeed) * (1.0 / mat(VertAnimV
 /// frames a second, up to the end frame, looped or held short of either end.
 /// Without auto playback it stands at the start frame.
 [ForceInline]
-float d4VatPlayhead(D4VatLayout l, float age)
+float d4VatPlayhead(D4VatLayout layout, float age)
 {
-    float rate = d4VatSpeed() * (30.0 / (l.frames - 0.00999999978));
-    float at = min(mat(VertAnimVATStartFrame) / l.frames + rate * age, mat(VertAnimVATEndFrame) / l.frames);
+    float rate = d4VatSpeed() * (30.0 / (layout.frames - 0.00999999978));
+    float at = min(mat(VertAnimVATStartFrame) / layout.frames + rate * age, mat(VertAnimVATEndFrame) / layout.frames);
     float played = mat(VertAnimVATUseLoopingPlayback) > 0.5 ? at : min(max(at, 0.00100000005), 0.999899983);
-    return mat(VertAnimVATUseAutoPlayback) > 0.5 ? frac(played) * l.frames : min(mat(VertAnimVATStartFrame), l.frames);
+    return mat(VertAnimVATUseAutoPlayback) > 0.5 ? frac(played) * layout.frames : min(mat(VertAnimVATStartFrame), layout.frames);
 }
 
 /// The vertex's texel in frame @p frame: its column at uv1.x, its row uv1.y (by
 /// the frame skip) into the frame's band.
 [ForceInline]
-float2 d4VatUv(D4VertexIn v, D4VatLayout l, float frame)
+float2 d4VatUv(D4VertexIn v, D4VatLayout layout, float frame)
 {
     float2 uv1 = v.texcoord1().xy;
-    return float2(l.width * uv1.x, (mat(VertAnimVATFrameSkip) * uv1.y +
-                                    ((1.0 / l.frames) * l.frames) * fmod(frame / l.frames, 1.0)) * l.height);
+    return float2(layout.width * uv1.x,
+                  (mat(VertAnimVATFrameSkip) * uv1.y +
+                   ((1.0 / layout.frames) * layout.frames) * fmod(frame / layout.frames, 1.0)) * layout.height);
 }
 
 /// The two frames the playhead at @p age stands between: the one before the
@@ -99,48 +100,48 @@ struct D4VatFrames
 [ForceInline]
 D4VatFrames d4VatFrames(D4VertexIn v, float age)
 {
-    D4VatLayout l = d4VatLayout();
-    float head = d4VatPlayhead(l, age);
+    D4VatLayout layout = d4VatLayout();
+    float head = d4VatPlayhead(layout, age);
     float frame = floor(head);
-    D4VatFrames f;
-    f.uvA = d4VatUv(v, l, max(frame - 1.0, 0.0));
-    f.uvB = d4VatUv(v, l, frame);
-    f.t = frac(head);
-    return f;
+    D4VatFrames frames;
+    frames.uvA = d4VatUv(v, layout, max(frame - 1.0, 0.0));
+    frames.uvB = d4VatUv(v, layout, frame);
+    frames.t = frac(head);
+    return frames;
 }
 
 float4 d4VatPosition(float2 uv) { return tex149.SampleLevel(d4Sampler0, uv, 0.0); }
 float4 d4VatRotationTexel(float2 uv) { return tex150.SampleLevel(d4Sampler0, uv, 0.0); }
 
-/// A unit quaternion from three of its lanes (@p r.xyz), the fourth rebuilt;
+/// A unit quaternion from three of its lanes (@p lanes.xyz), the fourth rebuilt;
 /// @p dropped (texture 149's w ×4, rounded down) says which lane was dropped.
 [ForceInline]
-float4 d4VatRotation(float4 r, float dropped)
+float4 d4VatRotation(float4 lanes, float dropped)
 {
-    float rest = sqrt(((1.0 - r.x * r.x) - r.y * r.y) - r.z * r.z);
+    float rest = sqrt(((1.0 - lanes.x * lanes.x) - lanes.y * lanes.y) - lanes.z * lanes.z);
     if (dropped == 1.0)
-        return float4(-rest, r.y, r.z, -r.x);
+        return float4(-rest, lanes.y, lanes.z, -lanes.x);
     if (dropped == 2.0)
-        return float4(r.x, r.y, -rest, -r.z);
+        return float4(lanes.x, lanes.y, -rest, -lanes.z);
     if (dropped == 3.0)
-        return float4(r.x, -rest, r.z, -r.y);
-    return float4(r.xyz, rest);
+        return float4(lanes.x, -rest, lanes.z, -lanes.y);
+    return float4(lanes.xyz, rest);
 }
 
-/// @p x turned by the unit quaternion @p q.
-float3 d4VatTurn(float4 q, float3 x)
+/// @p vec turned by the unit quaternion @p quat.
+float3 d4VatTurn(float4 quat, float3 vec)
 {
-    float3 t = cross(q.xyz, x) + q.w * x;
-    return 2.0 * cross(q.xyz, t) + x;
+    float3 inner = cross(quat.xyz, vec) + quat.w * vec;
+    return 2.0 * cross(quat.xyz, inner) + vec;
 }
 
 /// One of the two 13-bit halves of a float split across two UV lanes [inferred]:
-/// @p f's bits cut to a half's sign, low exponent bits and mantissa, shifted up 3.
-uint d4VatHalfBits(float f)
+/// @p value's bits cut to a half's sign, low exponent bits and mantissa, shifted up 3.
+uint d4VatHalfBits(float value)
 {
-    uint x = asuint(f);
-    uint e = ((x >> 13) & 0x3FC00u) - 0x1C000u;
-    return ((e | (x >> 16)) & 0x8000u) | (((e | ((x >> 13) & 0x3FEu)) << 2) & 0x7FF8u);
+    uint bits = asuint(value);
+    uint exponent = ((bits >> 13) & 0x3FC00u) - 0x1C000u;
+    return ((exponent | (bits >> 16)) & 0x8000u) | (((exponent | ((bits >> 13) & 0x3FEu)) << 2) & 0x7FF8u);
 }
 
 /// The piece's pivot, in the textures' axes [inferred from its use]: where
@@ -194,60 +195,60 @@ struct D4VatPiece
 [ForceInline]
 D4VatPiece d4VatPiece<F : ID4VatFrames>(D4VertexIn v, float age)
 {
-    D4VatFrames f = d4VatFrames(v, age);
-    D4VatPiece s;
+    D4VatFrames frames = d4VatFrames(v, age);
+    D4VatPiece piece;
     if (!F.blended())
     {
-        float4 at = d4VatPosition(f.uvA);
-        s.q = d4VatRotation(d4VatRotationTexel(f.uvA), floor(at.w * 4.0));
-        s.at = at.xyz;
-        s.step = float3(0.0, 0.0, 0.0);
-        s.scale = mat(VertAnimVATUseAnimatedScales) > 0.5 ? (1.0 - frac(at.w * 4.0)) * d4VatScaleBase() : 1.0;
-        return s;
+        float4 at = d4VatPosition(frames.uvA);
+        piece.q = d4VatRotation(d4VatRotationTexel(frames.uvA), floor(at.w * 4.0));
+        piece.at = at.xyz;
+        piece.step = float3(0.0, 0.0, 0.0);
+        piece.scale = mat(VertAnimVATUseAnimatedScales) > 0.5 ? (1.0 - frac(at.w * 4.0)) * d4VatScaleBase() : 1.0;
+        return piece;
     }
-    float4 atA = d4VatPosition(f.uvA), atB = d4VatPosition(f.uvB);
-    float4 rotA = d4VatRotationTexel(f.uvA);
-    float4 qA = d4VatRotation(rotA, floor(atA.w * 4.0));
-    float4 qB = d4VatRotation(d4VatRotationTexel(f.uvB), floor(atB.w * 4.0));
+    float4 atA = d4VatPosition(frames.uvA), atB = d4VatPosition(frames.uvB);
+    float4 rotA = d4VatRotationTexel(frames.uvA);
+    float4 quatA = d4VatRotation(rotA, floor(atA.w * 4.0));
+    float4 quatB = d4VatRotation(d4VatRotationTexel(frames.uvB), floor(atB.w * 4.0));
     // The first frame's rotation w [inferred]: the angle to the second (its
     // fraction, times the blend) and, by its sign, which way round.
     float angle = abs(rotA.w);
     float toward = rotA.w > 0.0 ? 1.0 : (rotA.w == 0.0 ? 0.0 : -1.0);
-    float part = frac(angle * f.t);
-    float4 slerp = normalize((sin((frac(angle) - part) * 0.5) * qA + (qB * toward) * sin(part * 0.5)) /
+    float part = frac(angle * frames.t);
+    float4 slerp = normalize((sin((frac(angle) - part) * 0.5) * quatA + (quatB * toward) * sin(part * 0.5)) /
                              sin(frac(angle) * 0.5));
-    s.q = rotA.w == 0.0 ? qA : slerp;
-    s.at = atA.xyz;
-    s.step = (atB.xyz - atA.xyz) * f.t;
+    piece.q = rotA.w == 0.0 ? quatA : slerp;
+    piece.at = atA.xyz;
+    piece.step = (atB.xyz - atA.xyz) * frames.t;
     float keepA = 1.0 - frac(atA.w * 4.0), keepB = 1.0 - frac(atB.w * 4.0);
-    s.scale = mat(VertAnimVATUseAnimatedScales) > 0.5 ? ((keepB - keepA) * f.t + keepA) * d4VatScaleBase() : 1.0;
-    return s;
+    piece.scale = mat(VertAnimVATUseAnimatedScales) > 0.5 ? ((keepB - keepA) * frames.t + keepA) * d4VatScaleBase() : 1.0;
+    return piece;
 }
 
-/// @p p moved by the piece: to where the texture puts it, plus its offset from
+/// @p position moved by the piece: to where the texture puts it, plus its offset from
 /// the pivot turned and scaled. A vertex whose uv1.y reaches 0.9 is pulled in
 /// by its own position instead [inferred: the hidden pieces].
 [ForceInline]
-float3 d4VatRigidMove<F : ID4VatFrames>(D4VertexIn v, D4VatPiece s, float3 p)
+float3 d4VatRigidMove<F : ID4VatFrames>(D4VertexIn v, D4VatPiece piece, float3 position)
 {
-    float3 turned = d4VatTurn(s.q, (p.yxz - d4VatPivot(v)) * 100.0);
-    float3 move = s.at - p.yxz * 100.0;
+    float3 turned = d4VatTurn(piece.q, (position.yxz - d4VatPivot(v)) * 100.0);
+    float3 move = piece.at - position.yxz * 100.0;
     if (F.blended())
-        move = move + s.step;
-    move = move + s.scale * turned;
-    move = v.texcoord1().y >= 0.899999976 ? -p : move;
-    return move.yxz * 0.00999999978 + p;
+        move = move + piece.step;
+    move = move + piece.scale * turned;
+    move = v.texcoord1().y >= 0.899999976 ? -position : move;
+    return move.yxz * 0.00999999978 + position;
 }
 
 /// What a rigid VAT does to the moved position afterwards.
 public interface ID4VatSettle
 {
-    static float3 settle(D4VertexIn v, float3 p);
+    static float3 settle(D4VertexIn v, float3 position);
 }
 
 public struct VatNoSettle : ID4VatSettle
 {
-    public static float3 settle(D4VertexIn v, float3 p) { return p; }
+    public static float3 settle(D4VertexIn v, float3 position) { return position; }
 };
 
 /// `IGC_opaque_pbr_rbd_vat`: the moved position drawn from the bind pose's by
@@ -255,12 +256,13 @@ public struct VatNoSettle : ID4VatSettle
 /// all of it [inferred: pieces near their rest settle on it].
 public struct VatSettleNearBind : ID4VatSettle
 {
-    public static float3 settle(D4VertexIn v, float3 p)
+    public static float3 settle(D4VertexIn v, float3 position)
     {
         float3 bind = v.position().xyz;
-        float3 d = bind - p;
-        float w = min((sqrt((d.x * d.x + d.y * d.y) + d.z * d.z) * 2.0) / mat(VertAnimVATDistPrecision) - 1.0, 1.0);
-        return (p - bind) * w + bind;
+        float3 toBind = bind - position;
+        float weight = min((sqrt((toBind.x * toBind.x + toBind.y * toBind.y) + toBind.z * toBind.z) * 2.0) /
+                           mat(VertAnimVATDistPrecision) - 1.0, 1.0);
+        return (position - bind) * weight + bind;
     }
 };
 
@@ -271,15 +273,15 @@ public struct VatRigid<F : ID4VatFrames, S : ID4VatSettle> : ID4VatAnim
 {
     public static bool readsLastPose() { return true; }
 
-    public static void displace(D4VertexIn v, inout float3 p, inout float3 n, inout float3 t)
+    public static void displace(D4VertexIn v, inout float3 position, inout float3 normal, inout float3 tangent)
     {
-        D4VatPiece s = d4VatPiece<F>(v, d4AppearanceAge());
-        n = normalize(d4VatTurn(s.q, n.yxz)).yxz;
-        t = normalize(d4VatTurn(s.q, t.yxz)).yxz;
-        p = S.settle(v, d4VatRigidMove<F>(v, s, p));
+        D4VatPiece piece = d4VatPiece<F>(v, d4AppearanceAge());
+        normal = normalize(d4VatTurn(piece.q, normal.yxz)).yxz;
+        tangent = normalize(d4VatTurn(piece.q, tangent.yxz)).yxz;
+        position = S.settle(v, d4VatRigidMove<F>(v, piece, position));
     }
 
-    public static float3 last(D4VertexIn v, float3 p, float3 lastPose)
+    public static float3 last(D4VertexIn v, float3 position, float3 lastPose)
     {
         return S.settle(v, d4VatRigidMove<F>(v, d4VatPiece<F>(v, d4VatLastAge()), lastPose));
     }
@@ -298,37 +300,40 @@ public struct VatSoftBody<F : ID4VatFrames> : ID4VatAnim
 {
     public static bool readsLastPose() { return false; }
 
-    public static void displace(D4VertexIn v, inout float3 p, inout float3 n, inout float3 t)
+    public static void displace(D4VertexIn v, inout float3 position, inout float3 normal, inout float3 tangent)
     {
-        D4VatFrames f = d4VatFrames(v, d4AppearanceAge());
-        float3 cxA = d4VatHalfAxisX(d4VatRotationTexel(f.uvA)), czA = d4VatHalfAxisZ(d4VatRotationTexel(f.uvA));
-        float3 at = d4VatPosition(f.uvA).xyz;
+        D4VatFrames frames = d4VatFrames(v, d4AppearanceAge());
+        float3 halfXA = d4VatHalfAxisX(d4VatRotationTexel(frames.uvA)), halfZA = d4VatHalfAxisZ(d4VatRotationTexel(frames.uvA));
+        float3 at = d4VatPosition(frames.uvA).xyz;
         if (!F.blended())
         {
-            t = float3(cxA.x * 2.0 + 1.0, cxA.y * 2.0, cxA.z * 2.0);
-            n = float3(czA.x * 2.0, czA.y * 2.0, czA.z * 2.0 + 1.0);
+            tangent = float3(halfXA.x * 2.0 + 1.0, halfXA.y * 2.0, halfXA.z * 2.0);
+            normal = float3(halfZA.x * 2.0, halfZA.y * 2.0, halfZA.z * 2.0 + 1.0);
         }
         else
         {
             // The axes blended as the game's compiler left them: where an axis
             // lane carries the 1, its whole value; elsewhere the halves, then doubled.
-            float3 cxB = d4VatHalfAxisX(d4VatRotationTexel(f.uvB)), czB = d4VatHalfAxisZ(d4VatRotationTexel(f.uvB));
-            float xA = cxA.x * 2.0 + 1.0, xB = cxB.x * 2.0 + 1.0;
-            float zA = czA.z * 2.0 + 1.0, zB = czB.z * 2.0 + 1.0;
-            t = float3((xB - xA) * f.t + xA, ((cxB.y - cxA.y) * f.t + cxA.y) * 2.0, ((cxB.z - cxA.z) * f.t + cxA.z) * 2.0);
-            n = float3(((czB.x - czA.x) * f.t + czA.x) * 2.0, ((czB.y - czA.y) * f.t + czA.y) * 2.0, (zB - zA) * f.t + zA);
-            at = (d4VatPosition(f.uvB).xyz - at) * f.t + at;
+            float3 halfXB = d4VatHalfAxisX(d4VatRotationTexel(frames.uvB)),
+                   halfZB = d4VatHalfAxisZ(d4VatRotationTexel(frames.uvB));
+            float xA = halfXA.x * 2.0 + 1.0, xB = halfXB.x * 2.0 + 1.0;
+            float zA = halfZA.z * 2.0 + 1.0, zB = halfZB.z * 2.0 + 1.0;
+            tangent = float3((xB - xA) * frames.t + xA, ((halfXB.y - halfXA.y) * frames.t + halfXA.y) * 2.0,
+                       ((halfXB.z - halfXA.z) * frames.t + halfXA.z) * 2.0);
+            normal = float3(((halfZB.x - halfZA.x) * frames.t + halfZA.x) * 2.0, ((halfZB.y - halfZA.y) * frames.t + halfZA.y) * 2.0,
+                       (zB - zA) * frames.t + zA);
+            at = (d4VatPosition(frames.uvB).xyz - at) * frames.t + at;
         }
-        t = normalize(t).yxz;
-        n = normalize(n).yxz;
-        p = v.texcoord1().y >= 0.899999976 ? float3(0.0, 0.0, 0.0) : at.yxz * 0.00999999978 + p;
+        tangent = normalize(tangent).yxz;
+        normal = normalize(normal).yxz;
+        position = v.texcoord1().y >= 0.899999976 ? float3(0.0, 0.0, 0.0) : at.yxz * 0.00999999978 + position;
     }
 
-    public static float3 last(D4VertexIn v, float3 p, float3 lastPose)
+    public static float3 last(D4VertexIn v, float3 position, float3 lastPose)
     {
-        D4VatFrames f = d4VatFrames(v, d4AppearanceAge());
-        float3 back = d4VatPosition(f.uvA).xyz - d4VatPosition(f.uvB).xyz;
-        return (d4VatSpeed() * 0.00499999989) * back.yxz + p;
+        D4VatFrames frames = d4VatFrames(v, d4AppearanceAge());
+        float3 back = d4VatPosition(frames.uvA).xyz - d4VatPosition(frames.uvB).xyz;
+        return (d4VatSpeed() * 0.00499999989) * back.yxz + position;
     }
 };
 
