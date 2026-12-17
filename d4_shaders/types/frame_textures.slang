@@ -12,8 +12,7 @@
 //
 // The frame's samplers are the pass's, s0 up, bound by register.
 
-implementing d4_shaders;
-using namespace diablo4;
+#include "prelude.slangh"
 // slangc loses scene's members from other files where a file opens it twice, as
 // this one does under #if.
 using namespace diablo4::scene;
@@ -66,17 +65,65 @@ using namespace diablo4::scene;
 #ifndef D4_T_pass40
 #define D4_T_pass40 t0
 #endif
+#ifndef D4_T_pass66
+#define D4_T_pass66 t0
+#endif
+#ifndef D4_T_pass67
+#define D4_T_pass67 t0
+#endif
+#ifndef D4_T_pass69
+#define D4_T_pass69 t0
+#endif
+#ifndef D4_T_pass70
+#define D4_T_pass70 t0
+#endif
+#ifndef D4_T_pass71
+#define D4_T_pass71 t0
+#endif
+#ifndef D4_T_pass72
+#define D4_T_pass72 t0
+#endif
+#ifndef D4_T_pass73
+#define D4_T_pass73 t0
+#endif
+#ifndef D4_T_pass74
+#define D4_T_pass74 t0
+#endif
+#ifndef D4_T_pass75
+#define D4_T_pass75 t0
+#endif
+#ifndef D4_T_pass76
+#define D4_T_pass76 t0
+#endif
+#ifndef D4_T_pass134
+#define D4_T_pass134 t0
+#endif
 #ifndef D4_T_pass142
 #define D4_T_pass142 t0
 #endif
 #ifndef D4_T_pass143
 #define D4_T_pass143 t0
 #endif
+#ifndef D4_T_pass153
+#define D4_T_pass153 t0
+#endif
+#ifndef D4_T_pass225
+#define D4_T_pass225 t0
+#endif
+#ifndef D4_T_pass226
+#define D4_T_pass226 t0
+#endif
+#ifndef D4_T_pass227
+#define D4_T_pass227 t0
+#endif
 #ifndef D4_T_pass238
 #define D4_T_pass238 t0
 #endif
 #ifndef D4_T_pass239
 #define D4_T_pass239 t0
+#endif
+#ifndef D4_T_pass249
+#define D4_T_pass249 t0
 #endif
 D4_PASS_TEXTURE(Texture2D, 1)
 D4_PASS_TEXTURE(Texture2D, 4)
@@ -105,10 +152,32 @@ D4_PASS_TEXTURE(Texture2D, 19)
 D4_PASS_TEXTURE(Texture2D, 22)
 D4_PASS_TEXTURE(Texture2D, 39)
 D4_PASS_TEXTURE(Texture2D, 40)
+/// The lit particles' shadow maps: the sun's two cascades (66, 67), the spots'
+/// (69..72) and the points' cubes (73..76).
+D4_PASS_TEXTURE(Texture2D, 66)
+D4_PASS_TEXTURE(Texture2D, 67)
+D4_PASS_TEXTURE(Texture2D, 69)
+D4_PASS_TEXTURE(Texture2D, 70)
+D4_PASS_TEXTURE(Texture2D, 71)
+D4_PASS_TEXTURE(Texture2D, 72)
+D4_PASS_TEXTURE(TextureCube, 73)
+D4_PASS_TEXTURE(TextureCube, 74)
+D4_PASS_TEXTURE(TextureCube, 75)
+D4_PASS_TEXTURE(TextureCube, 76)
+/// The froxel fog volume.
+D4_PASS_TEXTURE(Texture3D, 134)
+/// What the lit particles also read: the clouds (142, 143, 238, 239) and the
+/// shadowed directional lights' maps (153, 249).
 D4_PASS_TEXTURE(Texture2D, 142)
 D4_PASS_TEXTURE(Texture2D, 143)
+D4_PASS_TEXTURE(Texture2D, 153)
+/// Read beside the fog volume [inferred: fog].
+D4_PASS_TEXTURE(Texture2D, 225)
+D4_PASS_TEXTURE(Texture2D, 226)
+D4_PASS_TEXTURE(Texture2D, 227)
 D4_PASS_TEXTURE(Texture2D, 238)
 D4_PASS_TEXTURE(Texture2D, 239)
+D4_PASS_TEXTURE(Texture2D, 249)
 
 #ifndef D4_S_pass0
 #define D4_S_pass0 s0

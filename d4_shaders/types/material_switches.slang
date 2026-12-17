@@ -7,8 +7,7 @@
 // writes mat(ZSwitchUVsetsEmissive) == UvSet.Second. A value no graph tells apart
 // from the switch's default is not named.
 
-implementing d4_shaders;
-using namespace diablo4;
+#include "prelude.slangh"
 
 namespace diablo4
 {
@@ -17,12 +16,13 @@ namespace diablo4
 [ForceInline] public bool operator!=<E : __EnumType>(float materialSwitch, E option) { return materialSwitch != float(int(option)); }
 [ForceInline] public bool operator> <E : __EnumType>(float materialSwitch, E option) { return materialSwitch > float(int(option)); }
 
-/// Which of a map's two UV sets it reads: the ZSwitchUVsets* switches and
-/// StandardTextureUVType.
+/// Which of a map's UV sets it reads: the ZSwitchUVsets* switches, StandardTextureUVType
+/// and a layer's set.
 public enum UvSet
 {
     First = 0,
     Second = 1,
+    Third = 2,
 }
 
 /// Where a character layer's UV comes from: ChrGlobalUVType, ChrNoiseUVType and
@@ -216,5 +216,78 @@ public enum NoiseBlend
     Add = 0,
     Subtract = 2,
     Overlay = 4,
+}
+
+/// CylindricalUVProjectionDirection: the bounds' axis a cylinder's UV wraps around (the
+/// position is turned so that axis lands on z).
+public enum CylinderAxis
+{
+    Z = 0,
+    Y = 1,
+    X = 2,
+}
+
+/// GradientMaskingDirection and RulerTransitionDissolveAxis: the bounds' axis a gradient
+/// or a transition runs along.
+public enum BoundsAxis
+{
+    X = 0,
+    Y = 1,
+    Z = 2,
+}
+
+/// RulerVeilUVSet: the veil's UV, on either set or around the bounds' cylinder.
+public enum VeilUv
+{
+    First = 0,
+    Second = 1,
+    BoundsCylinder = 2,
+}
+
+/// VertAnimNoiseSource: a vertex noise's UV, around the bounds' cylinder or on a set.
+public enum NoiseUv
+{
+    BoundsCylinder = 0,
+    First = 1,
+    Second = 2,
+}
+
+/// ColorEmissiveNoiseType: the mount's noise around the bounds' cylinder (else on the
+/// first set).
+public enum EmissiveNoiseUv
+{
+    BoundsCylinder = 2,
+}
+
+/// LegendaryFishType: the fish's colour off one of its three ramps, or its own.
+public enum LegendaryFish
+{
+    FirstRamp = 0,
+    SecondRamp = 1,
+    ThirdRamp = 2,
+    OwnColor = 3,
+}
+
+/// LayeredMetalFinish: which of the three layers' masks the debug view shows.
+public enum MetalLayer
+{
+    First = 0,
+    Second = 1,
+    Third = 2,
+}
+
+/// HairRoughnessSource: the material's roughness or its map's.
+public enum RoughnessSource
+{
+    Constant = 0,
+    Texture = 1,
+}
+
+/// HairColorSource: the material's colour, the dye's, or the dye's times the material's.
+public enum HairColor
+{
+    Material = 0,
+    Dye = 1,
+    DyeTimesMaterial = 2,
 }
 } // namespace diablo4

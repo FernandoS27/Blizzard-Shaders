@@ -7,8 +7,7 @@
 // is written; pass 0 then draws only where that depth is. Its one target takes
 // the alpha, which the pass's write mask drops.
 
-implementing d4_shaders;
-using namespace diablo4;
+#include "prelude.slangh"
 
 namespace diablo4::speedtree
 {

@@ -11,17 +11,51 @@
 // twice, on this frame's rows of its buffer and on last frame's, in a frame the
 // tree's axes span about its up axis; SpeedTree 8 and 9 differ in the wind alone.
 
-implementing d4_shaders;
-using namespace diablo4;
+#include "prelude.slangh"
 
 namespace diablo4::speedtree
 {
+/// A packed channel's byte, 0..255, and a nibble's step (1 / 15): the LOD blend and
+/// the fades are nibbles.
+static const float kByteMax = 255.0;
+static const float kNibbleStep = 0.06666667;
+/// The 256-point Fibonacci sphere: z from 1 - 1/256 down by 2/256, turned by the
+/// golden angle.
+static const float kFibonacciTopZ = 0.99609375;
+static const float kFibonacciStepZ = 0.0078125;
+static const float kGoldenAngle = 2.3999631;
+/// The leaves' atlases, the cell a byte names: SpeedTree 8's 6x6 (a row 36 cells,
+/// 255 / 36 rows a unit), a fifth of the run's span a cell; SpeedTree 9's 9x9 (255 / 81),
+/// an eighth.
+static const float kAtlas8Cells = 6.0;
+static const float kAtlas8RowCells = 36.0;
+static const float kAtlas8Rows = 7.0833335;
+static const float kAtlas8InvCells = 0.16666667;
+static const float kAtlas8Step = 0.2;
+static const float kAtlas9Cells = 9.0;
+static const float kAtlas9RowCells = 81.0;
+static const float kAtlas9Rows = 3.148148;
+static const float kAtlas9InvCells = 0.11111111;
+static const float kAtlas9Step = 0.125;
+/// SpeedTree 8's trunk: the hash its phase takes from the anchor, the oscillation's
+/// rate, how far the bend lowers the point, and the leaves' ripple up the height
+/// (about 2 pi); the flutter's second push, across the wind.
+static const float kPhaseHash = 775.34;
+static const float kOscillationRate = 7.0;
+static const float kBendDrop = 0.25;
+static const float kRippleRate = 6.28;
+static const float kFlutterAcross = 0.57;
+/// SpeedTree 9's noise: the centre its z lifts a branch or a gust about, and its x bends
+/// the tree about.
+static const float kLiftCentre = 1.5;
+static const float kBendCentre = 0.25;
+
 /// Point @p i of the 256-point Fibonacci sphere SpeedTree packs a direction as.
 float3 fibonacciDirection(float i)
 {
-    float z = 0.99609375 - i * 0.0078125;
+    float z = kFibonacciTopZ - i * kFibonacciStepZ;
     float r = sqrt(1.0 - z * z);
-    float phi = i * 2.3999631;
+    float phi = i * kGoldenAngle;
     return float3(cos(phi) * r, sin(phi) * r, z);
 }
 
@@ -67,8 +101,8 @@ Frame frame(VertexIn v)
 /// (high) nibble of TEXCOORD8.x.
 float3 lodPosition(VertexIn v, bool last)
 {
-    uint lods = uint(v.texcoord8().x * 255.0);
-    float lod = float(last ? lods >> 4 : lods & 15u) * 0.06666667;
+    uint lods = uint(v.texcoord8().x * kByteMax);
+    float lod = float(last ? lods >> 4 : lods & 15u) * kNibbleStep;
     float3 t0 = v.texcoord0().xyz;
     return (v.position().xyz - t0) * lod + t0;
 }
@@ -118,14 +152,15 @@ public struct Tree8Wind : speedtree::IWind
         o.height = max(min(w1.x * pz, 2.0), -1.0);
 
         // The cell of the 6x6 atlas TEXCOORD2.z names.
-        float q = t2.z * 255.0;
-        float row = floor(t2.z * 7.0833335);
-        float c = q - row * 36.0;
-        float col = floor(c * 0.16666667);
-        float2 cell = float2((c - col * 6.0) * 0.2 * (w3.x - w2.x), col * 0.2 * (w3.y - w2.y));
+        float q = t2.z * speedtree::kByteMax;
+        float row = floor(t2.z * speedtree::kAtlas8Rows);
+        float c = q - row * speedtree::kAtlas8RowCells;
+        float col = floor(c * speedtree::kAtlas8InvCells);
+        float2 cell = float2((c - col * speedtree::kAtlas8Cells) * speedtree::kAtlas8Step * (w3.x - w2.x),
+                             col * speedtree::kAtlas8Step * (w3.y - w2.y));
 
         // The trunk's sway: a bend along the wind and a twist about the up axis.
-        float4 gust = tex97.SampleLevel(d4Sampler0, float2(w4.x + anchor.x, w4.y + anchor.y), 0.0);
+        float4 gust = speedtree::windNoiseMap.SampleLevel(d4Sampler0, float2(w4.x + anchor.x, w4.y + anchor.y), 0.0);
         float gx = gust.x - 0.5, gw = gust.w - 0.5;
         float hh = w1.x * max(pz - w4.w * (1.0 / w1.x), 0.0);
         float twist = ((w5.z + w5.z) * gw - w5.z) * hh;
@@ -134,17 +169,17 @@ public struct Tree8Wind : speedtree::IWind
         float hh2 = hh * hh;
         float bend = hh2 * halfInv * (w5.y * gx + w5.x);
         float2 lp2 = float2(bend * w0.x + lp.x, bend * w0.y + lp.y);
-        float phase = w5.w + frac(anchor.x * 775.34);
-        float osc = hh2 * 0.5 * halfInv * sin(phase * 7.0) * w5.y;
+        float phase = w5.w + frac(anchor.x * speedtree::kPhaseHash);
+        float osc = hh2 * 0.5 * halfInv * sin(phase * speedtree::kOscillationRate) * w5.y;
         float2 lp3 = float2(lp2.x - osc * w0.y, lp2.y + osc * w0.x);
         float2 r = float2(mad(lp3.y, sn, lp3.x * cs), mad(lp3.y, cs, -(sn * lp3.x)));
-        float z2 = pz - bend * 0.25;
-        float sz = sin(pz * 6.28 * w1.x);
+        float z2 = pz - bend * speedtree::kBendDrop;
+        float sz = sin(pz * speedtree::kRippleRate * w1.x);
 
         // The branches: along their direction bent by the wind.
         float3 bd = float3(w9.x * w0.x + ln1.x, w9.x * w0.y + ln1.y, w9.x * w0.z + n1.z);
         float2 uv2 = float2(w8.w * r.x + anchor.x + w8.x, w8.w * r.y + anchor.y + w8.y);
-        float s2 = tex97.SampleLevel(d4Sampler0, uv2, 0.0).y + 0.5;
+        float s2 = speedtree::windNoiseMap.SampleLevel(d4Sampler0, uv2, 0.0).y + 0.5;
         float bw = t2.y * (last ? t8.z : t8.y) * w1.z * s2 * w9.y;
         float3 p4 = float3(bw * bd.x + r.x, bw * bd.y + r.y, z2 + bw * bd.z);
         o.normal = normalize(float3(bw * w0.x * w11.w + ln1.x, bw * w0.y * w11.w + ln1.y, n1.z));
@@ -154,13 +189,13 @@ public struct Tree8Wind : speedtree::IWind
         float ad = abs(dot(n3, w0.xyz));
         float f1 = (w10.w * ad + -1.0) * (1.0 - w2.w) + 1.0;
         float2 uv3 = float2(cell.x * w6.w + anchor.x + w7.z * sz + w6.x, cell.y * w6.w + anchor.y + w6.y);
-        float s3 = tex97.SampleLevel(d4Sampler0, uv3, 0.0).y;
+        float s3 = speedtree::windNoiseMap.SampleLevel(d4Sampler0, uv3, 0.0).y;
         float g = ad * w2.w;
         float3 dir = normalize(float3(w0.x - w0.x * g, w0.y - w0.y * g, (w3.w - w0.z) * g + w0.z));
         float lw = t2.x * w1.y * f1 * (w7.y * s3 + w7.x);
         float3 p5 = float3(p4.x + lw * dir.x, p4.y + lw * dir.y, p4.z + lw * dir.z);
         float3 cr2 = cross(cross(n3, dir), dir);
-        float lw2 = lw * 0.57;
+        float lw2 = lw * speedtree::kFlutterAcross;
         float3 p6 = float3(p5.x + lw2 * cr2.x, p5.y + lw2 * cr2.y, p5.z + lw2 * cr2.z);
 
         // The push, then back to the length the wind left it at.
@@ -180,11 +215,12 @@ public struct Tree9Wind : speedtree::IWind
     /// The cell of the 9x9 atlas @p packed names, scaled by the run's rows 2 - 1.
     static float2 cell(float packed, float4 w1, float4 w2)
     {
-        float q = packed * 255.0;
-        float row = floor(packed * 3.148148);
-        float c = q - row * 81.0;
-        float col = floor(c * 0.11111111);
-        return float2((c - col * 9.0) * 0.125 * (w2.x - w1.x), col * 0.125 * (w2.y - w1.y));
+        float q = packed * speedtree::kByteMax;
+        float row = floor(packed * speedtree::kAtlas9Rows);
+        float c = q - row * speedtree::kAtlas9RowCells;
+        float col = floor(c * speedtree::kAtlas9InvCells);
+        return float2((c - col * speedtree::kAtlas9Cells) * speedtree::kAtlas9Step * (w2.x - w1.x),
+                      col * speedtree::kAtlas9Step * (w2.y - w1.y));
     }
 
     /// One level of branches: weight @p k along their direction @p d, turned
@@ -198,11 +234,11 @@ public struct Tree9Wind : speedtree::IWind
         float3 wd = normalize(float3(w0.x, w0.y, t * t + w0.z));
         float2 uv = float2(wa.x + anchor.x + cellAt.x * wa.w + wb.w * weight * wd.x,
                            wa.y + anchor.y + cellAt.y * wa.w + wb.w * weight * wd.y);
-        float4 s = tex97.SampleLevel(d4Sampler0, uv, 0.0);
+        float4 s = speedtree::windNoiseMap.SampleLevel(d4Sampler0, uv, 0.0);
         float sx = s.x - 0.5;
         float a = sx * wd.z + wb.z * s.y;
-        float m = wb.x * (1.5 - s.z);
-        float mz = second ? (1.5 - s.z) * wd.z * wb.x : m * wd.z;
+        float m = wb.x * (speedtree::kLiftCentre - s.z);
+        float mz = second ? (speedtree::kLiftCentre - s.z) * wd.z * wb.x : m * wd.z;
         float u = m + wb.y * sx;
         float3 e = float3(weight * wd.x * u + o.x, weight * wd.y * u + o.y, (mz + a * wb.y) * weight + o.z);
         float scale = rsqrt(dot(e, e)) * k;
@@ -228,8 +264,8 @@ public struct Tree9Wind : speedtree::IWind
         // The whole tree's bend.
         float2 uvB = float2(w9.x + anchor.x + w9.w * lp.x + w10.z * t2.w * w0.x,
                             w9.y + anchor.y + w9.w * lp.y + w10.z * t2.w * w0.y);
-        float4 sb = tex97.SampleLevel(d4Sampler0, uvB, 0.0);
-        float gb = w10.y * (sb.x - 0.25);
+        float4 sb = speedtree::windNoiseMap.SampleLevel(d4Sampler0, uvB, 0.0);
+        float gb = w10.y * (sb.x - speedtree::kBendCentre);
         float3 dd = float3(w0.x * t2.w * gb, w0.y * t2.w * gb, (gb * w0.z + w10.x * sb.y) * t2.w);
         float3 q = float3(dd.x + lp.x, dd.y + lp.y, dd.z + p.z);
         o.normal = normalize(float3(ln1.x - dd.x * w10.w, ln1.y - dd.y * w10.w, n1.z - dd.z * w10.w));
@@ -249,10 +285,10 @@ public struct Tree9Wind : speedtree::IWind
             float hz = max(q.z - w1.w * w2.z, 0.0) / w2.z;
             hz = hz * hz;
             float2 uv = float2(w3.x + anchor.x + w4.w * hz * w0.x, w3.y + anchor.y + w4.w * hz * w0.y);
-            float4 s = tex97.SampleLevel(d4Sampler0, uv, 0.0);
+            float4 s = speedtree::windNoiseMap.SampleLevel(d4Sampler0, uv, 0.0);
             float sx = s.x - 0.5;
             float3 a = float3(w0.x * sx + w0.y * s.y * w4.z, w0.y * sx - w0.x * s.y * w4.z, w0.z * sx);
-            float m = w4.x * (1.5 - s.z);
+            float m = w4.x * (speedtree::kLiftCentre - s.z);
             float3 g = (m * w0.xyz + a * w4.y) * hz + q;
             q = g * (rsqrt(dot(g, g)) * len);
         }
@@ -293,8 +329,8 @@ public Interpolants speedtree_vs_main<G : speedtree::IUvs, W : speedtree::IWind>
                                      vertex::applyRow(prevView[2], pwp))));
 
     float4x4 pigment = scene::pigmentProjection();
-    uint fades = uint(v.texcoord8().w * 255.0);
+    uint fades = uint(v.texcoord8().w * speedtree::kByteMax);
     G.vertex(v, float3(vertex::applyRow(pigment[0], wp), vertex::applyRow(pigment[1], wp), vertex::applyRow(pigment[3], wp)),
-             float(fades >> 4) * 0.06666667 * max(appearance::fadeFloor(), float(fades & 15u) * 0.06666667), o);
+             float(fades >> 4) * speedtree::kNibbleStep * max(appearance::fadeFloor(), float(fades & 15u) * speedtree::kNibbleStep), o);
     return o;
 }

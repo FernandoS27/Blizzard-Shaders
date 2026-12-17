@@ -5,8 +5,7 @@
 // Root `vfx_actor_gbuffer` (pixel), the forms whose tail is not the environment
 // template's: a view-space normal with a translucency in the w lanes.
 
-implementing d4_shaders;
-using namespace diablo4;
+#include "prelude.slangh"
 
 /// A graph whose normal is in view space (unnormalised) and which writes a translucency.
 public interface IVfxTranslucentGraph

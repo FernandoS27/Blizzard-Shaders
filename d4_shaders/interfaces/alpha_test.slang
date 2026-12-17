@@ -4,8 +4,7 @@
 //
 // The pass's alpha test, which a shader compiles in or not (`_alphatest`).
 
-implementing d4_shaders;
-using namespace diablo4;
+#include "prelude.slangh"
 
 public interface IAlphaTest
 {

@@ -20,9 +20,10 @@
 // Programs are compiled with dxc -Gis: the game's compiler reassociated under
 // fast math, so the source spells the game's float order and nothing may move it.
 //
-// Names live in `diablo4` and its parts: scene, draw, appearance (the constant
-// buffers' rows), actor, env, vertex, vat, speedtree, belial (the graphs' shared
-// nodes), gbuffer, brdf, ibl, sunlight, lights, grading, display (the frame passes).
+// Names live in `diablo4` and its parts: scene, frame, draw, appearance (the
+// constant buffers' rows), actor, env, vertex, vat, speedtree, vfx, belial (the
+// graphs' shared nodes), gbuffer, brdf, ibl, sunlight, lights, grading, display
+// (the frame passes).
 // Helpers every part shares sit in `diablo4` itself. The graphs and roots stay
 // global (a slot names them in -specialize), and so do resources and constant
 // buffers (the game's declarations). Every file starts with
@@ -30,383 +31,35 @@
 // twice, slangc no longer finds that part's names from other files there.
 //
 // A material switch's options are enums (types/material_switches.slang); the
-// effects the world lays over an actor are types (graphs/actor_effects.slang).
+// effects the world lays over an actor are types (nodes/actor/effects.slang).
 //
-// File layout:
-//   types/       constant buffers, interpolants, textures, the G-buffer, switch options
-//   math/        colour, sampling, the nodes every family shares, the template's encodes
-//   interfaces/  the policies roots are generic over, and the graph interface
-//   graphs/      the material graphs, one per shader family
+// A pixel graph reads its interpolants through a layout: a struct named `...Uvs`
+// or `...Layout` that says which TEXCOORD carries which UV set, so graphs that
+// differ only in where their UVs ride share one generic. Outside layouts, vertex
+// graphs and roots, tools/d4_lint.py counts an interpolant read by number as one
+// to name.
+//
+// File layout (each folder's all.slang includes it):
+//   prelude.slangh  the first line of every file
+//   types/       constant buffers, interpolants, textures and samplers, the G-buffer, switch options
+//   math/        pure functions: colour, curves, normals, noise, the template's encodes
+//   interfaces/  the policies roots are generic over, and the graph interfaces
+//   nodes/       what two or more graphs share, by domain
 //   roots/       one entry point per root
+//   graphs/      the material graphs, one folder per family
+//
+// A slot loads the families its -specialize names (D4_SLOT_GRAPHS, from
+// tools/d4_shaders_cfg.py); a graph file includes what it uses from another family.
 module d4_shaders;
 
-__include "types/cbuffers";
-__include "types/actor_state";
-__include "types/transport";
-__include "types/streams";
-__include "types/textures";
-__include "types/gbuffer";
-__include "types/material_defaults";
-__include "types/material_switches";
-__include "math/portable";
-__include "math/color";
-__include "math/sampling";
-__include "math/nodes";
-__include "math/vertex";
-__include "interfaces/graph";
-__include "interfaces/alpha_test";
-__include "interfaces/facing";
-__include "interfaces/vertex_graph";
-__include "math/gbuffer_encode";
-__include "graphs/vertex/scene_uvs";
-__include "graphs/vertex/object_uvs";
-__include "graphs/vertex/tree_uvs";
-__include "graphs/vertex/actor_uvs";
-__include "graphs/vertex/actor_vanim";
-__include "graphs/vertex/layered_uvs";
-__include "graphs/vertex/env_uvs";
-__include "graphs/vertex/env_vanim";
-__include "roots/environment/instanced_vs";
-__include "roots/object/object_vs";
-__include "roots/object/vat_vs";
-__include "graphs/vertex/vat";
-__include "roots/speedtree/speedtree_vs";
-__include "graphs/env_world_dye";
-__include "graphs/env_remesh";
-__include "graphs/env_remesh_water";
-__include "graphs/env_prop_basic";
-__include "graphs/env_prop_dissolve";
-__include "graphs/env_blend_dir";
-__include "roots/environment/env_basic_ps";
-__include "graphs/env_layered_nodes";
-__include "graphs/env_layered_2dir";
-__include "graphs/env_layered_1dir";
-__include "graphs/env_layered_variants";
-__include "roots/environment/env_layered_ps";
-__include "graphs/env_layered_vtex";
-__include "graphs/env_banner";
-__include "graphs/env_prop_variants";
-__include "graphs/env_igc";
-__include "graphs/env_hatred";
-__include "graphs/env_emissive";
-__include "graphs/env_scene_variants";
-__include "graphs/env_fish";
-__include "graphs/env_hair";
-__include "graphs/env_scene_basic";
-__include "graphs/env_prop_banner";
-__include "graphs/env_eye";
-__include "graphs/env_blue_noise";
-__include "graphs/env_noise_glow";
-__include "graphs/env_prop_darken";
-__include "graphs/env_pulse_vertical";
-__include "graphs/env_blend_dir_dissolve";
-__include "graphs/env_hatred_world";
-__include "graphs/env_actor_pbr_two_sided";
-__include "graphs/env_banner_hsv";
-__include "graphs/env_prop_translucency";
-__include "graphs/env_prop_fresnel_glow";
-__include "graphs/env_igc_lerp";
-__include "graphs/env_scene_directional";
-__include "graphs/env_iridescence";
-__include "graphs/env_va_sub";
-__include "graphs/env_multipivot";
-__include "graphs/env_igc_two_sided";
-__include "graphs/env_emit_ambient";
-__include "graphs/env_multimat";
-__include "graphs/env_fuzzy";
-__include "graphs/env_basic_vtex";
-__include "graphs/env_blend_dir_banner";
-__include "graphs/env_pivotswing";
-__include "graphs/env_temp_shader";
-__include "graphs/env_emissive_flicker";
-__include "graphs/env_igc_blood";
-__include "graphs/env_ws_vertex_noise";
-__include "graphs/env_near_mask";
-__include "graphs/env_igc_character_2sided";
-__include "graphs/env_coin_glow";
-__include "graphs/env_banner_fresnel";
-__include "graphs/env_igc_actor_subsurface";
-__include "graphs/env_prop_banner_blue_noise";
-__include "graphs/env_pulsing_mask_blend";
-__include "graphs/env_multimat_variants";
-__include "graphs/env_igc_actor_emissive";
-__include "graphs/env_emissive_mult";
-__include "graphs/env_prop_emissive_steady";
-__include "graphs/env_basic_translucent";
-__include "graphs/env_gem_plain";
-__include "graphs/env_triplanar_shrink";
-__include "graphs/env_flicker_dissolve";
-__include "graphs/env_noise_dissolve";
-__include "graphs/env_translucency_dissolve";
-__include "graphs/env_lilith_arena";
-__include "graphs/env_growth_portal";
-__include "graphs/env_absolute_basic";
-__include "graphs/env_igc_blood_vat";
-__include "graphs/env_glass_scroll";
-__include "graphs/env_fuzzy_sets";
-__include "graphs/env_vtex_more";
-__include "graphs/env_triplanar";
-__include "graphs/env_near_mask_flash";
-__include "graphs/env_emissive_mult_pbr";
-__include "graphs/env_to_emissive";
-__include "graphs/env_igc_emissive";
-__include "graphs/env_world_pivotswing";
-__include "graphs/env_goatman_corrupted";
-__include "graphs/env_chest_resplendent";
-__include "graphs/env_prop_iridescence";
-__include "graphs/env_blend_dir_plain";
-__include "graphs/env_pulsing_banner";
-__include "graphs/env_igc_character_vat";
-__include "graphs/env_emissive_breathing";
-__include "graphs/env_hatred_scene";
-__include "graphs/env_actor_andariel";
-__include "graphs/env_hair_rnd";
-__include "graphs/env_small_oneoff";
-__include "graphs/env_hero_eye";
-__include "graphs/env_hair_donan";
-__include "graphs/env_igc_dissolve";
-__include "graphs/env_igc_blood_tears";
-__include "graphs/env_actor_dissolve";
-__include "graphs/env_igc_actor_ember";
-__include "graphs/env_igc_snow";
-__include "graphs/env_igc_oneoff";
-__include "graphs/env_igc_prop_blac";
-__include "graphs/env_igc_prop_vat_noise";
-__include "graphs/env_igc_neyrelle";
-__include "graphs/env_igc_neyrelle_sleeve";
-__include "roots/speedtree/speedtree_ps";
-__include "roots/speedtree/speedtree_prepass_ps";
-__include "graphs/speedtree";
-__include "graphs/belial_fade";
-__include "graphs/env_layered_hatred";
-__include "graphs/speedtree_static_pigment";
-__include "graphs/speedtree_emissive";
-__include "graphs/env_layered_extra";
-__include "graphs/vertex/env_layered_extra_uvs";
-__include "graphs/vertex/env_basic_extra_uvs";
-__include "graphs/vertex/env_basic_vanim";
-__include "graphs/env_prop_noise_directional";
-__include "graphs/env_soft_body_pulsing";
-__include "graphs/env_soft_body_emissive";
-__include "graphs/env_banner_near_mask";
-__include "graphs/env_prop_fuzzy_banner";
-__include "graphs/env_va_soft";
-__include "graphs/env_prop_buoyancy";
-__include "graphs/env_va_flat";
-__include "graphs/env_scene_sway";
-__include "graphs/env_prop_pulse_proximity";
-__include "graphs/env_well_of_oblivion";
-__include "graphs/env_banner_forcesim";
-__include "graphs/env_prop_scale";
-__include "graphs/env_pom_vat";
-__include "graphs/env_banner_iridescence";
-__include "graphs/env_emit_ambient_more";
-__include "graphs/env_editor_override";
-__include "graphs/env_emissive_mult_more";
-__include "graphs/env_emissive_nomult";
-__include "graphs/env_hatred_scene_plain";
-__include "graphs/env_emissive_dyed_more";
-__include "graphs/env_tornado";
-__include "graphs/env_prop_chargeable";
-__include "graphs/env_prop_scroll";
-__include "graphs/env_to_emissive_faded";
-__include "graphs/env_emissive_fresnel";
-__include "graphs/env_procgen_firechain";
-__include "graphs/env_hatred_world_more";
-__include "graphs/env_candles_translucent";
-__include "graphs/env_multimat_near_mask";
-__include "graphs/env_heraldry";
-__include "graphs/env_prop_masking";
-__include "graphs/env_blue_noise_near_mask";
-__include "graphs/env_aniso_vertcolor";
-__include "graphs/env_scene_parallax";
-__include "graphs/env_vfx_scene_basic";
-__include "graphs/env_scene_translucency";
-__include "graphs/env_blue_noise_distort";
-__include "graphs/env_prop_distance_fade";
-__include "graphs/env_blend_dir_uvscale";
-__include "graphs/env_shifting_sands";
-__include "graphs/env_glass_simple";
-__include "graphs/env_subsurface_fresnel";
-__include "graphs/env_scene_shadow";
-__include "graphs/env_hellcloth";
-__include "graphs/env_layered_vtex_prop";
-__include "graphs/env_prop_vtex_mask";
-__include "graphs/actor_nodes";
-__include "graphs/actor_effects";
-__include "graphs/actor_hero";
-__include "graphs/actor_item";
-__include "graphs/actor_hero_cloth";
-__include "graphs/actor_monster";
-__include "graphs/actor_monster_opaque";
-__include "graphs/actor_mount";
-__include "graphs/actor_npc";
-__include "graphs/actor_hero_ext";
-__include "graphs/actor_hair";
-__include "graphs/actor_hero_skin";
-__include "graphs/actor_hero_crystal";
-__include "graphs/actor_hero_hollow";
-__include "graphs/actor_igc";
-__include "graphs/actor_item_parallax";
-__include "graphs/actor_hero_blood";
-__include "graphs/actor_monster_warlock";
-__include "graphs/actor_companion";
-__include "graphs/actor_hero_vfx";
-__include "graphs/actor_mount_crystal";
-__include "graphs/actor_pet";
-__include "graphs/actor_mount_ext";
-__include "graphs/actor_pet_ruler";
-__include "graphs/actor_boss";
-__include "graphs/actor_monster_ext";
-__include "graphs/actor_hair_ext";
-__include "graphs/actor_hero_cloth_ext";
-__include "graphs/actor_monster_iridescent";
-__include "graphs/actor_hero_water";
-__include "graphs/actor_item_gem";
-__include "graphs/actor_world_boss";
-__include "graphs/actor_hero_two_emissive";
-__include "graphs/actor_monster_overlay";
-__include "graphs/actor_mount_iridescent";
-__include "graphs/actor_monster_two_emissive";
-__include "graphs/actor_merc";
-__include "graphs/actor_igc_subsurface";
-__include "graphs/actor_hero_cloth_blood";
-__include "graphs/actor_monster_emissive_uv1";
-__include "graphs/actor_item_water";
-__include "graphs/actor_item_twitch";
-__include "graphs/actor_item_crystal";
-__include "graphs/actor_mount_gem";
-__include "graphs/actor_hero_dither";
-__include "graphs/actor_hero_vein";
-__include "graphs/actor_hollow_seed";
-__include "graphs/actor_mount_holo";
-__include "graphs/actor_liquid_fill";
-__include "graphs/actor_hero_liquid_fill";
-__include "graphs/actor_hero_cloth_vanim";
-__include "graphs/actor_hero_armor_hair_vfx";
-__include "graphs/actor_hero_color_noise";
-__include "graphs/actor_hero_cloth_dither";
-__include "graphs/actor_hero_subsurface_celestial";
-__include "graphs/actor_merc_cloth";
-__include "graphs/actor_hero_flow_gem";
-__include "graphs/actor_companion_cloth";
-__include "graphs/actor_hero_hair_wrath";
-__include "graphs/actor_hero_vfx_sharpen";
-__include "graphs/actor_companion_druid";
-__include "graphs/actor_companion_skin_detail";
-__include "graphs/actor_hero_hair_dither_blur";
-__include "graphs/actor_item_flow";
-__include "graphs/actor_monster_random";
-__include "graphs/actor_mount_celestial";
-__include "graphs/actor_mount_twitch";
-__include "graphs/actor_mount_parallax";
-__include "graphs/actor_npc_cloth";
-__include "graphs/actor_igc_2sided";
-__include "graphs/actor_mount_cloth";
-__include "graphs/actor_mount_blood";
-__include "graphs/actor_mount_vfx";
-__include "graphs/actor_igc_sly";
-__include "graphs/actor_companion_skin";
-__include "graphs/actor_boss_seahag";
-__include "graphs/actor_chr_skin";
-__include "graphs/actor_boss_butcher";
-__include "graphs/actor_world_boss_rock";
-__include "graphs/actor_hollow_monster";
-__include "graphs/actor_mount_color_noise";
-__include "graphs/actor_mount_vfx_layer";
-__include "graphs/actor_mount_glass";
-__include "graphs/actor_mount_water";
-__include "graphs/actor_mount_hair_vfx";
-__include "graphs/actor_mount_hollow";
-__include "graphs/actor_mount_cloth_dither";
-__include "graphs/actor_mount_hair_celestial";
-__include "graphs/actor_mount_subsurface_flow";
-__include "graphs/actor_mount_subsurface_celestial";
-__include "graphs/actor_mount_lightning";
-__include "graphs/actor_mount_texture_lerp";
-__include "graphs/actor_world_boss_portal";
-__include "graphs/actor_item_flicker";
-__include "graphs/actor_treasure_goblin";
-__include "graphs/actor_item_vfx_layer";
-__include "graphs/actor_item_texture_lerp";
-__include "graphs/actor_item_blood_flow";
-__include "graphs/actor_item_unique_wings";
-__include "graphs/actor_igc_torch";
-__include "graphs/actor_igc_hero_skin";
-__include "graphs/actor_igc_amalgam";
-__include "graphs/actor_igc_erode";
-__include "graphs/actor_igc_lsc3130";
-__include "graphs/actor_igc_subsurface_forms";
-__include "graphs/actor_igc_nec";
-__include "graphs/actor_igc_fx_rnd";
-__include "graphs/actor_igc_fx_rnd_detail";
-__include "graphs/actor_igc_neyrelle_blb";
-__include "graphs/actor_necro_corpse";
-__include "graphs/actor_brambles";
-__include "graphs/actor_mephisto";
-__include "graphs/actor_monster_pulse";
-__include "graphs/actor_boss_malignant_tube";
-__include "graphs/actor_hatred_monster";
-__include "graphs/actor_sand_fill";
-__include "graphs/actor_procgen_monster";
-__include "graphs/actor_monster_feathers";
-__include "graphs/actor_monster_frozen_swipe";
-__include "graphs/actor_procgen_lava";
-__include "graphs/actor_boss_duriel";
-__include "graphs/actor_world_boss_spawn";
-__include "graphs/actor_monster_water";
-__include "graphs/actor_monster_bandages";
-__include "graphs/actor_brambles_layered";
-__include "graphs/actor_vines";
-__include "graphs/actor_monster_blood_mask";
-__include "graphs/actor_seahag_hair";
-__include "graphs/actor_malignant_tube";
-__include "graphs/actor_hollow_swipe";
-__include "graphs/actor_monster_random_ramp";
-__include "graphs/actor_npc_hair_layered";
-__include "roots/vfx/vfx_actor_ps";
-__include "graphs/vfx_actor";
-__include "graphs/vfx_actor_forms";
-__include "graphs/vfx_unique";
-__include "graphs/vfx_goop";
-__include "graphs/env_layered_box_mask";
-__include "graphs/env_layered_flow";
-__include "graphs/speedtree_layered";
-__include "graphs/env_layered_2_more";
-__include "graphs/env_layered_3";
-__include "graphs/vfx_actor_gradient";
-__include "graphs/vfx_layered_dissolve";
-__include "graphs/vfx_houdini_vat";
-__include "graphs/vfx_rogue_arrow";
-__include "graphs/vfx_hollow_tendrils";
-__include "graphs/vfx_sphere_map";
-__include "graphs/vfx_last";
-__include "graphs/vertex/env_layered_more_uvs";
-__include "graphs/vertex/vfx_more_uvs";
-__include "graphs/vertex/vfx_uvs";
-__include "graphs/vertex/vfx_ferro";
-__include "roots/vfx/vfx_rope_vs";
-__include "graphs/vertex/noise_vanim";
-__include "roots/object/object_pose_vs";
-__include "graphs/vertex/actor_extra_uvs";
-__include "graphs/vertex/actor_extra_vanim";
-__include "graphs/vertex/vfx_tendrils";
-__include "graphs/vertex/vfx_last_uvs";
-__include "roots/actor/actor_ps";
-__include "types/frame_textures";
-__include "math/frame_gbuffer";
-__include "math/frame_brdf";
-__include "roots/frame/screen_vs";
-__include "roots/frame/light_ps";
-__include "roots/frame/sun_ps";
-__include "roots/frame/ibl_ps";
-__include "roots/frame/display_map_ps";
-__include "roots/frame/build_clut";
-__include "graphs/env_layered_last";
-__include "graphs/speedtree_last";
-__include "graphs/vertex/env_layered_last_uvs";
-__include "graphs/env_prop_custom_iridescence";
-__include "graphs/env_scene_snow";
-__include "graphs/env_procgen_apparition";
-__include "graphs/env_duriel_body_intro";
-__include "graphs/speedtree_hydrophobic";
+__include "types/all";
+__include "math/all";
+__include "interfaces/all";
+__include "nodes/all";
+__include "roots/all";
+
+#ifdef D4_SLOT_GRAPHS
+D4_SLOT_GRAPHS
+#else
+__include "graphs/all";
+#endif

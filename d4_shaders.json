@@ -1,5 +1,5 @@
 {
- "_comment": "Diablo IV shader bundles: stage x domain. A root is one slang entry; its subfamilies are the shaders (SNO names) whose in-scope pass-0 programs it reproduces. Roots were measured by tools/d4_shader_atlas/atlas.py in Flakes (shared code); slot counts are distinct retail programs, checked by tools/d4_perm_manifest.py --check. prepass: pass 1 of a shader whose pass 0 draws only where that depth pre-pass did. Roots under _deferred belong to a later milestone. See D4_EXACT_SHADERS_PLAN.md in Flakes.",
+ "_comment": "Diablo IV shader bundles: stage x domain. A root is one slang entry; its subfamilies are the shaders (SNO names) whose in-scope pass-0 programs it reproduces. Roots were measured by tools/d4_shader_atlas/atlas.py in Flakes (shared code); slot counts are distinct retail programs, checked by tools/d4_perm_manifest.py --check. prepass: pass 1 of a shader whose pass 0 draws only where that depth pre-pass did. forward: the programs of shaders off the G-buffer layer, placed root by root (D4_VFX_PLAN.md in Flakes); its permutations are in scope where a material draws them. Roots under _deferred belong to a later milestone. See D4_EXACT_SHADERS_PLAN.md in Flakes.",
  "build": "3.3.0.74415",
  "gbuffer": {
   "vs": {
@@ -1422,6 +1422,74 @@
     "speedtree_prepass": [
      "speed_tree_8_alpha_BelialFade",
      "speed_tree_8_alpha_pbr"
+    ]
+   }
+  }
+ },
+ "forward": {
+  "vs": {
+   "bls_name": "d4_forward.bls",
+   "slots": 25,
+   "roots": {
+    "particle": [
+     "DEPRECATED_particle_add_uber_fogged",
+     "vfx_particle_blend_uber_lit",
+     "vfx_particle_blend_uber_lit_noAA",
+     "vfx_particle_blend_uber_lit_noDOF",
+     "vfx_particle_blend_uber_unlit",
+     "vfx_particle_blend_uber_unlit_HLM",
+     "vfx_particle_blend_uber_unlit_noAA",
+     "vfx_particle_blend_uber_unlit_noDOF",
+     "vfx_particle_blend_uber_unlit_noUVDist",
+     "vfx_particle_blend_uber_unlit_twoSided",
+     "vfx_particle_blend_uber_unlit_twoSided_noAA",
+     "vfx_particle_blend_uber_unlit_twoSided_noDOF",
+     "vfx_particle_opaque_uber_unlit_noAA"
+    ],
+    "trail": [
+     "vfx_ropeOrTrail_blend_uber_unlit"
+    ],
+    "surface": [
+     "store_vfx_actor_blend_uber_unlit_01",
+     "vfx_actor_blend_uber_unlit",
+     "vfx_actor_blend_uber_unlit_noDOF",
+     "vfx_actor_blend_uber_unlit_vertexAnim",
+     "vfx_actor_blend_uber_unlit_vertexAnim_noDOF",
+     "vfx_actor_blend_uber_unlit_vertexAnim_twoSided",
+     "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF"
+    ]
+   }
+  },
+  "ps": {
+   "bls_name": "d4_forward.bls",
+   "slots": 33,
+   "roots": {
+    "particle": [
+     "DEPRECATED_particle_add_uber_fogged",
+     "vfx_particle_blend_uber_lit",
+     "vfx_particle_blend_uber_lit_noAA",
+     "vfx_particle_blend_uber_lit_noDOF",
+     "vfx_particle_blend_uber_unlit",
+     "vfx_particle_blend_uber_unlit_HLM",
+     "vfx_particle_blend_uber_unlit_noAA",
+     "vfx_particle_blend_uber_unlit_noDOF",
+     "vfx_particle_blend_uber_unlit_noUVDist",
+     "vfx_particle_blend_uber_unlit_twoSided",
+     "vfx_particle_blend_uber_unlit_twoSided_noAA",
+     "vfx_particle_blend_uber_unlit_twoSided_noDOF",
+     "vfx_particle_opaque_uber_unlit_noAA"
+    ],
+    "trail": [
+     "vfx_ropeOrTrail_blend_uber_unlit"
+    ],
+    "vfx_actor_blend": [
+     "store_vfx_actor_blend_uber_unlit_01",
+     "vfx_actor_blend_uber_unlit",
+     "vfx_actor_blend_uber_unlit_noDOF",
+     "vfx_actor_blend_uber_unlit_vertexAnim",
+     "vfx_actor_blend_uber_unlit_vertexAnim_noDOF",
+     "vfx_actor_blend_uber_unlit_vertexAnim_twoSided",
+     "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF"
     ]
    }
   }

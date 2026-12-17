@@ -7,8 +7,7 @@
 // pose read from textures). Its matrices come from CBCommon as the object
 // root's do.
 
-implementing d4_shaders;
-using namespace diablo4;
+#include "prelude.slangh"
 
 namespace diablo4::vertex
 {

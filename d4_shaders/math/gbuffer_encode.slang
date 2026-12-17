@@ -4,34 +4,38 @@
 //
 // The engine template's G-buffer encodes.
 
-implementing d4_shaders;
-using namespace diablo4;
+#include "prelude.slangh"
 
 namespace diablo4
 {
 /// One step of an 8-bit channel, 1/255.
-public static const float kByteStep = 0.00392156886;
+public static const float kByteStep = 0.003921569;
 } // namespace diablo4
 
 namespace diablo4::gbuffer
 {
-/// RT1.w: the shading model's id (frame_gbuffer's kD4Shading*) in thirds, and the
+/// RT1.w: the shading model's id (nodes/frame/gbuffer's kD4Shading*) in thirds, and the
 /// anisotropic model's (2/3).
-public static const float kShadingIdStep = 0.333333343;
-public static const float kAnisotropicId = 0.666666687;
+public static const float kShadingIdStep = 0.33333334;
+public static const float kAnisotropicId = 0.6666667;
 
 /// RT2.y's low five bits for the standard surface, under its metalness: 16/255.
-public static const float kStandardSurfaceBits = 0.0627451017;
+public static const float kStandardSurfaceBits = 0.0627451;
 
 /// The low bits under a translucency's top nibble: RT0.w's (12/255) and RT3.w's (4/255).
-public static const float kTranslucentRt0Bits = 0.0470588244;
-public static const float kTranslucentRt3Bits = 0.0156862754;
+public static const float kTranslucentRt0Bits = 0.047058824;
+public static const float kTranslucentRt3Bits = 0.015686275;
 
 /// A 0..1 value in a byte's top three bits (8 steps of 32/255), its top four bits
 /// (16 steps of 16/255) or its low five bits (32 steps of 1/255).
-public float byteTop3(float value) { return round(value * 7.0) * 0.125490203; }
-public float byteTop4(float value) { return round(value * 15.0) * 0.0627451017; }
-public float byteLow5(float value) { return round(value * 31.0) * kByteStep; }
+public static const float kTop3Levels = 7.0;
+public static const float kTop3Step = 0.1254902;
+public static const float kTop4Levels = 15.0;
+public static const float kTop4Step = 0.0627451;
+public static const float kLow5Levels = 31.0;
+public float byteTop3(float value) { return round(value * kTop3Levels) * kTop3Step; }
+public float byteTop4(float value) { return round(value * kTop4Levels) * kTop4Step; }
+public float byteLow5(float value) { return round(value * kLow5Levels) * kByteStep; }
 
 /// RT2.y: @p metal in the top three bits over @p lowBits (0..1) in the low five.
 public float encodeMetalOver(float metal, float lowBits) { return byteTop3(metal) + byteLow5(lowBits); }
@@ -46,18 +50,24 @@ public float4 encodeVelocity(float3 viewPosition, float3 prevClip)
     float2 prevNdc = prevClip.xy / prevClip.z;
     float4 jitter = scene::jitter();
     float2 delta = ndc - jitter.xy - prevNdc + jitter.zw;
-    float2 e = min(max(ceil(log2(abs(delta * float2(0.5, -0.5)))), -15.0), 0.0);
-    float2 enc = delta * float2(0.25, -0.25) * (1.0 / exp2(e)) + 0.5;
-    return float4(enc, ((e.x + 15.0) * 16.0 + (e.y + 15.0)) * kByteStep, 0.0);
+    float2 e = min(max(ceil(log2(abs(delta * float2(0.5, -0.5)))), -15.0), 0.0);  // formula
+    float2 enc = delta * float2(0.25, -0.25) * (1.0 / exp2(e)) + 0.5;  // formula
+    return float4(enc, ((e.x + 15.0) * 16.0 + (e.y + 15.0)) * kByteStep, 0.0);  // formula
 }
 
 /// A fifteenth: one step of a nibble packed in 0..1.
-public static const float kNibbleStep = 0.0666666701;
+public static const float kNibbleStep = 0.06666667;
 /// An 8-bit channel's 0..1 to its top nibble's 0..16 (255 / 16).
 public static const float kByteToNibble = 15.9375;
 
 /// RT1.z: log2 of the emission, clamped to -8..7, in 0..1 (fifteenths).
-public float encodeEmission(float emission) { return (min(max(log2(emission), -8.0), 7.0) + 8.0) * kNibbleStep; }
+public static const float kEmissionLog2Low = -8.0;
+public static const float kEmissionLog2High = 7.0;
+public static const float kEmissionLog2Offset = 8.0;
+public float encodeEmission(float emission)
+{
+    return (min(max(log2(emission), kEmissionLog2Low), kEmissionLog2High) + kEmissionLog2Offset) * kNibbleStep;
+}
 
 /// RT2.y: metalness in the top three bits over the standard surface's.
 public float encodeMetal(float metal) { return byteTop3(metal) + kStandardSurfaceBits; }
@@ -68,7 +78,7 @@ public float2 encodeTangentDirection(float3 direction, float3 normal)
 {
     float3 tangent = direction - normal * dot(direction, normal);
     float invLen = rsqrt(dot(tangent, tangent));
-    float scale = sqrt((invLen * 8.0) * tangent.z + 8.0);
+    float scale = sqrt((invLen * 8.0) * tangent.z + 8.0);  // formula
     return float2((tangent.x * invLen) / scale + 0.5, (tangent.y * invLen) / scale + 0.5);
 }
 

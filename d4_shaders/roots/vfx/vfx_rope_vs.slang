@@ -6,8 +6,7 @@
 // one draw each, with no bones and no fade; the object's matrices come from
 // CBCommon as the object root's do.
 
-implementing d4_shaders;
-using namespace diablo4;
+#include "prelude.slangh"
 
 [shader("vertex")]
 public Interpolants vfx_rope_vs_main<G : vertex::IGraph>(VertexIn v)

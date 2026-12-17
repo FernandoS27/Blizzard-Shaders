@@ -10,6 +10,16 @@
     162
    ]
   ],
+  "DEPRECATED_particle_add_uber_fogged/10": [
+   [
+    "ps_forward",
+    13
+   ],
+   [
+    "vs_forward",
+    14
+   ]
+  ],
   "EPL_1130_actor_gbuff_lit_pbr_2sided_Subsurface_vat/0": [
    [
     "ps_gbuffer",
@@ -6786,6 +6796,16 @@
     447
    ]
   ],
+  "store_vfx_actor_blend_uber_unlit_01/6": [
+   [
+    "ps_forward",
+    28
+   ],
+   [
+    "vs_forward",
+    18
+   ]
+  ],
   "treasure_goblin_crafting/0": [
    [
     "ps_gbuffer",
@@ -6854,6 +6874,236 @@
    [
     "vs_gbuffer",
     341
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit/0": [
+   [
+    "ps_forward",
+    27
+   ],
+   [
+    "vs_forward",
+    19
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit/3": [
+   [
+    "ps_forward",
+    16
+   ],
+   [
+    "vs_forward",
+    18
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit/6": [
+   [
+    "ps_forward",
+    28
+   ],
+   [
+    "vs_forward",
+    18
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit/9": [
+   [
+    "ps_forward",
+    29
+   ],
+   [
+    "vs_forward",
+    22
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_noDOF/0": [
+   [
+    "ps_forward",
+    27
+   ],
+   [
+    "vs_forward",
+    19
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_noDOF/3": [
+   [
+    "ps_forward",
+    16
+   ],
+   [
+    "vs_forward",
+    18
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_noDOF/6": [
+   [
+    "ps_forward",
+    28
+   ],
+   [
+    "vs_forward",
+    18
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_noDOF/9": [
+   [
+    "ps_forward",
+    29
+   ],
+   [
+    "vs_forward",
+    22
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_vertexAnim/0": [
+   [
+    "ps_forward",
+    32
+   ],
+   [
+    "vs_forward",
+    24
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_vertexAnim/1": [
+   [
+    "ps_forward",
+    18
+   ],
+   [
+    "vs_forward",
+    21
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_vertexAnim/2": [
+   [
+    "ps_forward",
+    1
+   ],
+   [
+    "vs_forward",
+    10
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_vertexAnim/3": [
+   [
+    "ps_forward",
+    20
+   ],
+   [
+    "vs_forward",
+    13
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_vertexAnim_noDOF/1": [
+   [
+    "ps_forward",
+    18
+   ],
+   [
+    "vs_forward",
+    21
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_vertexAnim_noDOF/2": [
+   [
+    "ps_forward",
+    1
+   ],
+   [
+    "vs_forward",
+    10
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_vertexAnim_noDOF/3": [
+   [
+    "ps_forward",
+    20
+   ],
+   [
+    "vs_forward",
+    13
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_vertexAnim_twoSided/0": [
+   [
+    "ps_forward",
+    32
+   ],
+   [
+    "vs_forward",
+    24
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_vertexAnim_twoSided/1": [
+   [
+    "ps_forward",
+    18
+   ],
+   [
+    "vs_forward",
+    21
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_vertexAnim_twoSided/2": [
+   [
+    "ps_forward",
+    1
+   ],
+   [
+    "vs_forward",
+    10
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_vertexAnim_twoSided/3": [
+   [
+    "ps_forward",
+    20
+   ],
+   [
+    "vs_forward",
+    13
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF/0": [
+   [
+    "ps_forward",
+    32
+   ],
+   [
+    "vs_forward",
+    24
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF/1": [
+   [
+    "ps_forward",
+    18
+   ],
+   [
+    "vs_forward",
+    21
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF/2": [
+   [
+    "ps_forward",
+    1
+   ],
+   [
+    "vs_forward",
+    10
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF/3": [
+   [
+    "ps_forward",
+    20
+   ],
+   [
+    "vs_forward",
+    13
    ]
   ],
   "vfx_actor_gBuffer_simulation_lit_pbr/0": [
@@ -7466,6 +7716,676 @@
     443
    ]
   ],
+  "vfx_particle_blend_uber_lit/10": [
+   [
+    "ps_forward",
+    15
+   ],
+   [
+    "vs_forward",
+    20
+   ]
+  ],
+  "vfx_particle_blend_uber_lit/11": [
+   [
+    "ps_forward",
+    24
+   ],
+   [
+    "vs_forward",
+    0
+   ]
+  ],
+  "vfx_particle_blend_uber_lit/6": [
+   [
+    "ps_forward",
+    21
+   ],
+   [
+    "vs_forward",
+    6
+   ]
+  ],
+  "vfx_particle_blend_uber_lit/7": [
+   [
+    "ps_forward",
+    0
+   ],
+   [
+    "vs_forward",
+    12
+   ]
+  ],
+  "vfx_particle_blend_uber_lit/8": [
+   [
+    "ps_forward",
+    25
+   ],
+   [
+    "vs_forward",
+    12
+   ]
+  ],
+  "vfx_particle_blend_uber_lit/9": [
+   [
+    "ps_forward",
+    19
+   ],
+   [
+    "vs_forward",
+    20
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_noAA/8": [
+   [
+    "ps_forward",
+    25
+   ],
+   [
+    "vs_forward",
+    12
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_noAA/9": [
+   [
+    "ps_forward",
+    19
+   ],
+   [
+    "vs_forward",
+    20
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_noDOF/10": [
+   [
+    "ps_forward",
+    15
+   ],
+   [
+    "vs_forward",
+    20
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_noDOF/11": [
+   [
+    "ps_forward",
+    24
+   ],
+   [
+    "vs_forward",
+    0
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_noDOF/6": [
+   [
+    "ps_forward",
+    21
+   ],
+   [
+    "vs_forward",
+    6
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_noDOF/8": [
+   [
+    "ps_forward",
+    25
+   ],
+   [
+    "vs_forward",
+    12
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_noDOF/9": [
+   [
+    "ps_forward",
+    19
+   ],
+   [
+    "vs_forward",
+    20
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit/0": [
+   [
+    "ps_forward",
+    17
+   ],
+   [
+    "vs_forward",
+    1
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit/1": [
+   [
+    "ps_forward",
+    9
+   ],
+   [
+    "vs_forward",
+    2
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit/10": [
+   [
+    "ps_forward",
+    13
+   ],
+   [
+    "vs_forward",
+    14
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit/11": [
+   [
+    "ps_forward",
+    30
+   ],
+   [
+    "vs_forward",
+    16
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit/2": [
+   [
+    "ps_forward",
+    7
+   ],
+   [
+    "vs_forward",
+    2
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit/3": [
+   [
+    "ps_forward",
+    14
+   ],
+   [
+    "vs_forward",
+    3
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit/6": [
+   [
+    "ps_forward",
+    23
+   ],
+   [
+    "vs_forward",
+    23
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit/7": [
+   [
+    "ps_forward",
+    10
+   ],
+   [
+    "vs_forward",
+    5
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit/8": [
+   [
+    "ps_forward",
+    26
+   ],
+   [
+    "vs_forward",
+    5
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit/9": [
+   [
+    "ps_forward",
+    11
+   ],
+   [
+    "vs_forward",
+    14
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_HLM/8": [
+   [
+    "ps_forward",
+    26
+   ],
+   [
+    "vs_forward",
+    5
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noAA/0": [
+   [
+    "ps_forward",
+    17
+   ],
+   [
+    "vs_forward",
+    1
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noAA/10": [
+   [
+    "ps_forward",
+    13
+   ],
+   [
+    "vs_forward",
+    14
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noAA/11": [
+   [
+    "ps_forward",
+    30
+   ],
+   [
+    "vs_forward",
+    16
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noAA/6": [
+   [
+    "ps_forward",
+    23
+   ],
+   [
+    "vs_forward",
+    23
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noAA/7": [
+   [
+    "ps_forward",
+    10
+   ],
+   [
+    "vs_forward",
+    5
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noAA/8": [
+   [
+    "ps_forward",
+    26
+   ],
+   [
+    "vs_forward",
+    5
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noDOF/10": [
+   [
+    "ps_forward",
+    13
+   ],
+   [
+    "vs_forward",
+    14
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noDOF/11": [
+   [
+    "ps_forward",
+    30
+   ],
+   [
+    "vs_forward",
+    16
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noDOF/6": [
+   [
+    "ps_forward",
+    23
+   ],
+   [
+    "vs_forward",
+    23
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noDOF/7": [
+   [
+    "ps_forward",
+    10
+   ],
+   [
+    "vs_forward",
+    5
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noDOF/8": [
+   [
+    "ps_forward",
+    26
+   ],
+   [
+    "vs_forward",
+    5
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noDOF/9": [
+   [
+    "ps_forward",
+    11
+   ],
+   [
+    "vs_forward",
+    14
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noUVDist/10": [
+   [
+    "ps_forward",
+    13
+   ],
+   [
+    "vs_forward",
+    14
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noUVDist/8": [
+   [
+    "ps_forward",
+    26
+   ],
+   [
+    "vs_forward",
+    5
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noUVDist/9": [
+   [
+    "ps_forward",
+    11
+   ],
+   [
+    "vs_forward",
+    14
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_twoSided/10": [
+   [
+    "ps_forward",
+    13
+   ],
+   [
+    "vs_forward",
+    14
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_twoSided/11": [
+   [
+    "ps_forward",
+    30
+   ],
+   [
+    "vs_forward",
+    16
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_twoSided/5": [
+   [
+    "ps_forward",
+    22
+   ],
+   [
+    "vs_forward",
+    17
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_twoSided/6": [
+   [
+    "ps_forward",
+    23
+   ],
+   [
+    "vs_forward",
+    23
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_twoSided/7": [
+   [
+    "ps_forward",
+    10
+   ],
+   [
+    "vs_forward",
+    5
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_twoSided/8": [
+   [
+    "ps_forward",
+    26
+   ],
+   [
+    "vs_forward",
+    5
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_twoSided/9": [
+   [
+    "ps_forward",
+    11
+   ],
+   [
+    "vs_forward",
+    14
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_twoSided_noAA/11": [
+   [
+    "ps_forward",
+    30
+   ],
+   [
+    "vs_forward",
+    16
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_twoSided_noAA/6": [
+   [
+    "ps_forward",
+    23
+   ],
+   [
+    "vs_forward",
+    23
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_twoSided_noAA/8": [
+   [
+    "ps_forward",
+    26
+   ],
+   [
+    "vs_forward",
+    5
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_twoSided_noAA/9": [
+   [
+    "ps_forward",
+    11
+   ],
+   [
+    "vs_forward",
+    14
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_twoSided_noDOF/11": [
+   [
+    "ps_forward",
+    30
+   ],
+   [
+    "vs_forward",
+    16
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_twoSided_noDOF/8": [
+   [
+    "ps_forward",
+    26
+   ],
+   [
+    "vs_forward",
+    5
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_twoSided_noDOF/9": [
+   [
+    "ps_forward",
+    11
+   ],
+   [
+    "vs_forward",
+    14
+   ]
+  ],
+  "vfx_particle_opaque_uber_unlit_noAA/0": [
+   [
+    "ps_forward",
+    17
+   ],
+   [
+    "vs_forward",
+    1
+   ]
+  ],
+  "vfx_particle_opaque_uber_unlit_noAA/11": [
+   [
+    "ps_forward",
+    30
+   ],
+   [
+    "vs_forward",
+    16
+   ]
+  ],
+  "vfx_particle_opaque_uber_unlit_noAA/6": [
+   [
+    "ps_forward",
+    23
+   ],
+   [
+    "vs_forward",
+    23
+   ]
+  ],
+  "vfx_particle_opaque_uber_unlit_noAA/7": [
+   [
+    "ps_forward",
+    10
+   ],
+   [
+    "vs_forward",
+    5
+   ]
+  ],
+  "vfx_particle_opaque_uber_unlit_noAA/8": [
+   [
+    "ps_forward",
+    26
+   ],
+   [
+    "vs_forward",
+    5
+   ]
+  ],
+  "vfx_particle_opaque_uber_unlit_noAA/9": [
+   [
+    "ps_forward",
+    11
+   ],
+   [
+    "vs_forward",
+    14
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_unlit/0": [
+   [
+    "ps_forward",
+    3
+   ],
+   [
+    "vs_forward",
+    15
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_unlit/1": [
+   [
+    "ps_forward",
+    6
+   ],
+   [
+    "vs_forward",
+    11
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_unlit/2": [
+   [
+    "ps_forward",
+    8
+   ],
+   [
+    "vs_forward",
+    8
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_unlit/3": [
+   [
+    "ps_forward",
+    4
+   ],
+   [
+    "vs_forward",
+    9
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_unlit/4": [
+   [
+    "ps_forward",
+    5
+   ],
+   [
+    "vs_forward",
+    8
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_unlit/5": [
+   [
+    "ps_forward",
+    2
+   ],
+   [
+    "vs_forward",
+    9
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_unlit/6": [
+   [
+    "ps_forward",
+    12
+   ],
+   [
+    "vs_forward",
+    4
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_unlit/7": [
+   [
+    "ps_forward",
+    31
+   ],
+   [
+    "vs_forward",
+    7
+   ]
+  ],
   "vfx_ropeOrTrail_gbuffer_uber_lit_pbr_dissolveNormal_pbrTex/1": [
    [
     "ps_gbuffer",
@@ -7690,6 +8610,164 @@
  "slots": {
   "cs_frame/0": [
    "PostFX Build CLUT BT709"
+  ],
+  "ps_forward/0": [
+   "vfx_particle_blend_uber_lit"
+  ],
+  "ps_forward/1": [
+   "vfx_actor_blend_uber_unlit_vertexAnim",
+   "vfx_actor_blend_uber_unlit_vertexAnim_noDOF",
+   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided",
+   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF"
+  ],
+  "ps_forward/10": [
+   "vfx_particle_blend_uber_unlit",
+   "vfx_particle_blend_uber_unlit_noAA",
+   "vfx_particle_blend_uber_unlit_noDOF",
+   "vfx_particle_blend_uber_unlit_twoSided",
+   "vfx_particle_opaque_uber_unlit_noAA"
+  ],
+  "ps_forward/11": [
+   "vfx_particle_blend_uber_unlit",
+   "vfx_particle_blend_uber_unlit_noDOF",
+   "vfx_particle_blend_uber_unlit_noUVDist",
+   "vfx_particle_blend_uber_unlit_twoSided",
+   "vfx_particle_blend_uber_unlit_twoSided_noAA",
+   "vfx_particle_blend_uber_unlit_twoSided_noDOF",
+   "vfx_particle_opaque_uber_unlit_noAA"
+  ],
+  "ps_forward/12": [
+   "vfx_ropeOrTrail_blend_uber_unlit"
+  ],
+  "ps_forward/13": [
+   "DEPRECATED_particle_add_uber_fogged",
+   "vfx_particle_blend_uber_unlit",
+   "vfx_particle_blend_uber_unlit_noAA",
+   "vfx_particle_blend_uber_unlit_noDOF",
+   "vfx_particle_blend_uber_unlit_noUVDist",
+   "vfx_particle_blend_uber_unlit_twoSided"
+  ],
+  "ps_forward/14": [
+   "vfx_particle_blend_uber_unlit"
+  ],
+  "ps_forward/15": [
+   "vfx_particle_blend_uber_lit",
+   "vfx_particle_blend_uber_lit_noDOF"
+  ],
+  "ps_forward/16": [
+   "vfx_actor_blend_uber_unlit",
+   "vfx_actor_blend_uber_unlit_noDOF"
+  ],
+  "ps_forward/17": [
+   "vfx_particle_blend_uber_unlit",
+   "vfx_particle_blend_uber_unlit_noAA",
+   "vfx_particle_opaque_uber_unlit_noAA"
+  ],
+  "ps_forward/18": [
+   "vfx_actor_blend_uber_unlit_vertexAnim",
+   "vfx_actor_blend_uber_unlit_vertexAnim_noDOF",
+   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided",
+   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF"
+  ],
+  "ps_forward/19": [
+   "vfx_particle_blend_uber_lit",
+   "vfx_particle_blend_uber_lit_noAA",
+   "vfx_particle_blend_uber_lit_noDOF"
+  ],
+  "ps_forward/2": [
+   "vfx_ropeOrTrail_blend_uber_unlit"
+  ],
+  "ps_forward/20": [
+   "vfx_actor_blend_uber_unlit_vertexAnim",
+   "vfx_actor_blend_uber_unlit_vertexAnim_noDOF",
+   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided",
+   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF"
+  ],
+  "ps_forward/21": [
+   "vfx_particle_blend_uber_lit",
+   "vfx_particle_blend_uber_lit_noDOF"
+  ],
+  "ps_forward/22": [
+   "vfx_particle_blend_uber_unlit_twoSided"
+  ],
+  "ps_forward/23": [
+   "vfx_particle_blend_uber_unlit",
+   "vfx_particle_blend_uber_unlit_noAA",
+   "vfx_particle_blend_uber_unlit_noDOF",
+   "vfx_particle_blend_uber_unlit_twoSided",
+   "vfx_particle_blend_uber_unlit_twoSided_noAA",
+   "vfx_particle_opaque_uber_unlit_noAA"
+  ],
+  "ps_forward/24": [
+   "vfx_particle_blend_uber_lit",
+   "vfx_particle_blend_uber_lit_noDOF"
+  ],
+  "ps_forward/25": [
+   "vfx_particle_blend_uber_lit",
+   "vfx_particle_blend_uber_lit_noAA",
+   "vfx_particle_blend_uber_lit_noDOF"
+  ],
+  "ps_forward/26": [
+   "vfx_particle_blend_uber_unlit",
+   "vfx_particle_blend_uber_unlit_HLM",
+   "vfx_particle_blend_uber_unlit_noAA",
+   "vfx_particle_blend_uber_unlit_noDOF",
+   "vfx_particle_blend_uber_unlit_noUVDist",
+   "vfx_particle_blend_uber_unlit_twoSided",
+   "vfx_particle_blend_uber_unlit_twoSided_noAA",
+   "vfx_particle_blend_uber_unlit_twoSided_noDOF",
+   "vfx_particle_opaque_uber_unlit_noAA"
+  ],
+  "ps_forward/27": [
+   "vfx_actor_blend_uber_unlit",
+   "vfx_actor_blend_uber_unlit_noDOF"
+  ],
+  "ps_forward/28": [
+   "store_vfx_actor_blend_uber_unlit_01",
+   "vfx_actor_blend_uber_unlit",
+   "vfx_actor_blend_uber_unlit_noDOF"
+  ],
+  "ps_forward/29": [
+   "vfx_actor_blend_uber_unlit",
+   "vfx_actor_blend_uber_unlit_noDOF"
+  ],
+  "ps_forward/3": [
+   "vfx_ropeOrTrail_blend_uber_unlit"
+  ],
+  "ps_forward/30": [
+   "vfx_particle_blend_uber_unlit",
+   "vfx_particle_blend_uber_unlit_noAA",
+   "vfx_particle_blend_uber_unlit_noDOF",
+   "vfx_particle_blend_uber_unlit_twoSided",
+   "vfx_particle_blend_uber_unlit_twoSided_noAA",
+   "vfx_particle_blend_uber_unlit_twoSided_noDOF",
+   "vfx_particle_opaque_uber_unlit_noAA"
+  ],
+  "ps_forward/31": [
+   "vfx_ropeOrTrail_blend_uber_unlit"
+  ],
+  "ps_forward/32": [
+   "vfx_actor_blend_uber_unlit_vertexAnim",
+   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided",
+   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF"
+  ],
+  "ps_forward/4": [
+   "vfx_ropeOrTrail_blend_uber_unlit"
+  ],
+  "ps_forward/5": [
+   "vfx_ropeOrTrail_blend_uber_unlit"
+  ],
+  "ps_forward/6": [
+   "vfx_ropeOrTrail_blend_uber_unlit"
+  ],
+  "ps_forward/7": [
+   "vfx_particle_blend_uber_unlit"
+  ],
+  "ps_forward/8": [
+   "vfx_ropeOrTrail_blend_uber_unlit"
+  ],
+  "ps_forward/9": [
+   "vfx_particle_blend_uber_unlit"
   ],
   "ps_frame/0": [
    "PostFX ToneMap DisplayMap"
@@ -9919,6 +10997,131 @@
   ],
   "ps_prepass/1": [
    "speed_tree_8_alpha_BelialFade"
+  ],
+  "vs_forward/0": [
+   "vfx_particle_blend_uber_lit",
+   "vfx_particle_blend_uber_lit_noDOF"
+  ],
+  "vs_forward/1": [
+   "vfx_particle_blend_uber_unlit",
+   "vfx_particle_blend_uber_unlit_noAA",
+   "vfx_particle_opaque_uber_unlit_noAA"
+  ],
+  "vs_forward/10": [
+   "vfx_actor_blend_uber_unlit_vertexAnim",
+   "vfx_actor_blend_uber_unlit_vertexAnim_noDOF",
+   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided",
+   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF"
+  ],
+  "vs_forward/11": [
+   "vfx_ropeOrTrail_blend_uber_unlit"
+  ],
+  "vs_forward/12": [
+   "vfx_particle_blend_uber_lit",
+   "vfx_particle_blend_uber_lit_noAA",
+   "vfx_particle_blend_uber_lit_noDOF"
+  ],
+  "vs_forward/13": [
+   "vfx_actor_blend_uber_unlit_vertexAnim",
+   "vfx_actor_blend_uber_unlit_vertexAnim_noDOF",
+   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided",
+   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF"
+  ],
+  "vs_forward/14": [
+   "DEPRECATED_particle_add_uber_fogged",
+   "vfx_particle_blend_uber_unlit",
+   "vfx_particle_blend_uber_unlit_noAA",
+   "vfx_particle_blend_uber_unlit_noDOF",
+   "vfx_particle_blend_uber_unlit_noUVDist",
+   "vfx_particle_blend_uber_unlit_twoSided",
+   "vfx_particle_blend_uber_unlit_twoSided_noAA",
+   "vfx_particle_blend_uber_unlit_twoSided_noDOF",
+   "vfx_particle_opaque_uber_unlit_noAA"
+  ],
+  "vs_forward/15": [
+   "vfx_ropeOrTrail_blend_uber_unlit"
+  ],
+  "vs_forward/16": [
+   "vfx_particle_blend_uber_unlit",
+   "vfx_particle_blend_uber_unlit_noAA",
+   "vfx_particle_blend_uber_unlit_noDOF",
+   "vfx_particle_blend_uber_unlit_twoSided",
+   "vfx_particle_blend_uber_unlit_twoSided_noAA",
+   "vfx_particle_blend_uber_unlit_twoSided_noDOF",
+   "vfx_particle_opaque_uber_unlit_noAA"
+  ],
+  "vs_forward/17": [
+   "vfx_particle_blend_uber_unlit_twoSided"
+  ],
+  "vs_forward/18": [
+   "store_vfx_actor_blend_uber_unlit_01",
+   "vfx_actor_blend_uber_unlit",
+   "vfx_actor_blend_uber_unlit_noDOF"
+  ],
+  "vs_forward/19": [
+   "vfx_actor_blend_uber_unlit",
+   "vfx_actor_blend_uber_unlit_noDOF"
+  ],
+  "vs_forward/2": [
+   "vfx_particle_blend_uber_unlit"
+  ],
+  "vs_forward/20": [
+   "vfx_particle_blend_uber_lit",
+   "vfx_particle_blend_uber_lit_noAA",
+   "vfx_particle_blend_uber_lit_noDOF"
+  ],
+  "vs_forward/21": [
+   "vfx_actor_blend_uber_unlit_vertexAnim",
+   "vfx_actor_blend_uber_unlit_vertexAnim_noDOF",
+   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided",
+   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF"
+  ],
+  "vs_forward/22": [
+   "vfx_actor_blend_uber_unlit",
+   "vfx_actor_blend_uber_unlit_noDOF"
+  ],
+  "vs_forward/23": [
+   "vfx_particle_blend_uber_unlit",
+   "vfx_particle_blend_uber_unlit_noAA",
+   "vfx_particle_blend_uber_unlit_noDOF",
+   "vfx_particle_blend_uber_unlit_twoSided",
+   "vfx_particle_blend_uber_unlit_twoSided_noAA",
+   "vfx_particle_opaque_uber_unlit_noAA"
+  ],
+  "vs_forward/24": [
+   "vfx_actor_blend_uber_unlit_vertexAnim",
+   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided",
+   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF"
+  ],
+  "vs_forward/3": [
+   "vfx_particle_blend_uber_unlit"
+  ],
+  "vs_forward/4": [
+   "vfx_ropeOrTrail_blend_uber_unlit"
+  ],
+  "vs_forward/5": [
+   "vfx_particle_blend_uber_unlit",
+   "vfx_particle_blend_uber_unlit_HLM",
+   "vfx_particle_blend_uber_unlit_noAA",
+   "vfx_particle_blend_uber_unlit_noDOF",
+   "vfx_particle_blend_uber_unlit_noUVDist",
+   "vfx_particle_blend_uber_unlit_twoSided",
+   "vfx_particle_blend_uber_unlit_twoSided_noAA",
+   "vfx_particle_blend_uber_unlit_twoSided_noDOF",
+   "vfx_particle_opaque_uber_unlit_noAA"
+  ],
+  "vs_forward/6": [
+   "vfx_particle_blend_uber_lit",
+   "vfx_particle_blend_uber_lit_noDOF"
+  ],
+  "vs_forward/7": [
+   "vfx_ropeOrTrail_blend_uber_unlit"
+  ],
+  "vs_forward/8": [
+   "vfx_ropeOrTrail_blend_uber_unlit"
+  ],
+  "vs_forward/9": [
+   "vfx_ropeOrTrail_blend_uber_unlit"
   ],
   "vs_frame/0": [
    "PostFX ToneMap DisplayMap"

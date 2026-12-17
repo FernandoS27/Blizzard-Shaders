@@ -7,8 +7,10 @@
 // graph builds its normal in view space, keeps only the vertex fade's dither as
 // its coverage, and may clip its alpha inside the actor's clipping volume.
 
-implementing d4_shaders;
-using namespace diablo4;
+#include "prelude.slangh"
+
+/// RT0.w's low bits for the jelly treasure goblins' subsurface: 6/255.
+static const float kSubsurfaceFlag6 = 0.023529412;
 
 namespace diablo4::actor
 {
@@ -97,7 +99,7 @@ D4GBuffer anisoGBuffer(Surface s, Interpolants i, float3 normal, float3 dir, flo
     float strength = 0.0;
     if (cloth)
     {
-        float e = sqrt((r * 8.0) * tangent.z + 8.0);
+        float e = sqrt((r * 8.0) * tangent.z + 8.0); // formula
         aniso = float2((tangent.x * r) / e + 0.5, (tangent.y * r) / e + 0.5);
         strength = flowStrength;
     }
@@ -242,7 +244,7 @@ public D4GBuffer actor_subsurface_ps_main<G : actor::IGraph, T : IActorTransluce
 public D4GBuffer actor_subsurface_flag6_ps_main<G : actor::IGraph, T : IActorTranslucency, A : IAlphaTest, F : IFacing,
                                                V : IClipVolume>(Interpolants i)
 {
-    return actor::subsurface<G, T, A, F, V>(i, 0.0235294122);
+    return actor::subsurface<G, T, A, F, V>(i, kSubsurfaceFlag6);
 }
 
 /// The subsurface root, the specular level in RT2.y's five low bits where the metal's
@@ -271,17 +273,11 @@ public D4GBuffer actor_aniso_ps_main<G : actor::IAnisoGraph, A : IAlphaTest, V :
     actor::Surface s = G.evaluate(i);
     actor::applyTests<A, V>(s, i);
     float3 n = normalize(s.viewNormal);
-    float3 viewPos = i.viewPosition();
-    float2 uv = i.texcoord8().xy;
-    // The cotangent frame of the first UV set, from the screen derivatives.
-    float3 dpdx = ddxCoarse(viewPos), dpdy = ddyCoarse(viewPos);
-    float2 duvdx = ddxCoarse(uv), duvdy = ddyCoarse(uv);
-    float3 dpdyPerp = cross(dpdy, n), dpdxPerp = cross(n, dpdx);
-    float3 tangent = dpdxPerp * duvdy.x + dpdyPerp * duvdx.x;
-    float3 bitangent = dpdxPerp * duvdy.y + dpdyPerp * duvdx.y;
-    float invMax = 1.0 / (sqrt(max(dot(tangent, tangent), dot(bitangent, bitangent))) + 0.00100000005);
+    // The cotangent frame of the first UV set.
+    ScreenFlowFrame flowFrame = ScreenFlowFrame(i.viewPosition(), actor::PixelLayout.uv0(i).xy, n);
     float3 flow = G.flow(i);
-    return actor::anisoGBuffer(s, i, n, normalize((bitangent * flow.y) * invMax + flow.x * i.viewTangent().xyz), flow.z);
+    return actor::anisoGBuffer(s, i, n, normalize((flowFrame.bitangent * flow.y) * flowFrame.invMax + flow.x * i.viewTangent().xyz),
+                               flow.z);
 }
 
 /// The flow along the vertex tangent and bitangent instead.

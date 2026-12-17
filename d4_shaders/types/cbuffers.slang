@@ -15,8 +15,7 @@
 // defines). A value its slot's shader does not declare reads 0, so the module
 // compiles for every slot and the behaviour check catches a wrong read.
 
-implementing d4_shaders;
-using namespace diablo4;
+#include "prelude.slangh"
 
 #ifdef D4_TARGET_FLAKES
 
@@ -145,9 +144,11 @@ public float4x4 inverseView() { return float4x4(gStatic[42], gStatic[43], gStati
 /// This frame's projection jitter in xy, last frame's in zw (NDC).
 public float4 jitter() { return gStatic[52]; }
 
-/// Row 54 [inferred: the weather's wetness]: .y darkens Remesh's albedo by up to a
-/// tenth; .x scales the props' wet darkening.
-public float4 wetness() { return gStatic[54]; }
+/// Row 54 [inferred]: the time of day, 1 by day and 0 by night (x), which emissives blend
+/// their night and day strengths by and which boosts the hit flash and the snow's glow;
+/// and the weather's wetness (y), which darkens Remesh's albedo by up to a tenth.
+[ForceInline] public float daylight() { return gStatic[54].x; }
+[ForceInline] public float wetness() { return gStatic[54].y; }
 
 /// How far Helltide drains the world's colour, 0..1.
 public float helltideDesaturation() { return gStatic[55].z; }
@@ -192,6 +193,129 @@ public float2 gradientScale() { return gStatic[107].xy; }
 /// The pigment map's projection, CBOther rows 66..69 [inferred: SpeedTree's
 /// pixel half reads x and y over the third row it is passed, row 69].
 public float4x4 pigmentProjection() { return float4x4(gOther[66], gOther[67], gOther[68], gOther[69]); }
+
+/// Row 0's z [inferred]: how far the sun's skin transmission pulls its map lookup in
+/// along the normal.
+[ForceInline] public float skinShadowInset() { return gStatic[0].z; }
+
+/// Row 1's y [inferred: seconds]: how long the last frame took; time() and appearance::age()
+/// less it are a frame ago.
+[ForceInline] public float deltaTime() { return gStatic[1].y; }
+
+/// Row 2: what the lights' diffuse (x) and specular (y) are scaled by, and the light skin
+/// and glass let through (w).
+[ForceInline] public float diffuseScale() { return gStatic[2].x; }
+[ForceInline] public float specularScale() { return gStatic[2].y; }
+[ForceInline] public float transmissionScale() { return gStatic[2].w; }
+
+/// Row 3: the SH ambient's scale (x), how far skin wraps n.l, in tenths (y), and what the
+/// probe's split sum takes off its cosine (z, 0 in route B).
+[ForceInline] public float ambientScale() { return gStatic[3].x; }
+[ForceInline] public float skinWrap() { return gStatic[3].y; }
+[ForceInline] public float splitSumBias() { return gStatic[3].z; }
+
+/// Row 6: hair's lobes: R (x), the sun's rim (y), TT (z) and the scattered rest (w).
+[ForceInline] public float hairReflectionScale() { return gStatic[6].x; }
+[ForceInline] public float hairRimScale() { return gStatic[6].y; }
+[ForceInline] public float hairTransmissionScale() { return gStatic[6].z; }
+[ForceInline] public float hairScatterScale() { return gStatic[6].w; }
+
+/// Row 7: the power of the albedo that tints hair's scatter and rim (x), the luma range
+/// its ramp spans (yz), and, above 0, the sun's rim on views that are not back-lit (w).
+[ForceInline] public float hairAlbedoPower() { return gStatic[7].x; }
+[ForceInline] public float2 hairLumaRange() { return gStatic[7].yz; }
+[ForceInline] public float hairRimAlways() { return gStatic[7].w; }
+
+/// Row 8: the sun's rim on hair: its grazing (x) and back-lit (y) powers, and its strength
+/// at the luma ramp's dark and bright ends (zw).
+[ForceInline] public float4 hairRim() { return gStatic[8]; }
+
+/// Row 9: the strength of hair's scattered rest at the luma ramp's dark (x) and bright (y) end.
+[ForceInline] public float hairScatterDark() { return gStatic[9].x; }
+[ForceInline] public float hairScatterBright() { return gStatic[9].y; }
+
+/// Rows 11 and 12 [inferred]: the player's position in the world, and a second point
+/// props fade near as they do near the player.
+[ForceInline] public float3 playerPosition() { return gStatic[11].xyz; }
+[ForceInline] public float3 secondPlayerPosition() { return gStatic[12].xyz; }
+
+/// Row 13's xy: the player's position on the screen.
+[ForceInline] public float2 playerScreenPosition() { return gStatic[13].xy; }
+
+/// Row @p axis of the inverse view (rows 42..45).
+[ForceInline] public float4 inverseViewRow(uint axis) { return gStatic[42 + axis]; }
+
+/// Rows 46 and 47: a pixel's position on the screen [inferred: -1..1].
+[ForceInline] public float2 screenFromPixel(float2 pixel) { return (gStatic[47].xy * pixel - gStatic[46].yw) / gStatic[46].xz; }
+
+/// Row 48 [inferred]: where the effects take the eye to be; its z is also the height the
+/// scene's gems rise from.
+[ForceInline] public float3 vfxEyePosition() { return gStatic[48].xyz; }
+
+/// Rows 49 and 50: the projection's terms gbuffer::viewPositionFromDepth unprojects by.
+[ForceInline] public float4 unprojectA() { return gStatic[49]; }
+[ForceInline] public float4 unprojectB() { return gStatic[50]; }
+
+/// Row 53: one less the sun's shadow strength (y), and the clouds' shadow strength (z).
+[ForceInline] public float sunShadowFloor() { return gStatic[53].y; }
+[ForceInline] public float cloudShadowStrength() { return gStatic[53].z; }
+
+/// Row 55's x as Belial's arena reads it [inferred]: its fade's progress
+/// (helltideWetness() elsewhere).
+[ForceInline] public float arenaFade() { return gStatic[55].x; }
+
+/// Row 58's z: what the darker layer of each pair of cloud shadows is raised by; row
+/// 69's w: how far the near pair is blended over the far.
+[ForceInline] public float cloudShadowLift() { return gStatic[58].z; }
+[ForceInline] public float cloudPairBlend() { return gStatic[69].w; }
+
+/// Row 67's w [inferred]: the alpha an ambient-sun surface takes with the sun's colour.
+[ForceInline] public float sunAlpha() { return gStatic[67].w; }
+
+/// Rows 89 and 90 [inferred]: the world's wind, and its gust in xy.
+[ForceInline] public float3 worldWind() { return gStatic[89].xyz; }
+[ForceInline] public float2 windGust() { return gStatic[90].xy; }
+
+/// Row 95 [inferred: the effects' height fog, as the forward vertex programs measure FOG0]:
+/// the distance it starts at (x), the height under which the whole ray fogs (z), and the
+/// most of the distance it counts (w).
+[ForceInline] public float4 vfxFog() { return gStatic[95]; }
+
+/// Row 96 [inferred]: how a forward effect fades near the players (rows 11 and 12): from
+/// its floor (z) at the near distance (x) to whole at the far (y), measured from a point
+/// w above each.
+[ForceInline] public float4 vfxPlayerFade() { return gStatic[96]; }
+
+/// Row 95's y [inferred]: the effects' fog density, which scales the vertex's density over
+/// FOG0's distance in the forward pixel programs (forward::fogTransmittance).
+[ForceInline] public float vfxFogDensity() { return gStatic[95].y; }
+
+/// Rows 97 and 98 [inferred: the effects' fog]: its far colour, and its near colour (98.xyz),
+/// which the far one takes over across the range 98.w of FOG0.
+[ForceInline] public float3 fogFarColor() { return gStatic[97].xyz; }
+[ForceInline] public float3 fogNearColor() { return gStatic[98].xyz; }
+[ForceInline] public float fogRange() { return gStatic[98].w; }
+
+/// Rows 100 and 101 [inferred: the fog's sun]: its direction in view space (100.xyz) and the
+/// power of its glow about it (100.w, 0 none), and the colour the fog turns to toward it.
+[ForceInline] public float3 fogSunDirection() { return gStatic[100].xyz; }
+[ForceInline] public float fogSunPower() { return gStatic[100].w; }
+[ForceInline] public float3 fogSunColor() { return gStatic[101].xyz; }
+
+/// Row 99 [inferred: the froxel fog volume, frame texture 134]: what log2 of a point's depth
+/// is divided by for its slice (x), and the volume's strength (y).
+[ForceInline] public float4 froxelFog() { return gStatic[99]; }
+
+/// Row 106 [inferred: a local fog volume, frame textures 225..227]: what its thickness is
+/// offset by (x), its density (y), its extra extinction (z), its strength (w).
+[ForceInline] public float4 localFogVolume() { return gStatic[106]; }
+
+/// Row 2's z [inferred]: what the forward effects scale their emission by over the vertex's
+/// light.
+[ForceInline] public float emissionScale() { return gStatic[2].z; }
+
+/// Row 107's w: the bias every SampleBias adds to its mip level.
+[ForceInline] public float mipBias() { return gStatic[107].w; }
 } // namespace diablo4::scene
 
 namespace diablo4
@@ -233,6 +357,38 @@ public float4 virtualTextureV() { return gOther[43]; }
 public static const uint kTwoSided = 2u;
 public static const uint kMirrored = 4u;
 public uint flags() { return asuint(gAppearance[10].y); }
+
+/// Row 4 [inferred]: the wind a prop sways in, this frame's (xy) and last frame's (zw).
+[ForceInline] public float2 wind() { return gAppearance[4].xy; }
+[ForceInline] public float2 lastWind() { return gAppearance[4].zw; }
+
+/// Row 5's y [inferred]: how far the ice has swept over a frozen monster.
+[ForceInline] public float frozenSwipe() { return gAppearance[5].y; }
+
+/// Rows 6 and 7 as a baked animation reads them [inferred]: its time, 0..1, this frame
+/// (6.x) and last (7.x), and its count of frames (6.w).
+[ForceInline] public float animTime() { return gAppearance[6].x; }
+[ForceInline] public float lastAnimTime() { return gAppearance[7].x; }
+[ForceInline] public float animFrames() { return gAppearance[6].w; }
+
+/// Row 6's y and z as a banner's vertex program reads them [inferred]: where the extent
+/// its wave runs along starts and ends (radius() reads z elsewhere).
+[ForceInline] public float extentStart() { return gAppearance[6].y; }
+[ForceInline] public float extentEnd() { return gAppearance[6].z; }
+
+/// CBOther 25 [inferred]: a rope's length (x) and its V's offset (y).
+[ForceInline] public float ropeLength() { return gOther[25].x; }
+[ForceInline] public float ropeOffset() { return gOther[25].y; }
+
+/// CBOther 23's w as a lit forward particle reads it [inferred]: above 0.5 its colour and
+/// translucency are saturated, and the exposure's compensation leaves the colour for the
+/// emission.
+[ForceInline] public float particleLightClamp() { return gOther[23].w; }
+
+/// CBOther 46..49 [inferred]: the world projected onto the force simulation's map, whole
+/// and by row.
+[ForceInline] public float4x4 forceSimProjection() { return float4x4(gOther[46], gOther[47], gOther[48], gOther[49]); }
+[ForceInline] public float4 forceSimRow(uint row) { return gOther[46 + row]; }
 } // namespace diablo4::appearance
 
 namespace diablo4::draw
@@ -257,5 +413,32 @@ public float alphaReference() { return gCommon[71].w; }
 /// Row 78 [inferred: the object's world position]: the layered world-position
 /// line measures the pixel's height from its .z.
 public float4 objectPosition() { return gCommon[78]; }
+
+/// Rows 52..54: the object from the world, world()'s inverse: whole, by row, its
+/// rotation, and its z column (the world's up in the object's space).
+[ForceInline] public float3x4 objectFromWorld() { return float3x4(gCommon[52], gCommon[53], gCommon[54]); }
+[ForceInline] public float4 objectFromWorldRow(uint row) { return gCommon[52 + row]; }
+[ForceInline] public float3x3 objectFromWorldRotation() { return float3x3(gCommon[52].xyz, gCommon[53].xyz, gCommon[54].xyz); }
+[ForceInline] public float3 worldUpInObject() { return float3(gCommon[52].z, gCommon[53].z, gCommon[54].z); }
 } // namespace diablo4::draw
 
+namespace diablo4::env
+{
+/// The pass's four Gerstner waves, one per lane of CBOther 30..35.
+struct WaterWaves
+{
+    float4 phase, amplitude, wavenumber, steepness, dirX, dirY;
+}
+
+WaterWaves waterWaves()
+{
+    WaterWaves w;
+    w.phase = gOther[30];
+    w.amplitude = gOther[31];
+    w.wavenumber = gOther[32];
+    w.steepness = gOther[33];
+    w.dirX = gOther[34];
+    w.dirY = gOther[35];
+    return w;
+}
+} // namespace diablo4::env

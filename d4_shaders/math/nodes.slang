@@ -6,33 +6,39 @@
 // all its callers' game programs have; a node the game's compiler reassociated
 // differently from graph to graph is spelled by its graph instead.
 
-implementing d4_shaders;
-using namespace diablo4;
-
-#define mat(name) D4_MAT_##name
+#include "prelude.slangh"
 
 namespace diablo4
 {
 /// Pi and its multiples; one over pi (a Lambert lobe's normalisation) and one over
 /// two pi (an angle in radians to turns).
-public static const float kPi = 3.14159274;
-public static const float kHalfPi = 1.57079637;
-public static const float kTwoPi = 6.28318548;
-public static const float kInvPi = 0.318309873;
-public static const float kInvTwoPi = 0.159154937;
+public static const float kPi = 3.1415927;
+public static const float kHalfPi = 1.5707964;
+public static const float kTwoPi = 6.2831855;
+public static const float kInvPi = 0.31830987;
+public static const float kInvTwoPi = 0.15915494;
+/// Degrees to radians as the game spells it: a float above the nearest to pi / 180.
+public static const float kDegreesToRadians = 0.017453294;
+
+/// Halves an interpolant that packs two UV sets: @p a its xy, @p b its zw.
+[ForceInline] public void split(float4 v, out float2 a, out float2 b)
+{
+    a = v.xy;
+    b = v.zw;
+}
 
 /// FLT_EPSILON: keeps a division or a power's base off zero.
 public static const float kFloatEpsilon = 1.1920929e-07;
 
 /// The faintest emission a graph writes; fainter glows dither to it or to none
 /// (ditheredGlow).
-public static const float kGlowFloor = 0.00499999989;
+public static const float kGlowFloor = 0.005;
 public static const float kInvGlowFloor = 200.0;
 
 /// The alpha a character's cutout keeps from, and the effect shape's (below a
 /// thousandth discarded).
 public static const float kAlphaCutoff = 0.25;
-public static const float kShapeCutoff = 0.00100000005;
+public static const float kShapeCutoff = 0.001;
 
 /// pow(base, exponent) as the game's compiler lowered it, exp2(log2(base) * exponent):
 /// spelled out, since HLSL's pow would let dxc pick its own expansion.
@@ -40,12 +46,12 @@ public float powExp2(float base, float exponent) { return exp2(log2(base) * expo
 public vector<float, N> powExp2<let N : int>(vector<float, N> base, float exponent) { return exp2(log2(base) * exponent); }
 
 /// A smoothstep's curve of @p t, scaled by @p scale: t * t * scale * (3 - 2t).
-public float smoothScaled(float t, float scale) { return t * t * scale * (3.0 - t * 2.0); }
+public float smoothScaled(float t, float scale) { return t * t * scale * (3.0 - t * 2.0); }  // formula
 
 /// smoothstep's curve of an already saturated @p t, in the game's order (slangc's
 /// smoothstep nests the products the other way).
-public float smoothCurve(float t) { return t * t * (3.0 - t * 2.0); }
-public float3 smoothCurve(float3 t) { return t * t * (3.0 - t * 2.0); }
+public float smoothCurve(float t) { return t * t * (3.0 - t * 2.0); }  // formula
+public float3 smoothCurve(float3 t) { return t * t * (3.0 - t * 2.0); }  // formula
 
 /// The angle of (@p x, @p y) about the origin in turns, 0..1 from the -x axis.
 public float angleTurns(float y, float x) { return atan2(y, x) * kInvTwoPi + 0.5; }
@@ -55,31 +61,45 @@ public float angleTurns(float y, float x) { return atan2(y, x) * kInvTwoPi + 0.5
 public float seamlessTurns(float turns)
 {
     float folded = frac(turns);
-    folded = (folded < 0.75 ? 0.0 : 1.0) * (folded * -2.0 + 1.5) + folded;
-    return (folded > 0.25 ? 0.0 : 1.0) * (folded * -2.0 + 0.5) + folded;
+    folded = (folded < 0.75 ? 0.0 : 1.0) * (folded * -2.0 + 1.5) + folded;  // formula
+    return (folded > 0.25 ? 0.0 : 1.0) * (folded * -2.0 + 0.5) + folded;  // formula
 }
 
 /// How far the dither @p noise pulls a blue-noise material's alpha down: up to
 /// 0.9 times BluenoiseAlphaMult.
-public float blueNoiseAlphaCut(float noise) { return noise * -0.899999976 * mat(BluenoiseAlphaMult); }
+public static const float kBlueNoiseAlphaCut = -0.9;
+public float blueNoiseAlphaCut(float noise) { return noise * kBlueNoiseAlphaCut * mat(BluenoiseAlphaMult); }
 
 /// The exposure's place between 1/8 and 2, 0..1, as the effects fade their glow by it.
-public float exposureLevel(float exposure) { return saturate((min(max(exposure, 0.125), 2.0) - 0.125) * 0.533333361); }
+public static const float kExposureLow = 0.125;
+public static const float kExposureHigh = 2.0;
+public static const float kInvExposureRange = 0.53333336;
+public float exposureLevel(float exposure)
+{
+    return saturate((min(max(exposure, kExposureLow), kExposureHigh) - kExposureLow) * kInvExposureRange);
+}
 
 /// Whether the unit @p normal lies along the up axis (a planar projection's
 /// tangent then falls back to another axis).
-public bool alongUp(float3 normal) { return abs(dot(normal, float3(0.0, 0.0, 1.0))) >= 0.999899983; }
+public static const float kAlongUpCosine = 0.9999;
+public bool alongUp(float3 normal) { return abs(dot(normal, float3(0.0, 0.0, 1.0))) >= kAlongUpCosine; }
 
 /// The game's hash of @p seed, 0..1: the cosine of a big number wrapped by its dot
 /// with (e^pi, 2^sqrt 2).
+public static const float kHashNumerator = 123456792.0;
+public static const float2 kHashWeights = float2(23.140692, 2.6651442);
+public static const float kHashSpread = 256.0;
+public static const float kHashOffset = 1.00000001e-07;
 public float hash(float2 seed)
 {
-    return frac(cos(fmod(123456792.0, dot(seed, float2(23.1406918, 2.66514421)) * 256.0 + 1.00000001e-07)));
+    return frac(cos(fmod(kHashNumerator, dot(seed, kHashWeights) * kHashSpread + kHashOffset)));
 }
 public float hash(float seed) { return hash(float2(seed, seed)); }
 
 /// How dark a surface gets as it turns down by @p down (1 - its world normal's z).
-public float downDarkening(float down) { return saturate(powExp2(down * 1.5, 5.0)); }
+public static const float kDownDarkeningScale = 1.5;
+public static const float kDownDarkeningPower = 5.0;
+public float downDarkening(float down) { return saturate(powExp2(down * kDownDarkeningScale, kDownDarkeningPower)); }
 
 /// @p value, or its inverse 1 - value as @p invert goes 0..1.
 public float invertBy(float value, float invert) { return (value * -2.0 + 1.0) * invert + value; }
@@ -105,7 +125,8 @@ public float roughnessLerp(float roughness, float lerpValue)
 }
 
 /// The metal the templates write: the map's, a fifth over, saturated.
-public float boostedMetal(float metal) { return saturate(metal * 1.20000005); }
+public static const float kMetalBoost = 1.2;
+public float boostedMetal(float metal) { return saturate(metal * kMetalBoost); }
 
 /// A unit normal's z, rebuilt from its @p xy as a two-channel normal map's is.
 public float normalZ(float2 xy) { return sqrt(max(1.0 - xy.x * xy.x - xy.y * xy.y, 0.0)); }
@@ -113,7 +134,7 @@ public float normalZ(float2 xy) { return sqrt(max(1.0 - xy.x * xy.x - xy.y * xy.
 /// A tangent-space normal map's texel: xy from 0..1, z rebuilt.
 public float3 unpackNormal(float2 texel)
 {
-    float2 xy = texel * 2.0 - 1.0;
+    float2 xy = toSigned(texel);
     return float3(xy, normalZ(xy));
 }
 

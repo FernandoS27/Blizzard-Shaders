@@ -5,8 +5,7 @@
 // The G-buffer a material's pass writes, and the surface a graph hands the
 // template that writes it.
 
-implementing d4_shaders;
-using namespace diablo4;
+#include "prelude.slangh"
 
 public struct D4GBuffer
 {

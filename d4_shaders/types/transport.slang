@@ -27,8 +27,7 @@
 // WebGPU's location is the register less one (0 is always SV_Position), to fit
 // the 16 locations every device has.
 
-implementing d4_shaders;
-using namespace diablo4;
+#include "prelude.slangh"
 
 #ifdef D4_IO_AT_SV_POSITION0
 #define D4_HAS_SV_POSITION0 1
@@ -38,6 +37,9 @@ using namespace diablo4;
 #endif
 #ifdef D4_IO_AT_COLOR1
 #define D4_HAS_COLOR1 1
+#endif
+#ifdef D4_IO_AT_FOG0
+#define D4_HAS_FOG0 1
 #endif
 #ifdef D4_IO_AT_TEXCOORD0
 #define D4_HAS_TEXCOORD0 1
@@ -182,6 +184,9 @@ using namespace diablo4;
 #endif
 #ifndef D4_IO_AT_SV_ISFRONTFACE0
 #define D4_IO_AT_SV_ISFRONTFACE0 Absent()
+#endif
+#ifndef D4_IO_AT_FOG0
+#define D4_IO_AT_FOG0 Absent()
 #endif
 
 #ifndef D4_IO_0_INTERP
@@ -403,6 +408,8 @@ public struct Interpolants
     public bool isFrontFace() { return front(D4_IO_AT_SV_ISFRONTFACE0); }
     public float4 color0() { return widen(D4_IO_AT_COLOR0); }
     public float4 color1() { return widen(D4_IO_AT_COLOR1); }
+    /// The forward programs' FOG0 (one lane).
+    public float4 fog() { return widen(D4_IO_AT_FOG0); }
     public float4 texcoord0() { return widen(D4_IO_AT_TEXCOORD0); }
     public float4 texcoord1() { return widen(D4_IO_AT_TEXCOORD1); }
     public float4 texcoord2() { return widen(D4_IO_AT_TEXCOORD2); }
@@ -442,6 +449,12 @@ public struct Interpolants
     {
 #ifdef D4_HAS_COLOR1
         D4_IO_AT_COLOR1 = narrow(D4_IO_AT_COLOR1, v);
+#endif
+    }
+    [mutating] public void setFog(float4 v)
+    {
+#ifdef D4_HAS_FOG0
+        D4_IO_AT_FOG0 = narrow(D4_IO_AT_FOG0, v);
 #endif
     }
     [mutating] public void setTexcoord0(float4 v)

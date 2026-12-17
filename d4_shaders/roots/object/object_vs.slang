@@ -8,8 +8,7 @@
 // A graph that animates its vertices moves the skinned position, for this
 // frame's pose and for last frame's.
 
-implementing d4_shaders;
-using namespace diablo4;
+#include "prelude.slangh"
 
 namespace diablo4::vertex
 {

@@ -10,7 +10,8 @@ engine target keeps what each program computes and swaps what it declares
   b1 the draw's (the instance's rows last), b2 the pose's (types/cbuffers.slang);
 * **vertex input** -- route A's 60-byte record and the bone stream
   (types/streams.slang), each game stream rebuilt as route B's input layout
-  gives it, TEXCOORD2 on from the instance's rows;
+  gives it, TEXCOORD2 on from the instance's rows; a record the engine builds
+  as the game does (the particle's, the trail's) as the game declares it;
 * **interpolants** -- the retail layout on D3D; on Vulkan, WebGPU and Metal one
   float4 per game register at ``location = register`` (types/transport.slang);
 * **bindings** -- textures and samplers at their game registers, in the
@@ -119,7 +120,7 @@ def unsupported(slot: dict, spec: C.Spec, target: str, stage: str) -> str | None
     if stage == 'cs' and spec.entry not in PIXEL_FOR_COMPUTE:
         return 'a compute program without a pixel entry'
     stage = compiled_stage(target, stage)
-    if stage == 'vs':
+    if stage == 'vs' and not game_streams(slot):
         for row in m['streams']:
             sem, idx = row[0], row[1]
             if tree(slot) and (sem, idx) in TREE:
@@ -190,13 +191,19 @@ def engine_spec(slot: dict, spec: C.Spec, target: str, stage: str) -> tuple:
     be = backend(target)
     if stage == 'cs':
         spec, stage = C.Spec(PIXEL_FOR_COMPUTE[spec.entry], spec.specialize, spec.defines), 'ps'
-    d = [x for x in spec.defines if not x.startswith('D4_IN_')]
+    game = stage == 'vs' and game_streams(slot)
+    d = [x for x in spec.defines if game or not x.startswith('D4_IN_')]
     if be != 'd3d' and slot['measured']['transport']:
         d = [x for x in d if not x.startswith('D4_IO_')] + register_transport(slot, be)
     d.append('D4_TARGET_FLAKES=1')
     if be in ('webgpu', 'metal'):
         d.append('D4_FL_PORTABLE=1')    # math/portable.slang
-    if stage == 'vs':
+    if game:
+        d.append('D4_FL_GAME_STREAMS=1')
+        for n, (sem, idx, _) in enumerate(slot['measured']['order']['in']):
+            if not sem.startswith('SV_'):
+                d.append('D4_IN_%d_LOC=[[vk::location(%d)]]' % (n, n))
+    elif stage == 'vs':
         for row in slot['measured']['streams']:
             d.append('D4_FL_%s=%s' % (_name(row[0], row[1]), C._width_type(row)))
         if mesh_uvs(slot):
@@ -218,6 +225,12 @@ def engine_spec(slot: dict, spec: C.Spec, target: str, stage: str) -> tuple:
             d.append('D4_VK_%s_%s=%d' % (kind, role, register_binding(be, stage, kind, reg)))
         d.append('D4_VK_CB_BASE=%d' % (D3F.SHIFT[be][0] if stage == 'ps' else 0))
     return C.Spec(spec.entry, spec.specialize, d), extra
+
+
+def game_streams(slot: dict) -> bool:
+    """A vertex program of a record the CPU builds as the game does: the particle's and
+    the trail's, whose elements the engine feeds in the game's formats."""
+    return bool({'particle', 'trail'} & set(slot.get('roots', [])))
 
 
 def mesh_uvs(slot: dict) -> bool:
@@ -244,7 +257,9 @@ def slot_record(bundle: str, slot: dict) -> dict:
     stage = bundle.split('_', 1)[0]
     m = slot['measured']
     rec = {'bundle': bundle, 'stage': stage, 'slot': slot['slot'], 'program': slot['program']}
-    if stage == 'vs':
+    if stage == 'vs' and game_streams(slot):
+        rec['game_streams'] = True
+    elif stage == 'vs':
         rec['bones'] = any(r[0] == 'BLENDINDICES' for r in m['streams'])
         rec['mesh_uvs'] = mesh_uvs(slot)
         rec['tree'] = tree(slot)

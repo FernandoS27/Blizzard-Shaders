@@ -25,6 +25,9 @@ static const float D4_MAT_AlbedoIsMask = 0.0;
 #ifndef D4_MAT_Alpha1
 static const float D4_MAT_Alpha1 = 0.0;
 #endif
+#ifndef D4_MAT_Alpha1Inverse
+static const float D4_MAT_Alpha1Inverse = 0.0;
+#endif
 #ifndef D4_MAT_Alpha1UMultOffset
 static const float D4_MAT_Alpha1UMultOffset = 0.0;
 #endif
@@ -39,6 +42,9 @@ static const float D4_MAT_Alpha1VOffset = 0.0;
 #endif
 #ifndef D4_MAT_Alpha2
 static const float D4_MAT_Alpha2 = 0.0;
+#endif
+#ifndef D4_MAT_Alpha2SoftDistance
+static const float D4_MAT_Alpha2SoftDistance = 0.0;
 #endif
 #ifndef D4_MAT_AlphaBrightnessGlobal
 static const float D4_MAT_AlphaBrightnessGlobal = 0.0;
@@ -93,6 +99,12 @@ static const float D4_MAT_AlphaScalar = 0.0;
 #endif
 #ifndef D4_MAT_AlphaShapeNoiseMultiplier
 static const float D4_MAT_AlphaShapeNoiseMultiplier = 0.0;
+#endif
+#ifndef D4_MAT_AlphaSoftDistance
+static const float D4_MAT_AlphaSoftDistance = 0.0;
+#endif
+#ifndef D4_MAT_AlphaSoftFadeOutDistance
+static const float D4_MAT_AlphaSoftFadeOutDistance = 0.0;
 #endif
 #ifndef D4_MAT_AlphaSwipeFalloffMax
 static const float D4_MAT_AlphaSwipeFalloffMax = 0.0;
@@ -2590,6 +2602,9 @@ static const float D4_MAT_Noise1ColorGradientMultiply = 0.0;
 #ifndef D4_MAT_Noise1EmissiveMultiply
 static const float D4_MAT_Noise1EmissiveMultiply = 0.0;
 #endif
+#ifndef D4_MAT_Noise1Inverse
+static const float D4_MAT_Noise1Inverse = 0.0;
+#endif
 #ifndef D4_MAT_Noise2AlphaLerpToWhite
 static const float D4_MAT_Noise2AlphaLerpToWhite = 0.0;
 #endif
@@ -2604,6 +2619,9 @@ static const float D4_MAT_Noise2ColorGradientMultiply = 0.0;
 #endif
 #ifndef D4_MAT_Noise2EmissiveMultiply
 static const float D4_MAT_Noise2EmissiveMultiply = 0.0;
+#endif
+#ifndef D4_MAT_Noise2Inverse
+static const float D4_MAT_Noise2Inverse = 0.0;
 #endif
 #ifndef D4_MAT_Noise2UScrollSpeed
 static const float D4_MAT_Noise2UScrollSpeed = 0.0;
@@ -2700,6 +2718,9 @@ static const float D4_MAT_OverrideFalloffHeight = 0.0;
 #endif
 #ifndef D4_MAT_OverrideOpacity
 static const float D4_MAT_OverrideOpacity = 0.0;
+#endif
+#ifndef D4_MAT_ParticleTranslucencyColor
+static const float4 D4_MAT_ParticleTranslucencyColor = float4(0.0, 0.0, 0.0, 0.0);
 #endif
 #ifndef D4_MAT_PerMeterUVAlpha1
 static const float D4_MAT_PerMeterUVAlpha1 = 0.0;
@@ -3331,6 +3352,9 @@ static const float D4_MAT_UVDistortionSpikeStrength = 0.0;
 #ifndef D4_MAT_UseAlbedoAsTranslucencyColor
 static const float D4_MAT_UseAlbedoAsTranslucencyColor = 0.0;
 #endif
+#ifndef D4_MAT_UseAlpha2SoftDistance
+static const float D4_MAT_UseAlpha2SoftDistance = 0.0;
+#endif
 #ifndef D4_MAT_UseAlphaColorAsHSVMask
 static const float D4_MAT_UseAlphaColorAsHSVMask = 0.0;
 #endif
@@ -3850,6 +3874,12 @@ static const float D4_MAT_ZSwitchActorFresnelEmissiveMethod = 0.0;
 #ifndef D4_MAT_ZSwitchActorOffsetSpace
 static const float D4_MAT_ZSwitchActorOffsetSpace = 0.0;
 #endif
+#ifndef D4_MAT_ZSwitchParticleColorMethod
+static const float D4_MAT_ZSwitchParticleColorMethod = 0.0;
+#endif
+#ifndef D4_MAT_ZSwitchParticleFresnelAlphaMethod
+static const float D4_MAT_ZSwitchParticleFresnelAlphaMethod = 0.0;
+#endif
 #ifndef D4_MAT_ZSwitchRopeOrTrailFresnelMethod
 static const float D4_MAT_ZSwitchRopeOrTrailFresnelMethod = 0.0;
 #endif
@@ -3891,7 +3921,4 @@ static const float D4_MAT_ZSwitchUVsetsUVDistortion2 = 0.0;
 #endif
 #ifndef D4_MAT_ZSwitchVertexProximity
 static const float D4_MAT_ZSwitchVertexProximity = 0.0;
-#endif
-#ifndef D4_MAT_name
-static const float D4_MAT_name = 0.0;
 #endif

@@ -7,8 +7,7 @@
 // compare and takes the plain derivative, whose coarseness is the device's
 // choice there as D3D's ddx is.
 
-implementing d4_shaders;
-using namespace diablo4;
+#include "prelude.slangh"
 
 namespace diablo4
 {

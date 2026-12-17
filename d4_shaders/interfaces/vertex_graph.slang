@@ -5,8 +5,7 @@
 // What a vertex root is generic over: the graph's vertex half (the UV sets and
 // any vertex node it passes on) and where the root takes its normals' frame.
 
-implementing d4_shaders;
-using namespace diablo4;
+#include "prelude.slangh"
 
 namespace diablo4::vertex
 {
@@ -56,3 +55,13 @@ public struct WorldViewFrame : vertex::INormalFrame
 {
     public static float3x3 frame(VertexIn v, float3x3 worldView) { return worldView; }
 };
+
+namespace diablo4::speedtree
+{
+/// What a tree's graph writes from TEXCOORD8 on, given the root's pigment
+/// projection and fade.
+public interface IUvs
+{
+    static void vertex(VertexIn v, float3 pigment, float fade, inout Interpolants o);
+}
+} // namespace diablo4::speedtree

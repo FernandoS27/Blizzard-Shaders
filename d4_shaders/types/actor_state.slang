@@ -8,8 +8,7 @@
 // CBMatTex (b8). Rows are named by what the programs do with them; the names of
 // rows whose writer was not followed are [inferred].
 
-implementing d4_shaders;
-using namespace diablo4;
+#include "prelude.slangh"
 
 namespace diablo4::actor
 {
@@ -89,12 +88,57 @@ public float deathDarkenHeld() { return gActor[59].y; }
 /// Row 61: wetness (x), frozen (y), an override colour as RGBA8 (z, its alpha
 /// the amount) and the rim glow's strength (w).
 public float4 surfaceState() { return gActor[61]; }
-/// Row 62: the dissolve: its direction (x, 0 runs downward) and progress (y).
+/// Row 62: the dissolve: its direction (x, DissolveRun) and progress (y).
 public float4 dissolve() { return gActor[62]; }
+public enum DissolveRun
+{
+    Down = 0,
+}
 
 /// CBCommon 74's x: how far an item shows as a hostile player's, a red tint and
 /// glow [inferred from the item programs; writer not traced].
 public float pvpTint() { return gCommon[74].x; }
+
+/// Row 0's x [inferred: an effect's progress]: how far a tendril reaches; the vertex
+/// programs pass it on in TEXCOORD3.
+[ForceInline] public float effectValue() { return gActor[0].x; }
+
+/// Row 58's x [inferred]: a chest's glitter.
+[ForceInline] public float chestGlitter() { return gActor[58].x; }
+
+/// Row 58's w [inferred: a value per actor]: seeds the vertex programs' motion and picks
+/// an IGC emissive's colour off its ramp (frostScroll() reads it too).
+[ForceInline] public float animSeed() { return gActor[58].w; }
+
+/// Row 59's x, named for what each program does with it: the death darkening's hold
+/// where the program reads no blood (deathDarkenHeld() where it does), a prop's charge,
+/// 0..1, a creature's damage, and how far a prop's position blends from its start
+/// [inferred, but the first].
+[ForceInline] public float deathHold() { return gActor[59].x; }
+[ForceInline] public float propCharge() { return gActor[59].x; }
+[ForceInline] public float creatureDamage() { return gActor[59].x; }
+[ForceInline] public float motionBlend() { return gActor[59].x; }
+
+/// Rows 63..67: the heraldry's five layers [inferred: each a layer's placement].
+[ForceInline] public float4 heraldry(uint layer) { return gActor[63 + layer]; }
+
+/// CBActor 20: how much the recoloured albedo shades the skin tone (x), the body art's
+/// strength (y), the skin's glow (z) and how little of the glow and the skin's metal the
+/// mask's blue keeps (w) [inferred: the hero's skin choices; writer not traced].
+float4 heroSkin() { return gActor[20]; }
+
+/// CBActor 21..23: the skin tone's ramp of three colours [inferred].
+float3 heroSkinTone(uint entry) { return gActor[21 + entry].xyz; }
+
+/// CBActor 24: the skin's roughness (y) and metal (z), and the body art's roughness
+/// offset (w, 0.5 none) [inferred].
+float4 heroSkinSurface() { return gActor[24]; }
+
+/// CBActor 25's x: the body art's metal [inferred].
+float heroSkinArtMetal() { return gActor[25].x; }
+
+/// CBActor 58's y: the UV distortion's clock [inferred: time; row 58 is material parameter 104].
+float uvClock() { return gActor[58].y; }
 } // namespace diablo4::actor
 
 namespace diablo4

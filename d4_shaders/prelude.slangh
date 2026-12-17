@@ -1,0 +1,219 @@
+// SPDX-License-Identifier: BSD-3-Clause
+// Copyright (c) 2026, Fernando Sahmkow
+// See LICENSE in the repository root for full terms.
+//
+// The first line of every file in the module: the module it is part of, the
+// names in `diablo4`, how a graph reads its material's values, and the defaults of
+// the defines a slot may leave out (each file is preprocessed on its own).
+
+implementing d4_shaders;
+using namespace diablo4;
+
+/// A material value: the slot defines D4_MAT_<name> where its shader has it
+/// (types/cbuffers.slang), types/material_defaults.slang gives the rest 0.
+#define mat(name) D4_MAT_##name
+/// A material switch is on above 0.5 and off below it: two comparisons, not one negated.
+#define matOn(name) (D4_MAT_##name > 0.5)
+#define matOff(name) (D4_MAT_##name < 0.5)
+
+// The CBMatTex row a map's UV transform sits at (the slot's, from the translator).
+#ifndef D4_MATTEX_BLOOD_COLOR
+#define D4_MATTEX_BLOOD_COLOR 0
+#endif
+#ifndef D4_MATTEX_BLOOD_FLOW
+#define D4_MATTEX_BLOOD_FLOW 0
+#endif
+#ifndef D4_MATTEX_BLOOD_NOISE
+#define D4_MATTEX_BLOOD_NOISE 0
+#endif
+#ifndef D4_MATTEX_BLOOD_NORMAL
+#define D4_MATTEX_BLOOD_NORMAL 0
+#endif
+#ifndef D4_MATTEX_BUMP
+#define D4_MATTEX_BUMP 0
+#endif
+#ifndef D4_MATTEX_CNOISE_DISTORTION
+#define D4_MATTEX_CNOISE_DISTORTION 0
+#endif
+#ifndef D4_MATTEX_CNOISE_NOISE
+#define D4_MATTEX_CNOISE_NOISE 0
+#endif
+#ifndef D4_MATTEX_CNOISE_NORMAL
+#define D4_MATTEX_CNOISE_NORMAL 0
+#endif
+#ifndef D4_MATTEX_COIN_NOISE1
+#define D4_MATTEX_COIN_NOISE1 0
+#endif
+#ifndef D4_MATTEX_COIN_NOISE2
+#define D4_MATTEX_COIN_NOISE2 0
+#endif
+#ifndef D4_MATTEX_EMISSIVE
+#define D4_MATTEX_EMISSIVE 0
+#endif
+#ifndef D4_MATTEX_GEM_DISTORTION
+#define D4_MATTEX_GEM_DISTORTION 0
+#endif
+#ifndef D4_MATTEX_GOBLIN_DETAIL
+#define D4_MATTEX_GOBLIN_DETAIL 0
+#endif
+#ifndef D4_MATTEX_GOBLIN_DISTORTION
+#define D4_MATTEX_GOBLIN_DISTORTION 0
+#endif
+#ifndef D4_MATTEX_GOBLIN_NOISE1
+#define D4_MATTEX_GOBLIN_NOISE1 0
+#endif
+#ifndef D4_MATTEX_GOBLIN_NOISE2
+#define D4_MATTEX_GOBLIN_NOISE2 0
+#endif
+#ifndef D4_MATTEX_GRADIENT
+#define D4_MATTEX_GRADIENT 0
+#endif
+#ifndef D4_MATTEX_GRADIENT_NOISE
+#define D4_MATTEX_GRADIENT_NOISE 0
+#endif
+#ifndef D4_MATTEX_HAIR_NEBULA
+#define D4_MATTEX_HAIR_NEBULA 0
+#endif
+#ifndef D4_MATTEX_HAIR_NOISE
+#define D4_MATTEX_HAIR_NOISE 0
+#endif
+#ifndef D4_MATTEX_HAIR_SKY_DISTORTION
+#define D4_MATTEX_HAIR_SKY_DISTORTION 0
+#endif
+#ifndef D4_MATTEX_HOLLOW_ALBEDO
+#define D4_MATTEX_HOLLOW_ALBEDO 0
+#endif
+#ifndef D4_MATTEX_HOLLOW_EMISSIVE
+#define D4_MATTEX_HOLLOW_EMISSIVE 0
+#endif
+#ifndef D4_MATTEX_HOLLOW_LAYER
+#define D4_MATTEX_HOLLOW_LAYER 0
+#endif
+#ifndef D4_MATTEX_HOLLOW_METAL
+#define D4_MATTEX_HOLLOW_METAL 0
+#endif
+#ifndef D4_MATTEX_HOLLOW_NORMAL
+#define D4_MATTEX_HOLLOW_NORMAL 0
+#endif
+#ifndef D4_MATTEX_HOLLOW_ROUGHNESS
+#define D4_MATTEX_HOLLOW_ROUGHNESS 0
+#endif
+#ifndef D4_MATTEX_IRIDESCENT_NOISE
+#define D4_MATTEX_IRIDESCENT_NOISE 0
+#endif
+#ifndef D4_MATTEX_MIRROR_DISTORTION
+#define D4_MATTEX_MIRROR_DISTORTION 0
+#endif
+#ifndef D4_MATTEX_NEBULA
+#define D4_MATTEX_NEBULA 0
+#endif
+#ifndef D4_MATTEX_NOISE
+#define D4_MATTEX_NOISE 0
+#endif
+#ifndef D4_MATTEX_OVERLAY_DISTORTION
+#define D4_MATTEX_OVERLAY_DISTORTION 0
+#endif
+#ifndef D4_MATTEX_RULER_DISSOLVE
+#define D4_MATTEX_RULER_DISSOLVE 0
+#endif
+#ifndef D4_MATTEX_RULER_NOISE
+#define D4_MATTEX_RULER_NOISE 0
+#endif
+#ifndef D4_MATTEX_SEAHAG_DISTORTION
+#define D4_MATTEX_SEAHAG_DISTORTION 0
+#endif
+#ifndef D4_MATTEX_SKY_DISTORTION
+#define D4_MATTEX_SKY_DISTORTION 0
+#endif
+#ifndef D4_MATTEX_VFX_COLOR
+#define D4_MATTEX_VFX_COLOR 0
+#endif
+#ifndef D4_MATTEX_VFX_DISTORTION
+#define D4_MATTEX_VFX_DISTORTION 0
+#endif
+#ifndef D4_MATTEX_VFX_EMISSIVE
+#define D4_MATTEX_VFX_EMISSIVE 0
+#endif
+#ifndef D4_MATTEX_VFX_NOISE1
+#define D4_MATTEX_VFX_NOISE1 0
+#endif
+#ifndef D4_MATTEX_VFX_NOISE2
+#define D4_MATTEX_VFX_NOISE2 0
+#endif
+#ifndef D4_MATTEX_VFX_SHAPE
+#define D4_MATTEX_VFX_SHAPE 0
+#endif
+
+// Which pair of a VFX graph's UV sets each map reads (graphs/vfx/).
+#ifndef D4_VFX_FRESNEL
+#define D4_VFX_FRESNEL 14
+#endif
+#ifndef D4_VFX_PAIR_ao
+#define D4_VFX_PAIR_ao 0
+#endif
+#ifndef D4_VFX_PAIR_color
+#define D4_VFX_PAIR_color 0
+#endif
+#ifndef D4_VFX_PAIR_colorMask
+#define D4_VFX_PAIR_colorMask 0
+#endif
+#ifndef D4_VFX_PAIR_colorPM
+#define D4_VFX_PAIR_colorPM 0
+#endif
+#ifndef D4_VFX_PAIR_dissolve
+#define D4_VFX_PAIR_dissolve 0
+#endif
+#ifndef D4_VFX_PAIR_dissolvePM
+#define D4_VFX_PAIR_dissolvePM 0
+#endif
+#ifndef D4_VFX_PAIR_distortion
+#define D4_VFX_PAIR_distortion 0
+#endif
+#ifndef D4_VFX_PAIR_distortion2
+#define D4_VFX_PAIR_distortion2 0
+#endif
+#ifndef D4_VFX_PAIR_distortionPM
+#define D4_VFX_PAIR_distortionPM 0
+#endif
+#ifndef D4_VFX_PAIR_mask
+#define D4_VFX_PAIR_mask 0
+#endif
+#ifndef D4_VFX_PAIR_maskPM
+#define D4_VFX_PAIR_maskPM 0
+#endif
+#ifndef D4_VFX_PAIR_metal
+#define D4_VFX_PAIR_metal 0
+#endif
+#ifndef D4_VFX_PAIR_noise1
+#define D4_VFX_PAIR_noise1 0
+#endif
+#ifndef D4_VFX_PAIR_noise1PM
+#define D4_VFX_PAIR_noise1PM 0
+#endif
+#ifndef D4_VFX_PAIR_noise2
+#define D4_VFX_PAIR_noise2 0
+#endif
+#ifndef D4_VFX_PAIR_noise2PM
+#define D4_VFX_PAIR_noise2PM 0
+#endif
+#ifndef D4_VFX_PAIR_normal
+#define D4_VFX_PAIR_normal 0
+#endif
+#ifndef D4_VFX_PAIR_normalPM
+#define D4_VFX_PAIR_normalPM 0
+#endif
+#ifndef D4_VFX_PAIR_roughness
+#define D4_VFX_PAIR_roughness 0
+#endif
+#ifndef D4_VFX_PAIR_roughnessPM
+#define D4_VFX_PAIR_roughnessPM 0
+#endif
+#ifndef D4_VFX_PAIR_shape
+#define D4_VFX_PAIR_shape 0
+#endif
+#ifndef D4_VFX_PAIR_shapeAlt
+#define D4_VFX_PAIR_shapeAlt 0
+#endif
+#ifndef D4_VFX_PAIR_shapePM
+#define D4_VFX_PAIR_shapePM 0
+#endif

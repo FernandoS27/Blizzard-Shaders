@@ -8,8 +8,7 @@
 // moves the object-space position once: last frame's clip position takes it too,
 // unless the root runs the step again on last frame's clock (kLast).
 
-implementing d4_shaders;
-using namespace diablo4;
+#include "prelude.slangh"
 
 namespace diablo4
 {

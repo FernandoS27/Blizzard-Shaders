@@ -11,11 +11,7 @@
 // engine target binds no storage volume, so it draws the same texels a slice at
 // a time into a volume render target (build_clut_ps_main).
 
-implementing d4_shaders;
-using namespace diablo4;
-// slangc loses grading's members from other files where a file opens it twice, as
-// this one does under #if.
-using namespace diablo4::grading;
+#include "prelude.slangh"
 
 #ifndef D4_T_clutGradingTo
 #define D4_T_clutGradingTo t0
@@ -31,7 +27,7 @@ using namespace diablo4::grading;
 #endif
 
 /// The two grading tables, 3D lookups over the CLUT's own coordinate [inferred:
-/// a blend from one area's grading to the next, gOther[0].z the way across].
+/// a blend from one area's grading to the next, frame::gradeBlend() the way across].
 #ifdef D4_VK_BINDINGS
 [[vk::binding(D4_VK_T_clutGradingTo, 1)]]
 #endif
@@ -47,26 +43,36 @@ SamplerState clutSampler : register(D4_S_clutSampler);
 
 namespace diablo4::grading
 {
-/// RGB to the LMS cone space the colour-blind simulation (gOther 18..20) works in, and back.
-static const float3x3 kRgbToLms = float3x3(
-    0.440859, 0.535341, 0.023815,
-    0.162004, 0.758601, 0.079354,
-    0.0,      0.025775, 0.973961);
-static const float3x3 kLmsToRgb = float3x3(
-     3.06418,  -2.16582,  0.101539,
-    -0.656189,  1.78568, -0.129445,
-     0.017366, -0.047257, 1.03016);
+/// RGB to the LMS cone space the colour-blind simulation (gOther 18..20) works in, and
+/// back, a row per output channel.
+static const float3 kRgbToL = float3(0.440859, 0.535341, 0.023815);
+static const float3 kRgbToM = float3(0.162004, 0.758601, 0.079354);
+static const float3 kRgbToS = float3(0.0, 0.025775, 0.973961);
+static const float3x3 kRgbToLms = float3x3(kRgbToL, kRgbToM, kRgbToS);
+static const float3 kLmsToR = float3(3.06418, -2.16582, 0.101539);
+static const float3 kLmsToG = float3(-0.656189, 1.78568, -0.129445);
+static const float3 kLmsToB = float3(0.017366, -0.047257, 1.03016);
+static const float3x3 kLmsToRgb = float3x3(kLmsToR, kLmsToG, kLmsToB);
 
-static const float3x3 kBt2020ToBt709 = float3x3(
-     1.6605, -0.5877, -0.0728,
-    -0.1246,  1.1330, -0.0084,
-    -0.0182, -0.1006,  1.1187);
+/// BT.2020 back to BT.709.
+static const float3 kBt709Red = float3(1.6605, -0.5877, -0.0728);
+static const float3 kBt709Green = float3(-0.1246, 1.1330, -0.0084);
+static const float3 kBt709Blue = float3(-0.0182, -0.1006, 1.1187);
+static const float3x3 kBt2020ToBt709 = float3x3(kBt709Red, kBt709Green, kBt709Blue);
+
+/// The CLUT's log2 scale: 20 stops from 2^-10, over its 64 texels.
+static const float kClutStops = 20.0;
+static const float kClutLowestStop = 10.0;
+static const float kInvClutStops = 0.05;
+static const float kClutLastTexel = 63.0;
+/// How much of what the deficiency hides moves out of red.
+static const float kRedShift = 0.7;
 
 /// Where a linear colour sits in the CLUT and the grading tables: its log2 over
 /// the 20 stops from 2^-10 to 2^10, onto 0..1.
 public float3 clutCoordinate(float3 rgb)
 {
-    return saturate((log2(rgb) + 10.0) * 0.05);
+    return saturate((log2(rgb) + kClutLowestStop) * kInvClutStops);
 }
 
 /// Daltonization: what the deficiency hides (the colour less its simulation)
@@ -74,7 +80,7 @@ public float3 clutCoordinate(float3 rgb)
 /// order the game's compiler folded `c + shift(c - simulated)` to.
 float3 daltonize(float3 c, float3 simulated)
 {
-    float redShift = (c.r - simulated.r) * 0.7;
+    float redShift = (c.r - simulated.r) * kRedShift;
     return float3(c.r, (redShift - simulated.g) + c.g * 2.0, (redShift - simulated.b) + c.b * 2.0);
 }
 
@@ -100,23 +106,22 @@ float3 toneMap(float3 c, float knee, float huePreserve)
 /// The colour of one CLUT texel.
 float3 clutTexel(uint3 texel)
 {
-    // The 64 texels span the 20 stops.
-    float3 rgb = exp2(float3(texel) * (20.0 / 63.0) - 10.0);
+    float3 rgb = exp2(float3(texel) * (kClutStops / kClutLastTexel) - kClutLowestStop);
     float3 coordinate = clutCoordinate(rgb);
     float3 from = clutGradingFrom.SampleLevel(clutSampler, coordinate, 0.0).rgb;
     float3 to = clutGradingTo.SampleLevel(clutSampler, coordinate, 0.0).rgb;
-    float3 graded = lerp(from, to, gOther[0].z);
+    float3 graded = lerp(from, to, frame::gradeBlend());
 
-    float3x4 simulation = float3x4(gOther[18], gOther[19], gOther[20]);
+    float3x4 simulation = frame::colorBlindSimulation();
     float3 simulated = mul(kLmsToRgb, mul(simulation, float4(mul(kRgbToLms, graded), 1.0)));
-    float colorBlindStrength = gCommon[1].w;
+    float colorBlindStrength = frame::colorBlindStrength();
     float3 corrected = lerp(graded, max(daltonize(graded, simulated), 0.0), colorBlindStrength);
 
-    float brightness = gCommon[1].z;
+    float brightness = frame::clutBrightness();
     float3 display = max(mul(kBt2020ToBt709, corrected), 0.0) * brightness;
-    float3 mapped = saturate(toneMap(display, gCommon[1].x, gCommon[1].y));
+    float3 mapped = saturate(toneMap(display, frame::toneKnee(), frame::toneHuePreserve()));
     // [inferred: the gamma slider; route B's 1 leaves the curve as it is]
-    return pow(mapped, 2.0 - gCommon[0].w);
+    return pow(mapped, 2.0 - frame::gammaOffset());
 }
 } // namespace diablo4::grading
 
@@ -133,16 +138,10 @@ public void build_clut_cs_main(uint3 id : SV_DispatchThreadID)
 
 #else
 
-namespace diablo4::grading
-{
-/// The slice the engine draws: its own row, which the game's program leaves unread.
-uint clutSlice() { return uint(gCommon[79].x); }
-} // namespace diablo4::grading
-
 [shader("fragment")]
 public float4 build_clut_ps_main(float4 position : SV_Position) : SV_Target
 {
-    return float4(grading::clutTexel(uint3(uint2(position.xy), grading::clutSlice())), 1.0);
+    return float4(grading::clutTexel(uint3(uint2(position.xy), frame::clutSlice())), 1.0);
 }
 
 #endif

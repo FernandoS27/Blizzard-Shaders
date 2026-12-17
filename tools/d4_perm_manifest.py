@@ -35,24 +35,37 @@ REPO = Path(__file__).resolve().parent.parent
 OUT = REPO / 'd4_perms'
 CONFIG = REPO / 'd4_shaders.json'
 GBUFFER = ('actor', 'environment', 'layered')
+#: The G-buffer's render layer; a shader on any other draws forward.
+GBUFFER_LAYER = 14
 STAGES = ('vs', 'ps', 'cs')
 
 
-def in_scope(shader: dict, perm: dict) -> bool:
+def in_scope(domain: str, shader: dict, perm: dict) -> bool:
+    """A forward permutation is in scope when a material draws it; any other when a
+    G-buffer family's material does, or when it is the frame's."""
+    if domain == 'forward':
+        return any(perm['materials'].values())
     return shader['frame'] or any(f in GBUFFER for f in perm['materials'])
+
+
+def materials_of(domain: str, perm: dict) -> int:
+    return sum(n for f, n in perm['materials'].items() if domain == 'forward' or f in GBUFFER)
 
 
 def domain_of(shader: dict) -> str:
     return 'frame' if shader['frame'] else 'gbuffer'
 
 
-DOMAINS = ('gbuffer', 'frame', 'prepass')
+DOMAINS = ('gbuffer', 'frame', 'prepass', 'forward')
 
 
 def passes_of(census: dict):
-    """(domain, pass, shader row) for every pass the manifest covers."""
+    """(domain, pass, shader row) for every pass the manifest covers. A shader off the
+    G-buffer's layer is also the forward domain's."""
     for s in census['shaders']:
         yield domain_of(s), 0, s
+        if not s['frame'] and s['layer'] != GBUFFER_LAYER:
+            yield 'forward', 0, s
     for s in census.get('prepasses', []):
         yield 'prepass', 1, s
 
@@ -104,7 +117,7 @@ def build(census: dict, rows: dict, cfg: dict) -> dict:
     by = collections.defaultdict(lambda: collections.defaultdict(list))  # bid -> program -> rows
     for domain, pass_, s in passes_of(census):
         for q, p in enumerate(s['perms']):
-            if not in_scope(s, p):
+            if not in_scope(domain, s, p):
                 continue
             for k, stage in enumerate(STAGES):
                 h = p['programs'][k]
@@ -112,7 +125,7 @@ def build(census: dict, rows: dict, cfg: dict) -> dict:
                 if not h or root is None:
                     continue
                 row = {'shader': s['name'], 'perm': q, 'flags': p['flags'],
-                       'materials': sum(n for f, n in p['materials'].items() if f in GBUFFER),
+                       'materials': materials_of(domain, p),
                        'textures': p['slots'][k] if k < 2 else []}
                 if pass_:
                     row['pass'] = pass_
@@ -190,10 +203,13 @@ def check(census: dict, manifest: dict, cfg: dict) -> list:
             if got != b['slots']:
                 problems.append('%s: %d slots, d4_shaders.json says %d' % (bid, got, b['slots']))
     problems += ['%s %s %s: placed in %d roots' % (d, stage, n, k) for (d, stage, n), k in seen.items() if k > 1]
-    # Every in-scope program of every pass is placed or deferred.
+    # Every in-scope program of every pass is placed or deferred. The forward domain
+    # is placed root by root (D4_VFX_PLAN.md in Flakes), so it is exempt.
     for domain, _, s in passes_of(census):
+        if domain == 'forward':
+            continue
         for p in s['perms']:
-            if not in_scope(s, p):
+            if not in_scope(domain, s, p):
                 continue
             for k, stage in enumerate(STAGES):
                 if (p['programs'][k] and (domain, stage, s['name']) not in seen

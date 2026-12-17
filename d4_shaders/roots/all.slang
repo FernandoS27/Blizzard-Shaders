@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: BSD-3-Clause
+// Copyright (c) 2026, Fernando Sahmkow
+// See LICENSE in the repository root for full terms.
+//
+// One entry point per root.
+
+#include "prelude.slangh"
+
+__include "roots/actor/actor_ps";
+__include "roots/environment/env_basic_ps";
+__include "roots/environment/env_layered_ps";
+__include "roots/environment/instanced_vs";
+__include "roots/frame/build_clut";
+__include "roots/frame/display_map_ps";
+__include "roots/frame/ibl_ps";
+__include "roots/frame/light_ps";
+__include "roots/frame/screen_vs";
+__include "roots/frame/sun_ps";
+__include "roots/object/object_pose_vs";
+__include "roots/object/object_vs";
+__include "roots/object/vat_vs";
+__include "roots/speedtree/speedtree_prepass_ps";
+__include "roots/speedtree/speedtree_ps";
+__include "roots/speedtree/speedtree_vs";
+__include "roots/vfx/actor_blend_vs";
+__include "roots/vfx/particle_ps";
+__include "roots/vfx/particle_vs";
+__include "roots/vfx/trail_vs";
+__include "roots/vfx/vfx_actor_ps";
+__include "roots/vfx/vfx_rope_vs";

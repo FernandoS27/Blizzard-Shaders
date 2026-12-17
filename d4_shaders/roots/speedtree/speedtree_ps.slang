@@ -7,8 +7,7 @@
 // basic targets with no metal, no emission and no alpha test, and packs a
 // translucency into the four targets' w.
 
-implementing d4_shaders;
-using namespace diablo4;
+#include "prelude.slangh"
 
 namespace diablo4::speedtree
 {

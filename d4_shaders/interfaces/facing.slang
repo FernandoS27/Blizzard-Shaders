@@ -9,8 +9,7 @@
 // into the encode, (n.z * 8) * rsqrt(n·n), where a flip keeps n.z * rsqrt(n·n)
 // apart; the two round differently, so each is its own policy.
 
-implementing d4_shaders;
-using namespace diablo4;
+#include "prelude.slangh"
 
 public interface IFacing
 {
@@ -20,7 +19,7 @@ public interface IFacing
 
 namespace diablo4
 {
-float2 spheremap(float3 normal) { return normal.xy / sqrt(normal.z * 8.0 + 8.0) + 0.5; }
+float2 spheremap(float3 normal) { return normal.xy / sqrt(normal.z * 8.0 + 8.0) + 0.5; }  // formula
 } // namespace diablo4
 
 /// A back face is turned when the draw is two-sided (CBAppearance's flag).
@@ -50,6 +49,6 @@ public struct FacingNone : IFacing
     public static float2 encode(float3 normal, Interpolants i)
     {
         float r = rsqrt(dot(normal, normal));
-        return float2(normal.x * r, normal.y * r) / sqrt(normal.z * 8.0 * r + 8.0) + 0.5;
+        return float2(normal.x * r, normal.y * r) / sqrt(normal.z * 8.0 * r + 8.0) + 0.5;  // formula
     }
 };

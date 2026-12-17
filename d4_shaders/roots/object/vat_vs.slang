@@ -7,8 +7,7 @@
 // the normal, gives last frame's position itself, and the pose comes through
 // the segment's palette or, for pieces without bones, as the mesh has it.
 
-implementing d4_shaders;
-using namespace diablo4;
+#include "prelude.slangh"
 
 namespace diablo4::vat
 {

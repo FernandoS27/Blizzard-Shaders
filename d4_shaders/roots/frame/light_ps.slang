@@ -7,8 +7,7 @@
 // colour from its rows of CBLights, and adds specular and diffuse. Positions
 // and directions are in view space.
 
-implementing d4_shaders;
-using namespace diablo4;
+#include "prelude.slangh"
 
 namespace diablo4::lights
 {
@@ -45,11 +44,10 @@ public float4 light_point_ps_main(Interpolants i) : SV_Target
     lights::LitPixel p = lights::litPixel(i);
     D4GBufferPixel px = p.px;
 
-    float4 place = gLights[199];  // position, 1 / radius
-    float4 color = gLights[200];  // rgb, the specular's scale
-    float4 shape = gLights[201];  // falloff bias, -, source radius, soft radius
-    // Two halves: the falloff exponent high, the profiled surface's specular low.
-    uint halves = asuint(gLights[202].z);
+    float4 place = frame::pointLightPlace();
+    float4 color = frame::pointLightColor();
+    float4 shape = frame::pointLightShape();
+    uint halves = frame::pointLightHalves();
     float sourceRadius = shape.z;
     float softRadius = shape.w;
 
@@ -61,7 +59,7 @@ public float4 light_point_ps_main(Interpolants i) : SV_Target
     brdf::Roughness r = brdf::roughness(px.roughness);
     brdf::LightDots d;
     [branch]
-    if (sourceRadius > 0.001 || softRadius > 0.001)
+    if (sourceRadius > brdf::kMinSphereSize || softRadius > brdf::kMinSphereSize)
     {
         float invDist = rsqrt(dot(L, L));
         float sinAlpha = saturate((1.0 - r.a) * invDist * sourceRadius);
@@ -86,23 +84,23 @@ public float4 light_spot_ps_main(Interpolants i) : SV_Target
     lights::LitPixel p = lights::litPixel(i);
     D4GBufferPixel px = p.px;
 
-    float4 axis = gLights[384];  // axis, falloff bias
-    float4 cone = gLights[385];  // 1 / radius, -, cos outer, cos inner
-    float4 size = gLights[386];  // source radius, soft radius
+    float4 axis = frame::spotLightAxis();
+    float4 cone = frame::spotLightCone();
+    float4 size = frame::spotLightSize();
     float sourceRadius = size.x;
     float softRadius = size.y;
 
-    float3 toLight = gLights[383].xyz - p.position;
+    float3 toLight = frame::spotLightPosition() - p.position;
     float dist = length(toLight);
     float3 L = normalize(toLight);
-    float exponent = f16tof32(asuint(gLights[387].w) & 0xFFFFu);
+    float exponent = frame::spotLightExponent();
     float falloff = lights::spotCone(dot(L, -axis.xyz), cone.z, cone.w) *
                     brdf::lightFalloff(brdf::radiusWindow(dist, cone.x), dist, axis.w, exponent);
 
     brdf::Roughness r = brdf::roughness(px.roughness);
     brdf::LightDots d;
     [branch]
-    if (sourceRadius > 0.001 || softRadius > 0.001)
+    if (sourceRadius > brdf::kMinSphereSize || softRadius > brdf::kMinSphereSize)
     {
         // The spot measures its sphere from the unit direction: its 1 / distance is 1,
         // and the representative point moves by the source radius over pi.
@@ -118,7 +116,7 @@ public float4 light_spot_ps_main(Interpolants i) : SV_Target
     else
         d = brdf::lightDots(px.normal, p.V, L);
 
-    brdf::LightResult o = brdf::shadeLight(px, p.V, d, r, gLights[388].rgb * falloff, px.specularColor);
+    brdf::LightResult o = brdf::shadeLight(px, p.V, d, r, frame::spotLightColor().rgb * falloff, px.specularColor);
     return float4(o.specular + o.diffuse, 0.0);
 }
 
@@ -130,15 +128,15 @@ public float4 light_capsule_ps_main(Interpolants i) : SV_Target
     lights::LitPixel p = lights::litPixel(i);
     D4GBufferPixel px = p.px;
 
-    float4 center = gLights[698];  // centre, 1 / radius
-    float4 axis = gLights[699];    // axis, half the segment's length
+    float4 center = frame::capsuleLightCenter();
+    float4 axis = frame::capsuleLightAxis();
     float along = max(min(dot(p.position - center.xyz, axis.xyz), axis.w), -axis.w);
     float3 L = center.xyz - p.position + axis.xyz * along;
     float dist = length(L);
-    float falloff = brdf::inverseSquareFalloff(brdf::radiusWindow(dist, center.w), dist, gLights[701].x);
+    float falloff = brdf::inverseSquareFalloff(brdf::radiusWindow(dist, center.w), dist, frame::capsuleLightBias());
 
     brdf::LightDots d = brdf::lightDots(px.normal, p.V, normalize(L));
-    brdf::LightResult o = brdf::shadeLight(px, p.V, d, brdf::roughness(px.roughness), gLights[700].rgb * falloff,
+    brdf::LightResult o = brdf::shadeLight(px, p.V, d, brdf::roughness(px.roughness), frame::capsuleLightColor().rgb * falloff,
                                    px.specularColor);
     return float4(o.specular + o.diffuse, 0.0);
 }
@@ -153,15 +151,15 @@ public float4 light_character_ps_main(Interpolants i) : SV_Target
     lights::LitPixel p = lights::litPixel(i);
     D4GBufferPixel px = p.px;
 
-    float4 color = gLights[745];
-    brdf::LightDots d = brdf::lightDots(px.normal, p.V, -gLights[744].xyz);
+    float4 color = frame::characterLightColor();
+    brdf::LightDots d = brdf::lightDots(px.normal, p.V, -frame::characterLightDirection());
     brdf::LightResult o = brdf::shadeLight(px, p.V, d, brdf::roughness(px.roughness), color.rgb, px.specularColor);
     float specularScale = px.model == gbuffer::ShadingModel.Profiled ? color.w : 1.0;
 
-    float3x3 frame = float3x3(gOther[6].xyz, gOther[7].xyz, gOther[8].xyz);
-    float3 offset = float3(gOther[6].w, gOther[7].w, gOther[8].w);
-    float3 local = -offset - mul(frame, p.position) + gLights[743].xyz;
-    float4 bounds = gLights[746];
+    float3x3 toCylinder = frame::characterLightFrame();
+    float3 offset = frame::characterLightFrameOffset();
+    float3 local = -offset - mul(toCylinder, p.position) + frame::characterLightCenter();
+    float4 bounds = frame::characterLightBounds();
     float t = saturate(1.0 - saturate((length(local.xy) - bounds.x) / (bounds.y - bounds.x)));
     float cylinder = smoothCurve(t) * (1.0 - saturate((abs(local.z) - bounds.z) / (bounds.w - bounds.z)));
     return float4(cylinder * (o.diffuse + o.specular * specularScale), 0.0);

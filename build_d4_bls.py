@@ -36,7 +36,8 @@ import d4_shaders_cfg as C                 # noqa: E402
 
 FLAKES_ROOT = REPO / 'bls_out_d4_flakes'
 STAGE_DIR = {'vs': 'vertex', 'ps': 'pixel'}
-BUNDLES = ['vs_gbuffer', 'ps_gbuffer', 'vs_frame', 'ps_frame', 'cs_frame', 'vs_prepass', 'ps_prepass']
+BUNDLES = ['vs_gbuffer', 'ps_gbuffer', 'vs_frame', 'ps_frame', 'cs_frame', 'vs_prepass', 'ps_prepass',
+           'vs_forward', 'ps_forward']
 
 SCHEMA = (
     'WhiteoutFlakes engine target of d4_shaders (D4_TARGET_FLAKES). bundles[<bundle>]: stage, slot count, '
@@ -69,7 +70,8 @@ def bundle_path(bid: str, api: str) -> Path:
 
 
 def module_mtime() -> float:
-    return max(p.stat().st_mtime for p in list(C.MODULE_DIR.rglob('*.slang')) + [REPO / 'tools' / 'd4_flakes.py'])
+    sources = list(C.MODULE_DIR.rglob('*.slang')) + list(C.MODULE_DIR.rglob('*.slangh'))
+    return max(p.stat().st_mtime for p in sources + [REPO / 'tools' / 'd4_flakes.py'])
 
 
 def blobs_for(bid: str, target: str, slots: list, records: dict, newest: float) -> list:
@@ -143,14 +145,20 @@ def main(argv=None) -> int:
         if t not in targets:
             for rec in records.values():
                 rec['unsupported'].setdefault(t, 'not linked (tools/metal_compile_libs.py on macOS)')
+    bundles = {bid: {'stage': bid.split('_', 1)[0], 'slots': len(slots[bid]), 'files': files[bid]} for bid in bids}
+    ported = list(records.values())
+    path = FLAKES_ROOT / 'd4_flakes_slots.json'
+    # A run over some bundles keeps the other bundles' entries from the last run.
+    if path.exists():
+        last = json.loads(path.read_text('utf-8'))
+        bundles = {**{b: e for b, e in last['bundles'].items() if b not in bids}, **bundles}
+        ported += [s for s in last['slots'] if s['bundle'] not in bids]
     manifest = {
         '_schema': SCHEMA,
         'bindings': BINDINGS,
-        'bundles': {bid: {'stage': bid.split('_', 1)[0], 'slots': len(slots[bid]), 'files': files[bid]}
-                    for bid in bids},
-        'slots': [records[k] for k in sorted(records)],
+        'bundles': {b: bundles[b] for b in sorted(bundles)},
+        'slots': sorted(ported, key=lambda s: (s['bundle'], s['slot'])),
     }
-    path = FLAKES_ROOT / 'd4_flakes_slots.json'
     path.write_text(json.dumps(manifest, indent=1) + '\n', 'utf-8')
     print('  manifest -> %s  (%d ported slots)' % (path.relative_to(REPO), len(records)))
     for p in problems:

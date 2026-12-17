@@ -7,8 +7,7 @@
 // ones. A slot picks its shader's graph, the pass's alpha test and how back
 // faces turn.
 
-implementing d4_shaders;
-using namespace diablo4;
+#include "prelude.slangh"
 
 [shader("fragment")]
 public D4GBuffer env_basic_ps_main<G : IGraph, A : IAlphaTest, F : IFacing>(Interpolants i)

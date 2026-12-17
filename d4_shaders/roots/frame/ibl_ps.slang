@@ -6,12 +6,22 @@
 // specular reads (the environment BRDF of Karis' "Real Shading in UE4"), and
 // the probe's ambient over the G-buffer, by spherical harmonics or by its cube.
 
-implementing d4_shaders;
-using namespace diablo4;
+#include "prelude.slangh"
 
 namespace diablo4::ibl
 {
 static const uint kSplitSumSamples = 1024;
+/// Past this |n.z| the tangent frame is built from x, not z.
+static const float kUpLimit = 0.999;
+/// The order-1 SH with the cosine lobe folded in: pi Y00 and 2 pi / 3 Y1.
+static const float kShBand0 = 0.88622755;
+static const float kShBand1 = 1.0233277;
+/// The cube's mips span roughness 0..1 over seven.
+static const float kCubeRoughestMip = 7.0;
+/// The split sum's alpha floor, Schlick's power, and the glass model 5 refracts through.
+static const float kSplitSumMinAlpha = 0.001;
+static const float kSchlickPower = 5.0;
+static const float kGlassIor = 1.5;
 
 // ---- The split sum
 
@@ -24,7 +34,7 @@ float3 importanceSampleGgx(float2 xi, float a2, float3 n)
     float sinTheta = sqrt(1.0 - cosTheta * cosTheta);
     float3 h = float3(sinTheta * cos(phi), sinTheta * sin(phi), cosTheta);
 
-    float3 up = abs(n.z) < 0.999 ? float3(0.0, 0.0, 1.0) : float3(1.0, 0.0, 0.0);
+    float3 up = abs(n.z) < kUpLimit ? float3(0.0, 0.0, 1.0) : float3(1.0, 0.0, 0.0);
     float3 tangentX = normalize(cross(up, n));
     float3 tangentY = cross(n, tangentX);
     return tangentX * h.x + tangentY * h.y + n * h.z;
@@ -36,24 +46,20 @@ float smithG1(float nDotX, float k)
     return nDotX / ((1.0 - k) * nDotX + k);
 }
 
-/// CBOther 6..8 for the probe's passes: the view's rotation back to world, the
-/// space the SH and the cube are in.
-float3x3 viewRotationToWorld() { return float3x3(gOther[6].xyz, gOther[7].xyz, gOther[8].xyz); }
-
 /// The probe's irradiance about a world-space normal from its order-1 SH
 /// (CBCommon 45..47, a colour a row: L0, L1y, L1z, L1x), the cosine lobe's
 /// convolution folded into the basis (pi·Y00 and 2pi/3·Y1).
 float3 shIrradiance(float3 n)
 {
-    float4 basis = float4(0.886227548, n.y * -1.02332771, n.z * 1.02332771, n.x * -1.02332771);
-    return float3(dot(basis, gCommon[45]), dot(basis, gCommon[46]), dot(basis, gCommon[47]));
+    float4 basis = float4(kShBand0, n.y * -kShBand1, n.z * kShBand1, n.x * -kShBand1);
+    return float3(dot(basis, frame::shCoefficients(0)), dot(basis, frame::shCoefficients(1)), dot(basis, frame::shCoefficients(2)));
 }
 
 /// The probe's cube along a view-space direction, at the roughness's mip
 /// (seven mips span roughness 0..1).
 float3 cube(float3 direction, float roughness)
 {
-    return pass9.SampleLevel(passSampler2, scene::probeCoord(mul(viewRotationToWorld(), direction)), roughness * 7.0).rgb;
+    return pass9.SampleLevel(passSampler2, scene::probeCoord(mul(frame::viewRotationToWorld(), direction)), roughness * kCubeRoughestMip).rgb;
 }
 
 /// The split-sum table (slot 19): F0's scale and bias for a roughness and a cosine.
@@ -67,20 +73,16 @@ float2 splitSum(float roughness, float cosine)
 /// dielectric F0 and the colours' metal the decode keeps to itself.
 float3 specularComplement(D4GBufferPixel px)
 {
-    float dielectric = px.model == gbuffer::ShadingModel.Skin ? 0.0280000009 : px.reflectance * px.reflectance * 0.170489058;
+    float dielectric = px.model == gbuffer::ShadingModel.Skin ? gbuffer::kSkinF0 : px.reflectance * px.reflectance * gbuffer::kReflectanceToF0;
     float metal = px.model == gbuffer::ShadingModel.Hair ? 0.0 : px.metal;
     return (1.0 - dielectric) - (px.albedo - dielectric) * metal;
 }
-
-/// -log2(e) / 2: exp2(x² · this) is exp(-x²/2).
-static const float kNegHalfLog2e = -0.721347511;
-static const float kSqrtTwoPi = 2.50662827;
 
 /// A unit-area Gaussian of standard deviation width, at x.
 float gaussian(float x, float width)
 {
     float t = x / width;
-    return exp2(t * t * kNegHalfLog2e) / (width * kSqrtTwoPi);
+    return exp2(t * t * brdf::kNegHalfLog2e) / (width * brdf::kSqrtTwoPi);
 }
 
 /// Schlick's Fresnel for a cosine, the fifth power by squares.
@@ -104,7 +106,7 @@ float3 hair(D4GBufferPixel px, float3 v, float nDotV)
     float3 diffuse = px.diffuseColor;
     float f0 = px.specularColor.r;
 
-    float width = saturate(max(px.roughness * px.roughness, brdf::kBrdfMinAlpha) + 0.2);
+    float width = saturate(max(px.roughness * px.roughness, brdf::kBrdfMinAlpha) + brdf::kHairMinWidth);
     float sinThetaL = dot(n, tangent);
     float sinThetaV = dot(v, tangent);
     float sinThetaSum = sinThetaV + sinThetaL;
@@ -114,25 +116,24 @@ float3 hair(D4GBufferPixel px, float3 v, float nDotV)
     float cosPhi = dot(lp, vp);
     float cosHalfPhi = sqrt(saturate(cosPhi * 0.5 + 0.5));
 
-    float reflected = saturate(nDotV + 1.0) * 0.25 * cosHalfPhi * gaussian(sinThetaSum + shift * 2.0, width)
+    float reflected = saturate(nDotV + 1.0) * brdf::kHairRWeight * cosHalfPhi * gaussian(sinThetaSum + shift * 2.0, width)
                       * schlick(sqrt(nDotV * 0.5 + 0.5), f0);
 
     float fresnelTrt = schlick(cosThetaD * 0.5, f0);
     float attenuationTrt = (1.0 - fresnelTrt) * (1.0 - fresnelTrt) * fresnelTrt;
-    // exp(17 cos(phi) - 16.78), UE4's fit of the TRT lobe's azimuth, in base 2.
-    float azimuthTrt = exp2(cosPhi * 24.525816 - 24.2084236);
-    float3 trt = gaussian(sinThetaSum - shift * 4.0, width * 2.0) * attenuationTrt
-                 * pow(diffuse, 0.8 / cosThetaD) * azimuthTrt * gStatic[6].z;
+    float azimuthTrt = exp2(cosPhi * brdf::kHairAzimuthScale - brdf::kHairAzimuthBias);
+    float3 trt = gaussian(sinThetaSum - shift * brdf::kHairTtShift, width * 2.0) * attenuationTrt
+                 * pow(diffuse, brdf::kHairAbsorption / cosThetaD) * azimuthTrt * scene::hairTransmissionScale();
 
-    float wrap = (dot(vp, n) + 1.0) * (0.25 * kInvPi);
-    float4 range = gStatic[7];
-    float scatterByLuma = saturate((lumaRec709(diffuse) - range.y) / (range.z - range.y));
-    float3 scattered = pow(diffuse, range.x) * wrap * gStatic[6].w
-                       * (px.metal * 2.0 * lerp(gStatic[9].x, gStatic[9].y, scatterByLuma));
+    float wrap = (dot(vp, n) + 1.0) * (brdf::kHairScatterQuarter * kInvPi);
+    float2 range = scene::hairLumaRange();
+    float scatterByLuma = saturate((lumaRec709(diffuse) - range.x) / (range.y - range.x));
+    float3 scattered = pow(diffuse, scene::hairAlbedoPower()) * wrap * scene::hairScatterScale()
+                       * (px.metal * 2.0 * lerp(scene::hairScatterDark(), scene::hairScatterBright(), scatterByLuma));
 
-    float3 specular = (trt + gStatic[6].x * reflected) * saturate(dot(vp, n));
-    float3 irradiance = shIrradiance(mul(viewRotationToWorld(), n));
-    return (gStatic[2].x * max(scattered, 0.0) + gStatic[2].y * max(specular, 0.0)) * irradiance;
+    float3 specular = (trt + scene::hairReflectionScale() * reflected) * saturate(dot(vp, n));
+    float3 irradiance = shIrradiance(mul(frame::viewRotationToWorld(), n));
+    return (scene::diffuseScale() * max(scattered, 0.0) + scene::specularScale() * max(specular, 0.0)) * irradiance;
 }
 
 /// Model 5's profile colour, the light it lets through: RT0.w's and RT3.w's
@@ -171,9 +172,9 @@ public float4 splitsum_ps_main(Interpolants i) : SV_Target
         if (nDotL > 0.0)
         {
             float nDotH = saturate(h.z);
-            float k = max(a, 0.001) * 0.5;
+            float k = max(a, ibl::kSplitSumMinAlpha) * 0.5;
             float gVis = ibl::smithG1(nDotV, k) * vDotH * ibl::smithG1(nDotL, k) / (nDotH * nDotV);
-            float fresnel = pow(1.0 - vDotH, 5.0);
+            float fresnel = pow(1.0 - vDotH, ibl::kSchlickPower);
             scale += (1.0 - fresnel) * gVis;
             bias += fresnel * gVis;
         }
@@ -190,9 +191,9 @@ public float4 splitsum_ps_main(Interpolants i) : SV_Target
 public float4 light_ibl_sh_ps_main(Interpolants i) : SV_Target
 {
     D4GBufferPixel px = gbuffer::readGBuffer(i.texcoord0().xy);
-    float3 irradiance = ibl::shIrradiance(mul(ibl::viewRotationToWorld(), px.normal));
+    float3 irradiance = ibl::shIrradiance(mul(frame::viewRotationToWorld(), px.normal));
     float3 ambient = px.occlusion * kInvPi * px.diffuseColor * ibl::specularComplement(px) * irradiance;
-    return float4(ambient * gStatic[2].x * gStatic[3].x, 1.0);
+    return float4(ambient * scene::diffuseScale() * scene::ambientScale(), 1.0);
 }
 
 /// The cube program: the probe's specular from its cube and the split sum (for
@@ -216,16 +217,16 @@ public float4 light_ibl_env_ps_main(Interpolants i) : SV_Target
     {
         // The split sum's cosine is biased by CBStatic 3.z (0 in route B).
         float3 env = ibl::cube(-reflect(v, px.normal), px.roughness);
-        float2 brdf = ibl::splitSum(px.roughness, saturate(nDotV - gStatic[3].z));
-        color = env * px.occlusion * gStatic[2].y * (px.specularColor * brdf.x + brdf.y);
+        float2 brdf = ibl::splitSum(px.roughness, saturate(nDotV - scene::splitSumBias()));
+        color = env * px.occlusion * scene::specularScale() * (px.specularColor * brdf.x + brdf.y);
     }
 
     if (px.model == gbuffer::ShadingModel.ProfiledFull)
     {
-        float3 through = refract(normalize(position), px.normal, 1.0 / 1.5);
+        float3 through = refract(normalize(position), px.normal, 1.0 / ibl::kGlassIor);
         float3 env = ibl::cube(through, px.roughness);
         float2 brdf = ibl::splitSum(px.roughness, saturate(dot(through, v)));
-        color += ibl::profileColor(px) * px.occlusion * env * (brdf.x + brdf.y) * gStatic[2].w;
+        color += ibl::profileColor(px) * px.occlusion * env * (brdf.x + brdf.y) * scene::transmissionScale();
     }
     return float4(color, 1.0);
 }

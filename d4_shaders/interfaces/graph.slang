@@ -6,8 +6,7 @@
 // each shader as a node graph over one engine template; a graph here is that
 // network written out, named after what it computes, in graphs/.
 
-implementing d4_shaders;
-using namespace diablo4;
+#include "prelude.slangh"
 
 namespace diablo4
 {

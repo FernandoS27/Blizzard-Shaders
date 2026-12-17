@@ -43,7 +43,7 @@ Two Diablo IV facts shape the module:
   template, `ps_graph_gbuffer`. Each shader is a node graph authored over it, and the pass's scalars and
   vectors are the graph's named parameters. Within a family the programs differ by switches (alpha test,
   two-sided, UV scale), measured from what each program reads. Between families each graph is its own
-  code, in [d4_shaders/graphs/](d4_shaders/graphs/).
+  code, in [d4_shaders/graphs/](d4_shaders/graphs/), one folder per family.
 * **Exact means the game's float order.** The game's dxc (1.8.2403) reassociated under fast math, and a
   newer dxc reassociates differently. Compiled with `-Gis`, nothing moves: the source spells the game's
   order (its FMad chains as `mul`, a normalise folded into an encode as `(x * 8) * rsqrt`), and every
@@ -53,11 +53,12 @@ Two Diablo IV facts shape the module:
 
 | Path | Contents |
 | --- | --- |
-| [d4_shaders/](d4_shaders/) | The Slang module, its names in `diablo4` and its parts (`diablo4::actor`, `diablo4::gbuffer`, …; the header of `d4_shaders.slang` lists them): `types/` (constant buffers with rows named by role, the positional interpolant layout, texture roles, the G-buffer, each material switch's options as an enum), `math/` (colour, sampling, the template's encodes and the nodes every family shares), `interfaces/` (the graph, the alpha test, the facing policy), `graphs/` (one node graph per family, with `actor_nodes` and `env_layered_nodes` for the nodes a group of families shares and `actor_effects` for the frost, blood and wetness the world lays over an actor; under `graphs/vertex/` the UV routings and the vertex animations) and `roots/{environment,object,actor,speedtree,vfx,frame}/` |
+| [d4_shaders/](d4_shaders/) | The Slang module, its names in `diablo4` and its parts (`diablo4::actor`, `diablo4::gbuffer`, …; the header of `d4_shaders.slang` lists them). Every file starts with `prelude.slangh`, and each folder's `all.slang` includes its files: `types/` (constant buffers with rows named by role, the positional interpolant layout, every texture and sampler, the G-buffer, each material switch's options as an enum), `math/` (pure functions: colour, curves, normals, noise, the template's encodes), `interfaces/` (the graph, the alpha test, the facing policy), `nodes/` (what two or more graphs share, by domain: `common/`, `actor/`, `env/`, `vertex/`, `vfx/`, `speedtree/`, `frame/`), `graphs/` (a folder per domain and in it one per group of families, `graphs/actor/hero/`, `graphs/env/layered/`, …, and under `graphs/vertex/` the UV routings and vertex animations) and `roots/{environment,object,actor,speedtree,vfx,frame}/`. A pixel graph reads its interpolants through a layout, a struct named `…Uvs` or `…Layout` that says which TEXCOORD carries which UV set. A graph file includes what it uses from another, so a slot loads only the graph files its `-specialize` names (`D4_SLOT_GRAPHS`) |
 | [d4_shaders.json](d4_shaders.json) | Bundles and roots, with the shaders each root reproduces; the particle roots under `_deferred` |
 | [d4_perms/](d4_perms/) | The frozen slot set: one slot list per bundle with each slot's game program id (FNV-1a 64 of its DXIL), its retail keys, declarations and measured element order; `_params.json` each shader's parameter names. Names and numbers only |
 | [tools/d4_perm_manifest.py](tools/d4_perm_manifest.py) | Seeds the slot set from the census and checks it (`--check`) |
 | [tools/d4_shaders_cfg.py](tools/d4_shaders_cfg.py) | The slot → compile-spec mapper: translators by shader name, switches read from what each program reads |
+| [tools/d4_lint.py](tools/d4_lint.py) | Counts the numbers the module should name: texture slots, interpolants outside a layout and buffer rows read by number, unnamed floats and bit patterns, switches compared with a bare number. Reads text only (`--strict` fails while any is left) |
 | [compile_all_d4.py](compile_all_d4.py) | Compiles the slots: slangc → HLSL → dxc `-Gis` for the retail build, or the engine target. It first writes `d4_shaders/types/material_defaults.slang`, a 0 for every material value the module reads. A slot defines only its own shader's values, which keeps each command line short |
 | [tools/d4_flakes.py](tools/d4_flakes.py), [build_d4_bls.py](build_d4_bls.py) | The WhiteoutFlakes engine target and its bundles |
 
@@ -76,7 +77,9 @@ the measured record are WhiteoutFlakes' `D4_EXACT_SHADERS_PLAN.md`.
 | `cs_frame` | the colour table's build | 1 | 1 | 1 | 0 |
 | `vs_prepass` | `speedtree_vs` (SpeedTree 8's pre-pass: no UV transform) | 1 | 1 | 1 | 0 |
 | `ps_prepass` | `speedtree_prepass` (the leaves' alpha test; it writes depth alone) | 2 | 2 | 2 | 0 |
-| **Total** | | **1,215** | **1,215** | **1,215** | **0** |
+| `ps_forward` | `particle_ps`: the particle, trail and `vfx_actor_blend` graphs | 33 | 33 | 33 | 0 |
+| `vs_forward` | `particle_vs` (the billboard record), `trail_vs` (the trail's and rope's), `actor_blend_vs` (a model's VFX surface) | 25 | 25 | 25 | 0 |
+| **Total** | | **1,273** | **1,273** | **1,273** | **0** |
 
 The 723 pixel slots are all 505 graph families:
 - 285 environment families: 221 plain and 64 layered;
@@ -92,6 +95,11 @@ All 476 vertex programs are ported, the animated ones included: banners, buoyanc
 flutter rigs, the hatred dissolve, the VFX tendrils, and the rigid- and soft-body vertex animation
 textures.
 
+The `forward` bundles draw after the lights: the particle, trail and rope programs, and
+`vfx_actor_blend_uber_unlit` with its variants. The lit particle's four vertex slots read the shadow
+maps through comparison samplers on colour textures, and build for D3D12 alone; the other 54 build
+for every backend.
+
 ## Requirements
 
 * **Python 3.8+** (standard library only), **`slangc`** and **`dxc`** (both from the Vulkan SDK).
@@ -104,7 +112,8 @@ textures.
 ```sh
 python compile_all_d4.py --bundle vs_gbuffer --bundle ps_gbuffer --bundle vs_frame \
                          --bundle ps_frame --bundle cs_frame \
-                         --bundle vs_prepass --bundle ps_prepass    # -> d4_slang_out/d3d12/<bundle>/
+                         --bundle vs_prepass --bundle ps_prepass \
+                         --bundle vs_forward --bundle ps_forward    # -> d4_slang_out/d3d12/<bundle>/
 python tools/d4_perm_manifest.py --check                            # the slot set against the census
 ```
 

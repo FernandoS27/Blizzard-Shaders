@@ -22,10 +22,11 @@
 // declares with its type (`D4_FL_TEXCOORD0=float2`), and `D4_IN_AT_<SEM>`
 // becomes the value route B's input layout gives that stream: a missing lane
 // as the input assembler fills it, TEXCOORD2 on the instance's rows (one
-// instance a draw, `gInstance[n]`).
+// instance a draw, `gInstance[n]`). A record the CPU builds as the game does
+// (a particle's, a trail's) keeps the game's elements, element n at location n
+// (D4_FL_GAME_STREAMS; the mapper gives each `D4_IN_<n>_LOC`).
 
-implementing d4_shaders;
-using namespace diablo4;
+#include "prelude.slangh"
 
 namespace diablo4
 {
@@ -36,7 +37,7 @@ public uint4 widenUint(uint4 v)    { return v; }
 public uint4 widenUint(Absent v) { return uint4(0, 0, 0, 0); }
 } // namespace diablo4
 
-#ifdef D4_TARGET_FLAKES
+#if defined(D4_TARGET_FLAKES) && !defined(D4_FL_GAME_STREAMS)
 
 namespace diablo4
 {
@@ -229,6 +230,58 @@ public uint engineTyped(uint4 v, uint like)      { return v.x; }
 #define D4_IN_AT_SV_VERTEXID0 Absent()
 #endif
 
+#ifndef D4_IN_0_LOC
+#define D4_IN_0_LOC
+#endif
+#ifndef D4_IN_1_LOC
+#define D4_IN_1_LOC
+#endif
+#ifndef D4_IN_2_LOC
+#define D4_IN_2_LOC
+#endif
+#ifndef D4_IN_3_LOC
+#define D4_IN_3_LOC
+#endif
+#ifndef D4_IN_4_LOC
+#define D4_IN_4_LOC
+#endif
+#ifndef D4_IN_5_LOC
+#define D4_IN_5_LOC
+#endif
+#ifndef D4_IN_6_LOC
+#define D4_IN_6_LOC
+#endif
+#ifndef D4_IN_7_LOC
+#define D4_IN_7_LOC
+#endif
+#ifndef D4_IN_8_LOC
+#define D4_IN_8_LOC
+#endif
+#ifndef D4_IN_9_LOC
+#define D4_IN_9_LOC
+#endif
+#ifndef D4_IN_10_LOC
+#define D4_IN_10_LOC
+#endif
+#ifndef D4_IN_11_LOC
+#define D4_IN_11_LOC
+#endif
+#ifndef D4_IN_12_LOC
+#define D4_IN_12_LOC
+#endif
+#ifndef D4_IN_13_LOC
+#define D4_IN_13_LOC
+#endif
+#ifndef D4_IN_14_LOC
+#define D4_IN_14_LOC
+#endif
+#ifndef D4_IN_15_LOC
+#define D4_IN_15_LOC
+#endif
+#ifndef D4_IN_16_LOC
+#define D4_IN_16_LOC
+#endif
+
 #ifndef D4_IN_0_ROWS
 #define D4_IN_0_ROWS
 #endif
@@ -277,12 +330,15 @@ public uint engineTyped(uint4 v, uint like)      { return v.x; }
 #ifndef D4_IN_15_ROWS
 #define D4_IN_15_ROWS
 #endif
+#ifndef D4_IN_16_ROWS
+#define D4_IN_16_ROWS
+#endif
 
 namespace diablo4
 {
 public struct VertexIn
 {
-#ifdef D4_TARGET_FLAKES
+#if defined(D4_TARGET_FLAKES) && !defined(D4_FL_GAME_STREAMS)
     // The frame's screen programs read the vertex id alone and draw with no record.
 #ifdef D4_FL_POSITION0
     [[vk::location(0)]] float3 flPosition : POSITION;
@@ -317,52 +373,55 @@ public struct VertexIn
 #endif
 #else
 #ifdef D4_IN_0
-    D4_IN_0_TYPE in0 D4_IN_0_ROWS : D4_IN_0_SEM;
+    D4_IN_0_LOC D4_IN_0_TYPE in0 D4_IN_0_ROWS : D4_IN_0_SEM;
 #endif
 #ifdef D4_IN_1
-    D4_IN_1_TYPE in1 D4_IN_1_ROWS : D4_IN_1_SEM;
+    D4_IN_1_LOC D4_IN_1_TYPE in1 D4_IN_1_ROWS : D4_IN_1_SEM;
 #endif
 #ifdef D4_IN_2
-    D4_IN_2_TYPE in2 D4_IN_2_ROWS : D4_IN_2_SEM;
+    D4_IN_2_LOC D4_IN_2_TYPE in2 D4_IN_2_ROWS : D4_IN_2_SEM;
 #endif
 #ifdef D4_IN_3
-    D4_IN_3_TYPE in3 D4_IN_3_ROWS : D4_IN_3_SEM;
+    D4_IN_3_LOC D4_IN_3_TYPE in3 D4_IN_3_ROWS : D4_IN_3_SEM;
 #endif
 #ifdef D4_IN_4
-    D4_IN_4_TYPE in4 D4_IN_4_ROWS : D4_IN_4_SEM;
+    D4_IN_4_LOC D4_IN_4_TYPE in4 D4_IN_4_ROWS : D4_IN_4_SEM;
 #endif
 #ifdef D4_IN_5
-    D4_IN_5_TYPE in5 D4_IN_5_ROWS : D4_IN_5_SEM;
+    D4_IN_5_LOC D4_IN_5_TYPE in5 D4_IN_5_ROWS : D4_IN_5_SEM;
 #endif
 #ifdef D4_IN_6
-    D4_IN_6_TYPE in6 D4_IN_6_ROWS : D4_IN_6_SEM;
+    D4_IN_6_LOC D4_IN_6_TYPE in6 D4_IN_6_ROWS : D4_IN_6_SEM;
 #endif
 #ifdef D4_IN_7
-    D4_IN_7_TYPE in7 D4_IN_7_ROWS : D4_IN_7_SEM;
+    D4_IN_7_LOC D4_IN_7_TYPE in7 D4_IN_7_ROWS : D4_IN_7_SEM;
 #endif
 #ifdef D4_IN_8
-    D4_IN_8_TYPE in8 D4_IN_8_ROWS : D4_IN_8_SEM;
+    D4_IN_8_LOC D4_IN_8_TYPE in8 D4_IN_8_ROWS : D4_IN_8_SEM;
 #endif
 #ifdef D4_IN_9
-    D4_IN_9_TYPE in9 D4_IN_9_ROWS : D4_IN_9_SEM;
+    D4_IN_9_LOC D4_IN_9_TYPE in9 D4_IN_9_ROWS : D4_IN_9_SEM;
 #endif
 #ifdef D4_IN_10
-    D4_IN_10_TYPE in10 D4_IN_10_ROWS : D4_IN_10_SEM;
+    D4_IN_10_LOC D4_IN_10_TYPE in10 D4_IN_10_ROWS : D4_IN_10_SEM;
 #endif
 #ifdef D4_IN_11
-    D4_IN_11_TYPE in11 D4_IN_11_ROWS : D4_IN_11_SEM;
+    D4_IN_11_LOC D4_IN_11_TYPE in11 D4_IN_11_ROWS : D4_IN_11_SEM;
 #endif
 #ifdef D4_IN_12
-    D4_IN_12_TYPE in12 D4_IN_12_ROWS : D4_IN_12_SEM;
+    D4_IN_12_LOC D4_IN_12_TYPE in12 D4_IN_12_ROWS : D4_IN_12_SEM;
 #endif
 #ifdef D4_IN_13
-    D4_IN_13_TYPE in13 D4_IN_13_ROWS : D4_IN_13_SEM;
+    D4_IN_13_LOC D4_IN_13_TYPE in13 D4_IN_13_ROWS : D4_IN_13_SEM;
 #endif
 #ifdef D4_IN_14
-    D4_IN_14_TYPE in14 D4_IN_14_ROWS : D4_IN_14_SEM;
+    D4_IN_14_LOC D4_IN_14_TYPE in14 D4_IN_14_ROWS : D4_IN_14_SEM;
 #endif
 #ifdef D4_IN_15
-    D4_IN_15_TYPE in15 D4_IN_15_ROWS : D4_IN_15_SEM;
+    D4_IN_15_LOC D4_IN_15_TYPE in15 D4_IN_15_ROWS : D4_IN_15_SEM;
+#endif
+#ifdef D4_IN_16
+    D4_IN_16_LOC D4_IN_16_TYPE in16 D4_IN_16_ROWS : D4_IN_16_SEM;
 #endif
 #endif
 
