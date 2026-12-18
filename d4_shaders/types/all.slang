@@ -9,9 +9,9 @@
 
 __include "types/actor_state";
 __include "types/cbuffers";
+__include "types/forward";
 __include "types/frame_constants";
 __include "types/frame_textures";
-__include "types/forward";
 __include "types/gbuffer";
 __include "types/material_defaults";
 __include "types/material_switches";

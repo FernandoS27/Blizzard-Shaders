@@ -148,8 +148,17 @@ using namespace diablo4;
 #ifndef D4_VFX_FRESNEL
 #define D4_VFX_FRESNEL 14
 #endif
+#ifndef D4_VFX_PAIR_aberration
+#define D4_VFX_PAIR_aberration 0
+#endif
+#ifndef D4_VFX_PAIR_alpha2
+#define D4_VFX_PAIR_alpha2 0
+#endif
 #ifndef D4_VFX_PAIR_ao
 #define D4_VFX_PAIR_ao 0
+#endif
+#ifndef D4_VFX_PAIR_bolt
+#define D4_VFX_PAIR_bolt 0
 #endif
 #ifndef D4_VFX_PAIR_color
 #define D4_VFX_PAIR_color 0
@@ -163,6 +172,9 @@ using namespace diablo4;
 #ifndef D4_VFX_PAIR_dissolve
 #define D4_VFX_PAIR_dissolve 0
 #endif
+#ifndef D4_VFX_PAIR_dissolve2
+#define D4_VFX_PAIR_dissolve2 0
+#endif
 #ifndef D4_VFX_PAIR_dissolvePM
 #define D4_VFX_PAIR_dissolvePM 0
 #endif
@@ -174,6 +186,9 @@ using namespace diablo4;
 #endif
 #ifndef D4_VFX_PAIR_distortionPM
 #define D4_VFX_PAIR_distortionPM 0
+#endif
+#ifndef D4_VFX_PAIR_emissive
+#define D4_VFX_PAIR_emissive 0
 #endif
 #ifndef D4_VFX_PAIR_mask
 #define D4_VFX_PAIR_mask 0
@@ -202,6 +217,9 @@ using namespace diablo4;
 #ifndef D4_VFX_PAIR_normalPM
 #define D4_VFX_PAIR_normalPM 0
 #endif
+#ifndef D4_VFX_PAIR_reflection
+#define D4_VFX_PAIR_reflection 0
+#endif
 #ifndef D4_VFX_PAIR_roughness
 #define D4_VFX_PAIR_roughness 0
 #endif
@@ -216,4 +234,45 @@ using namespace diablo4;
 #endif
 #ifndef D4_VFX_PAIR_shapePM
 #define D4_VFX_PAIR_shapePM 0
+#endif
+#ifndef D4_VFX_PAIR_swipe
+#define D4_VFX_PAIR_swipe 0
+#endif
+
+// The world-space trail's interpolant that holds the object's turn, and the transform each
+// map takes the world's UV through (graphs/vfx/trail_world.slang).
+#ifndef D4_VFX_WORLD_AT
+#define D4_VFX_WORLD_AT 16
+#endif
+#ifndef D4_VFX_WORLD_color
+#define D4_VFX_WORLD_color 0
+#endif
+#ifndef D4_VFX_WORLD_dissolve
+#define D4_VFX_WORLD_dissolve 0
+#endif
+#ifndef D4_VFX_WORLD_mask
+#define D4_VFX_WORLD_mask 0
+#endif
+#ifndef D4_VFX_WORLD_noise1
+#define D4_VFX_WORLD_noise1 0
+#endif
+#ifndef D4_VFX_WORLD_noise2
+#define D4_VFX_WORLD_noise2 0
+#endif
+#ifndef D4_VFX_WORLD_normal
+#define D4_VFX_WORLD_normal 0
+#endif
+#ifndef D4_VFX_WORLD_roughness
+#define D4_VFX_WORLD_roughness 0
+#endif
+#ifndef D4_VFX_WORLD_shape
+#define D4_VFX_WORLD_shape 0
+#endif
+
+// The two-alpha trail's second alpha per meter and its blend mask (graphs/vfx/trail_lit_forms.slang).
+#ifndef D4_VFX_PAIR_alpha2PM
+#define D4_VFX_PAIR_alpha2PM 0
+#endif
+#ifndef D4_VFX_PAIR_alphaBlend
+#define D4_VFX_PAIR_alphaBlend 0
 #endif

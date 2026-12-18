@@ -34,13 +34,13 @@ public struct VfxTrailForward<N : IVfxNoise, D : IVfxRopeDistortion, C : IVfxRop
 
         float facing = vfxRopeFacing(i);
         float colorFresnel = vfxRopeFresnel(facing, mat(FresnelPowerColor), mat(FresnelSlopeColor), mat(FresnelInverseColor));
-        float dissolve = forward::uberDissolve(forward::uberDissolveAmount(VfxLayout.dissolveAmount(i), gap), dissolveMap);
+        float dissolve = vfx::uberDissolve(forward::uberDissolveAmount(VfxLayout.dissolveAmount(i), gap), dissolveMap);
         float shaped = saturate((shape * N.shape(noise1, noise2)) * mat(AlphaShapeNoiseMultiplier));
         float3 color = C.color<D>(i, offset, colorFresnel, shaped, dissolve);
-        float3 base = vfxHostileTint(forward::uberRecolor(color, shaped * dissolve));
+        float3 base = vfxHostileTint(vfx::uberRecolor(color, shaped * dissolve));
 
-        float white1 = (1.0 - noise1) * mat(Noise1AlphaLerpToWhite) + noise1;
-        float white2 = (1.0 - noise2) * mat(Noise2AlphaLerpToWhite) + noise2;
+        float white1 = towardOne(noise1, mat(Noise1AlphaLerpToWhite));
+        float white2 = towardOne(noise2, mat(Noise2AlphaLerpToWhite));
         float shapedAlpha = saturate((mat(AlphaShapeNoiseMultiplier) * shape) * N.alpha(white1, white2)) * dissolve;
         float alpha = shapedAlpha * vfxRopeFresnel(facing, mat(FresnelPower), mat(FresnelSlope), mat(FresnelInverse));
         float exposure = viewExposure();
@@ -50,8 +50,7 @@ public struct VfxTrailForward<N : IVfxNoise, D : IVfxRopeDistortion, C : IVfxRop
         float3 rgb = base / exposure;
         float glow = mat(RemotePlayerAlphaFadeValue) * VfxRopeLayout.values(i).x;
         float3 lit = ((rgb * glow) * scene::emissionScale()) + rgb;
-        // The trail's fog density is in TEXCOORD5.
-        return float4(forward::fogged(lit, i.fog().x, i.texcoord5().x, i.viewPosition()),
+        return float4(forward::fogged(lit, i.fog().x, VfxForwardLayout.fogDensity(i), i.viewPosition()),
                       alpha * mat(RemotePlayerAlphaFadeValue));
     }
 };

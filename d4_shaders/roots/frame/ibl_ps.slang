@@ -13,11 +13,6 @@ namespace diablo4::ibl
 static const uint kSplitSumSamples = 1024;
 /// Past this |n.z| the tangent frame is built from x, not z.
 static const float kUpLimit = 0.999;
-/// The order-1 SH with the cosine lobe folded in: pi Y00 and 2 pi / 3 Y1.
-static const float kShBand0 = 0.88622755;
-static const float kShBand1 = 1.0233277;
-/// The cube's mips span roughness 0..1 over seven.
-static const float kCubeRoughestMip = 7.0;
 /// The split sum's alpha floor, Schlick's power, and the glass model 5 refracts through.
 static const float kSplitSumMinAlpha = 0.001;
 static const float kSchlickPower = 5.0;

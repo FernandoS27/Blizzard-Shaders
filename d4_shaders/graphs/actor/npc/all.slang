@@ -8,4 +8,5 @@
 #include "prelude.slangh"
 
 __include "graphs/actor/npc/cloth";
+__include "graphs/actor/npc/druid_spirit";
 __include "graphs/actor/npc/npc";

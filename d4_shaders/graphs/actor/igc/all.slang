@@ -12,6 +12,7 @@ __include "graphs/actor/igc/amalgam";
 __include "graphs/actor/igc/erode";
 __include "graphs/actor/igc/fx_rnd";
 __include "graphs/actor/igc/fx_rnd_detail";
+__include "graphs/actor/igc/glow_skin";
 __include "graphs/actor/igc/hero_skin";
 __include "graphs/actor/igc/lsc3130";
 __include "graphs/actor/igc/nec";

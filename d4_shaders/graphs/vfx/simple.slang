@@ -422,9 +422,7 @@ public struct VfxHatredTrail : IGraph
         float facing = vfxRopeFacing(i);
         float colorFresnel = vfxRopeFresnel(facing, mat(FresnelPowerColor), mat(FresnelSlopeColor),
                                             mat(FresnelInverseColor));
-        float amount = (1.0 / mat(AlphaDissolveHarshness) + 1.0) * VfxLayout.dissolveAmount(i) - 1.0;
-        float dissolve = saturate(mat(AlphaDissolveHarshness) *
-                                  (amount + saturate(powExp2(dissolveMap, mat(AlphaDissolvePowerMax)))));
+        float dissolve = vfx::uberDissolve(VfxLayout.dissolveAmount(i), dissolveMap);
         float shaped = saturate((shape * noise1) * mat(AlphaShapeNoiseMultiplier));
         float tipMask = sampleMap(vfx::tipMap, uv.tip).x;
         shaped = ((tipMask - shaped) * 0.5) * saturate(tipMask * kTipRise) + shaped;
@@ -435,28 +433,12 @@ public struct VfxHatredTrail : IGraph
         color = (mat(HatredTrailTipColor).xyz - color) * ((tip * tipMask) * mat(HatredTrailTipColor).w) + color;
         color = color * i.color0().xyz;
 
-        // Saturation and intensity, the armour dye along the shape's alpha, the damage ramp.
-        float luma = lumaRec709(color);
-        float3 base = saturate(saturate((color - luma) * mat(ColorSaturation) + luma) * mat(ColorIntensity));
-        uint ramp = uint(min(max(mat(VFXDyeGradient), 0.0), 1.0) + vfx::kDyeRampBase) * 3u;
-        float3 dyed;
-        if (cutShape > 0.5)
-            dyed = (actor::dyeRamp(ramp + 2u).xyz - actor::dyeRamp(ramp + 1u).xyz) * toSigned(cutShape) + actor::dyeRamp(ramp + 1u).xyz;
-        else
-            dyed = (actor::dyeRamp(ramp + 1u).xyz - actor::dyeRamp(ramp).xyz) * (cutShape * 2.0) + actor::dyeRamp(ramp).xyz;
-        float dyeLuma = lumaRec709(dyed);
-        float3 tinted = ((mat(VFXDyeColorSaturation) * (mat(VFXDyeColorIntensity) * dyed - dyeLuma) + dyeLuma) - base) *
-                        ceil(dyeLuma) + base;
-        base = matOn(InheritArmorDyeColor) ? tinted : base;
-        float3 hsv = rgbToHsv(base);
-        float4 remap = sampleMapWith(vfx::damageRampMap, rampSampler, float2(hsv.y, hsv.z));
-        base = matOn(EnableDamageRemap) ? (remap.xyz - base) * remap.w + base : base;
+        float3 base = vfx::uberRecolor(color, cutShape);
 
         // The alpha takes the dissolve again, moved by the masked distortion.
         float dissolveMap2 = sampleMapWith(vfx::dissolveMap, vfxNoiseSampler, dissolveUv + masked * mat(UVDistortionDissolveStrength)).x;
-        float dissolve2 = saturate(mat(AlphaDissolveHarshness) *
-                                   (amount + saturate(powExp2(dissolveMap2, mat(AlphaDissolvePowerMax)))));
-        float white1 = (1.0 - noise1) * mat(Noise1AlphaLerpToWhite) + noise1;
+        float dissolve2 = vfx::uberDissolve(VfxLayout.dissolveAmount(i), dissolveMap2);
+        float white1 = towardOne(noise1, mat(Noise1AlphaLerpToWhite));
         float shapedAlpha = saturate((mat(AlphaShapeNoiseMultiplier) * shape) * saturate(white1)) * dissolve2;
         float alpha = shapedAlpha * vfxRopeFresnel(facing, mat(FresnelPower), mat(FresnelSlope), mat(FresnelInverse));
         float exposure = viewExposure();

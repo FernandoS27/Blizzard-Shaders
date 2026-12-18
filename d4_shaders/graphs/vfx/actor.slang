@@ -284,32 +284,13 @@ public struct VfxRopeUber<N : IVfxNoise, D : IVfxRopeDistortion, C : IVfxRopeCol
         float facing = vfxRopeFacing(i);
         float colorFresnel = vfxRopeFresnel(facing, mat(FresnelPowerColor), mat(FresnelSlopeColor),
                                             mat(FresnelInverseColor));
-        float amount = (1.0 / mat(AlphaDissolveHarshness) + 1.0) * VfxLayout.dissolveAmount(i) - 1.0;
-        float dissolve = saturate(mat(AlphaDissolveHarshness) *
-                                  (amount + saturate(powExp2(dissolveMap, mat(AlphaDissolvePowerMax)))));
+        float dissolve = vfx::uberDissolve(VfxLayout.dissolveAmount(i), dissolveMap);
         float shaped = saturate((shape * N.shape(noise1, noise2)) * mat(AlphaShapeNoiseMultiplier));
         float3 color = C.color<D>(i, offset, colorFresnel, shaped, dissolve);
+        float3 base = vfx::uberRecolor(color, shaped * dissolve);
 
-        // Saturation and intensity, the armour dye along the shape's alpha, the damage ramp.
-        float luma = lumaRec709(color);
-        float3 base = saturate(saturate((color - luma) * mat(ColorSaturation) + luma) * mat(ColorIntensity));
-        float dyeT = shaped * dissolve;
-        uint ramp = uint(min(max(mat(VFXDyeGradient), 0.0), 1.0) + vfx::kDyeRampBase) * 3u;
-        float3 dyed;
-        if (dyeT > 0.5)
-            dyed = (actor::dyeRamp(ramp + 2u).xyz - actor::dyeRamp(ramp + 1u).xyz) * toSigned(dyeT) + actor::dyeRamp(ramp + 1u).xyz;
-        else
-            dyed = (actor::dyeRamp(ramp + 1u).xyz - actor::dyeRamp(ramp).xyz) * (dyeT * 2.0) + actor::dyeRamp(ramp).xyz;
-        float dyeLuma = lumaRec709(dyed);
-        float3 tinted = ((mat(VFXDyeColorSaturation) * (mat(VFXDyeColorIntensity) * dyed - dyeLuma) + dyeLuma) - base) *
-                        ceil(dyeLuma) + base;
-        base = matOn(InheritArmorDyeColor) ? tinted : base;
-        float3 baseHsv = rgbToHsv(base);
-        float4 remap = sampleMapWith(vfx::damageRampMap, rampSampler, float2(baseHsv.y, baseHsv.z));
-        base = matOn(EnableDamageRemap) ? (remap.xyz - base) * remap.w + base : base;
-
-        float white1 = (1.0 - noise1) * mat(Noise1AlphaLerpToWhite) + noise1;
-        float white2 = (1.0 - noise2) * mat(Noise2AlphaLerpToWhite) + noise2;
+        float white1 = towardOne(noise1, mat(Noise1AlphaLerpToWhite));
+        float white2 = towardOne(noise2, mat(Noise2AlphaLerpToWhite));
         float shapedAlpha = saturate((mat(AlphaShapeNoiseMultiplier) * shape) * N.alpha(white1, white2)) * dissolve;
         float alpha = shapedAlpha * vfxRopeFresnel(facing, mat(FresnelPower), mat(FresnelSlope), mat(FresnelInverse));
         float exposure = viewExposure();

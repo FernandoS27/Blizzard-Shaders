@@ -32,25 +32,12 @@ DepthTexture2D passShadowMap : register(D4_T_pass22);
 
 namespace diablo4::sunlight
 {
-/// MJP's 5x5 tent in nine bilinear compares: an axis's outer taps weigh 4 - 3s and
-/// 1 + 3s and its middle 7, at (3 - 2s) / w0 - 2, (3 + s) / 7 and s / w2 + 2; the
-/// centre weighs 7², and all of them 144.
-static const float kTentOuter = 4.0;
-static const float kTentSlope = 3.0;
-static const float kTentMiddle = 7.0;
-static const float kInvTentMiddle = 0.14285715;
-static const float kTentCentre = 49.0;
-static const float kInvTentSum = 0.0069444445;
-/// The clouds' shadow is skipped below this strength.
-static const float kMinCloudShadow = 0.001;
 /// A profile nibble n is 2^(k n - 1), k these for the density and the strength
 /// (a fifth of it); a zero nibble gives 0.5, which counts as none.
 static const float kProfileDensityScale = 7.466667;
 static const float kProfileStrengthScale = 4.266667;
 static const float kProfileStrengthWeight = 0.2;
 static const float kProfileNone = 0.500678;
-/// -log2(e): exp2(x · this) is exp(-x).
-static const float kNegLog2e = -1.442695;
 /// Skin lets the sun through from n.l = -0.3 on.
 static const float kSkinThroughWrap = 0.3;
 
@@ -103,7 +90,7 @@ float shadowTap(float2 base, float u, float v, float depth)
 }
 
 /// How lit the map finds @p shadowPos, 0..1: a 5x5 tent filter in nine bilinear
-/// compares (MJP's optimised PCF), the weights' sum 144.
+/// compares (MJP's optimised PCF, kTentOuter's), the weights' sum 144.
 float shadow(float4 shadowPos)
 {
     float invW = 1.0 / shadowPos.w;
@@ -184,7 +171,7 @@ float skinTap(float2 uv, float receiver, float density)
 {
     float thickness = max((mapDepth(uv) - receiver) / -frame::shadowDepthRange(), 0.0);
     float t = thickness * density;
-    return exp2(t * t * kNegLog2e);
+    return exp2(t * t * kNegLog2E);
 }
 
 /// How much sun reaches through the skin: five taps of the map in a cross

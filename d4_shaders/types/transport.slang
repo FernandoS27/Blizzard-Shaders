@@ -38,6 +38,9 @@
 #ifdef D4_IO_AT_COLOR1
 #define D4_HAS_COLOR1 1
 #endif
+#ifdef D4_IO_AT_COLOR2
+#define D4_HAS_COLOR2 1
+#endif
 #ifdef D4_IO_AT_FOG0
 #define D4_HAS_FOG0 1
 #endif
@@ -107,6 +110,12 @@
 #ifdef D4_IO_AT_TEXCOORD21
 #define D4_HAS_TEXCOORD21 1
 #endif
+#ifdef D4_IO_AT_TEXCOORD22
+#define D4_HAS_TEXCOORD22 1
+#endif
+#ifdef D4_IO_AT_TEXCOORD23
+#define D4_HAS_TEXCOORD23 1
+#endif
 #ifndef D4_IO_AT_SV_POSITION0
 #define D4_IO_AT_SV_POSITION0 Absent()
 #endif
@@ -115,6 +124,9 @@
 #endif
 #ifndef D4_IO_AT_COLOR1
 #define D4_IO_AT_COLOR1 Absent()
+#endif
+#ifndef D4_IO_AT_COLOR2
+#define D4_IO_AT_COLOR2 Absent()
 #endif
 #ifndef D4_IO_AT_TEXCOORD0
 #define D4_IO_AT_TEXCOORD0 Absent()
@@ -181,6 +193,12 @@
 #endif
 #ifndef D4_IO_AT_TEXCOORD21
 #define D4_IO_AT_TEXCOORD21 Absent()
+#endif
+#ifndef D4_IO_AT_TEXCOORD22
+#define D4_IO_AT_TEXCOORD22 Absent()
+#endif
+#ifndef D4_IO_AT_TEXCOORD23
+#define D4_IO_AT_TEXCOORD23 Absent()
 #endif
 #ifndef D4_IO_AT_SV_ISFRONTFACE0
 #define D4_IO_AT_SV_ISFRONTFACE0 Absent()
@@ -260,6 +278,12 @@
 #endif
 #ifndef D4_IO_23_INTERP
 #define D4_IO_23_INTERP
+#endif
+#ifndef D4_IO_24_INTERP
+#define D4_IO_24_INTERP
+#endif
+#ifndef D4_IO_25_INTERP
+#define D4_IO_25_INTERP
 #endif
 
 namespace diablo4
@@ -403,11 +427,22 @@ public struct Interpolants
 #elif defined(D4_IO_23)
     D4_IO_23_INTERP D4_IO_23_TYPE io23 : D4_IO_23_SEM;
 #endif
+#if defined(D4_TARGET_FLAKES) && defined(D4_IO_24_LOC)
+    [[vk::location(D4_IO_24_LOC)]] D4_IO_24_INTERP D4_IO_24_TYPE io24 : D4_IO_24_SEM;
+#elif defined(D4_IO_24)
+    D4_IO_24_INTERP D4_IO_24_TYPE io24 : D4_IO_24_SEM;
+#endif
+#if defined(D4_TARGET_FLAKES) && defined(D4_IO_25_LOC)
+    [[vk::location(D4_IO_25_LOC)]] D4_IO_25_INTERP D4_IO_25_TYPE io25 : D4_IO_25_SEM;
+#elif defined(D4_IO_25)
+    D4_IO_25_INTERP D4_IO_25_TYPE io25 : D4_IO_25_SEM;
+#endif
 
     public float4 position() { return widen(D4_IO_AT_SV_POSITION0); }
     public bool isFrontFace() { return front(D4_IO_AT_SV_ISFRONTFACE0); }
     public float4 color0() { return widen(D4_IO_AT_COLOR0); }
     public float4 color1() { return widen(D4_IO_AT_COLOR1); }
+    public float4 color2() { return widen(D4_IO_AT_COLOR2); }
     /// The forward programs' FOG0 (one lane).
     public float4 fog() { return widen(D4_IO_AT_FOG0); }
     public float4 texcoord0() { return widen(D4_IO_AT_TEXCOORD0); }
@@ -432,6 +467,8 @@ public struct Interpolants
     public float4 texcoord19() { return widen(D4_IO_AT_TEXCOORD19); }
     public float4 texcoord20() { return widen(D4_IO_AT_TEXCOORD20); }
     public float4 texcoord21() { return widen(D4_IO_AT_TEXCOORD21); }
+    public float4 texcoord22() { return widen(D4_IO_AT_TEXCOORD22); }
+    public float4 texcoord23() { return widen(D4_IO_AT_TEXCOORD23); }
 
     [mutating] public void setPosition(float4 v)
     {
@@ -449,6 +486,12 @@ public struct Interpolants
     {
 #ifdef D4_HAS_COLOR1
         D4_IO_AT_COLOR1 = narrow(D4_IO_AT_COLOR1, v);
+#endif
+    }
+    [mutating] public void setColor2(float4 v)
+    {
+#ifdef D4_HAS_COLOR2
+        D4_IO_AT_COLOR2 = narrow(D4_IO_AT_COLOR2, v);
 #endif
     }
     [mutating] public void setFog(float4 v)
@@ -589,6 +632,18 @@ public struct Interpolants
         D4_IO_AT_TEXCOORD21 = narrow(D4_IO_AT_TEXCOORD21, v);
 #endif
     }
+    [mutating] public void setTexcoord22(float4 v)
+    {
+#ifdef D4_HAS_TEXCOORD22
+        D4_IO_AT_TEXCOORD22 = narrow(D4_IO_AT_TEXCOORD22, v);
+#endif
+    }
+    [mutating] public void setTexcoord23(float4 v)
+    {
+#ifdef D4_HAS_TEXCOORD23
+        D4_IO_AT_TEXCOORD23 = narrow(D4_IO_AT_TEXCOORD23, v);
+#endif
+    }
 
     /// TEXCOORD @p index, for the graphs that lay their sets out by a counter; the
     /// switch folds away once the index is a constant.
@@ -618,6 +673,8 @@ public struct Interpolants
         case 19: return texcoord19();
         case 20: return texcoord20();
         case 21: return texcoord21();
+        case 22: return texcoord22();
+        case 23: return texcoord23();
         default: return float4(0.0, 0.0, 0.0, 0.0);
         }
     }
@@ -647,6 +704,8 @@ public struct Interpolants
         case 19: setTexcoord19(value); break;
         case 20: setTexcoord20(value); break;
         case 21: setTexcoord21(value); break;
+        case 22: setTexcoord22(value); break;
+        case 23: setTexcoord23(value); break;
         default: break;
         }
     }

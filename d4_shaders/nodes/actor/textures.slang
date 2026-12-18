@@ -340,4 +340,7 @@ public property Texture2D<float4> skinMaskMap { get { return tex228; } }
 
 /// The skin's art.
 public property Texture2D<float4> skinArtMap { get { return tex230; } }
+
+/// The ghosts' fade, one texel read at (0, 0) [inferred] (V5 round 3, fork C).
+public property Texture2D<float4> ghostFadeMap { get { return tex159; } }
 } // namespace diablo4::actor

@@ -41,13 +41,17 @@ public static const float kTubeDepthFresnelPower = 5.0;
 public static const float kTubeBodyPower = 1.5;
 } // namespace diablo4::vfx
 
-/// UV set @p pairIndex of the packed list.
+/// UV set @p pairIndex of a list packed two to an interpolant from TEXCOORD @p first.
 [ForceInline]
-float2 vfxPair(Interpolants i, int pairIndex)
+float2 vfxPackedPair(Interpolants i, int first, int pairIndex)
 {
-    float4 packed = i.texcoord(8 + pairIndex / 2);
+    float4 packed = i.texcoord(first + pairIndex / 2);
     return (pairIndex & 1) != 0 ? packed.zw : packed.xy;
 }
+
+/// UV set @p pairIndex of the effects' packed list.
+[ForceInline]
+float2 vfxPair(Interpolants i, int pairIndex) { return vfxPackedPair(i, 8, pairIndex); }
 
 /// The places every effect program shares: the vertex's dissolve value, and a rigid
 /// effect's values (IVfxActor.values).
@@ -93,13 +97,7 @@ public struct VfxActorSkinned : IVfxActor
     public static float3 dye(float3 color)
     {
         float luma = lumaRec709(color);
-        uint ramp = uint(min(max(mat(VFXDyeGradient), 0.0), 1.0) + vfx::kDyeRampBase) * 3u;
-        float rampT = luma * 2.0;
-        float3 dyed;
-        if (luma > 0.5)
-            dyed = (actor::dyeRamp(ramp + 2u).xyz - actor::dyeRamp(ramp + 1u).xyz) * (rampT - 1.0) + actor::dyeRamp(ramp + 1u).xyz;
-        else
-            dyed = (actor::dyeRamp(ramp + 1u).xyz - actor::dyeRamp(ramp).xyz) * rampT + actor::dyeRamp(ramp).xyz;
+        float3 dyed = vfx::dyeAlong(luma);
         float dyedLuma = lumaRec709(dyed);
         float3 tinted = ((dyedLuma - color) + mat(VFXDyeColorSaturation) * (mat(VFXDyeColorIntensity) * dyed - dyedLuma)) *
                         ceil(dyedLuma) + color;
@@ -200,8 +198,7 @@ public struct VfxNoiseTwo : IVfxNoise
 float vfxDissolve(Interpolants i, float dissolveMap)
 {
     float amount = (mat(AlphaDissolve) * VfxLayout.dissolveAmount(i)) * (matOn(InvertSoftAlpha2) ? 0.0 : 1.0);
-    float ramp = amount * (1.0 / mat(AlphaDissolveHarshness) + 1.0) - 1.0;
-    return saturate(mat(AlphaDissolveHarshness) * (ramp + saturate(powExp2(dissolveMap, mat(AlphaDissolvePowerMax)))));
+    return vfx::uberDissolve(amount, dissolveMap);
 }
 
 /// A point of the colour gradient kept half a texel (at its mip) inside the map.
@@ -222,12 +219,7 @@ float3 vfxRecolor<A : IVfxActor>(float3 color)
 {
     float3 hsv = rgbToHsv(color);
     float3 rgb = hsvToRgb(float3(frac(hsv.x + mat(HSVHueShift)), hsv.y, hsv.z));
-    float luma = lumaRec709(rgb);
-    float3 base = saturate(saturate((rgb - luma) * mat(ColorSaturation) + luma) * mat(ColorIntensity));
-    base = A.dye(base);
-    float3 baseHsv = rgbToHsv(base);
-    float4 remap = sampleMapWith(vfx::damageRampMap, rampSampler, float2(baseHsv.y, baseHsv.z));
-    return matOn(EnableDamageRemap) ? (remap.xyz - base) * remap.w + base : base;
+    return vfx::damageRemap(A.dye(vfx::grade(rgb)));
 }
 
 /// A hostile player's tint: hue toward their colour, saturation held between the

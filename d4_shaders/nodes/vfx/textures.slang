@@ -49,4 +49,167 @@ public property Texture2D<float4> metalMap { get { return tex116; } }
 public property Texture2D<float4> aoMap { get { return tex120; } }
 /// The sphere map the view's reflection reads.
 public property Texture2D<float4> sphereMap { get { return tex4; } }
+/// The goop puddle's rim warp, two lanes a pulse blends.
+public property Texture2D<float4> rimWarpMap { get { return tex10; } }
+/// The lit trail's second alpha (`_Alpha2Add`).
+public property Texture2D<float4> alpha2Map { get { return tex14; } }
+/// The G-buffer particle's alpha swipe.
+public property Texture2D<float4> alphaSwipeMap { get { return tex16; } }
+/// The G-buffer particle's emissive mask, which takes its colour toward Emissive Color.
+public property Texture2D<float4> emissiveTintMap { get { return tex201; } }
+/// The lit `_flow` particle's flow maps: each texel the UV its set flows toward (V5, fork F).
+public property Texture2D<float4> flowUvMap1 { get { return tex105; } }
+public property Texture2D<float4> flowUvMap2 { get { return tex106; } }
+/// The unlit `_emissive` particle's glow mask, which scales its emission (V5, fork E).
+public property Texture2D<float4> emissiveGlowMask { get { return tex201; } }
+/// The chromatic aberration's width: how far apart the noises' three taps are read (V5, fork E).
+public property Texture2D<float4> aberrationMap { get { return tex107; } }
+/// The lightning's bolt, read where the distortion map throws it (V5, fork E).
+public property Texture2D<float4> boltMap { get { return tex108; } }
+/// The polar `_twoDissolve` particle's second dissolve, on noise 2's texture (V5, fork E).
+public property Texture2D<float4> dissolveMap2 { get { return tex98; } }
+/// The lit `_fakeDoF` particle's shape out of focus [inferred], which it shows up close
+/// (V5, fork F).
+public property Texture2D<float4> blurredShapeMap { get { return tex14; } }
+/// The lit `_fakeReflection` particle's reflection [inferred]: read where the view, bent by the
+/// normal map, reflects off it (V5, fork F).
+public property Texture2D<float4> fakeReflectionMap { get { return tex45; } }
+/// The lit `_reactiveDistortion` particle's mask about the player [inferred]: read on the screen
+/// about the player's position, it gates the second distortion (V5, fork F).
+public property Texture2D<float4> playerDistortionMask { get { return tex107; } }
+/// The `_twoAlpha` trail's blend between its shape (white) and its second alpha [inferred]; it
+/// also takes the noise toward white (V5 round 2, fork T).
+public property Texture2D<float4> alphaBlendMask { get { return tex87; } }
+/// The candle's mask on its two distortions [inferred]: where it is black, the flame keeps
+/// still (V5 round 2, fork U).
+public property Texture2D<float4> distortionMask { get { return tex107; } }
+/// The old particles' (`DEPRECATED_particle_*`) shape on the albedo's texture (`_add_*`), their
+/// alpha shape (`_cGrad_aGrad`, `_uvDist2x`, the morph's first), the shape the morph blends
+/// toward, on the world dye mask's texture [inferred], and the gradient their alpha is read
+/// along (V5 round 2, fork D).
+public property Texture2D<float4> albedoShapeMap { get { return albedo; } }
+public property Texture2D<float4> alphaShapeMap { get { return tex108; } }
+public property Texture2D<float4> morphShapeMap { get { return worldDyeMask; } }
+public property Texture2D<float4> alphaGradientMap { get { return tex90; } }
+/// `_uvDist2x`'s two alpha noises, on the shape's and the second alpha's textures (V5 round 2,
+/// fork D).
+public property Texture2D<float4> alphaNoiseMap1 { get { return tex12; } }
+public property Texture2D<float4> alphaNoiseMap2 { get { return tex14; } }
+/// The old lit flipbook's sheet, its frames along U, and the mask the vertex's alpha cuts it by,
+/// on the world dye mask's texture [inferred] (V5 round 2, fork U).
+public property Texture2D<float4> flipbookSheet { get { return tex108; } }
+public property Texture2D<float4> flipbookCutMask { get { return worldDyeMask; } }
+/// A mesh rope's colour, on the albedo's texture (V5 round 3, fork C).
+public property Texture2D<float4> ropeColorMap { get { return albedo; } }
+/// The plain weapon trails' alpha noise [inferred] (V5 round 3, fork C).
+public property Texture2D<float4> trailNoiseMap { get { return tex42; } }
+/// The lit transparent surface's clip mask: cut where half or under (V5 round 3, fork E).
+public property Texture2D<float4> clipMaskMap { get { return tex101; } }
+/// The spirit realm's veil, wrapped around the bounds' axis (V5 round 3, fork E).
+public property Texture2D<float4> spiritVeilMap { get { return tex204; } }
+/// The IGC lit PBR's clip mask, on the albedo's UV: cut where half or under (V5 round 3, fork E).
+public property Texture2D<float4> igcClipMaskMap { get { return tex87; } }
+/// The distorted prop's alpha, its red (V5 round 3, fork E).
+public property Texture2D<float4> distortAlphaMap { get { return tex19; } }
+/// The blood transformation's alpha noise, by the vertex's dissolve [inferred] (V5 round 3, fork E).
+public property Texture2D<float4> transformNoiseMap { get { return tex14; } }
+/// The uber portal's rings, read three times as they scroll across its disc, and its two
+/// heights, summed into the parallax that sinks them [inferred] (V5 round 3, fork U).
+public property Texture2D<float4> portalRingMap { get { return tex45; } }
+public property Texture2D<float4> portalHeightMap1 { get { return tex106; } }
+public property Texture2D<float4> portalHeightMap2 { get { return tex107; } }
+/// The uber portal's colour gradients: along its noise, and along its rings, whose alpha lays
+/// the rings' over the colour (V5 round 3, fork U).
+public property Texture2D<float4> portalNoiseGradientMap { get { return tex90; } }
+public property Texture2D<float4> portalRingGradientMap { get { return tex89; } }
+/// The bubble barrier's soft ramp, read along the first UV's u at the soft fade's inverse: its
+/// rim against what it meets [inferred] (V5 round 3, fork U).
+public property Texture2D<float4> bubbleSoftRamp { get { return tex14; } }
+/// The hell portal's embers: two noises over the screen, zoomed by the eye's distance, whose
+/// product is masked by the world dye mask's blue [inferred] (V5 round 3, fork U).
+public property Texture2D<float4> portalEmberMap1 { get { return tex15; } }
+public property Texture2D<float4> portalEmberMap2 { get { return tex13; } }
+/// The treasure goblin's and the invasion's portal surfaces (graphs/vfx/actor_custom.slang): the
+/// shape that drives their colour and alpha, the masks and the cut that take their alpha, the
+/// energy that drives their gradient and glow, the warp that moves it, and a streak noise
+/// [inferred] (V5 round 3, fork U).
+public property Texture2D<float4> customShapeMap { get { return tex12; } }
+public property Texture2D<float4> customMaskMap { get { return tex14; } }
+public property Texture2D<float4> customCutMap { get { return tex16; } }
+public property Texture2D<float4> customEnergyMap { get { return tex201; } }
+public property Texture2D<float4> customWarpMap { get { return tex10; } }
+public property Texture2D<float4> customNoiseMap { get { return tex42; } }
+/// The hell portal topper's point on its colour gradient (gradientMap), its red [inferred]
+/// (V5 round 3, fork U).
+public property Texture2D<float4> portalTopperIndexMap { get { return tex120; } }
+/// The cinematics' motion-vector flipbook's atlases: the motion that carries each frame toward
+/// the next (red and green, green flipped), its alpha (red) and its colour (V5 round 3, fork G).
+public property Texture2D<float4> flipbookMotionMap { get { return tex10; } }
+public property Texture2D<float4> flipbookAlphaMap { get { return tex12; } }
+public property Texture2D<float4> flipbookColorMap { get { return tex13; } }
+/// The world boss's spawn pools' colour, which the colour map tints, and their alpha
+/// (V5 round 3, fork H).
+public property Texture2D<float4> spawnPoolMap { get { return tex13; } }
+public property Texture2D<float4> spawnPoolAlphaMap { get { return tex108; } }
+/// The death screen's edge, whose dark keeps its alpha (by Alpha Brightness), and its
+/// ripple mask (Mask 1) [inferred] (V5 round 3, fork H).
+public property Texture2D<float4> screenEdgeMap { get { return tex19; } }
+public property Texture2D<float4> rippleMaskMap { get { return tex108; } }
+/// The cinematics' six-way lit volume's alpha, where its light map's own is not used
+/// [inferred] (V5 round 3, fork H).
+public property Texture2D<float4> volumeAlphaMap { get { return tex19; } }
+/// The school fire's flame mask, which its glow and alpha grow by [inferred] (V5 round 3,
+/// fork H).
+public property Texture2D<float4> flameMaskMap { get { return tex19; } }
+/// The scale wipe's maps, which with its swipe (alphaSwipeMap) make its alpha: the swipe's
+/// edge, the noise that eats both, and the mask squared over them [inferred] (V5 round 3,
+/// fork H).
+public property Texture2D<float4> wipeEdgeMap { get { return tex19; } }
+public property Texture2D<float4> wipeNoiseMap { get { return tex14; } }
+public property Texture2D<float4> wipeMaskMap { get { return tex42; } }
+/// The world boss's spawn crack: the glint its reflected view reads, the mask that eases its
+/// normal and colour in, and its dissolve [inferred] (V5 round 3, fork H).
+public property Texture2D<float4> crackGlintMap { get { return tex15; } }
+public property Texture2D<float4> crackMaskMap { get { return tex46; } }
+public property Texture2D<float4> crackDissolveMap { get { return tex43; } }
+/// The boss portal's maps (V5 round 3, fork L2) [inferred]: the warp that moves its swirl, the
+/// swirl (read twice, the second turned a quarter to twist the first), the shape and the colour
+/// mask that take the gradient and the colour, the mask of Color Tint, the mask that steadies the
+/// glow, the emissive mask (also its alpha), and the unlit form's shade over its colour.
+public property Texture2D<float4> bossPortalWarpMap { get { return tex10; } }
+public property Texture2D<float4> bossPortalSwirlMap { get { return tex99; } }
+public property Texture2D<float4> bossPortalShapeMap { get { return tex108; } }
+public property Texture2D<float4> bossPortalColorMask { get { return dyeMaskMap; } }
+public property Texture2D<float4> bossPortalTintMask { get { return tex93; } }
+public property Texture2D<float4> bossPortalGlowMask { get { return tex100; } }
+public property Texture2D<float4> bossPortalEmissiveMask { get { return worldDyeMask; } }
+public property Texture2D<float4> bossPortalShadeMask { get { return tex120; } }
+/// The resurrection ghosts' third alpha mask, over the two noises' (V5 round 3, fork L2)
+/// [inferred].
+public property Texture2D<float4> ghostAlphaMask { get { return tex19; } }
+/// The chain lightning's alpha mask over its noises, and the map that eases its alpha's power
+/// (V5 round 3, fork L1) [inferred].
+public property Texture2D<float4> lightningMaskMap { get { return tex16; } }
+public property Texture2D<float4> lightningPowerMap { get { return tex42; } }
+/// The three-noise forms' noise 3, multiplied into the shape's and the alpha's noise (V5 round 3,
+/// fork L3).
+public property Texture2D<float4> noiseMap3 { get { return tex118; } }
+/// The additive-mask uber's second colour, the mask that lays it over the colour, and the second
+/// emissive mask the same mask takes the glow toward (V5 round 3, fork L5) [inferred].
+public property Texture2D<float4> additiveColorMap { get { return tex13; } }
+public property Texture2D<float4> additiveMaskMap { get { return tex16; } }
+public property Texture2D<float4> additiveGlowMap { get { return tex202; } }
+/// The druid storm's flash mask, where the flash lights the colour and the glow (V5 round 3,
+/// fork L4) [inferred].
+public property Texture2D<float4> flashMask { get { return tex202; } }
+/// Lilith's cascade's character dissolve swipe, over Character Dissolve Swipe (V5 round 3, fork
+/// L4) [inferred].
+public property Texture2D<float4> characterSwipeMap { get { return tex46; } }
+/// The wings' noise mask, how much of noise 1 the shape keeps by Alpha Noise Mask Influence (V5
+/// round 3, fork L4) [inferred].
+public property Texture2D<float4> noiseMaskMap { get { return tex87; } }
+/// The combined death screen's cut, whose dark keeps its gradient, and its wisps, a noise read
+/// about the screen's centre (V5 round 3, fork L4) [inferred].
+public property Texture2D<float4> screenCutMap { get { return tex16; } }
+public property Texture2D<float4> screenWispMap { get { return tex42; } }
 } // namespace diablo4::vfx

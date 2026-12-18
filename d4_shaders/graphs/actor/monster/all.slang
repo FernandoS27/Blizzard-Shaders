@@ -14,6 +14,7 @@ __include "graphs/actor/monster/brambles_layered";
 __include "graphs/actor/monster/emissive_uv1";
 __include "graphs/actor/monster/feathers";
 __include "graphs/actor/monster/frozen_swipe";
+__include "graphs/actor/monster/ghost";
 __include "graphs/actor/monster/hatred";
 __include "graphs/actor/monster/hollow_noise";
 __include "graphs/actor/monster/hollow_seed";

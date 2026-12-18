@@ -567,3 +567,31 @@ D4_NEUTRAL_ROLE(91)
 #endif
 /// The sphere map.
 D4_NEUTRAL_ROLE(4)
+
+// graphs/vfx/particle_ui
+#ifndef D4_T_uiColorTable
+#define D4_T_uiColorTable t0
+#endif
+/// Texture 232, the colour table the UI particles grade themselves through [inferred: the
+/// frame's CLUT, which DisplayMap reads as pass texture 16]: a 3D lookup over
+/// grading::clutCoordinate of a BT.2020 colour.
+#ifdef D4_VK_BINDINGS
+[[vk::binding(D4_VK_T_uiColorTable, 1)]]
+#endif
+Texture3D<float4> uiColorTable : register(D4_T_uiColorTable);
+
+// graphs/vfx/trail_world
+#ifndef D4_T_navmeshMap
+#define D4_T_navmeshMap t0
+#endif
+/// Texture 211, the navmesh seen from above [inferred: read at a point's world xy through
+/// CBStatic 102..103, where Only Display On Navmesh Surfaces is on; bound with the pass's
+/// textures, so the level's rather than the material's]: x where the ground is walkable.
+D4_ROLE(navmeshMap)
+
+// graphs/vfx/actor_transparent
+#ifndef D4_T_tex101
+#define D4_T_tex101 t0
+#endif
+/// `actor_transparent_pbr`'s clip mask.
+D4_NEUTRAL_ROLE(101)

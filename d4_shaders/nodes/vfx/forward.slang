@@ -3,25 +3,20 @@
 // See LICENSE in the repository root for full terms.
 //
 // The tail the forward programs share (V3): the soft edges against the scene's depth, the
-// effects' fog, and the exposure's alpha; then what the VFX uber's forward particles and
-// trails share before it, their recolour. A forward graph returns one colour and alpha, which
-// the pass's blend lays over the scene (roots/vfx/particle_ps.slang).
+// effects' fog and the frame's fog volumes, and the exposure's alpha. A forward graph returns
+// one colour and alpha, which the pass's blend lays over the scene (roots/vfx/particle_ps.slang).
+// The uber's recolour and dissolve, which its G-buffer forms share, are nodes/vfx/uber.slang's.
 
 #include "prelude.slangh"
 
 namespace diablo4::forward
 {
-/// log2(e), negated: the fog's transmittance is exp2 of it times the optical depth.
-public static const float kNegLog2E = -1.442695;
-
 /// The scene's view-space z under pixel @p pixel: the scene's depth (pass texture 39, through
-/// the pass's sampler 4) unprojected as the frame's lights do.
+/// the pass's sampler 4) unprojected.
 public float sceneViewZ(float2 pixel)
 {
     float2 uv = scene::screenFromPixel(pixel);
-    float depth = pass39.SampleLevel(passSampler4, uv, 0.0).x;
-    float4 r49 = scene::unprojectA(), r50 = scene::unprojectB();
-    return (-r49.x - r50.y * depth) / (r50.x * depth + r49.y);
+    return scene::viewZFromDepth(pass39.SampleLevel(passSampler4, uv, 0.0).x);
 }
 
 /// How far the scene lies behind a surface at view-space z @p viewZ, at pixel @p pixel.
@@ -67,6 +62,54 @@ public float3 foggedVolume(float3 color, float distance, float density, float3 v
     return (hidden * fogColor(distance, viewPos) + volume.xyz) + (volume.w - hidden) * color;
 }
 
+/// The frame's fog volumes in front of a point: the froxel volume's in-scatter, a local fog
+/// volume's, and what both let through.
+public struct FogVolumes
+{
+    public float3 froxel;
+    public float3 local;
+    public float through;
+};
+
+/// The froxel volume's (frame texture 134's) slice at view depth @p viewZ.
+public float froxelSlice(float viewZ) { return log2(-viewZ) / scene::froxelFog().x; }
+
+/// The fog volumes at screen point @p uv in front of view depth @p viewZ, @p froxel the froxel
+/// volume read at its slice: the local volume (scene::localFogVolume) over its thickness from
+/// its near face (227, view z) to its far one (226, a depth read through @p depthSampler), its
+/// colour (xyz) and density (w) in 225 [inferred].
+public FogVolumes fogVolumes(float2 uv, float viewZ, float4 froxel, SamplerState volumeSampler, SamplerState depthSampler)
+{
+    float near = pass227.SampleLevel(volumeSampler, uv, 0.0).x;
+    float4 medium = pass225.SampleLevel(volumeSampler, uv, 0.0);
+    float farZ = scene::viewZFromDepth(pass226.SampleLevel(depthSampler, uv, 0.0).x);
+    float4 volume = scene::localFogVolume();
+    float thickness = max(((near - viewZ) + volume.x) + farZ, 0.0);
+    float density = (medium.w * volume.y) * thickness;
+    float depth = ((volume.w * (volume.z + volume.y)) * medium.w) * thickness;
+    float strength = scene::froxelFog().y;
+    float transmit = (froxel.w - 1.0) * strength + 1.0;
+    FogVolumes v;
+    v.froxel = froxel.xyz * strength;
+    v.local = ((medium.xyz * volume.w) * density) * transmit;
+    v.through = saturate(exp2((depth - log2(transmit) * kLn2) * kNegLog2E));
+    return v;
+}
+
+/// @p color at view point @p viewPos seen through the effects' fog (@p distance into it at
+/// @p density), then the fog volumes in front of pixel @p pixel, which dim both by what they
+/// hide; the volumes read through @p volumeSampler, the far face's depth through @p depthSampler.
+public float3 foggedVolumes(float3 color, float3 viewPos, float distance, float density, float2 pixel,
+                            SamplerState volumeSampler, SamplerState depthSampler)
+{
+    float hidden = 1.0 - fogTransmittance(distance, density);
+    float3 fog = fogColor(distance, viewPos) * hidden;
+    float2 uv = scene::screenFromPixel(pixel);
+    float4 froxel = pass134.Sample(volumeSampler, float3(uv, froxelSlice(viewPos.z)));
+    FogVolumes v = fogVolumes(uv, viewPos.z, froxel, volumeSampler, depthSampler);
+    return ((fog * v.through + v.froxel) + v.local) + (v.through - v.through * hidden) * color;
+}
+
 /// The alpha the view's exposure keeps: Low EV Alpha at an eighth or under, High EV Alpha at
 /// two or over (exposureLevel).
 public float exposureAlpha(float exposure)
@@ -77,38 +120,6 @@ public float exposureAlpha(float exposure)
 /// The alpha under its threshold, 0.
 public float thresholded(float alpha) { return (alpha < mat(AlphaTestThreshold) ? 0.0 : 1.0) * alpha; }
 
-// ---- The VFX uber's forward particles and trails (graphs/vfx/particle.slang, trail.slang).
-
-/// The uber's recolour of @p color: saturation and intensity, the armour dye's ramp laid
-/// along @p dyeT (where the material inherits it), and the damage ramp over saturation and
-/// value.
-public float3 uberRecolor(float3 color, float dyeT)
-{
-    float luma = lumaRec709(color);
-    float3 base = saturate(saturate((color - luma) * mat(ColorSaturation) + luma) * mat(ColorIntensity));
-    uint ramp = uint(min(max(mat(VFXDyeGradient), 0.0), 1.0) + vfx::kDyeRampBase) * 3u;
-    float3 dyed;
-    if (dyeT > 0.5)
-        dyed = (actor::dyeRamp(ramp + 2u).xyz - actor::dyeRamp(ramp + 1u).xyz) * toSigned(dyeT) + actor::dyeRamp(ramp + 1u).xyz;
-    else
-        dyed = (actor::dyeRamp(ramp + 1u).xyz - actor::dyeRamp(ramp).xyz) * (dyeT * 2.0) + actor::dyeRamp(ramp).xyz;
-    float dyeLuma = lumaRec709(dyed);
-    float3 tinted = ((mat(VFXDyeColorSaturation) * (mat(VFXDyeColorIntensity) * dyed - dyeLuma) + dyeLuma) - base) *
-                    ceil(dyeLuma) + base;
-    base = matOn(InheritArmorDyeColor) ? tinted : base;
-    float3 hsv = rgbToHsv(base);
-    float4 remap = sampleMapWith(vfx::damageRampMap, rampSampler, float2(hsv.y, hsv.z));
-    return matOn(EnableDamageRemap) ? (remap.xyz - base) * remap.w + base : base;
-}
-
-/// The uber's dissolve keep, 0..1: the dissolve @p amount against the map's @p value raised to
-/// Alpha Dissolve Power Max, sharpened by the harshness.
-public float uberDissolve(float amount, float value)
-{
-    float ramp = amount * (1.0 / mat(AlphaDissolveHarshness) + 1.0) - 1.0;
-    return saturate(mat(AlphaDissolveHarshness) * (ramp + saturate(powExp2(value, mat(AlphaDissolvePowerMax)))));
-}
-
 /// The dissolve's amount the vertex carries, faded where Use Alpha 2 Soft Distance is on
 /// over Alpha 2 Soft Distance of depth gap @p gap.
 public float uberDissolveAmount(float amount, float gap)
@@ -116,3 +127,10 @@ public float uberDissolveAmount(float amount, float gap)
     return matOn(UseAlpha2SoftDistance) ? softFade(gap, mat(Alpha2SoftDistance)) * amount : amount;
 }
 } // namespace diablo4::forward
+
+/// Where the forward actors' and trails' vertex programs leave the vertex's fog density
+/// (TEXCOORD5); the particles' is VfxParticleLayout's.
+public struct VfxForwardLayout
+{
+    [ForceInline] public static float fogDensity(Interpolants i) { return i.texcoord5().x; }
+};

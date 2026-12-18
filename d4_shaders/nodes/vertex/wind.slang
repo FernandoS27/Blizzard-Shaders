@@ -42,27 +42,66 @@ public struct VertexWindNoise<F : IWindNoiseFrame, let kNoise4 : int, let kNoise
 {
     public static void displace(VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
-        float3x3 toObject = draw::objectFromWorldRotation();
-        float3 offset = float3(mat(WorldXOffsetVertexAnim), mat(WorldYOffsetVertexAnim), mat(WorldZOffsetVertexAnim));
-        offset = mat(ZSwitchActorOffsetSpace) == OffsetSpace.Object ? offset : mul(toObject, offset);
-        float2 wind = normalize(mul(toObject, scene::worldWind()) + vertex::kWindNudge).xy * mat(WindDirectionOffsetMetersVertexAnim);
-        float3 centre = float3(offset.xy + wind, offset.z);
-
-        float mode = mat(VertexMoveDirection);
-        float3 dir = mode == MoveDirection.Normal ? normal
-                   : mode == MoveDirection.Tangent ? F.tangent(v, last)
-                   : mode == MoveDirection.VertexColor ? v.color0().xyz * 2.0 - 1.0
-                   : normal;
-        float3 reach = dir * mat(VertexNormalOffsetIntensityVertexAnimation);
-        float3 low = matOn(VertexNormalClampMinTo0VertexAnim) ? float3(0.0, 0.0, 0.0) : centre - reach;
-
-        float noise = saturate((vertex::noise4Map.SampleLevel(d4Sampler1, windNoiseUv(v, mat(ZSwitchUVsetsNoise4), kNoise4), 0.0).x *
-                                mat(NoiseMultiplyContrastFactorVertexAnimation)) *
-                               vertex::noise3Map.SampleLevel(d4Sampler1, windNoiseUv(v, mat(ZSwitchUVsetsNoise3), kNoise3), 0.0).x);
-        float mask = vertex::maskMap.SampleLevel(d4Sampler0, windNoiseUv(v, mat(ZSwitchUVsetsMask1), kMask), 0.0).x;
-        position = (((centre + reach) - low) * noise + low) * mask + position;
+        windNoiseDisplace<WindNoiseDrawSpace>(v, F.tangent(v, last), normal, kNoise4, kNoise3, kMask, position);
     }
 };
+
+/// VertexWindNoise on the instance stream (the VFX actors' `_vertexAnim` forms): the world's
+/// vectors turned into the object by the instance's rows.
+public struct VfxInstanceWindNoise<let kNoise4 : int, let kNoise3 : int, let kMask : int> : vertex::IAnim
+{
+    public static void displace(VertexIn v, bool last, inout float3 position, inout float3 normal)
+    {
+        windNoiseDisplace<WindNoiseInstanceSpace>(v, v.tangent().xyz, normal, kNoise4, kNoise3, kMask, position);
+    }
+};
+
+/// Where the wind's world vectors (the material's offset, the world's wind) turn into the
+/// object.
+public interface IWindNoiseSpace
+{
+    static float3 toObject(VertexIn v, float3 world);
+}
+
+/// The draw's rotation from the world.
+public struct WindNoiseDrawSpace : IWindNoiseSpace
+{
+    public static float3 toObject(VertexIn v, float3 world) { return mul(draw::objectFromWorldRotation(), world); }
+};
+
+/// An instance's normal rows (TEXCOORD13..15), the world's vector on their left.
+public struct WindNoiseInstanceSpace : IWindNoiseSpace
+{
+    public static float3 toObject(VertexIn v, float3 world)
+    {
+        return mul(world, float3x3(v.texcoord13().xyz, v.texcoord14().xyz, v.texcoord15().xyz));
+    }
+};
+
+/// VertexWindNoise's move of @p position in space S, @p tangent the move direction where the
+/// material moves along the tangent.
+void windNoiseDisplace<S : IWindNoiseSpace>(VertexIn v, float3 tangent, float3 normal, int noise4, int noise3, int mask,
+                                            inout float3 position)
+{
+    float3 offset = float3(mat(WorldXOffsetVertexAnim), mat(WorldYOffsetVertexAnim), mat(WorldZOffsetVertexAnim));
+    offset = mat(ZSwitchActorOffsetSpace) == OffsetSpace.Object ? offset : S.toObject(v, offset);
+    float2 wind = normalize(S.toObject(v, scene::worldWind()) + vertex::kWindNudge).xy * mat(WindDirectionOffsetMetersVertexAnim);
+    float3 centre = float3(offset.xy + wind, offset.z);
+
+    float mode = mat(VertexMoveDirection);
+    float3 dir = mode == MoveDirection.Normal ? normal
+               : mode == MoveDirection.Tangent ? tangent
+               : mode == MoveDirection.VertexColor ? v.color0().xyz * 2.0 - 1.0
+               : normal;
+    float3 reach = dir * mat(VertexNormalOffsetIntensityVertexAnimation);
+    float3 low = matOn(VertexNormalClampMinTo0VertexAnim) ? float3(0.0, 0.0, 0.0) : centre - reach;
+
+    float noise = saturate((vertex::noise4Map.SampleLevel(d4Sampler1, windNoiseUv(v, mat(ZSwitchUVsetsNoise4), noise4), 0.0).x *
+                            mat(NoiseMultiplyContrastFactorVertexAnimation)) *
+                           vertex::noise3Map.SampleLevel(d4Sampler1, windNoiseUv(v, mat(ZSwitchUVsetsNoise3), noise3), 0.0).x);
+    float windMask = vertex::maskMap.SampleLevel(d4Sampler0, windNoiseUv(v, mat(ZSwitchUVsetsMask1), mask), 0.0).x;
+    position = (((centre + reach) - low) * noise + low) * windMask + position;
+}
 
 /// The interpolants by index for the loops below. The case list (and its default) is
 /// these programs' own: where dxc keeps a loop rolled, the switch stays in the program.

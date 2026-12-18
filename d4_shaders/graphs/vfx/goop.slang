@@ -11,7 +11,6 @@
 
 /// The spheremap's 8 (z + 1) under the encode's root, and the goop's roughness.
 static const float kSpheremapEight = 8.0;
-static const float kGoopRoughness = 0.3;
 
 /// The goop's normal intensity is laid on in view space, after the frame; the normalise
 /// is folded into the encode as (invLen * 8) * z.
@@ -143,17 +142,7 @@ public struct VfxGoopRope : IGraph
         float3 color = (mat(Color2).xyz - mat(Color).xyz) * body + mat(Color).xyz;
         color = ((mat(FresnelColor).xyz - color) * fresnel + color) * i.color0().xyz;
 
-        // Saturation and intensity, the armour dye's first colour, the damage ramp.
-        float luma = lumaRec709(color);
-        float3 base = saturate(saturate((color - luma) * mat(ColorSaturation) + luma) * mat(ColorIntensity));
-        float3 dyed = actor::dyeRamp(uint(min(max(mat(VFXDyeGradient), 0.0), 1.0) + vfx::kDyeRampBase) * 3u).xyz;
-        float dyeLuma = lumaRec709(dyed);
-        float3 tinted = ((mat(VFXDyeColorSaturation) * (mat(VFXDyeColorIntensity) * dyed - dyeLuma) + dyeLuma) - base) *
-                        ceil(dyeLuma) + base;
-        base = matOn(InheritArmorDyeColor) ? tinted : base;
-        float3 hsv = rgbToHsv(base);
-        float4 remap = sampleMapWith(vfx::damageRampMap, rampSampler, float2(hsv.y, hsv.z));
-        base = matOn(EnableDamageRemap) ? (remap.xyz - base) * remap.w + base : base;
+        float3 base = vfx::uberRecolorFirstDye(color);
 
         float exposure = viewExposure();
         float ev = exposureLevel(exposure);
@@ -163,7 +152,7 @@ public struct VfxGoopRope : IGraph
 
         Surface s;
         s.albedo = vfxHostileTint(base);
-        s.roughness = kGoopRoughness;
+        s.roughness = vfx::kGoopRoughness;
         s.metal = 0.0;
         s.ao = 1.0;
         s.normal = normalTs;

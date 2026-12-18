@@ -18,12 +18,16 @@ distinct programs** in **7 bundles**. Each distinct program is one slot. The mod
 - SpeedTree 8's depth pre-passes, which its leaves are drawn after;
 - the whole frame.
 
+The effects add **110 more** in **4 bundles**: the particles, trails, ropes and model surfaces drawn
+after the lights (58), and the particles drawn into the G-buffer (52). The module ports those too, so
+**1,325 slots** in **11 bundles**.
+
 Each ported slot
 
 * **declares** what its game program declares: the input and output signatures with their used masks,
   and the texture, sampler and constant-buffer registers; and
 * **behaves** like its game program on WARP, over four seeds of typed random inputs, drawn both as a
-  point per pixel and as quads with gradients: **1,215 slots bit-exact**, **0 order-only**, **0 failing**.
+  point per pixel and as quads with gradients: **1,325 slots bit-exact**, **0 order-only**, **0 failing**.
 
 A slot a backend cannot run is left to WhiteoutFlakes' own approximation of the game's shading, route A.
 
@@ -54,7 +58,7 @@ Two Diablo IV facts shape the module:
 | Path | Contents |
 | --- | --- |
 | [d4_shaders/](d4_shaders/) | The Slang module, its names in `diablo4` and its parts (`diablo4::actor`, `diablo4::gbuffer`, …; the header of `d4_shaders.slang` lists them). Every file starts with `prelude.slangh`, and each folder's `all.slang` includes its files: `types/` (constant buffers with rows named by role, the positional interpolant layout, every texture and sampler, the G-buffer, each material switch's options as an enum), `math/` (pure functions: colour, curves, normals, noise, the template's encodes), `interfaces/` (the graph, the alpha test, the facing policy), `nodes/` (what two or more graphs share, by domain: `common/`, `actor/`, `env/`, `vertex/`, `vfx/`, `speedtree/`, `frame/`), `graphs/` (a folder per domain and in it one per group of families, `graphs/actor/hero/`, `graphs/env/layered/`, …, and under `graphs/vertex/` the UV routings and vertex animations) and `roots/{environment,object,actor,speedtree,vfx,frame}/`. A pixel graph reads its interpolants through a layout, a struct named `…Uvs` or `…Layout` that says which TEXCOORD carries which UV set. A graph file includes what it uses from another, so a slot loads only the graph files its `-specialize` names (`D4_SLOT_GRAPHS`) |
-| [d4_shaders.json](d4_shaders.json) | Bundles and roots, with the shaders each root reproduces; the particle roots under `_deferred` |
+| [d4_shaders.json](d4_shaders.json) | Bundles and roots, with the shaders each root reproduces |
 | [d4_perms/](d4_perms/) | The frozen slot set: one slot list per bundle with each slot's game program id (FNV-1a 64 of its DXIL), its retail keys, declarations and measured element order; `_params.json` each shader's parameter names. Names and numbers only |
 | [tools/d4_perm_manifest.py](tools/d4_perm_manifest.py) | Seeds the slot set from the census and checks it (`--check`) |
 | [tools/d4_shaders_cfg.py](tools/d4_shaders_cfg.py) | The slot → compile-spec mapper: translators by shader name, switches read from what each program reads |
@@ -77,9 +81,11 @@ the measured record are WhiteoutFlakes' `D4_EXACT_SHADERS_PLAN.md`.
 | `cs_frame` | the colour table's build | 1 | 1 | 1 | 0 |
 | `vs_prepass` | `speedtree_vs` (SpeedTree 8's pre-pass: no UV transform) | 1 | 1 | 1 | 0 |
 | `ps_prepass` | `speedtree_prepass` (the leaves' alpha test; it writes depth alone) | 2 | 2 | 2 | 0 |
-| `ps_forward` | `particle_ps`: the particle, trail and `vfx_actor_blend` graphs | 33 | 33 | 33 | 0 |
-| `vs_forward` | `particle_vs` (the billboard record), `trail_vs` (the trail's and rope's), `actor_blend_vs` (a model's VFX surface) | 25 | 25 | 25 | 0 |
-| **Total** | | **1,273** | **1,273** | **1,273** | **0** |
+| `ps_forward` | `particle_ps`: the particle (uber, polar, unique, flipbook, UI and the old particles), trail, lit and world trail graphs, and the model surfaces' (the blend, transparent, unique, flipbook, translucent and fresnel actors, weapon trails, mesh ropes); `forward_glow_ps` (a glow target beside the colour); `forward_velocity_ps` (a velocity target beside it) | 444 | 418 | 418 | 0 |
+| `vs_forward` | `particle_vs` (the billboard record, plain and polar), `particle_unfogged_vs` (the same with no fog), `trail_vs` (the trail's and rope's, unlit and lit), `actor_blend_vs` (a model's VFX surface), `actor_blend_moved_vs` (its animated and posed forms), `actor_unique_vs` (vertex animation textures), `actor_forward_vs` (instanced, with a normal frame), `nothing_vs` (a position alone); the G-buffer's `object_vs` roots for a few surfaces | 318 | 318 | 318 | 0 |
+| `ps_gbuffer_particle` | `particle_gbuffer_ps`: the effects' template over the uber, `particle_pbr` and goop graphs | 40 | 40 | 40 | 0 |
+| `vs_gbuffer_particle` | `particle_gbuffer_vs` (the billboard record) | 12 | 12 | 12 | 0 |
+| **Total** | | **2,029** | **2,003** | **2,003** | **0** |
 
 The 723 pixel slots are all 505 graph families:
 - 285 environment families: 221 plain and 64 layered;
@@ -95,10 +101,17 @@ All 476 vertex programs are ported, the animated ones included: banners, buoyanc
 flutter rigs, the hatred dissolve, the VFX tendrils, and the rigid- and soft-body vertex animation
 textures.
 
-The `forward` bundles draw after the lights: the particle, trail and rope programs, and
-`vfx_actor_blend_uber_unlit` with its variants. The lit particle's four vertex slots read the shadow
-maps through comparison samplers on colour textures, and build for D3D12 alone; the other 54 build
-for every backend.
+The `forward` bundles draw after the lights: the particle, trail and rope programs, and the programs
+of the model surfaces on the forward layers. 26 of those pixel programs are not ported: glass,
+eyes, physical translucency, Mephisto's bubbles and veins, and seven whose light the game folds in
+ways the module does not carry yet. 22 lit vertex slots read the shadow maps through comparison
+samplers on colour textures, and build for D3D12 alone (below).
+
+The `gbuffer_particle` bundles draw the particles of the G-buffer's layer, lit by the frame's lights.
+Their pixel programs share an engine template of their own, `ps_graph_effect_gbuffer`: the G-buffer's
+tail with no motion, the graph handing over its normal already in view space. Their vertex programs
+read the record the CPU builds, laid out as the forward particle's. The G-buffer's rope and trail
+programs read the trail's record (their vertex root is `trail`) and stay in `vs_gbuffer`.
 
 ## Requirements
 
@@ -113,7 +126,8 @@ for every backend.
 python compile_all_d4.py --bundle vs_gbuffer --bundle ps_gbuffer --bundle vs_frame \
                          --bundle ps_frame --bundle cs_frame \
                          --bundle vs_prepass --bundle ps_prepass \
-                         --bundle vs_forward --bundle ps_forward    # -> d4_slang_out/d3d12/<bundle>/
+                         --bundle vs_forward --bundle ps_forward \
+                         --bundle vs_gbuffer_particle --bundle ps_gbuffer_particle   # -> d4_slang_out/d3d12/<bundle>/
 python tools/d4_perm_manifest.py --check                            # the slot set against the census
 ```
 
@@ -150,10 +164,11 @@ slot computes and swaps what it declares ([tools/d4_flakes.py](tools/d4_flakes.p
   slot on route A.
 * **Textures and samplers** sit at their retail registers, in the engine's per-backend sets, on both
   stages.
-  * On Vulkan, the pixel stage's t16–t27 are set 1 bindings 36–47, and t28–t31 bindings 51–54, past
+  * On Vulkan, the pixel stage's t16–t27 are set 1 bindings 36–47, and t28–t47 bindings 51–70, past
     the vertex stage's storage buffers.
-  * On Metal, they are fragment indices 16–31.
-  * On WebGPU, each role carries its binding explicitly.
+  * On Metal, they are fragment indices 16–47.
+  * On WebGPU, each role carries its binding explicitly: the pixel stage's tN is binding 12 + N, to
+    t47.
 * **The frame:**
   * The colour table is built by a pixel program, one draw per slice of a render-target volume, where
     retail runs a compute program.
@@ -175,9 +190,20 @@ the slot table the renderer finds a material's programs in.
 | `ps_gbuffer` (723 ported) | 723 | 723 | 723 | 723 |
 | the frame's three (13 ported) | 13 | 13 | 13 | 13 |
 | the pre-pass's two (3 ported) | 3 | 3 | 3 | 3 |
-| **Total** | **1,215** | **1,215** | **1,215** | **1,215** |
+| `vs_forward` (318 ported) | 318 | 296 | 295 | 296 |
+| `ps_forward` (418 ported) | 418 | 418 | 418 | 418 |
+| `vs_gbuffer_particle` (12 ported) | 12 | 12 | 12 | 12 |
+| `ps_gbuffer_particle` (40 ported) | 40 | 40 | 40 | 40 |
+| **Total** | **2,003** | **1,981** | **1,980** | **1,981** |
 
-The engine target leaves no port out. On WebGPU, 31 pixel and 11 vertex slots are marked as needing
-more than 16 locations; they need at most 20.
+The engine target leaves out 22 ports, all D3D12-only: the lit particles' vertex slots in
+`vs_forward` (0, 6, 21, 30, 58, 69, 113, 125, 138, 148, 151, 173, 182, 187, 194, 207, 216, 238,
+239, 248, 270 and 286). Their lighting reads textures past the other backends' vertex layouts (t16
+and up; on WebGPU t12 and up, which also leaves out the old unfogged lit particle's slot 170), and
+compares on colour views, where WGSL and MSL need depth views, so the other backends draw a lit
+particle on route A.
+
+On WebGPU, 38 pixel and 15 vertex slots are marked as needing more than 16 locations; they need at
+most 20.
 
 Metal compiles its slots to `.metal` on any host, and the `.metallib` link waits for macOS.

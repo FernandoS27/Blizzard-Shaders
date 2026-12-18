@@ -3628,21 +3628,22 @@ def stream_defines(slot: dict) -> list:
 def vertex_spec(slot: dict) -> Spec | None:
     """A vertex program is shared by every shader whose graph routes its vertex
     the same way, so any of its shaders with a translator names it; two that
-    disagree are an error. A translator may decline a program its graphs do not cover."""
+    disagree are an error. A translator may decline a program its graphs do not cover,
+    and may add defines of its own (the s-registers of its graph's samplers)."""
     specs = {}
     for r in slot['retail']:
         fn = VERTEX_TRANSLATORS.get(r['shader'])
         spec = fn(slot) if fn is not None else None
         if spec is not None:
-            entry, specialize = spec
-            specs.setdefault((entry, tuple(specialize)), []).append(r['shader'])
+            entry, specialize, *extra = spec
+            specs.setdefault((entry, tuple(specialize), tuple(extra[0] if extra else ())), []).append(r['shader'])
     if not specs:
         return None
     if len(specs) > 1:
         raise ValueError('vertex slot %d: its shaders disagree: %s' % (slot['slot'], specs))
-    entry, specialize = next(iter(specs))
+    entry, specialize, extra = next(iter(specs))
     return Spec(entry, list(specialize), stream_defines(slot) + transport_defines(slot, out=True) +
-                texture_defines(slot) + material_defines(slot))
+                texture_defines(slot) + material_defines(slot) + list(extra))
 
 
 def frame_spec(bundle: str, slot: dict) -> Spec | None:
@@ -3744,10 +3745,11 @@ def forward_translator(*shaders):
 
 #: The engine's textures a forward program reads beside its material's, by slot id: the
 #: scene's depth (39), the sun's cascades (142, 143, 238, 239), the fog (134, 225-227) and
-#: the local lights' grid (66-76, 153, 249) [inferred]. They take the frame's names
+#: the local lights' grid (66-76, 153, 249) [inferred], and what the lit trails' lighting
+#: reads besides (83, 85, 136-139, 146, 147). They take the frame's names
 #: (types/frame_textures.slang, `pass<id>`).
-ENGINE_TEXTURES = frozenset({39, 66, 67, 69, 70, 71, 72, 73, 74, 75, 76, 134, 142, 143, 153, 225, 226, 227, 238,
-                             239, 249})
+ENGINE_TEXTURES = frozenset({39, 66, 67, 69, 70, 71, 72, 73, 74, 75, 76, 83, 85, 134, 136, 137, 138, 139, 142, 143,
+                             146, 147, 153, 225, 226, 227, 238, 239, 249})
 
 
 def engine_texture_defines(slot: dict) -> list:
@@ -5406,13 +5408,13 @@ _VFX_TRAIL_VS_PAIRS = {
 }
 
 
-def _trail_uvs(slot: dict) -> str:
+def _forward_trail_uvs(slot: dict) -> str:
     codes = [int(c.rstrip('p')) * 2 + c.endswith('p') for c in _VFX_TRAIL_VS_PAIRS[slot['retail'][0]['perm']].split()]
     packed = [sum(c << (4 * j) for j, c in enumerate(codes[at:at + 7])) for at in (0, 7, 14)]
     return 'VfxRopeUvs<%d, %d, %d, %d>' % (len(codes), *packed)
 
 
-vertex_translator('vfx_ropeOrTrail_blend_uber_unlit')(lambda slot: ('vfx_trail_vs_main', [_trail_uvs(slot)]))
+vertex_translator('vfx_ropeOrTrail_blend_uber_unlit')(lambda slot: ('vfx_trail_vs_main', [_forward_trail_uvs(slot)]))
 
 
 # ---- V3 forward (fork P) ----
@@ -5477,3 +5479,3441 @@ def _vfx_trail_ps(slot):
                                              'VfxRopeColorGradient' if perm & 1 else 'VfxRopeColorMapped')
     return ('vfx_forward_ps_main', [graph, alpha_test(slot)],
             defines + ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_vfxNoiseSampler=s3'])
+
+
+# ---- V4 G-buffer particles ----
+# The particle programs of the G-buffer layer (`ps_gbuffer_particle`): the effects' template
+# (roots/vfx/particle_gbuffer_ps.slang) over a graph each. Their vertex programs are the
+# vertex translators'.
+
+@translator('particle_pbr')
+def _particle_pbr(slot):
+    return 'vfx_particle_gbuffer_ps_main', ['ParticlePbrGBuffer', alpha_test(slot), facing(slot)]
+
+
+# ---- V4 G-buffer particles (fork V) ----
+# The G-buffer particle vertex programs (roots/vfx/particle_gbuffer_vs.slang,
+# graphs/vertex/vfx/particle_gbuffer.slang): the UV sets each reads off the record, the corner's
+# UV where the shader is polar or goop, and the shader's tail.
+
+def _particle_gbuffer_vs(slot: dict, polar: int, tail: str) -> tuple:
+    reads = {(t[0], t[1]) for t in slot['measured']['streams'] if t[4]}
+    sets = sum(('TEXCOORD', k) in reads for k in range(8))
+    assert all(('TEXCOORD', k) in reads for k in range(sets)), slot['slot']
+    return 'vfx_particle_gbuffer_vs_main', ['VfxParticleGBufferUvs<%d, %d, %s>' % (sets, polar, tail)]
+
+
+vertex_translator(
+    'vfx_particle_gBuffer_uber_lit', 'vfx_particle_gBuffer_uber_lit_dissolveNormal',
+    'vfx_particle_gBuffer_uber_lit_dissolveNormal_emissive', 'vfx_particle_gBuffer_uber_lit_dithered',
+    'vfx_particle_gBuffer_uber_lit_noUVDist_pbrTex', 'vfx_particle_gbuffer_uber_lit_alphaSwipe',
+    'vfx_particle_gbuffer_uber_lit_noAA', 'vfx_particle_gbuffer_uber_lit_noAA_doubleSided',
+    'vfx_particle_gbuffer_uber_lit_pbrTex',
+)(lambda slot: _particle_gbuffer_vs(slot, 0, 'VfxParticleTailNone'))
+vertex_translator('vfx_particle_gBuffer_uber_lit_polar', 'vfx_particle_gBuffer_uber_lit_dissolveNormal_polarUV')(
+    lambda slot: _particle_gbuffer_vs(slot, 1, 'VfxParticleTailNone'))
+vertex_translator('particle_pbr')(lambda slot: _particle_gbuffer_vs(slot, 0, 'VfxParticlePbrTail'))
+vertex_translator('vfx_hollow_goop_liquid_proc_particle')(
+    lambda slot: _particle_gbuffer_vs(slot, 1, 'VfxGoopParticleTail<0>'))
+vertex_translator('vfx_hollow_goop_puddle_proc_particle')(
+    lambda slot: _particle_gbuffer_vs(slot, 1, 'VfxGoopParticleTail<1>'))
+
+
+# ---- V4 G-buffer particles (fork P) ----
+# The VFX uber's G-buffer particles (graphs/vfx/particle_gbuffer.slang): the forward particle's
+# switches by the maps the permutation reads, the form's policies by shader, its UV pairs packed
+# from TEXCOORD7 in the shader's order (each where the permutation reads its map), the values
+# after them.
+
+#: Each map's UV pair, in the order the shaders pack them; color, shape and dissolve always.
+_VFX_GBUFFER_PAIR_MAPS = {'normal': 47, 'distortion': 105, 'noise1': 97, 'noise2': 98, 'roughness': 62, 'metal': 63,
+                          'emissive': 201, 'swipe': 16}
+_VFX_GBUFFER_PAIRS = ['normal', 'distortion', 'noise1', 'noise2', 'color', 'shape', 'dissolve']
+#: The lit forms: (pair order, colour, normal, PBR, swipe).
+_VFX_GBUFFER_FORMS = {
+    'vfx_particle_gBuffer_uber_lit': (_VFX_GBUFFER_PAIRS, 'Plain', 'Mapped', 'Constant', 'None'),
+    'vfx_particle_gbuffer_uber_lit_noAA': (_VFX_GBUFFER_PAIRS, 'Plain', 'Mapped', 'Constant', 'None'),
+    'vfx_particle_gbuffer_uber_lit_noAA_doubleSided': (_VFX_GBUFFER_PAIRS, 'Plain', 'Mapped', 'Constant', 'None'),
+    'vfx_particle_gBuffer_uber_lit_dissolveNormal': (_VFX_GBUFFER_PAIRS, 'Plain', 'Dissolved', 'Constant', 'None'),
+    'vfx_particle_gBuffer_uber_lit_dissolveNormal_emissive': (
+        ['normal', 'distortion', 'noise1', 'emissive', 'noise2', 'color', 'shape', 'dissolve'], 'Emissive', 'Dissolved',
+        'Constant', 'None'),
+    'vfx_particle_gbuffer_uber_lit_pbrTex': (_VFX_GBUFFER_PAIRS + ['roughness'], 'Plain', 'Mapped', 'Roughness', 'None'),
+    'vfx_particle_gBuffer_uber_lit_noUVDist_pbrTex': (
+        ['normal', 'metal', 'noise1', 'noise2', 'color', 'shape', 'dissolve', 'roughness'], 'Plain', 'Mapped', 'Maps',
+        'None'),
+    'vfx_particle_gbuffer_uber_lit_alphaSwipe': (
+        ['normal', 'swipe', 'distortion', 'noise1', 'noise2', 'color', 'shape', 'dissolve'], 'Plain', 'Mapped',
+        'Constant', 'Mapped'),
+}
+
+
+def _vfx_particle_gbuffer_pairs(order, textures, maps=_VFX_GBUFFER_PAIR_MAPS, corner=0) -> list:
+    names = [n for n in order if maps.get(n, 0) in textures or n not in maps]
+    defines = ['D4_VFX_PAIR_%s=%d' % (n, k) for k, n in enumerate(names)]
+    # The forward layout's values sit before its fresnel; a polar form's corner before them.
+    return defines + ['D4_VFX_FRESNEL=%d' % (7 + (len(names) + 1) // 2 + corner + 1)]
+
+
+def _vfx_particle_gbuffer_switches(textures) -> str:
+    noise = 'VfxParticleNoiseTwo' if 98 in textures else 'VfxParticleNoiseOne' if 97 in textures else 'VfxParticleNoiseNone'
+    return '%s, %s' % ('VfxParticleDistortionMapped' if 105 in textures else 'VfxParticleDistortionOff', noise)
+
+
+@translator(*_VFX_GBUFFER_FORMS)
+def _vfx_particle_gbuffer(slot):
+    textures = slot['retail'][0]['textures']
+    order, color, normal, pbr, swipe = _VFX_GBUFFER_FORMS[slot['retail'][0]['shader']]
+    if color == 'Emissive':
+        color += '<%s>' % ('true' if 98 in textures else 'false')
+    graph = ('VfxParticleGBuffer<VfxParticleFormUber<VfxParticleShapePlain>, %s, VfxParticleColor%s, '
+             'VfxParticleNormal%s<VfxParticleNormalUv>, VfxParticlePbr%s, VfxParticleSwipe%s>') % (
+        _vfx_particle_gbuffer_switches(textures), color, normal, pbr, swipe)
+    return ('vfx_particle_gbuffer_ps_main', [graph, alpha_test(slot), facing(slot)],
+            _vfx_particle_gbuffer_pairs(order, textures) + _VFX_GBUFFER_SAMPLERS)
+
+
+_VFX_GBUFFER_SAMPLERS = ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_vfxShapeSampler=s3',
+                         'D4_S_vfxNoiseSampler=s4']
+#: The polar forms: (colour at its polar point, normal); their normal map is 3.
+_VFX_GBUFFER_POLAR = {
+    'vfx_particle_gBuffer_uber_lit_polar': (True, 'Mapped'),
+    'vfx_particle_gBuffer_uber_lit_dissolveNormal_polarUV': (False, 'Dissolved'),
+}
+
+
+@translator(*_VFX_GBUFFER_POLAR)
+def _vfx_particle_gbuffer_polar(slot):
+    textures = slot['retail'][0]['textures']
+    if 97 not in textures:
+        return None  # no permutation reads the polar forms without noise 1
+    polar_color, normal = _VFX_GBUFFER_POLAR[slot['retail'][0]['shader']]
+    # `_polar`'s normal adds its turns before the offset.
+    graph = ('VfxParticleGBuffer<VfxParticleFormPolar<%s>, %s, %s, VfxParticleColorPlain, '
+             'VfxParticleNormal%s<VfxParticleNormalPolar<%s>>, VfxParticlePbrConstant, VfxParticleSwipeNone>') % (
+        'true' if polar_color else 'false', 'VfxParticleDistortionPolar' if 105 in textures else 'VfxParticleDistortionOff',
+        'VfxParticlePolarNoiseTwo' if 98 in textures else 'VfxParticlePolarNoiseOne', normal,
+        'true' if polar_color else 'false')
+    order = ['distortion', 'noise1', 'noise2', 'color', 'normal', 'shape', 'dissolve']
+    return ('vfx_particle_gbuffer_ps_main', [graph, alpha_test(slot), facing(slot)],
+            _vfx_particle_gbuffer_pairs(order, textures, dict(_VFX_GBUFFER_PAIR_MAPS, normal=3), 1) +
+            _VFX_GBUFFER_SAMPLERS)
+
+
+@translator('vfx_particle_gBuffer_uber_lit_dithered')
+def _vfx_particle_gbuffer_dithered(slot):
+    # Its alpha is 0 or 1, tested against a half: the program reads no reference.
+    textures = slot['retail'][0]['textures']
+    return ('vfx_particle_gbuffer_ps_main',
+            ['VfxParticleGBufferDithered<%s>' % _vfx_particle_gbuffer_switches(textures), 'VfxParticleAlphaTestHalf',
+             facing(slot)],
+            _vfx_particle_gbuffer_pairs(_VFX_GBUFFER_PAIRS, textures) +
+            ['D4_S_rampSampler=s0', 'D4_S_exposureSampler=s1', 'D4_S_point=s2', 'D4_S_vfxShapeSampler=s3',
+             'D4_S_vfxNoiseSampler=s4'])
+
+
+# ---- V4 G-buffer particles (fork T) ----
+# The hollow's goop particles (graphs/vfx/goop_particle.slang) on the effects' template.
+
+@translator('vfx_hollow_goop_liquid_proc_particle', 'vfx_hollow_goop_puddle_proc_particle')
+def _vfx_goop_particle(slot):
+    graph = 'GoopLiquidParticle' if 'liquid' in slot['retail'][0]['shader'] else 'GoopPuddleParticle'
+    return ('vfx_particle_gbuffer_ps_main', [graph, alpha_test(slot), facing(slot)],
+            ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_vfxNoiseSampler=s3'])
+
+
+# ---- V5 round 1 (fork V) ----
+# The polar particles' vertex programs (roots/vfx/particle_vs.slang over
+# graphs/vertex/vfx/particle_polar.slang), and the lit trails' (roots/vfx/trail_vs.slang over
+# VfxRopeUvs). `vfx_ropeOrTrail_blend_uber_lit_pbr` and its `_motionBlur` share the unlit
+# trail's programs, whose translator names them.
+
+def _particle_polar_vs(slot: dict, light: str) -> tuple:
+    reads = {(t[0], t[1]) for t in slot['measured']['streams'] if t[4]}
+    sets = sum(('TEXCOORD', k) in reads for k in range(8))
+    assert all(('TEXCOORD', k) in reads for k in range(sets)), slot['slot']
+    return 'vfx_particle_vs_main', ['VfxParticlePolarUvs<%d>' % sets, light]
+
+
+vertex_translator('vfx_particle_blend_uber_unlit_polar')(lambda slot: _particle_polar_vs(slot, 'VfxParticleUnlit'))
+vertex_translator('vfx_particle_blend_uber_lit_polar')(lambda slot: _particle_polar_vs(slot, 'VfxParticleLitDimmed'))
+
+#: The lit trails' pairs by shader and permutation, as _VFX_TRAIL_VS_PAIRS spells them.
+_VFX_LIT_TRAIL_VS_PAIRS = {
+    ('vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex', 0): '0p 1 1p 2 3 2p 3p 4 4p 5 6 5p 6p 0',
+    ('vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex', 1): '0 1p 0p 2 3 2p 3p 4 4p 5 5p 1',
+    ('vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex', 2): '0p 1 1p 2 3 2p 3p 4 4p 5 5p 6 7 6p 7p 0',
+    ('vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex', 3): '0p 1 1p 2 3 2p 3p 4 4p 5 5p 6 6p 0',
+    ('vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex', 5): '0p 1 1p 2 3 2p 3p 4 4p 5 5p 6 6p 0',
+    ('vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex', 6): '0p 1 2 1p 2p 3 3p 4 5 4p 5p 6 7 6p 7p 8 8p 0',
+    ('vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex', 7): '0p 1 1p 2 3 2p 3p 4 4p 5 5p 6 6p 7 7p 0',
+    ('vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex_noDOF', 3): '0p 1 1p 2 3 2p 3p 4 4p 5 5p 6 6p 0',
+    ('vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex_noDOF', 5): '0p 1 1p 2 3 2p 3p 4 4p 5 5p 6 6p 0',
+    ('vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex_noDOF', 7): '0p 1 1p 2 3 2p 3p 4 4p 5 5p 6 6p 7 7p 0',
+    ('vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex_noiseAdditive', 3): '0p 1 1p 2 3 2p 3p 4 4p 5 5p 6 6p 7 7p 0',
+    ('vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex_translucent', 1): '0 1p 0p 2 3 2p 3p 4 4p 5 5p 1',
+    ('vfx_ropeOrTrail_blend_uber_lit_pbr_Alpha2Add', 3): '0p 1 1p 2 2p 3 3p 4 4p 5 0',
+}
+
+
+@vertex_translator(*sorted({shader for shader, _ in _VFX_LIT_TRAIL_VS_PAIRS}))
+def _lit_trail_vs(slot):
+    (pairs,) = {_VFX_LIT_TRAIL_VS_PAIRS[(r['shader'], r['perm'])] for r in slot['retail']
+                if (r['shader'], r['perm']) in _VFX_LIT_TRAIL_VS_PAIRS}
+    codes = [int(c.rstrip('p')) * 2 + c.endswith('p') for c in pairs.split()]
+    if max(codes) < 16:
+        packed = [sum(c << (4 * j) for j, c in enumerate(codes[at:at + 7])) for at in (0, 7, 14)]
+        return 'vfx_trail_vs_main', ['VfxRopeUvs<%d, %d, %d, %d>' % (len(codes), *packed)]
+    # A ninth transform: five bits a code (graphs/vertex/vfx/trail_lit.slang).
+    packed = [sum(c << (5 * j) for j, c in enumerate(codes[at:at + 6])) for at in (0, 6, 12)]
+    assert len(codes) <= 18, slot['slot']
+    return 'vfx_trail_vs_main', ['VfxRopeWideUvs<%d, %d, %d, %d>' % (len(codes), *packed)]
+
+
+# ---- V5 round 1 (fork P) ----
+# The VFX uber's forward polar particles (graphs/vfx/particle_polar.slang): the G-buffer polar
+# form's maps and switches by the maps the permutation reads, its UV pairs in the G-buffer
+# polar order (the normal's always packed, though unread), the corner before the values.
+
+@forward_translator('vfx_particle_blend_uber_unlit_polar', 'vfx_particle_blend_uber_lit_polar')
+def _vfx_particle_polar_ps(slot):
+    r = slot['retail'][0]
+    textures = r['textures']
+    noise = ('VfxParticlePolarNoiseTwo' if 98 in textures else 'VfxParticlePolarNoiseOne' if 97 in textures else
+             'VfxParticleNoiseNone')
+    graph = 'VfxParticlePolarForward<%s, %s, %s>' % (
+        'VfxParticleDistortionPolar' if 105 in textures else 'VfxParticleDistortionOff', noise,
+        'VfxParticleShadeLit' if '_lit' in r['shader'] else 'VfxParticleShadeUnlit')
+    maps = {n: t for n, t in _VFX_GBUFFER_PAIR_MAPS.items() if n != 'normal'}
+    order = ['distortion', 'noise1', 'noise2', 'color', 'normal', 'shape', 'dissolve']
+    return ('vfx_forward_ps_main', [graph, alpha_test(slot)],
+            _vfx_particle_gbuffer_pairs(order, textures, maps, 1) +
+            ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_vfxShapeSampler=s3',
+             'D4_S_vfxNoiseSampler=s4', 'D4_S_pass4=s5'])
+
+
+# ---- V5 round 1 (fork L) ----
+# The lit trails' pixel programs (graphs/vfx/trail_lit.slang, lit per pixel by
+# nodes/vfx/pixel_lighting.slang) under roots/vfx/particle_ps.slang: the unlit trail's sets by
+# permutation (_VFX_TRAIL_UV_SETS) and the normal map's, on the pair the dissolve's per-meter one
+# leaves. The probes' cubes share the noise maps' sampler, the fog's scene depth the exposure's.
+
+_VFX_LIT_TRAIL_SAMPLERS = ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_pass1=s3',
+                           'D4_S_pass2=s4', 'D4_S_vfxNoiseSampler=s5', 'D4_S_passShadow=s6', 'D4_S_pass4=s7']
+
+
+#: The other forms' (per-meter, base) sets by form and permutation: `_pbrTex`'s (and `_noDOF`'s)
+#: with the emissive mask's and roughness's, `_Alpha2Add`'s with its second alpha's (base only).
+_VFX_LIT_TRAIL_SETS = {
+    ('_pbrTex', 0): 'shape 12 10 color 11 9 dissolve 0 13 mask 8 7 noise1 6 4 normal 2 1 roughness 5 3',
+    ('_pbrTex', 1): 'shape 10 9 dissolve 1 11 mask 8 7 noise1 6 4 normal 2 0 roughness 5 3',
+    ('_pbrTex', 2): 'shape 14 12 color 13 11 dissolve 0 15 mask 8 7 noise1 6 4 normal 2 1 roughness 5 3 '
+                    'distortion 10 9',
+    ('_pbrTex', 3): 'shape 12 11 dissolve 0 13 mask 8 7 noise1 6 4 normal 2 1 roughness 5 3 distortion 10 9',
+    ('_pbrTex', 5): 'shape 12 11 dissolve 0 13 mask 10 9 noise1 6 4 noise2 8 7 normal 2 1 roughness 5 3',
+    ('_pbrTex', 6): 'shape 10 8 color 9 7 dissolve 0 17 mask 16 15 noise1 3 1 noise2 4 2 normal 13 11 '
+                    'roughness 14 12 distortion 6 5',
+    ('_pbrTex', 7): 'shape 14 13 dissolve 0 15 mask 10 9 noise1 6 4 noise2 8 7 normal 2 1 roughness 5 3 '
+                    'distortion 12 11',
+    ('_pbrTex_noiseAdditive', 3): 'shape 14 13 dissolve 0 15 mask 10 9 noise1 6 4 noise2 8 7 normal 2 1 '
+                                  'roughness 5 3 distortion 12 11',
+    ('_Alpha2Add', 3): 'shape 8 7 dissolve 0 10 noise1 4 3 normal 2 1 distortion 6 5 alpha2 9 9',
+}
+
+
+@forward_translator('vfx_ropeOrTrail_blend_uber_lit_pbr', 'vfx_ropeOrTrail_blend_uber_lit_pbr_motionBlur',
+                    'vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex', 'vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex_noDOF',
+                    'vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex_noiseAdditive',
+                    'vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex_translucent',
+                    'vfx_ropeOrTrail_blend_uber_lit_pbr_Alpha2Add')
+def _vfx_lit_trail_ps(slot):
+    r = slot['retail'][0]
+    perm = r['perm']
+    form = r['shader'][len('vfx_ropeOrTrail_blend_uber_lit_pbr'):].replace('_noDOF', '')
+    if form in ('', '_motionBlur'):
+        sets = _VFX_TRAIL_UV_SETS.get(perm)
+        sets = sets and dict(sets, normal=(2, 1 - sets['dissolve'][0]))
+    else:
+        # `_translucent` keeps `_pbrTex`'s sets.
+        words = _VFX_LIT_TRAIL_SETS.get((form.replace('_translucent', ''), perm), '').split()
+        sets = {words[k]: (int(words[k + 1]), int(words[k + 2])) for k in range(0, len(words), 3)}
+    if not sets:
+        return None
+    defines = []
+    for name, (pm, base) in sets.items():
+        defines += ['D4_VFX_PAIR_%sPM=%d' % (name, pm), 'D4_VFX_PAIR_%s=%d' % (name, base)]
+    noise = 'VfxTrailNoise<%s>' % ('VfxNoiseTwo' if perm & 4 else 'VfxNoiseOne')
+    color = 'VfxRopeColorGradient' if perm & 1 else 'VfxRopeColorMapped'
+    alpha2 = 'VfxTrailAlpha2None'
+    if form == '_pbrTex_noiseAdditive':
+        noise = 'VfxTrailNoiseLarger'
+    elif form == '_Alpha2Add':
+        color, alpha2 = 'VfxTrailColorGradientAdd', 'VfxTrailAlpha2Add'
+    graph = 'VfxTrailLitForward<%s, %s, %s, %s, %s, %s, %s>' % (
+        noise, 'VfxRopeDistortionMapped' if perm & 2 else 'VfxRopeDistortionOff', color,
+        'VfxTrailDyeStart' if form == '_motionBlur' else 'VfxTrailDyeAlong',
+        'VfxTrailMapsTextured' if form.startswith('_pbrTex') else 'VfxTrailMapsConstant', alpha2,
+        'VfxTrailLightThrough' if form == '_pbrTex_translucent' else 'VfxTrailLightFront')
+    return ('vfx_forward_ps_main', [graph, alpha_test(slot)], defines + _VFX_LIT_TRAIL_SAMPLERS)
+
+
+# ---- V5 round 2 (integrator) ----
+# The environment's lit particles run the lit uber particle's pixel programs, perm for perm,
+# with its texture ids; their name sorts first in the shared slots.
+forward_translator('environmentVFX_particle_blend_lit_noShadow', 'IGC_environmentVFX_particle_blend_lit_noShadow_noDoF',
+                   'vfx_particle_transparent_lit_noShadows_environment')(_vfx_particle_ps)
+
+
+# ---- V5 round 2 (fork T) ----
+# The remaining trails. `_unlit_pbr_motionBlur` (despite its name) runs the `_motionBlur` lit
+# trail's pixel programs, and `resurrect_trail_soulGlow` those with its glow in a second target
+# (roots/vfx/forward_glow_ps.slang); their vertex programs are the unlit trail's. `_noDOF` and
+# `_flipbookVerticalScroll` are unlit trails (graphs/vfx/trail_forms.slang); `_twoAlpha` a lit
+# one of its own on Roughness 1 (graphs/vfx/trail_lit_forms.slang); the world-space trail reads
+# its maps at the pixel's world xy (graphs/vfx/trail_world.slang). The pixel programs of
+# `_flowmap` and `_spiritRealm_chromaticAberration` are fork T2's (its block below).
+
+def _as_shader(slot: dict, shader: str) -> dict:
+    """@p slot with its first shader read as @p shader (its material's layout is its own)."""
+    return dict(slot, retail=[dict(slot['retail'][0], shader=shader)] + slot['retail'][1:])
+
+
+forward_translator('vfx_ropeOrTrail_blend_uber_unlit_pbr_motionBlur')(
+    lambda slot: _vfx_lit_trail_ps(_as_shader(slot, 'vfx_ropeOrTrail_blend_uber_lit_pbr_motionBlur')))
+
+
+@forward_translator('resurrect_trail_soulGlow')
+def _soul_glow_ps(slot):
+    # The `_motionBlur` trail's graph and sets (its dye's first colour), its normal map on the
+    # material's sampler and its glow in a second target (roots/vfx/forward_glow_ps.slang).
+    spec = _vfx_lit_trail_ps(_as_shader(slot, 'vfx_ropeOrTrail_blend_uber_lit_pbr_motionBlur'))
+    if spec is None:
+        return None
+    _, (graph, test), defines = spec
+    graph = graph.replace('VfxTrailLitForward<', 'VfxTrailLitGlowForward<')
+    graph = graph.replace('VfxTrailMapsConstant,', 'VfxTrailMapsConstantMaterial,')
+    return 'vfx_forward_glow_ps_main', [graph, test], defines
+
+#: The other trails' vertex pairs, as _VFX_LIT_TRAIL_VS_PAIRS spells them (its translator packs
+#: them).
+_VFX_LIT_TRAIL_VS_PAIRS.update({
+    ('vfx_ropeOrTrail_blend_uber_unlit_flipbookVerticalScroll', 1): '0p 1 2 1p 2p 3 3p 0',
+    ('vfx_ropeOrTrail_blend_uber_unlit_flipbookVerticalScroll', 3): '0p 1 1p 2 2p 3 3p 4 4p 0',
+    ('vfx_ropeOrTrail_blend_uber_lit_twoAlpha', 1): '0p 1p 2 2p 3 3p 4 4p 5 6 5p 7 7p 0 1',
+    ('vfx_ropeOrTrail_blend_uber_lit_twoAlpha', 3): '0p 1 1p 2 2p 3 3p 4 4p 5 6 5p 6p 7 7p 8 0',
+})
+vertex_translator('vfx_ropeOrTrail_blend_uber_unlit_flipbookVerticalScroll',
+                  'vfx_ropeOrTrail_blend_uber_lit_twoAlpha')(_lit_trail_vs)
+
+#: The world-space trails' pairs; the object's place in the world follows them
+#: (graphs/vertex/vfx/trail_world.slang).
+_VFX_WORLD_TRAIL_VS_PAIRS = {
+    ('vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex', 2): '0p 1 1p 2 3 2p 3p 4 4p 5 5p 6 7 7p 0',
+    ('vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex', 3): '0p 1 2 1p 2p 3 3p 4 5 5p 6 7 6p 7p 8 8p 0',
+    ('vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex', 5): '0p 1 1p 2 3 2p 3p 4 4p 5 5p 6 6p 0',
+    ('vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex', 6): '0p 1 1p 2 3 2p 3p 4 4p 5 5p 6 6p 0',
+    ('vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex', 7): '0p 1 1p 2 3 2p 3p 4 4p 5 5p 6 6p 7 7p 0',
+    ('vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex_flowmap', 15): '0p 1 1p 2 3 2p 3p 4 4p 5 5p 6 6p 0',
+}
+_VFX_LIT_TRAIL_VS_PAIRS.update(_VFX_WORLD_TRAIL_VS_PAIRS)
+
+
+@vertex_translator('vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex', 'vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex_flowmap')
+def _world_trail_vs(slot):
+    if not all((r['shader'], r['perm']) in _VFX_WORLD_TRAIL_VS_PAIRS for r in slot['retail']):
+        return None
+    entry, (uvs,) = _lit_trail_vs(slot)
+    count = int(uvs[uvs.index('<') + 1:uvs.index(',')])
+    return entry, ['VfxRopeWorldUvs<%s, %d>' % (uvs, 8 + (count + 1) // 2)]
+
+
+def _pair_defines(sets: dict) -> list:
+    defines = []
+    for name, (pm, base) in sets.items():
+        defines += ['D4_VFX_PAIR_%sPM=%d' % (name, pm), 'D4_VFX_PAIR_%s=%d' % (name, base)]
+    return defines
+
+
+@forward_translator('vfx_ropeOrTrail_blend_uber_unlit_noDOF')
+def _vfx_trail_nodof_ps(slot):
+    # The unlit trail (graphs/vfx/trail_forms.slang) on the lit `_pbrTex` trail's vertex
+    # programs and sets, its glow the emissive mask's.
+    perm = slot['retail'][0]['perm']
+    words = _VFX_LIT_TRAIL_SETS.get(('_pbrTex', perm), '').split()
+    sets = {words[k]: (int(words[k + 1]), int(words[k + 2])) for k in range(0, len(words), 3)}
+    if not sets:
+        return None
+    graph = 'VfxTrailFormForward<%s, %s, %s, VfxTrailMapsTextured, VfxTrailShapeMoved>' % (
+        'VfxNoiseTwo' if perm & 4 else 'VfxNoiseOne', 'VfxRopeDistortionMapped' if perm & 2 else 'VfxRopeDistortionOff',
+        'VfxRopeColorGradient' if perm & 1 else 'VfxRopeColorMapped')
+    return ('vfx_forward_ps_main', [graph, alpha_test(slot)],
+            _pair_defines(sets) + ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2',
+                                   'D4_S_vfxNoiseSampler=s3'])
+
+
+#: The flipbook trail's sets by permutation (bit 1 noise 2; both read the colour gradient and
+#: the distortion map).
+_VFX_FLIPBOOK_TRAIL_SETS = {
+    1: dict(dissolve=(0, 7), distortion=(3, 1), noise1=(4, 2), shape=(6, 5)),
+    3: dict(dissolve=(0, 9), noise1=(2, 1), noise2=(4, 3), distortion=(6, 5), shape=(8, 7)),
+}
+
+
+@forward_translator('vfx_ropeOrTrail_blend_uber_unlit_flipbookVerticalScroll')
+def _vfx_flipbook_trail_ps(slot):
+    perm = slot['retail'][0]['perm']
+    sets = _VFX_FLIPBOOK_TRAIL_SETS.get(perm)
+    if sets is None:
+        return None
+    graph = ('VfxTrailFormForward<%s, VfxRopeDistortionFlipbook, VfxRopeColorGradient, VfxTrailMapsConstant, '
+             'VfxTrailShapeFlipbook>' % ('VfxNoiseTwo' if perm & 2 else 'VfxNoiseOne'))
+    return ('vfx_forward_ps_main', [graph, alpha_test(slot)],
+            _pair_defines(sets) + ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2',
+                                   'D4_S_vfxNoiseSampler=s3'])
+
+
+#: The navmesh seen from above [inferred], which the world-space trail reads at the pixel's
+#: world xy (types/textures.slang).
+TEXTURE_ROLES[211] = 'navmeshMap'
+
+#: The world-space trail's (per-meter, base) sets by permutation (bit 1 noise 2, 2 the
+#: distortion, 4 the colour gradient). A map's world transform is its base set's
+#: (_VFX_WORLD_TRAIL_VS_PAIRS); the colour map has a base set alone.
+_VFX_WORLD_TRAIL_SETS = {
+    2: 'dissolve 0 14 normal 2 1 roughness 5 3 noise1 6 4 mask 8 7 distortion 10 9 color 11 11 shape 13 12',
+    3: 'dissolve 0 16 noise1 3 1 noise2 4 2 distortion 6 5 color 7 7 shape 9 8 normal 12 10 roughness 13 11 '
+       'mask 15 14',
+    5: 'dissolve 0 13 normal 2 1 roughness 5 3 noise1 6 4 noise2 8 7 mask 10 9 shape 12 11',
+    6: 'dissolve 0 13 normal 2 1 roughness 5 3 noise1 6 4 mask 8 7 distortion 10 9 shape 12 11',
+    7: 'dissolve 0 15 normal 2 1 roughness 5 3 noise1 6 4 noise2 8 7 mask 10 9 distortion 12 11 shape 14 13',
+}
+
+
+@forward_translator('vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex')
+def _vfx_world_trail_ps(slot):
+    r = slot['retail'][0]
+    perm = r['perm']
+    words = _VFX_WORLD_TRAIL_SETS.get(perm, '').split()
+    if not words:
+        return None
+    sets = {words[k]: (int(words[k + 1]), int(words[k + 2])) for k in range(0, len(words), 3)}
+    codes = _VFX_WORLD_TRAIL_VS_PAIRS[(r['shader'], perm)].split()
+    defines = _pair_defines(sets) + ['D4_VFX_WORLD_AT=%d' % (8 + (len(codes) + 1) // 2)]
+    defines += ['D4_VFX_WORLD_%s=%d' % (name, int(codes[base].rstrip('p'))) for name, (_, base) in sets.items()
+                if name not in ('distortion', 'shape')]
+    gradient = perm & 4
+    graph = 'VfxTrailWorldForward<%s, %s, %s>' % (
+        'VfxNoiseTwo' if perm & 1 else 'VfxNoiseOne', 'VfxRopeDistortionMapped' if perm & 2 else 'VfxRopeDistortionOff',
+        'VfxTrailWorldColorGradient' if gradient else 'VfxTrailWorldColorMapped')
+    # The gradient has a sampler of its own before the noise maps'; no depth is read.
+    samplers = ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_pass1=s3', 'D4_S_pass2=s4']
+    samplers += (['D4_S_gradientSampler=s5', 'D4_S_vfxNoiseSampler=s6', 'D4_S_passShadow=s7'] if gradient else
+                 ['D4_S_vfxNoiseSampler=s5', 'D4_S_passShadow=s6'])
+    return 'vfx_forward_ps_main', [graph, alpha_test(slot)], defines + samplers
+
+
+#: The two-alpha trail's (per-meter, base) sets by permutation (bit 2 the distortion); its blend
+#: mask has a base set alone, the emissive mask is `mask`.
+_VFX_TWO_ALPHA_TRAIL_SETS = {
+    1: 'dissolve 0 13 alpha2 1 14 normal 3 2 noise1 5 4 noise2 7 6 alphaBlend 9 9 mask 10 8 shape 12 11',
+    3: 'dissolve 0 16 noise1 2 1 noise2 4 3 distortion 6 5 shape 8 7 alpha2 11 9 normal 12 10 mask 14 13 '
+       'alphaBlend 15 15',
+}
+
+
+@forward_translator('vfx_ropeOrTrail_blend_uber_lit_twoAlpha')
+def _vfx_two_alpha_trail_ps(slot):
+    perm = slot['retail'][0]['perm']
+    words = _VFX_TWO_ALPHA_TRAIL_SETS.get(perm, '').split()
+    if not words:
+        return None
+    sets = {words[k]: (int(words[k + 1]), int(words[k + 2])) for k in range(0, len(words), 3)}
+    graph = 'VfxTrailTwoAlphaForward<%s>' % ('VfxRopeDistortionMapped' if perm & 2 else 'VfxRopeDistortionOff')
+    # The blend mask has a sampler of its own before the maps'.
+    samplers = ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_pass1=s3', 'D4_S_pass2=s4',
+                'D4_S_alphaBlendSampler=s5', 'D4_S_vfxNoiseSampler=s6', 'D4_S_passShadow=s7', 'D4_S_pass4=s8']
+    return 'vfx_forward_ps_main', [graph, alpha_test(slot)], _pair_defines(sets) + samplers
+
+
+# ---- V5 round 2 (fork F) ----
+# The lit uber particle's variants: vertex programs on roots/vfx/particle_vs.slang
+# (graphs/vertex/vfx/particle_variants.slang), pixel programs on roots/vfx/particle_ps.slang
+# (graphs/vfx/particle_variants.slang).
+
+#: The variants whose vertex passes no light from behind, the one under the dimming lights, and
+#: the environment's, lit without shadow maps and with V3's fresnel.
+_LIT_VARIANT_FRONT_ONLY = ('particle_blend_uber_lit_emissive', 'vfx_particle_blend_uber_lit_nearMask',
+                           'vfx_particle_blend_fog_lit_flow')
+_LIT_VARIANT_DIMMED = ('vfx_particle_blend_uber_lit_fakeReflection_noAA',)
+_LIT_VARIANT_UNSHADOWED = ('environmentVFX_particle_blend_lit_noShadow',
+                           'IGC_environmentVFX_particle_blend_lit_noShadow_noDoF',
+                           'vfx_particle_transparent_lit_noShadows_environment')
+_LIT_VARIANT_VS = _LIT_VARIANT_FRONT_ONLY + _LIT_VARIANT_DIMMED + (
+    'vfx_particle_blend_uber_lit_flow', 'vfx_particle_blend_flowMap_lit', 'particle_blend_uber_lit_additiveNoise',
+    'vfx_particle_blend_uber_lit_fakeReflection', 'vfx_particle_blend_uber_lit_fakeReflection_noDOF',
+    'IGC_vfx_particle_blend_uber_lit_fakeReflection_noDOF_noAA', 'vfx_particle_blend_uber_lit_reactiveDistortion',
+    'GENERATED_IGC_Be_vfx_particle_blend_uber_lit_Default_Medium_Base_946229',
+    'eoverfelt_test_particle_blend_uber_lit_screenSpaceAvailable', 'environmentVFX_particle_blend_lit_fakeDoF')
+
+
+@vertex_translator(*_LIT_VARIANT_VS)
+def _lit_variant_vs(slot):
+    reads = {(t[0], t[1]) for t in slot['measured']['streams'] if t[4]}
+    sets = sum(('TEXCOORD', k) in reads for k in range(8))
+    assert all(('TEXCOORD', k) in reads for k in range(sets)), slot['slot']
+    shaders = {r['shader'] for r in slot['retail']}
+    light = ('VfxParticleLitFront' if shaders <= set(_LIT_VARIANT_FRONT_ONLY) else
+             'VfxParticleLitDimmed' if shaders <= set(_LIT_VARIANT_DIMMED) else 'VfxParticleLit')
+    return 'vfx_particle_vs_main', ['VfxParticleSetsUvs<%d>' % sets, light]
+
+
+vertex_translator(*_LIT_VARIANT_UNSHADOWED)(
+    lambda slot: ('vfx_particle_vs_main', [_particle_uvs(slot), 'VfxParticleLitUnshadowed']))
+
+
+#: Each variant's alpha, recolour and light in VfxParticleVariantForward (each VfxParticle<name>).
+_LIT_VARIANT_FORMS = {
+    'vfx_particle_blend_uber_lit_flow': 'AlphaKeepFirst RecolorUber ShadeLit',
+    'vfx_particle_blend_fog_lit_flow': 'AlphaKeepFirst RecolorUber ShadeLitWith<EmissionPlain,BackNone>',
+    'particle_blend_uber_lit_emissive': 'AlphaPlain RecolorUber ShadeLitWith<EmissionTinted,BackNone>',
+    'vfx_particle_blend_uber_lit_nearMask': 'AlphaNearMask RecolorUber ShadeLitWith<EmissionPlain,BackNone>',
+    'particle_blend_uber_lit_additiveNoise': 'AlphaKeepFirst RecolorUber ShadeLitWith<EmissionPlain,BackUntinted>',
+    'GENERATED_IGC_Be_vfx_particle_blend_uber_lit_Default_Medium_Base_946229': 'AlphaPlain RecolorFirstDye ShadeLit',
+    'eoverfelt_test_particle_blend_uber_lit_screenSpaceAvailable': 'AlphaPlain RecolorFirstDye ShadeLit',
+    'vfx_particle_blend_uber_lit_reactiveDistortion': 'AlphaPlain RecolorUber ShadeLit',
+}
+
+#: Each permutation's distortion and noise, then its UV pairs in the order they are packed from
+#: TEXCOORD7 (the values follow them).
+_LIT_VARIANT_PS = {
+    ('vfx_particle_blend_uber_lit_flow', 0): ('DistortionOff NoiseOneScaled', 'noise1 color shape dissolve'),
+    ('vfx_particle_blend_uber_lit_flow', 1): ('FlowOne<0> NoiseOneScaled', 'distortion noise1 color shape dissolve'),
+    ('vfx_particle_blend_uber_lit_flow', 2): ('FlowTwo<0> NoiseOneScaled', 'distortion noise1 color shape dissolve'),
+    ('vfx_particle_blend_uber_lit_flow', 3): ('FlowOne<3> NoiseOneScaled', 'distortion noise1 color shape dissolve'),
+    ('vfx_particle_blend_uber_lit_flow', 5): ('FlowMorph<3> NoiseOneScaled', 'noise1 distortion color shape dissolve'),
+    ('vfx_particle_blend_fog_lit_flow', 1): ('FlowOne<0> NoiseOneScaled', 'distortion noise1 color shape dissolve'),
+    ('vfx_particle_blend_fog_lit_flow', 3): ('FlowOne<3> NoiseOneScaled', 'distortion noise1 color shape dissolve'),
+    ('particle_blend_uber_lit_emissive', 2): ('DistortionOff NoiseOne', 'noise1 emissive color shape dissolve'),
+    ('particle_blend_uber_lit_emissive', 3): ('DistortionMapped NoiseOne',
+                                              'distortion noise1 emissive color shape dissolve'),
+    ('particle_blend_uber_lit_emissive', 5): ('DistortionMapped NoiseTwo',
+                                              'distortion noise1 emissive noise2 color shape dissolve'),
+    ('vfx_particle_blend_uber_lit_nearMask', 8): ('DistortionOff NoiseTwo', 'noise1 noise2 color shape dissolve'),
+    ('vfx_particle_blend_uber_lit_nearMask', 10): ('DistortionMapped NoiseTwo',
+                                                   'distortion noise1 noise2 color shape dissolve'),
+    ('particle_blend_uber_lit_additiveNoise', 0): ('DistortionOff NoiseMax', 'noise1 noise2 color shape dissolve'),
+    ('particle_blend_uber_lit_additiveNoise', 1): ('DistortionMapped NoiseMax',
+                                                   'distortion noise1 noise2 color shape dissolve'),
+    ('GENERATED_IGC_Be_vfx_particle_blend_uber_lit_Default_Medium_Base_946229', 2): (
+        'DistortionOff NoiseProduct', 'noise1 noise2 color shape dissolve'),
+    ('eoverfelt_test_particle_blend_uber_lit_screenSpaceAvailable', 5): (
+        'DistortionNearPlayer NoiseTwo', 'distortion noise1 noise2 color shape dissolve'),
+    ('vfx_particle_blend_uber_lit_reactiveDistortion', 3): ('DistortionReactive NoiseOne',
+                                                            'distortion noise1 color shape dissolve'),
+    ('vfx_particle_blend_uber_lit_reactiveDistortion', 5): ('DistortionReactive NoiseTwo',
+                                                            'distortion noise1 noise2 color shape dissolve'),
+    # Graphs of their own. fakeDoF's blurred shape is on D4_VFX_PAIR_shapeAlt; flowMap_lit's flow
+    # map on D4_VFX_PAIR_distortion.
+    ('environmentVFX_particle_blend_lit_fakeDoF', 0): ('FakeDoFForward<ShadeLit>', 'color shape dissolve shapeAlt'),
+    ('vfx_particle_blend_flowMap_lit', 1): ('FlowMapForward<0,ShadeLit>', 'distortion noise1 color shape dissolve'),
+    ('vfx_particle_blend_flowMap_lit', 2): ('FlowMapForward<1,ShadeLit>',
+                                            'distortion noise1 noise2 color shape dissolve'),
+    ('vfx_particle_blend_uber_lit_fakeReflection', 0): ('FakeReflectionForward<DistortionOff,NoiseNone,BackTinted>',
+                                                        'normal color shape reflection dissolve'),
+    ('vfx_particle_blend_uber_lit_fakeReflection', 1): (
+        'FakeReflectionForward<DistortionMapped,NoiseNone,BackTinted>', 'normal distortion color shape reflection dissolve'),
+    ('vfx_particle_blend_uber_lit_fakeReflection', 2): ('FakeReflectionForward<DistortionOff,NoiseOne,BackTinted>',
+                                                        'normal noise1 color shape reflection dissolve'),
+    ('vfx_particle_blend_uber_lit_fakeReflection', 3): (
+        'FakeReflectionForward<DistortionMapped,NoiseOne,BackTinted>',
+        'normal distortion noise1 color shape reflection dissolve'),
+    ('vfx_particle_blend_uber_lit_fakeReflection', 5): (
+        'FakeReflectionForward<DistortionMapped,NoiseTwo,BackTinted>',
+        'normal distortion noise1 noise2 color shape reflection dissolve'),
+}
+
+#: The fake reflection's siblings, which share its programs.
+_LIT_VARIANT_FAKE_REFLECTION = ('vfx_particle_blend_uber_lit_fakeReflection_noAA',
+                                'vfx_particle_blend_uber_lit_fakeReflection_noDOF',
+                                'IGC_vfx_particle_blend_uber_lit_fakeReflection_noDOF_noAA')
+
+#: The samplers' registers by shader, where they are not the forward particle's.
+_LIT_VARIANT_SAMPLERS = {
+    'particle_blend_uber_lit_emissive': ['D4_S_rampSampler=s0', 'D4_S_emissiveMaskSampler=s1',
+                                         'D4_S_exposureSampler=s2', 'D4_S_vfxShapeSampler=s3',
+                                         'D4_S_vfxNoiseSampler=s4', 'D4_S_pass4=s5'],
+    'vfx_particle_blend_flowMap_lit': ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2',
+                                       'D4_S_vfxShapeSampler=s3', 'D4_S_vfxNoiseSampler=s4', 'D4_S_pass4=s5'],
+    'vfx_particle_blend_uber_lit_fakeReflection': ['D4_S_rampSampler=s0', 'D4_S_material=s1',
+                                                   'D4_S_exposureSampler=s2', 'D4_S_vfxShapeSampler=s3',
+                                                   'D4_S_vfxNoiseSampler=s4', 'D4_S_pass4=s5'],
+}
+
+
+@forward_translator(*sorted({shader for shader, _ in _LIT_VARIANT_PS}), *_LIT_VARIANT_FAKE_REFLECTION)
+def _lit_variant_ps(slot):
+    r = slot['retail'][0]
+    shader = 'vfx_particle_blend_uber_lit_fakeReflection' if r['shader'] in _LIT_VARIANT_FAKE_REFLECTION else r['shader']
+    parts, pairs = _LIT_VARIANT_PS[(shader, r['perm'])]
+    if ' ' in parts:  # VfxParticleVariantForward's distortion and noise; its dissolve and form follow
+        parts = 'VariantForward<%s>' % ','.join(parts.split() + ['DissolveOn' if 94 in r['textures'] else 'DissolveOff'] +
+                                                _LIT_VARIANT_FORMS[shader].split())
+    graph = re.sub(r'\b([A-Z]\w*)', r'VfxParticle\1', parts).replace(',', ', ')
+    names = pairs.split()
+    defines = ['D4_VFX_PAIR_%s=%d' % (n, k) for k, n in enumerate(names)]
+    defines.append('D4_VFX_FRESNEL=%d' % (7 + (len(names) + 1) // 2 + 1))
+    samplers = _LIT_VARIANT_SAMPLERS.get(shader, ['D4_S_rampSampler=s0', 'D4_S_exposureSampler=s1',
+                                                  'D4_S_vfxShapeSampler=s2', 'D4_S_vfxNoiseSampler=s3'])
+    return 'vfx_forward_ps_main', [graph, alpha_test(slot)], defines + samplers
+
+
+# ---- V5 round 2 (fork E) ----
+# The unlit uber particle's variants and the unique particles on their programs: vertex programs
+# on roots/vfx/particle_vs.slang (graphs/vertex/vfx/particle_unlit_variants.slang), pixel programs
+# on roots/vfx/particle_ps.slang (graphs/vfx/particle_unlit_variants.slang). `_flow` runs the lit
+# `_flow`'s graph (fork F) unlit.
+
+_UNLIT_VARIANT_FOG_VOLUME = ('vfx_particle_blend_uber_unlit_emissive', 'vfx_particle_blend_uber_unlit_emissive_noDOF')
+_UNLIT_VARIANT_VS = _UNLIT_VARIANT_FOG_VOLUME + (
+    'vfx_particle_blend_uber_unlit_nearMask_noAA', 'vfx_particle_blend_uber_unlit_flow',
+    'DEPRECATED_particle_blend_uber_unlit_color_alpha_noise1_dissolve_dist1',
+    'vfx_particle_unique_blend_lightning_noAA', 'vfx_particle_unique_blend_lightning_noAA_noDOF',
+    'vfx_particle_unique_blend_lightning_noAA_twoSided',
+    'vfx_particle_blend_unique_unlit_spiritRealm_chromaticAberration',
+    'vfx_particle_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration')
+
+
+def _unlit_variant_sets(slot: dict) -> int:
+    """The UV sets the program reads off the record (TEXCOORD0 on)."""
+    reads = {(t[0], t[1]) for t in slot['measured']['streams'] if t[4]}
+    sets = sum(('TEXCOORD', k) in reads for k in range(8))
+    assert all(('TEXCOORD', k) in reads for k in range(sets)), slot['slot']
+    return sets
+
+
+@vertex_translator(*_UNLIT_VARIANT_VS)
+def _unlit_variant_vs(slot):
+    shaders = {r['shader'] for r in slot['retail']}
+    light = 'VfxParticleUnlitFogVolume' if shaders <= set(_UNLIT_VARIANT_FOG_VOLUME) else 'VfxParticleUnlit'
+    return 'vfx_particle_vs_main', ['VfxParticleSetsUvs<%d>' % _unlit_variant_sets(slot), light]
+
+
+# The polar `_chromaticAberration`'s vertex programs are the polar particle's.
+vertex_translator('vfx_particle_blend_uber_unlit_polar_chromaticAberration')(
+    lambda slot: _particle_polar_vs(slot, 'VfxParticleUnlit'))
+
+_UNLIT_VARIANT_ORDER = 'distortion noise1 noise2 color shape dissolve'
+_UNLIT_VARIANT_SAMPLERS = ['D4_S_rampSampler=s0', 'D4_S_exposureSampler=s1', 'D4_S_vfxShapeSampler=s2',
+                           'D4_S_vfxNoiseSampler=s3']
+_UNLIT_EMISSIVE_SAMPLERS = ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2',
+                            'D4_S_vfxShapeSampler=s3', 'D4_S_vfxNoiseSampler=s4', 'D4_S_pass4=s5']
+_UNLIT_EMISSIVE = ('VfxParticleAlphaPlain', 'VfxParticleRecolorFirstDye', 'VfxUnlitShadeEmissive<%(D)s>',
+                   'distortion noise1 emissive noise2 color shape dissolve', _UNLIT_EMISSIVE_SAMPLERS)
+#: Each variant on the lit variants' graph (VfxParticleVariantForward): its alpha, recolour and
+#: light, its UV pairs in the order they are packed from TEXCOORD7, and its samplers.
+_UNLIT_VARIANT_PS = {
+    'vfx_particle_blend_uber_unlit_emissive': _UNLIT_EMISSIVE,
+    'vfx_particle_blend_uber_unlit_emissive_noDOF': _UNLIT_EMISSIVE,
+    'vfx_particle_blend_uber_unlit_nearMask_noAA': ('VfxParticleAlphaNearMask', 'VfxParticleRecolorUber',
+                                                    'VfxParticleShadeUnlit', _UNLIT_VARIANT_ORDER, _UNLIT_VARIANT_SAMPLERS),
+    'IGC_particle_blend_uber_unlit_alphaPower': ('VfxParticleAlphaPlain', 'VfxParticleRecolorUber', 'VfxParticleShadeUnlit',
+                                                 _UNLIT_VARIANT_ORDER, _UNLIT_VARIANT_SAMPLERS),
+    'vfx_particle_blend_uber_unlit_flow': ('VfxParticleAlphaKeepFirst', 'VfxParticleRecolorUber', 'VfxParticleShadeUnlit',
+                                           _UNLIT_VARIANT_ORDER, _UNLIT_VARIANT_SAMPLERS),
+    'DEPRECATED_particle_blend_uber_unlit_color_alpha_noise1_dissolve_dist1': (
+        'VfxParticleAlphaKeepFirst', 'VfxParticleRecolorFirstDye', 'VfxParticleShadeUnlit', _UNLIT_VARIANT_ORDER,
+        _UNLIT_VARIANT_SAMPLERS),
+}
+#: `_flow`'s distortion is its flow map's UV less a pair's: by permutation, which.
+_UNLIT_FLOW_BASE = {1: 'distortion', 3: 'shape'}
+
+
+@forward_translator(*_UNLIT_VARIANT_PS)
+def _unlit_variant_ps(slot):
+    r = slot['retail'][0]
+    textures = r['textures']
+    alpha, recolor, light, order, samplers = _UNLIT_VARIANT_PS[r['shader']]
+    maps = dict(_VFX_GBUFFER_PAIR_MAPS, dissolve=94)
+    names = [n for n in order.split() if maps.get(n, 0) in textures or n not in maps]
+    distortion = 'VfxParticleDistortionMapped' if 105 in textures else 'VfxParticleDistortionOff'
+    if r['shader'] == 'vfx_particle_blend_uber_unlit_flow' and 105 in textures:
+        if r['perm'] not in _UNLIT_FLOW_BASE:
+            return None
+        distortion = 'VfxParticleFlowOne<%d>' % names.index(_UNLIT_FLOW_BASE[r['perm']])
+    noise = 'VfxParticleNoiseTwo' if 98 in textures else 'VfxParticleNoiseOne' if 97 in textures else 'VfxParticleNoiseNone'
+    graph = 'VfxParticleVariantForward<%s, %s, %s, %s, %s, %s>' % (
+        distortion, noise, 'VfxParticleDissolveOn' if 94 in textures else 'VfxParticleDissolveOff', alpha, recolor,
+        light % {'D': distortion})
+    # `_alphaPower` runs on the polar particle's vertex programs: the corner sits before its values.
+    polar = r['shader'] == 'IGC_particle_blend_uber_unlit_alphaPower'
+    if polar:
+        graph = 'VfxUnlitAlphaPowered<%s>' % graph
+    defines = ['D4_VFX_PAIR_%s=%d' % (n, k) for k, n in enumerate(names)]
+    defines.append('D4_VFX_FRESNEL=%d' % (7 + (len(names) + 1) // 2 + polar + 1))
+    return 'vfx_forward_ps_main', [graph, alpha_test(slot)], defines + samplers
+
+
+# `_UI` (graphs/vfx/particle_ui.slang): its vertex programs are the polar particle's on a root that
+# passes no fog (roots/vfx/particle_unfogged_vs.slang); its pixel programs grade their light
+# through the colour table texture 232 holds.
+TEXTURE_ROLES[232] = 'uiColorTable'
+vertex_translator('vfx_particle_blend_uber_unlit_UI')(
+    lambda slot: ('vfx_particle_unfogged_vs_main', ['VfxParticlePolarUvs<%d>' % _unlit_variant_sets(slot),
+                                                    'VfxParticleUnlit']))
+
+
+@forward_translator('vfx_particle_blend_uber_unlit_UI')
+def _unlit_ui_ps(slot):
+    textures = slot['retail'][0]['textures']
+    maps = dict(_VFX_GBUFFER_PAIR_MAPS, dissolve=94)
+    names = [n for n in _UNLIT_VARIANT_ORDER.split() if maps.get(n, 0) in textures or n not in maps]
+    graph = 'VfxParticleUiForward<%s, %s, %s>' % (
+        'VfxParticleDistortionMapped' if 105 in textures else 'VfxParticleDistortionOff',
+        'VfxParticleNoiseTwo' if 98 in textures else 'VfxParticleNoiseOne' if 97 in textures else 'VfxParticleNoiseNone',
+        'VfxParticleDissolveOn' if 94 in textures else 'VfxParticleDissolveOff')
+    defines = ['D4_VFX_PAIR_%s=%d' % (n, k) for k, n in enumerate(names)]
+    defines.append('D4_VFX_FRESNEL=%d' % (7 + (len(names) + 1) // 2 + 2))
+    return ('vfx_forward_ps_main', [graph, alpha_test(slot)],
+            defines + ['D4_S_point=s0', 'D4_S_uiColorTableSampler=s1', 'D4_S_vfxShapeSampler=s2',
+                       'D4_S_vfxNoiseSampler=s3'])
+
+
+# The unique particles (graphs/vfx/particle_unique_unlit.slang).
+forward_translator('vfx_particle_unique_blend_lightning_noAA', 'vfx_particle_unique_blend_lightning_noAA_noDOF',
+                   'vfx_particle_unique_blend_lightning_noAA_twoSided')(
+    lambda slot: ('vfx_forward_ps_main', ['VfxParticleLightningForward', alpha_test(slot)],
+                  ['D4_VFX_PAIR_distortion=0', 'D4_VFX_PAIR_bolt=1', 'D4_VFX_PAIR_dissolve=2', 'D4_VFX_FRESNEL=10',
+                   'D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_gradientSampler=s3',
+                   'D4_S_vfxNoiseSampler=s4', 'D4_S_pass4=s5']))
+
+_ABERRATED_MAPS = dict(_VFX_GBUFFER_PAIR_MAPS, aberration=107, dissolve=94)
+
+
+@forward_translator('vfx_particle_blend_unique_unlit_spiritRealm_chromaticAberration',
+                    'vfx_particle_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration')
+def _spirit_realm_ps(slot):
+    textures = slot['retail'][0]['textures']
+    order = 'distortion noise1 noise2 aberration color shape dissolve'
+    names = [n for n in order.split() if _ABERRATED_MAPS.get(n, 0) in textures or n not in _ABERRATED_MAPS]
+    graph = 'VfxParticleSpiritRealmForward<%s, %s>' % (
+        'VfxParticleDistortionMapped' if 105 in textures else 'VfxParticleDistortionOff',
+        'VfxAberratedNoiseTwo' if 98 in textures else 'VfxAberratedNoiseOne<false>' if 97 in textures else
+        'VfxAberratedNoiseNone')
+    defines = ['D4_VFX_PAIR_%s=%d' % (n, k) for k, n in enumerate(names)]
+    defines.append('D4_VFX_FRESNEL=%d' % (7 + (len(names) + 1) // 2 + 1))
+    return 'vfx_forward_ps_main', [graph, alpha_test(slot)], defines + _UNLIT_VARIANT_SAMPLERS
+
+
+# The polar `_chromaticAberration` and `_twoDissolve` (graphs/vfx/particle_polar_variants.slang):
+# their UV pairs (the normal's packed, unread), the corner before the values; the polar samplers.
+_POLAR_VARIANT_SAMPLERS = ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2',
+                           'D4_S_vfxShapeSampler=s3', 'D4_S_vfxNoiseSampler=s4', 'D4_S_pass4=s5']
+#: `_chromaticAberration`'s pairs by permutation.
+_POLAR_ABERRATED_PAIRS = {
+    2: 'noise1 aberration color normal shape dissolve',
+    3: 'distortion noise1 aberration color normal shape dissolve',
+    5: 'noise1 noise2 normal distortion color aberration shape dissolve',
+}
+
+
+@forward_translator('vfx_particle_blend_uber_unlit_polar_chromaticAberration')
+def _polar_aberrated_ps(slot):
+    r = slot['retail'][0]
+    textures = r['textures']
+    if r['perm'] not in _POLAR_ABERRATED_PAIRS or 97 not in textures:
+        return None
+    names = _POLAR_ABERRATED_PAIRS[r['perm']].split()
+    graph = 'VfxParticlePolarAberratedForward<%s, %s>' % (
+        'VfxParticleDistortionPolar' if 105 in textures else 'VfxParticleDistortionOff',
+        'VfxAberratedPolarNoiseTwo' if 98 in textures else 'VfxAberratedPolarNoiseOne')
+    defines = ['D4_VFX_PAIR_%s=%d' % (n, k) for k, n in enumerate(names)]
+    defines.append('D4_VFX_FRESNEL=%d' % (7 + (len(names) + 1) // 2 + 2))
+    return 'vfx_forward_ps_main', [graph, alpha_test(slot)], defines + _POLAR_VARIANT_SAMPLERS
+
+
+# `_twoDissolve`'s second dissolve map is noise 2's texture; its pairs are the polar particle's,
+# the second dissolve's in noise 2's place.
+@forward_translator('vfx_particle_blend_uber_unlit_polar_twoDissolve')
+def _polar_two_dissolve_ps(slot):
+    textures = slot['retail'][0]['textures']
+    if 97 not in textures:
+        return None
+    maps = dict(_VFX_GBUFFER_PAIR_MAPS, dissolve2=98)
+    del maps['normal']
+    names = [n for n in 'distortion noise1 dissolve2 color normal shape dissolve'.split()
+             if maps.get(n, 0) in textures or n not in maps]
+    graph = 'VfxParticlePolarTwoDissolveForward<%s, VfxParticlePolarNoiseOneShaped, %s>' % (
+        'VfxParticleDistortionPolar' if 105 in textures else 'VfxParticleDistortionOff',
+        'VfxPolarSecondDissolveOn' if 98 in textures else 'VfxPolarSecondDissolveOff')
+    defines = ['D4_VFX_PAIR_%s=%d' % (n, k) for k, n in enumerate(names)]
+    defines.append('D4_VFX_FRESNEL=%d' % (7 + (len(names) + 1) // 2 + 2))
+    return 'vfx_forward_ps_main', [graph, alpha_test(slot)], defines + _POLAR_VARIANT_SAMPLERS
+
+
+# ---- V5 round 2 (fork U) ----
+# The unique particles (the candle, the low-health screen, the rain) and the flipbook blends:
+# vertex programs on roots/vfx/particle_vs.slang and particle_unfogged_vs.slang
+# (graphs/vertex/vfx/particle_unique.slang), pixel programs on roots/vfx/particle_ps.slang
+# (graphs/vfx/particle_unique.slang).
+
+_FLIPBOOK_UNLIT = ('particle_blend_flipbookBlend_unlit', 'particle_blend_flipbookBlend_unlit_noAA',
+                   'particle_blend_flipbookBlend_unlit_noDOF', 'particle_blend_flipbookBlend_unlit_alphaSoftErode')
+
+
+@vertex_translator('vfx_particle_blend_unique_simpleCandle', 'particle_blend_rainSimple_distanceMult',
+                   'DEPRECATED_particle_blend_flipbook_lit')
+def _unique_vs(slot):
+    # Their UV sets with no fresnel; the old lit flipbook passes the record's second colour.
+    shader = slot['retail'][0]['shader']
+    sets = _unlit_variant_sets(slot)
+    if shader == 'DEPRECATED_particle_blend_flipbook_lit':
+        return 'vfx_particle_vs_main', ['VfxParticleSetsUvsWith<%d, VfxParticlePbrTail>' % sets,
+                                        'VfxParticleLitFrontDimmed<false>']
+    light = 'VfxParticleLitUnshadowed' if shader == 'particle_blend_rainSimple_distanceMult' else 'VfxParticleUnlit'
+    return 'vfx_particle_vs_main', ['VfxParticleSetsUvsWith<%d, VfxParticleTailNoAux>' % sets, light]
+
+
+# The low-health screen is a particle like any other, its record placed as the billboard's; it
+# passes no fog.
+vertex_translator('vfx_particle_blend_fullscreen_lowHealth')(
+    lambda slot: ('vfx_particle_unfogged_vs_main', ['VfxParticleSetsUvs<%d>' % _unlit_variant_sets(slot),
+                                                    'VfxParticleUnlit']))
+
+
+@vertex_translator(*_FLIPBOOK_UNLIT, 'particle_blend_flipbookBlend_lit')
+def _flipbook_vs(slot):
+    # The flipbook is the shape's set, the one before the dissolve's; the lit form's local lights
+    # are always soft.
+    sets = _unlit_variant_sets(slot)
+    lit = any(r['shader'] == 'particle_blend_flipbookBlend_lit' for r in slot['retail'])
+    return 'vfx_particle_vs_main', ['VfxParticleFlipbookUvs<%d, %d>' % (sets, sets - 2),
+                                    'VfxParticleLitFrontDimmed<true>' if lit else 'VfxParticleUnlit']
+
+
+#: The flipbook blends' distortion and noise by permutation, then their UV pairs in the order they
+#: are packed from TEXCOORD7 (graphs/vfx/particle_flipbook.slang).
+_FLIPBOOK_PS = {
+    2: ('DistortionOff NoiseOne', 'noise1 color shape dissolve'),
+    3: ('DistortionUnscaled NoiseOne', 'distortion noise1 color shape dissolve'),
+    5: ('DistortionUnscaled NoiseTwo', 'distortion noise1 noise2 color shape dissolve'),
+}
+
+
+@forward_translator(*_FLIPBOOK_UNLIT, 'particle_blend_flipbookBlend_lit')
+def _flipbook_ps(slot):
+    r = slot['retail'][0]
+    parts, pairs = _FLIPBOOK_PS[r['perm']]
+    erosion = 'ErosionSoft' if r['shader'].endswith('_alphaSoftErode') else 'ErosionNone'
+    shade = 'ShadeLitWith<EmissionPlain,BackNone>' if r['shader'] == 'particle_blend_flipbookBlend_lit' else 'ShadeUnlit'
+    parts = 'FlipbookForward<%s>' % ','.join(parts.split() + ['DissolveOn' if 94 in r['textures'] else 'DissolveOff',
+                                                             erosion, shade])
+    graph = re.sub(r'\b([A-Z]\w*)', r'VfxParticle\1', parts).replace(',', ', ')
+    names = pairs.split()
+    defines = ['D4_VFX_PAIR_%s=%d' % (n, k) for k, n in enumerate(names)]
+    # The frames and the next frame's UV sit between the pairs and the values.
+    defines.append('D4_VFX_FRESNEL=%d' % (7 + (len(names) + 1) // 2 + 3))
+    samplers = ['D4_S_rampSampler=s0', 'D4_S_vfxShapeSampler=s1', 'D4_S_exposureSampler=s2', 'D4_S_vfxNoiseSampler=s3']
+    return 'vfx_forward_ps_main', [graph, alpha_test(slot)], defines + samplers
+
+
+#: The candle's UV pairs by permutation (graphs/vfx/particle_unique.slang): 1 adds noise 1.
+_CANDLE_PAIRS = {0: 'distortion distortion2 mask color shape', 1: 'distortion noise1 distortion2 mask color shape'}
+
+
+@forward_translator('vfx_particle_blend_unique_simpleCandle')
+def _candle_ps(slot):
+    names = _CANDLE_PAIRS[slot['retail'][0]['perm']].split()
+    graph = 'VfxParticleCandleForward<VfxParticleDistortionMasked, %s>' % (
+        'VfxParticleNoiseOne' if 'noise1' in names else 'VfxParticleNoiseNone')
+    defines = ['D4_VFX_PAIR_%s=%d' % (n, k) for k, n in enumerate(names)]
+    defines.append('D4_VFX_FRESNEL=%d' % (7 + (len(names) + 1) // 2 + 1))
+    samplers = ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_vfxShapeSampler=s3',
+                'D4_S_vfxNoiseSampler=s4', 'D4_S_pass4=s5']
+    return 'vfx_forward_ps_main', [graph, alpha_test(slot)], defines + samplers
+
+
+forward_translator('particle_blend_rainSimple_distanceMult')(
+    lambda slot: ('vfx_forward_ps_main', ['VfxParticleRainForward<VfxParticleShadeLit>', alpha_test(slot)],
+                  ['D4_VFX_PAIR_color=0', 'D4_VFX_PAIR_shape=1', 'D4_VFX_PAIR_dissolve=2', 'D4_VFX_FRESNEL=10',
+                   'D4_S_rampSampler=s0', 'D4_S_exposureSampler=s1', 'D4_S_vfxShapeSampler=s2',
+                   'D4_S_vfxNoiseSampler=s3']))
+
+forward_translator('DEPRECATED_particle_blend_flipbook_lit')(
+    lambda slot: ('vfx_forward_ps_main',
+                  ['VfxParticleOldFlipbookForward<VfxParticleShadeLitWith<VfxParticleEmissionPlain, VfxParticleBackNone> >',
+                   alpha_test(slot)],
+                  ['D4_VFX_PAIR_distortion=0', 'D4_VFX_PAIR_shape=1', 'D4_VFX_PAIR_mask=2', 'D4_VFX_FRESNEL=10',
+                   'D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_gradientSampler=s3',
+                   'D4_S_vfxNoiseSampler=s4', 'D4_S_pass4=s5']))
+
+
+@forward_translator('vfx_particle_blend_fullscreen_lowHealth')
+def _low_health_ps(slot):
+    # Permutations 8-11: noise 1, then the distortion (9, 11) and noise 2 (10, 11). The alpha
+    # reads the dissolve again through its own sampler (dissolveSampler).
+    textures = slot['retail'][0]['textures']
+    names = (['distortion'] if 105 in textures else []) + ['noise1'] + (['noise2'] if 98 in textures else []) + [
+        'color', 'shape', 'dissolve']
+    graph = 'VfxParticleLowHealthForward<%s, VfxParticleNoiseScreen<%s> >' % (
+        'VfxParticleDistortionMapped' if 105 in textures else 'VfxParticleDistortionOff',
+        'true' if 98 in textures else 'false')
+    defines = ['D4_VFX_PAIR_%s=%d' % (n, k) for k, n in enumerate(names)]
+    defines.append('D4_VFX_FRESNEL=%d' % (7 + (len(names) + 1) // 2 + 1))
+    samplers = ['D4_S_rampSampler=s0', 'D4_S_exposureSampler=s1', 'D4_S_vfxShapeSampler=s2', 'D4_S_vfxNoiseSampler=s3',
+                'D4_S_dissolveSampler=s5']
+    return 'vfx_forward_ps_main', [graph, alpha_test(slot)], defines + samplers
+
+
+# ---- V5 round 2 (fork D) ----
+# The old particles (`DEPRECATED_particle_*`): vertex programs on roots/vfx/particle_vs.slang and
+# particle_unfogged_vs.slang (graphs/vertex/vfx/particle_legacy.slang), pixel programs on
+# roots/vfx/particle_ps.slang (graphs/vfx/particle_legacy.slang, graphs/vfx/particle_moon.slang).
+
+_LEGACY_LIT = 'VfxParticleLitFrontDimmed<false>'
+#: Each old particle's vertex program: whether it passes the fog, the tail after its UV sets (the
+#: record's second colour, gamma-decoded) and its light.
+_LEGACY_VS = {
+    'DEPRECATED_particle_add_depth': (False, 'VfxParticleTailNoAux', 'VfxParticleUnlit'),
+    'DEPRECATED_particle_blend_trans_am2x_cGrad_uvDist2x_noLight': (False, 'VfxParticlePbrTail', 'VfxParticleUnlit'),
+    'DEPRECATED_particle_blend_trans_am2x_cGrad_aMask': (False, 'VfxParticlePbrTail', 'VfxParticleLitFrontNoVolume'),
+    'DEPRECATED_particle_add_trans_cGrad': (True, 'VfxParticlePbrTail', 'VfxParticleUnlit'),
+    'DEPRECATED_particle_blend_uber_unlit_moon': (True, 'VfxParticlePbrTail', 'VfxParticleUnlit'),
+    'DEPRECATED_particle_add_trans_cGrad_fresnel': (True, 'VfxParticlePbrTail', _LEGACY_LIT),
+    'DEPRECATED_particle_blend_trans_cGrad_aGrad': (True, 'VfxParticlePbrTail', _LEGACY_LIT),
+    'DEPRECATED_particle_blend_trans_am2x_cGrad_aGrad_uvDist2xFogged': (True, 'VfxParticlePbrTail', _LEGACY_LIT),
+    'DEPRECATED_particle_blend_trans_am2x_cGrad_uvDist2x': (True, 'VfxParticlePbrTail', _LEGACY_LIT),
+    'DEPRECATED_particle_blend_trans_am2x_cGrad_aMorphMask': (True, 'VfxParticlePbrTail', _LEGACY_LIT),
+    'DEPRECATED_particle_blend_uber_lit_moon': (True, 'VfxParticlePbrTail', _LEGACY_LIT),
+}
+
+
+#: The unfogged lit form binds its light's samplers where the fog volumes' would sit.
+_LEGACY_VS_SAMPLERS = {'DEPRECATED_particle_blend_trans_am2x_cGrad_aMask': ['D4_S_pass2=s0', 'D4_S_passShadow=s1']}
+
+
+@vertex_translator(*_LEGACY_VS)
+def _legacy_vs(slot):
+    shader = slot['retail'][0]['shader']
+    fogged, tail, light = _LEGACY_VS[shader]
+    return ('vfx_particle_vs_main' if fogged else 'vfx_particle_unfogged_vs_main',
+            ['VfxParticleSetsUvsWith<%d, %s>' % (_unlit_variant_sets(slot), tail), light],
+            _LEGACY_VS_SAMPLERS.get(shader, []))
+
+
+# The old uber's lit `_noise1_dissolve` passes the auxiliary alpha as the forward particle does;
+# `_add_uber_unfogged` is the V3 uber's vertex program with no fog.
+vertex_translator('DEPRECATED_particle_blend_uber_lit_color_alpha_noise1_dissolve')(
+    lambda slot: ('vfx_particle_vs_main', ['VfxParticleSetsUvs<%d>' % _unlit_variant_sets(slot), _LEGACY_LIT]))
+vertex_translator('DEPRECATED_particle_add_uber_unfogged')(
+    lambda slot: ('vfx_particle_unfogged_vs_main', [_particle_uvs(slot), 'VfxParticleUnlit']))
+
+_LEGACY_SHAPE_SAMPLERS = ['D4_S_exposureSampler=s0', 'D4_S_vfxShapeSampler=s1', 'D4_S_vfxNoiseSampler=s2',
+                          'D4_S_pass4=s3']
+_LEGACY_DISTORTED_SAMPLERS = ['D4_S_exposureSampler=s0', 'D4_S_gradientSampler=s1', 'D4_S_vfxNoiseSampler=s2',
+                              'D4_S_pass4=s3']
+_LEGACY_UBER_SAMPLERS = ['D4_S_rampSampler=s0', 'D4_S_exposureSampler=s1', 'D4_S_vfxNoiseSampler=s2', 'D4_S_pass4=s3']
+_MOON_LIT = 'VfxParticleShadeLitWith<VfxParticleEmissionFixed, VfxParticleBackNone>'
+_MOON_UNLIT = 'VfxParticleShadeUnlitWith<VfxParticleEmissionFixed, true>'
+#: Each old particle's pixel graph (by shader, or by shader and permutation), its UV pairs in the
+#: order they are packed from TEXCOORD7 (the values follow them), and its samplers.
+_LEGACY_PS = {
+    'DEPRECATED_particle_add_depth': (
+        'VfxLegacyDepthForward', 'shape', ['D4_S_exposureSampler=s0', 'D4_S_vfxShapeSampler=s1', 'D4_S_pass4=s2']),
+    'DEPRECATED_particle_blend_trans_cGrad_aGrad': (
+        'VfxLegacyGradientForward', 'shape',
+        ['D4_S_vfxShapeSampler=s0', 'D4_S_exposureSampler=s1', 'D4_S_gradientSampler=s2', 'D4_S_pass4=s3']),
+    'DEPRECATED_particle_add_trans_cGrad_fresnel': (
+        'VfxLegacyFresnelForward', 'shape', ['D4_S_vfxShapeSampler=s0', 'D4_S_pass4=s1']),
+    'DEPRECATED_particle_blend_trans_am2x_cGrad_aMask': (
+        'VfxLegacyMaskForward', 'noise1 noise2 shape', _LEGACY_SHAPE_SAMPLERS),
+    'DEPRECATED_particle_blend_trans_am2x_cGrad_aMorphMask': (
+        'VfxLegacyMorphForward', 'noise1 noise2 shape shapeAlt', _LEGACY_SHAPE_SAMPLERS),
+    'DEPRECATED_particle_blend_trans_am2x_cGrad_uvDist2x': (
+        'VfxLegacyDistortedForward<VfxLegacyFormUvDist2x, true, VfxLegacyShade<true, true> >',
+        'distortion distortion2 noise1 shape noise2', _LEGACY_DISTORTED_SAMPLERS),
+    'DEPRECATED_particle_blend_trans_am2x_cGrad_uvDist2x_noLight': (
+        'VfxLegacyDistortedForward<VfxLegacyFormUvDist2x, false, VfxLegacyShade<false, false> >',
+        'distortion distortion2 noise1 shape noise2', _LEGACY_DISTORTED_SAMPLERS),
+    'DEPRECATED_particle_blend_trans_am2x_cGrad_aGrad_uvDist2xFogged': (
+        'VfxLegacyDistortedForward<VfxLegacyFormFogged, false, VfxLegacyShade<true, true> >',
+        'distortion noise1 distortion2 noise2 shape', _LEGACY_DISTORTED_SAMPLERS),
+    'DEPRECATED_particle_add_trans_cGrad': (
+        'VfxLegacyAddForward', 'shape',
+        ['D4_S_rampSampler=s0', 'D4_S_exposureSampler=s1', 'D4_S_vfxShapeSampler=s2', 'D4_S_pass4=s3']),
+    ('DEPRECATED_particle_blend_uber_unlit_moon', 2): (
+        'VfxParticleMoonForward<VfxParticleDistortionOff, VfxClampedNoiseOne, VfxMoonGradientDissolved, %s>' % _MOON_UNLIT,
+        'noise1 color shape', _LEGACY_UBER_SAMPLERS),
+    ('DEPRECATED_particle_blend_uber_unlit_moon', 15): (
+        'VfxParticleMoonForward<VfxParticleDistortionMapped, VfxClampedNoiseOne, VfxMoonGradientFaded, %s>' % _MOON_UNLIT,
+        'distortion noise1 color shape', _LEGACY_UBER_SAMPLERS),
+    ('DEPRECATED_particle_blend_uber_lit_moon', 17): (
+        'VfxParticleMoonForward<VfxParticleDistortionMapped, VfxClampedNoiseTwo, VfxMoonGradientFaded, %s>' % _MOON_LIT,
+        'distortion noise1 noise2 color shape', _LEGACY_UBER_SAMPLERS),
+    ('DEPRECATED_particle_blend_uber_lit_color_alpha_noise1_dissolve', 0): (
+        'VfxParticleClampedDissolveForward<VfxClampedNoiseOneScaled, '
+        'VfxParticleShadeLitWith<VfxParticleEmissionPlain, VfxParticleBackNone> >',
+        'noise1 color shape dissolve', _LEGACY_UBER_SAMPLERS),
+    # V3's uber (graphs/vfx/particle.slang) unlit with no fog, on its samplers.
+    ('DEPRECATED_particle_add_uber_unfogged', 8): (
+        'VfxParticleForward<VfxParticleDistortionOff, VfxParticleNoiseOne, VfxParticleDissolveOn, '
+        'VfxParticleShadeUnlitWith<VfxParticleEmissionPlain, false> >',
+        'noise1 color shape dissolve',
+        ['D4_S_rampSampler=s0', 'D4_S_exposureSampler=s1', 'D4_S_vfxShapeSampler=s2', 'D4_S_vfxNoiseSampler=s3']),
+}
+
+
+@forward_translator(*sorted({k if isinstance(k, str) else k[0] for k in _LEGACY_PS}))
+def _legacy_ps(slot):
+    r = slot['retail'][0]
+    form = _LEGACY_PS.get(r['shader']) or _LEGACY_PS.get((r['shader'], r['perm']))
+    if form is None:
+        return None
+    graph, pairs, samplers = form
+    names = pairs.split()
+    defines = ['D4_VFX_PAIR_%s=%d' % (n, k) for k, n in enumerate(names)]
+    defines.append('D4_VFX_FRESNEL=%d' % (7 + (len(names) + 1) // 2 + 1))
+    return 'vfx_forward_ps_main', [graph, alpha_test(slot)], defines + samplers
+
+
+# ---- V5 round 2 (fork T2) ----
+# The chromatic-aberration trail (graphs/vfx/trail_aberrated.slang): its vertex programs are the
+# lit trail's pairs with the vertex fresnel after them (the colour's twice, the alpha's, the
+# emissive's), its pixel programs a VFX actor's colour and glow on the trail's three-tap noise.
+
+_ABERRATED_TRAIL = 'vfx_ropeOrTrail_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration'
+_VFX_LIT_TRAIL_VS_PAIRS.update({
+    (_ABERRATED_TRAIL, 0): '0 1 2 3 4 5 6 7 6p 8',
+    (_ABERRATED_TRAIL, 1): '0 1 2 3 4 5 6 7 8 7p 9',
+})
+
+
+@vertex_translator(_ABERRATED_TRAIL)
+def _aberrated_trail_vs(slot):
+    entry, (uvs,) = _lit_trail_vs(slot)
+    count = int(uvs[uvs.index('<') + 1:uvs.index(',')])
+    return entry, ['ActorFresnelAtUvs<%s, VfxActorRestSpace, VfxFresnelColorAlphaEmissive, %d>'
+                   % (uvs, 8 + (count + 1) // 2)]
+
+
+#: The aberrated trail's pixel pairs by permutation; the vertex fresnel follows them.
+_ABERRATED_TRAIL_PAIRS = {
+    0: 'noise1 distortion mask distortion2 color aberration shape colorMask shapeAlt dissolve',
+    1: 'noise1 noise2 distortion mask distortion2 aberration color shape colorMask shapeAlt dissolve',
+}
+
+
+@forward_translator(_ABERRATED_TRAIL)
+def _aberrated_trail_ps(slot):
+    perm = slot['retail'][0]['perm']
+    if perm not in _ABERRATED_TRAIL_PAIRS:
+        return None
+    names = _ABERRATED_TRAIL_PAIRS[perm].split()
+    graph = 'VfxTrailAberratedForward<%s>' % ('VfxTrailAberratedNoiseTwo' if perm & 1 else 'VfxTrailAberratedNoiseOne')
+    defines = ['D4_VFX_PAIR_%s=%d' % (n, k) for k, n in enumerate(names)]
+    defines.append('D4_VFX_FRESNEL=%d' % (8 + (len(names) + 1) // 2))
+    return 'vfx_forward_ps_main', [graph, alpha_test(slot)], defines + _POLAR_VARIANT_SAMPLERS
+
+
+# The world-space trail along a flow map (graphs/vfx/trail_world_flow.slang): the world-space
+# trail's sets (_VFX_WORLD_TRAIL_SETS), the flow map on the distortion's; the shape map takes the
+# world's UV too, and the depth is read.
+_FLOW_WORLD_TRAIL = 'vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex_flowmap'
+_FLOW_WORLD_TRAIL_SETS = {15: 'dissolve 0 13 normal 2 1 roughness 5 3 noise1 6 4 mask 8 7 distortion 10 9 shape 12 11'}
+
+
+@forward_translator(_FLOW_WORLD_TRAIL)
+def _flow_world_trail_ps(slot):
+    perm = slot['retail'][0]['perm']
+    words = _FLOW_WORLD_TRAIL_SETS.get(perm, '').split()
+    if not words:
+        return None
+    sets = {words[k]: (int(words[k + 1]), int(words[k + 2])) for k in range(0, len(words), 3)}
+    codes = _VFX_WORLD_TRAIL_VS_PAIRS[(_FLOW_WORLD_TRAIL, perm)].split()
+    defines = _pair_defines(sets) + ['D4_VFX_WORLD_AT=%d' % (8 + (len(codes) + 1) // 2)]
+    defines += ['D4_VFX_WORLD_%s=%d' % (name, int(codes[base].rstrip('p'))) for name, (_, base) in sets.items()
+                if name != 'distortion']
+    samplers = ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_pass1=s3', 'D4_S_pass2=s4',
+                'D4_S_gradientSampler=s5', 'D4_S_vfxNoiseSampler=s6', 'D4_S_passShadow=s7', 'D4_S_pass4=s8']
+    return 'vfx_forward_ps_main', ['VfxTrailWorldFlowForward', alpha_test(slot)], defines + samplers
+
+
+# ---- V5 round 3 (fork A) ----
+# The lit uber's model surfaces (graphs/vfx/actor_blend_lit.slang, lit per pixel by
+# nodes/vfx/pixel_lighting.slang) under roots/vfx/particle_ps.slang. Their vertex programs are
+# the unlit uber's (V3), which pack the normal map's set first.
+
+_VFX_BLEND_LIT_SAMPLERS = ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_pass1=s3',
+                           'D4_S_pass2=s4', 'D4_S_vfxShapeSampler=s5', 'D4_S_vfxNoiseSampler=s6',
+                           'D4_S_passShadow=s7', 'D4_S_pass4=s8']
+
+
+def _with_normal(table):
+    return {perm: dict(sets, normal=0) for perm, sets in table.items()}
+
+
+#: The plain forms' sets with the normal's, by the permutation of `_dissolveEdge` and `_nearMask`
+#: (0..3 for the plain form's 0, 3, 6, 9).
+_VFX_BLEND_LIT_EDGE_SETS = {p: _with_normal(_VFX_BLEND_UV_SETS)[q] for p, q in enumerate((0, 3, 6, 9))}
+
+#: Each form's UV sets by permutation (None: as the maps present pack them, vfx_uv_defines), the
+#: vertex fresnel's lanes, the roughness and metal, which back faces turn the normal, and what it
+#: lays along the alpha.
+_VFX_BLEND_LIT_FORMS = {
+    '': (_with_normal(_VFX_BLEND_UV_SETS), 'VfxFormAlphaTest', 'VfxPbrMaterial', 'VfxLitFacingTwoSided', 'VfxBlendLitPlain'),
+    '_instanced': (_with_normal(_VFX_BLEND_UV_SETS), 'VfxFormAlphaTest', 'VfxPbrMaterial', 'VfxLitFacingTwoSided',
+                   'VfxBlendLitPlain'),
+    '_pbrTex': (None, 'VfxFormAlphaTest', 'VfxPbrMapped', 'VfxLitFacingTwoSided', 'VfxBlendLitPlain'),
+    '_pbrTex_skinEnabled': (None, 'VfxFormAlphaTest', 'VfxPbrMapped', 'VfxLitFacingTwoSided', 'VfxBlendLitPlain'),
+    '_vertexAnim': (_with_normal(_VFX_BLEND_ANIM_UV_SETS), 'VfxFormAlphaTest', 'VfxPbrConstant', 'VfxLitFacingTwoSided',
+                    'VfxBlendLitPlain'),
+    '_vertexAnim_skinEnabled': (_VFX_ANIM_UV_SETS, 'VfxFormVertexAnim', 'VfxPbrConstant', 'VfxLitFacingTwoSided',
+                                'VfxBlendLitPlain'),
+    '_vertexAnim_skinEnabled_twoSided_noDOF': (_VFX_ANIM_UV_SETS, 'VfxFormVertexAnim', 'VfxPbrConstant',
+                                               'VfxLitFacingAlways', 'VfxBlendLitPlain'),
+    '_vertexAnim_instanced': ({0: _VFX_ANIM_UV_SETS[0], 1: _VFX_ANIM_UV_SETS[3]}, 'VfxFormVertexAnim', 'VfxPbrConstant',
+                              'VfxLitFacingTwoSided', 'VfxBlendLitPlain'),
+    '_dissolveEdge': (_VFX_BLEND_LIT_EDGE_SETS, 'VfxFormAlphaTest', 'VfxPbrMaterial', 'VfxLitFacingTwoSided',
+                      'VfxBlendLitDissolveEdge'),
+    '_nearMask': (_VFX_BLEND_LIT_EDGE_SETS, 'VfxFormAlphaTest', 'VfxPbrMaterial', 'VfxLitFacingTwoSided',
+                  'VfxBlendLitNearMask'),
+    '_vertexAnim_noUVDist': ({0: dict(normal=0, noise1=1, noise2=2, mask=7, color=8, shape=9, colorMask=11, dissolve=13)},
+                             'VfxFormVertexAnim', 'VfxPbrConstant', 'VfxLitFacingNone', 'VfxBlendLitNoUvDist'),
+}
+
+
+#: The lit uber's unique shaders, as _VFX_BLEND_LIT_FORMS.
+_VFX_BLEND_LIT_UNIQUE = {
+    'vfx_actor_blend_unique_waterfall': ({3: _VFX_ANIM_UV_SETS[3]}, 'VfxFormVertexAnim', 'VfxPbrConstant',
+                                         'VfxLitFacingTwoSided', 'VfxBlendLitWaterfall'),
+    'vfx_actor_unique_blend_pbr_lit_vertexAnim_clampNoise_emissiveFresnel': (
+        {p: _with_normal(_VFX_BLEND_ANIM_UV_SETS)[p + 2] for p in (0, 1)}, 'VfxFormFresnelAlpha', 'VfxPbrConstant',
+        'VfxLitFacingTwoSided', 'VfxBlendLitEmissiveFresnel'),
+    'vfx_actor_unique_townPortal_windMesh': (
+        {0: dict(normal=0, roughness=1, noise1=2, metal=3, mask=4, distortion=5, distortion2=6, color=7, shape=8,
+                 colorMask=9, shapeAlt=10, dissolve=11),
+         3: dict(normal=0, roughness=1, noise1=2, noise2=3, metal=4, mask=5, distortion=6, distortion2=7, color=8, shape=9,
+                 colorMask=10, shapeAlt=11, dissolve=12)},
+        'VfxFormVertexAnim', 'VfxPbrMapped', 'VfxLitFacingAlways', 'VfxBlendLitUnmovedNormal'),
+    'DEPRECATED_vfx_actor_transparent_uber_pbr_skinEnabled_lit_cylindricalUV': (
+        {3: dict(roughness=2, metal=3, mask=4, distortion=5, distortion2=6, color=7, shape=8, colorMask=9, shapeAlt=10,
+                 dissolve=11)},
+        'VfxFormVertexAnim', 'VfxPbrMapped', 'VfxLitFacingNone', 'VfxBlendLitCylinder'),
+    'mm_vfx_actor_blend_alphaSwipe_uber_lit_pbr_vertexAnim_skinEnabled': (
+        {3: dict(noise1=0, noise2=1, distortion=6, distortion2=7, color=8, shape=9, shapeAlt=12, normal=13, swipe=14, mask=15,
+                 colorMask=16, dissolve=17)},
+        'VfxFormVertexAnim', 'VfxPbrConstant', 'VfxLitFacingAlways', 'VfxBlendLitAlphaSwipe'),
+}
+#: The forms whose actor and noise their maps do not tell: the cylindrical form's TEXCOORD7 is
+#: its object point, its values the skinned actor's.
+_VFX_BLEND_LIT_ACTOR_NOISE = {
+    'DEPRECATED_vfx_actor_transparent_uber_pbr_skinEnabled_lit_cylindricalUV': ('VfxActorSkinned', 'VfxNoiseCylinder'),
+}
+#: The waterfall's samplers: the blue noise's point sampler at s3 moves the frame's up one.
+_VFX_BLEND_LIT_SAMPLERS_POINT = ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_point=s3',
+                                 'D4_S_pass1=s4', 'D4_S_pass2=s5', 'D4_S_vfxShapeSampler=s6', 'D4_S_vfxNoiseSampler=s7',
+                                 'D4_S_passShadow=s8', 'D4_S_pass4=s9']
+
+
+def _vfx_blend_lit_graph(slot, form, samplers=_VFX_BLEND_LIT_SAMPLERS):
+    """The lit uber's spec for form @p form (a _VFX_BLEND_LIT_FORMS entry): its policies, sets and
+    samplers."""
+    r = slot['retail'][0]
+    table, *policies = form
+    if table is None:
+        defines = vfx_uv_defines(slot)
+    else:
+        sets = table.get(r['perm'])
+        if sets is None:
+            return None
+        defines = vfx_pairs(sets, slot)
+    actor, noise, distortion = vfx_actor_policies(slot)
+    actor, noise = _VFX_BLEND_LIT_ACTOR_NOISE.get(r['shader'], (actor, noise))
+    distortion = 'VfxDistortionTwoMaps' if 106 in r['textures'] else distortion
+    return ('vfx_forward_ps_main', ['VfxActorBlendLit<%s>' % ', '.join([actor, noise, distortion] + policies),
+                                    alpha_test(slot)], defines + samplers)
+
+
+@forward_translator(*('vfx_actor_blend_uber_lit_pbr' + form for form in _VFX_BLEND_LIT_FORMS))
+def _vfx_blend_lit_ps(slot):
+    form = slot['retail'][0]['shader'][len('vfx_actor_blend_uber_lit_pbr'):]
+    return _vfx_blend_lit_graph(slot, _VFX_BLEND_LIT_FORMS[form])
+
+
+@forward_translator(*_VFX_BLEND_LIT_UNIQUE)
+def _vfx_blend_lit_unique_ps(slot):
+    shader = slot['retail'][0]['shader']
+    return _vfx_blend_lit_graph(slot, _VFX_BLEND_LIT_UNIQUE[shader],
+                                _VFX_BLEND_LIT_SAMPLERS_POINT if shader.endswith('_waterfall') else _VFX_BLEND_LIT_SAMPLERS)
+
+
+# The twoUVs forms (graphs/vfx/actor_blend_two_uvs.slang): each map on its own pair of sets,
+# the dissolve's through its CBMatTex transform.
+@forward_translator('vfx_actor_blend_uber_unlit_twoUVs')
+def _vfx_blend_two_uvs_ps(slot):
+    return ('vfx_forward_ps_main', ['VfxActorBlendTwoUvs<VfxBlendFogPlain>', alpha_test(slot)],
+            ['D4_MATTEX_VFX_DISSOLVE=%d' % mattex_row(slot), 'D4_S_rampSampler=s0', 'D4_S_material=s1',
+             'D4_S_exposureSampler=s2', 'D4_S_vfxShapeSampler=s3', 'D4_S_vfxNoiseSampler=s4', 'D4_S_pass4=s5'])
+
+
+forward_translator('vfx_actor_blend_uber_lit_pbr_twoUVs')(lambda slot: (
+    'vfx_forward_ps_main', ['VfxActorBlendTwoUvsLit', alpha_test(slot)],
+    ['D4_MATTEX_VFX_DISSOLVE=%d' % mattex_row(slot)] + _VFX_BLEND_LIT_SAMPLERS))
+
+
+# ---- V5 round 3 (fork B) ----
+# The unlit uber's skinned and other forms, and the simple-lit uber (graphs/vfx/actor_blend*.slang).
+
+#: The skinned `_vertexAnim` forms' UV sets by permutation, read from their pixel programs: the
+#: G-buffer form's places (_VFX_ANIM_UV_SETS) without its normal.
+_VFX_BLEND_SKIN_UV_SETS = {
+    0: dict(noise1=1, mask=6, distortion=7, distortion2=8, color=9, shape=10, colorMask=12, shapeAlt=13, dissolve=15),
+    3: dict(noise1=0, noise2=1, distortion=6, distortion2=7, color=8, shape=10, shapeAlt=12, mask=14, colorMask=15,
+            dissolve=16),
+}
+#: `Inarius_Tendril_Glow_...`'s, which its vertex program packs its own way.
+_VFX_BLEND_TENDRIL_UV_SETS = {
+    3: dict(noise1=3, noise2=4, mask=9, distortion=10, distortion2=11, color=12, shape=13, colorMask=14, shapeAlt=15,
+            dissolve=16),
+}
+_VFX_BLEND_SKIN_SAMPLERS = ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2']
+
+
+@forward_translator('vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled',
+                    'vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided',
+                    'vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided_noDOF',
+                    'vfx_actor_blend_uber_unlit_vertexAnim_velocityOffset_skinEnabled_twoSided_noDOF',
+                    'Inarius_Tendril_Glow_vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided')
+def _vfx_blend_skin_ps(slot):
+    # The one-sided form lays the frame's fog volumes over the fog (their samplers take s3). The
+    # tendril has no hue shift (graphs/vfx/actor_blend_recolored.slang).
+    r = slot['retail'][0]
+    tendril = r['shader'].startswith('Inarius_')
+    table = _VFX_BLEND_TENDRIL_UV_SETS if tendril else _VFX_BLEND_SKIN_UV_SETS
+    sets = table.get(r['perm'])
+    if sets is None:
+        return None
+    noise = 'VfxNoiseTwo' if 98 in r['textures'] else 'VfxNoiseOne'
+    volume = 134 in r['textures']
+    defines = ['D4_VFX_PAIR_%s=%d' % kv for kv in sets.items()] + ['D4_VFX_FRESNEL=%d' % last_texcoord(slot)]
+    samplers = ['D4_S_vfxShapeSampler=s%d' % (3 + volume), 'D4_S_vfxNoiseSampler=s%d' % (4 + volume),
+                'D4_S_pass4=s%d' % (5 + volume)]
+    policies = 'VfxActorSkinned, %s, VfxDistortionTwoMaps, VfxFormVertexAnim, %s' % (
+        noise, 'VfxBlendFogVolume' if volume else 'VfxBlendFogPlain')
+    graph = 'VfxActorBlendUnlitRecolored<%s, VfxRecolorNoHue>' % policies if tendril else 'VfxActorBlendUnlit<%s>' % policies
+    return 'vfx_forward_ps_main', [graph, alpha_test(slot)], defines + _VFX_BLEND_SKIN_SAMPLERS + samplers
+
+
+@forward_translator('vfx_actor_blend_uber_unlit_vertexAnim_instanced')
+def _vfx_blend_instanced_ps(slot):
+    # The instance's values ride TEXCOORD7, its sets as the skinned form's (its permutation 1
+    # is their 3); the fog volumes as the one-sided skinned form's.
+    r = slot['retail'][0]
+    sets = _VFX_BLEND_SKIN_UV_SETS.get({0: 0, 1: 3}.get(r['perm']))
+    if sets is None:
+        return None
+    noise = 'VfxNoiseTwo' if 98 in r['textures'] else 'VfxNoiseOne'
+    defines = ['D4_VFX_PAIR_%s=%d' % kv for kv in sets.items()] + ['D4_VFX_FRESNEL=%d' % last_texcoord(slot)]
+    return ('vfx_forward_ps_main', ['VfxActorBlendUnlit<VfxActorVertex, %s, VfxDistortionTwoMaps, VfxFormVertexAnim, '
+                                    'VfxBlendFogVolume>' % noise, alpha_test(slot)],
+            defines + _VFX_BLEND_SKIN_SAMPLERS + ['D4_S_vfxShapeSampler=s4', 'D4_S_vfxNoiseSampler=s5', 'D4_S_pass4=s6'])
+
+
+@forward_translator('store_vfx_actor_blend_uber_unlit_vertexAnim_01', 'vfx_actor_blend_uber_unlit_vertexAnim_twoSidedCylinder')
+def _vfx_blend_anim_skinned_ps(slot):
+    # V3's `_vertexAnim` (_vfx_blend_anim_ps) on the actor's values, with its dye.
+    r = slot['retail'][0]
+    sets = _VFX_BLEND_ANIM_UV_SETS.get(r['perm'])
+    if sets is None:
+        return None
+    noise = 'VfxNoiseTwo' if 98 in r['textures'] else 'VfxNoiseOne'
+    distortion = 'VfxDistortionMapped' if 105 in r['textures'] else 'VfxDistortionOff'
+    defines = ['D4_VFX_PAIR_%s=%d' % kv for kv in sets.items()] + ['D4_VFX_FRESNEL=%d' % last_texcoord(slot)]
+    return ('vfx_forward_ps_main', ['VfxActorBlendUnlit<VfxActorSkinned, %s, %s, VfxFormAlphaTest, VfxBlendFogPlain>' %
+                                    (noise, distortion), alpha_test(slot)],
+            defines + _VFX_BLEND_SKIN_SAMPLERS + ['D4_S_vfxShapeSampler=s3', 'D4_S_vfxNoiseSampler=s4', 'D4_S_pass4=s5'])
+
+
+@forward_translator('vfx_actor_blend_uber_unlit_twoSided_noAA',
+                    'IGC_SLA_GENERATED_dblSide_vfx_actor_transparent_uber_simple_unlit_twoSided_Default_Medium_Base_282276',
+                    'vfx_actor_opaque_uber_unlit_alphatest', 'vfx_actor_opaque_uber_unlit_noAA')
+def _vfx_blend_rigid_ps(slot):
+    # V3's plain uber (_vfx_blend_ps) on the vertex's values (`_noAA`: the actor's, with its dye),
+    # with the effects' fog alone; its permutations 0..3 are V3's 0, 3, 6 and 9. The opaque
+    # layer's also writes the velocity.
+    r = slot['retail'][0]
+    sets = _VFX_BLEND_UV_SETS.get({0: 0, 1: 3, 2: 6, 3: 9}.get(r['perm']))
+    if sets is None:
+        return None
+    noise = 'VfxNoiseTwo' if 98 in r['textures'] else 'VfxNoiseOne'
+    distortion = 'VfxDistortionMapped' if 105 in r['textures'] else 'VfxDistortionOff'
+    actor = 'VfxActorSkinned' if r['shader'] == 'vfx_actor_opaque_uber_unlit_noAA' else 'VfxActorVertex'
+    defines = ['D4_VFX_PAIR_%s=%d' % kv for kv in sets.items()] + ['D4_VFX_FRESNEL=%d' % last_texcoord(slot)]
+    entry = 'vfx_forward_velocity_ps_main' if r['shader'].startswith('vfx_actor_opaque_') else 'vfx_forward_ps_main'
+    return (entry, ['VfxActorBlendUnlit<%s, %s, %s, VfxFormAlphaTest, VfxBlendFogPlain>' % (actor, noise, distortion),
+                    alpha_test(slot)],
+            defines + _VFX_BLEND_SKIN_SAMPLERS + ['D4_S_vfxShapeSampler=s3', 'D4_S_vfxNoiseSampler=s4', 'D4_S_pass4=s5'])
+
+
+#: The simple light's forms: their UV sets by permutation, their normal and metal, what the vertex
+#: fresnel scales and which back faces turn the normal. The plain form's sets are the unlit
+#: uber's after the normal map's; `_vertexAnim`, which has no normal map, takes V3's `_vertexAnim`
+#: places one lower; `_vertexAnim_skinEnabled` the G-buffer form's.
+_VFX_BLEND_SIMPLE_FORMS = {
+    '': ({perm: dict(sets, normal=0) for perm, sets in _VFX_BLEND_UV_SETS.items()}, 'VfxSimpleMapped<VfxPbrMaterial, false>',
+         'VfxFormAlphaTest', 'VfxLitFacingTwoSided'),
+    '_vertexAnim': ({perm: {name: k - 1 for name, k in _VFX_BLEND_ANIM_UV_SETS[form].items()}
+                     for perm, form in ((0, 0), (3, 1), (6, 2), (9, 3))}, 'VfxSimpleVertexAnim', 'VfxFormAlphaTest',
+                    'VfxLitFacingTwoSided'),
+    '_vertexAnim_skinEnabled': (_VFX_ANIM_UV_SETS, 'VfxSimpleMapped<VfxPbrConstant, true>', 'VfxFormVertexAnim',
+                                'VfxLitFacingNever'),
+}
+_VFX_BLEND_SIMPLE_SAMPLERS = ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_pass1=s3',
+                              'D4_S_vfxShapeSampler=s4', 'D4_S_vfxNoiseSampler=s5', 'D4_S_passShadow=s6', 'D4_S_pass4=s7']
+
+
+@forward_translator(*('vfx_actor_blend_uber_lit_simpleLighting' + form for form in _VFX_BLEND_SIMPLE_FORMS))
+def _vfx_blend_simple_ps(slot):
+    # The lit uber's surface (fork A's `vfx_actor_blend_uber_lit_pbr`) under the simple light.
+    r = slot['retail'][0]
+    table, form, tested, facing = _VFX_BLEND_SIMPLE_FORMS[r['shader'][len('vfx_actor_blend_uber_lit_simpleLighting'):]]
+    sets = table.get(r['perm'])
+    if sets is None:
+        return None
+    actor, noise, distortion = vfx_actor_policies(slot)
+    distortion = 'VfxDistortionTwoMaps' if 106 in r['textures'] else distortion
+    return ('vfx_forward_ps_main', ['VfxActorBlendSimpleLit<%s, %s, %s, %s, %s, %s>' %
+                                    (actor, noise, distortion, tested, form, facing), alpha_test(slot)],
+            vfx_pairs(sets, slot) + _VFX_BLEND_SIMPLE_SAMPLERS)
+
+
+forward_translator('vfx_actor_blend_uber_lit_simpleLighting_twoUVs')(lambda slot: (
+    'vfx_forward_ps_main', ['VfxActorBlendSimpleLitTwoUvs<VfxActorTwoUvsRigid>', alpha_test(slot)],
+    ['D4_MATTEX_VFX_DISSOLVE=%d' % mattex_row(slot)] + _VFX_BLEND_SIMPLE_SAMPLERS))
+
+#: `vfx_actor_blend_uber_lit_pbr_vertexAnim_noise_directional_skinEnabled`'s UV sets by
+#: permutation: its vertex program's own places, the normal map's first.
+_VFX_BLEND_DIRECTIONAL_UV_SETS = {
+    3: dict(normal=6, noise1=7, noise2=8, color=11, shape=12, colorMask=13, shapeAlt=14, dissolve=15),
+    6: dict(normal=6, noise1=7, distortion=10, color=11, shape=12, colorMask=13, shapeAlt=14, dissolve=15),
+    9: dict(normal=6, noise1=7, noise2=8, distortion=11, color=12, shape=13, colorMask=14, shapeAlt=15, dissolve=16),
+}
+
+
+@forward_translator('vfx_actor_blend_uber_lit_pbr_vertexAnim_noise_directional_skinEnabled')
+def _vfx_blend_directional_ps(slot):
+    # Despite its name, the simple light; no emissive mask. Its values are the actor's (its
+    # TEXCOORD7 carries the vertex program's own).
+    sets = _VFX_BLEND_DIRECTIONAL_UV_SETS.get(slot['retail'][0]['perm'])
+    if sets is None:
+        return None
+    _, noise, distortion = vfx_actor_policies(slot)
+    return ('vfx_forward_ps_main', ['VfxActorBlendSimpleLit<VfxActorSkinned, %s, %s, VfxFormVertexAnim, '
+                                    'VfxSimpleUnmasked<VfxSimpleMapped<VfxPbrConstant, false> >, VfxLitFacingTwoSided>' %
+                                    (noise, distortion), alpha_test(slot)],
+            vfx_pairs(sets, slot) + _VFX_BLEND_SIMPLE_SAMPLERS)
+
+
+# ---- V5 round 3 (fork V1) ----
+# The uber model surfaces' vertex programs V3 did not need: the skinned `_vertexAnim` forms
+# (roots/vfx/actor_blend_moved_vs.slang), the unskinned `_vertexAnim` forms, and the skinned
+# and instanced static forms on V3's roots (roots/vfx/actor_blend_vs.slang). Each is a G-buffer
+# VFX actor graph (graphs/vertex/vfx/uvs.slang, wind_noise.slang) with the forward interpolants.
+
+#: Per program, by its first shader and permutation: its form, the wind's transforms (of
+#: textures 100, 99 and 108; () where it has none), the pairs as the program packs them
+#: (_wind_pairs), and the fresnel it passes after them.
+_V1_VS = {
+    ('vfx_actor_blend_uber_lit_pbr_vertexAnim_skinEnabled', 0):
+        ('skinWind', (3, 2, 9), '0 1 2 3 [2] [3] 4 5 6 7 8 9 10 [8] [9] 11', 'VfxFresnelColorAlphaEmissive'),
+    ('vfx_actor_blend_uber_lit_pbr_vertexAnim_skinEnabled', 3):
+        ('skinWind', (3, 2, 7), '0 1 2 [2] 3 [3] 4 5 6 7 8 [7] [8] 9 10 11 12', 'VfxFresnelColorAlphaEmissive'),
+    ('vfx_actor_blend_unique_waterfall', 3):
+        ('skinRedMask', (3, 2, 7), '0 1 2 [2] 3 [3] 4 5 6 7 8 [7] [8] 9 10 11 12', 'VfxFresnelColorAlphaEmissive'),
+    ('vfx_actor_blend_uber_unlit_vertexAnim_velocityOffset_skinEnabled_twoSided_noDOF', 0):
+        ('skinVelocity', (3, 2, 9), '0 1 2 3 [2] [3] 4 5 6 7 8 9 10 [8] [9] 11', 'VfxFresnelColorAlphaEmissive'),
+    ('vfx_actor_blend_uber_unlit_vertexAnim_velocityOffset_skinEnabled_twoSided_noDOF', 3):
+        ('skinVelocity', (3, 2, 7), '0 1 2 [2] 3 [3] 4 5 6 7 8 [7] [8] 9 10 11 12', 'VfxFresnelColorAlphaEmissive'),
+    ('vfx_actor_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration', 0):
+        ('skinWind', (2, 1, 9), '0 1 2 [1] [2] 3 4 5 6 7 8 9 10 [8] [9] 11', 'VfxFresnelColorAlphaEmissive'),
+    ('vfx_actor_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration', 3):
+        ('skinWind', (3, 2, 9), '0 1 2 [2] 3 [3] 4 5 6 7 8 9 10 [9] [10] 11 12', 'VfxFresnelColorAlphaEmissive'),
+    ('mm_vfx_actor_blend_alphaSwipe_uber_lit_pbr_vertexAnim_skinEnabled', 0):
+        ('skinWind', (2, 1, 6), '0 1 [1] 2 [2] 3 4 5 6 7 [6] [7] 8 9 10 11 12', 'VfxFresnelColorAlphaEmissive'),
+    ('mm_vfx_actor_blend_alphaSwipe_uber_lit_pbr_vertexAnim_skinEnabled', 3):
+        ('skinWind', (3, 2, 8), '0 1 2 [2] 3 [3] 4 5 6 7 8 [8] [7] 9 10 11 12 13', 'VfxFresnelColorAlphaEmissive'),
+    ('vfx_actor_blend_uber_lit_simpleLighting_vertexAnim', 0):
+        ('skinWind', (2, 1, 6), '0 1 [1] 2 [2] 3 4 5 6 7 [5] [6] 8', 'ActorFresnelPlain'),
+    ('vfx_actor_blend_uber_lit_simpleLighting_vertexAnim', 3):
+        ('skinWind', (3, 2, 7), '0 1 2 3 [2] [3] 4 5 6 7 8 [6] [7] 9', 'ActorFresnelPlain'),
+    ('vfx_actor_blend_uber_lit_simpleLighting_vertexAnim', 6):
+        ('skinWind', (2, 1, 7), '0 1 2 [1] [2] 3 4 5 6 7 8 [6] [7] 9', 'ActorFresnelPlain'),
+    ('vfx_actor_blend_uber_lit_simpleLighting_vertexAnim', 9):
+        ('skinWind', (3, 2, 8), '0 1 2 3 [2] [3] 4 5 6 7 8 9 [7] [8] 10', 'ActorFresnelPlain'),
+    # The unskinned `_vertexAnim` forms: V3's instanced ones' packing (_VFX_BLEND_ANIM_WIND).
+    ('store_vfx_actor_blend_uber_unlit_vertexAnim_01', 0):
+        ('restWind', (3, 2, 7), '0 1 2 [2] 3 [3] 4 5 6 7 8 [6] [7] 9', 'ActorFresnelPlain'),
+    ('store_vfx_actor_blend_uber_unlit_vertexAnim_01', 1):
+        ('restWind', (4, 3, 8), '0 1 2 3 4 [3] [4] 5 6 7 8 9 [7] [8] 10', 'ActorFresnelPlain'),
+    ('store_vfx_actor_blend_uber_unlit_vertexAnim_01', 2):
+        ('restWind', (3, 2, 8), '0 1 2 3 [2] [3] 4 5 6 7 8 9 [7] [8] 10', 'ActorFresnelPlain'),
+    ('store_vfx_actor_blend_uber_unlit_vertexAnim_01', 3):
+        ('restWind', (4, 3, 9), '0 1 2 3 4 [3] [4] 5 6 7 8 9 10 [8] [9] 11', 'ActorFresnelPlain'),
+    ('DEPRECATED_vfx_actor_transparent_vertexAnimation_twoSided_2UVs', 3):
+        ('restWind', (3, 2, 6), '0 1 2 [2] 3 [3] 4 5 6 7 [6] [7] 8 [8] 9 10 11 12', 'VfxFresnelAlphaEmissive'),
+    # The instanced `_vertexAnim` forms.
+    ('vfx_actor_blend_uber_lit_pbr_vertexAnim_instanced', 0):
+        ('instWind', (3, 2, 9), '0 1 2 3 [2] [3] 4 5 6 7 8 9 10 [8] [9] 11', 'VfxFresnelColorAlphaEmissive'),
+    ('vfx_actor_blend_uber_lit_pbr_vertexAnim_instanced', 1):
+        ('instWind', (3, 2, 7), '0 1 2 [2] 3 [3] 4 5 6 7 8 [7] [8] 9 10 11 12', 'VfxFresnelColorAlphaEmissive'),
+    ('vfx_actor_blend_uber_lit_pbr_vertexAnim_noUVDist', 0):
+        ('instWind', (4, 3, 8), '0 1 2 3 4 [3] [4] 5 6 7 8 9 [8] 10', 'VfxFresnelColorAlphaEmissive'),
+    # The static skinned forms.
+    ('vfx_actor_blend_uber_lit_pbr_pbrTex_skinEnabled', 0): ('skin', (), '0 1 2 3 4 5 6 7 [6] 8', 'VfxFresnelAlphaEmissive'),
+    ('vfx_actor_blend_uber_lit_pbr_pbrTex_skinEnabled', 3): ('skin', (), '0 1 2 3 4 5 6 7 8 [7] 9', 'VfxFresnelAlphaEmissive'),
+    ('vfx_actor_blend_uber_lit_pbr_pbrTex_skinEnabled', 9):
+        ('skin', (), '0 1 2 3 4 5 6 7 8 9 [8] 10', 'VfxFresnelAlphaEmissive'),
+    # The static instanced forms.
+    ('IGC_SLA_GENERATED_dblSide_vfx_actor_transparent_uber_simple_unlit_twoSided_Default_Medium_Base_282276', 0):
+        ('inst', (), '0 1 2 3 [3] 4 5 6', 'VfxFresnelAlphaEmissive'),
+    ('vfx_actor_blend_uber_lit_pbr_pbrTex', 0): ('inst', (), '0 1 2 3 4 5 6 7 [6] 8', 'VfxFresnelAlphaEmissive'),
+    ('environmentVFX_actor_transparent_uber_pbr_lit_noShadows', 3):
+        ('inst', (), '0 1 2 3 4 5 6 7 [6] 8', 'VfxFresnelAlphaEmissive'),
+    ('vfx_actor_blend_uber_unlit_fakeReflection', 0): ('inst', (), '0 1 2 3 4 5 6 7 [6] 8', 'VfxFresnelAlphaEmissive'),
+    ('vfx_actor_blend_uber_lit_pbr_dissolveEdge', 1): ('inst', (), '0 1 2 3 4 5 6 [5] 7', 'VfxFresnelAlphaEmissive'),
+    ('vfx_actor_blend_uber_lit_pbr_nearMask', 2): ('inst', (), '0 1 2 3 4 5 6 [5] 7', 'VfxFresnelAlphaEmissive'),
+    ('vfx_actor_blend_uber_lit_flipBlendVerticalScroll_translucent', 3):
+        ('inst', (), '0 1 2 3 4 5 6 7 8', 'VfxFresnelAlphaEmissive'),
+    ('vfx_actor_blend_unique_lit_pbr_dissolveByTexture', 0): ('inst', (), '0 [0] 1', 'VfxFresnelAlphaEmissive'),
+}
+#: The wind of each moved form, on its frame (WindNoiseSkinned or WindNoiseRest).
+_V1_ANIM = {'skinWind': 'VertexWindNoise<WindNoiseSkinned, %d, %d, %d>',
+            'skinVelocity': 'VertexWindNoiseVelocity<WindNoiseSkinned, %d, %d, %d>',
+            'skinRedMask': 'VertexWindNoiseRedMask<WindNoiseSkinned, %d, %d, %d>'}
+
+
+def _v1_graph(space: str, fresnel: str, pairs: str) -> str:
+    return 'VfxActorListUvs<%s, %s, %d, %d, %d>' % (space, fresnel, *_wind_pairs(pairs))
+
+
+#: The forms that pass raw values of their own (graphs/vertex/vfx/actor_blend_moved.slang), as
+#: _V1_VS: the root's form ('skin', 'inst', or the skinned root's vertex animation), the raw
+#: policy and the TEXCOORD the pairs start at, the pairs and the fresnel.
+_V1_RAW_VS = {
+    ('DEPRECATED_vfx_actor_transparent_uber_pbr_skinEnabled_lit_cylindricalUV', 3):
+        ('skin', 'VfxSkinnedPositionRaw', 9, '0 1 2 3 4 5 6 7 [6] 8', 'VfxFresnelColorAlphaEmissive'),
+    ('vfx_actor_blend_uber_lit_pbr_twoUVs', 0):
+        ('skin', 'VfxSkinnedUv01Raw', 10, '0 1 [0] [1] 2 [2] 3 [3] 4 [4] 5 [5] 6 7 8 [8] 9 10',
+         'VfxFresnelColorAlphaEmissive'),
+    ('vfx_actor_blend_uber_lit_simpleLighting_twoUVs', 0):
+        ('inst', 'VfxInstanceUv01Raw', 10, '0 1 [0] [1] 2 [2] 3 [3] 4 [4] 5 [5] 6 7 8 [8] 9 10',
+         'VfxFresnelColorAlphaEmissive'),
+    ('vfx_actor_blend_uber_unlit_flipbookVerticalScroll_noise1uv2', 1):
+        ('inst', 'VfxInstanceUv01Raw', 10, '[0] 1 2 3 [3] 4 [4] 5 6 [5] [6] 7 8', 'VfxFresnelColorAlphaEmissive'),
+    ('vfx_actor_blend_uber_lit_pbr_vertexAnim_noise_directional_skinEnabled', 3):
+        ('VertexNoiseDirectionalAt<4, 3>', 'VfxSkinnedPositionUvsRaw', 11, '0 1 2 3 4 5 6 7 [6] 8',
+         'VfxFresnelColorAlphaEmissive'),
+    ('vfx_actor_blend_uber_lit_pbr_vertexAnim_noise_directional_skinEnabled', 6):
+        ('VertexNoiseDirectionalAt<3, 2>', 'VfxSkinnedPositionUvsRaw', 11, '0 1 2 3 4 5 6 7 [6] 8',
+         'VfxFresnelColorAlphaEmissive'),
+    ('vfx_actor_blend_uber_lit_pbr_vertexAnim_noise_directional_skinEnabled', 9):
+        ('VertexNoiseDirectionalAt<4, 3>', 'VfxSkinnedPositionUvsRaw', 11, '0 1 2 3 4 5 6 7 8 [7] 9',
+         'VfxFresnelColorAlphaEmissive'),
+    ('vfx_actor_blend_uber_unlit_vertexAnim_noise_directional_skinEabled', 3):
+        ('VertexNoiseDirectionalAt<4, 3>', 'VfxSkinnedPositionUvsRaw', 11, '0 1 2 3 4 5 6 7 8 [7] 9', 'ActorFresnelPlain'),
+    ('Inarius_Tendril_Glow_vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided', 3):
+        ('VertexInariusNoiseAt<3, 4>', 'VfxSkinnedNormalRaw', 9, '0 1 2 3 [3] 4 [4] 5 6 7 8 9 10 [9] 11',
+         'VfxFresnelColorAlphaEmissive'),
+    ('MM_inarius_uvScale_3noise_vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided', 0):
+        ('VertexInariusNoiseAt<2, 3>', 'VfxSkinnedPositionNormalRaw', 10, '0 1 [0] 2 [1] 3 [2] [3] 4 5 [4] 6 [5] 7 8 9 10 11 12',
+         'VfxFresnelColorAlphaEmissive'),
+    ('MM_3noise_vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided', 0):
+        ('VertexThreeNoise<2, 3>', 'VfxSkinnedNormalRaw', 9, '0 1 [0] [1] 2 [2] 3 [3] 4 5 [4] 6 [5] 7 8 9 10 [9] 11 12',
+         'VfxFresnelColorAlphaEmissive'),
+    ('vfx_actor_blend_uber_lit_simpleLighting_vertexAnim_skinEnabled_tornado', 0):
+        ('VertexTornado<WindNoiseSkinned, 3, 4, 9>', 'VfxSkinnedRaw', 8, '0 1 2 [3] [4] 5 6 7 8 9 10 [11] [9] 12',
+         'VfxFresnelColorAlphaEmissive'),
+}
+#: The polar forms: uv0 raw at TEXCOORD7 and the pairs from 9 (VfxActorUv0ListUvs), by permutation.
+_V1_POLAR_VS = {3: '0 1 2 3 4 5 6', 9: '0 1 2 3 4 5 6 7'}
+
+
+def _v1_list_pairs(pairs: str) -> tuple:
+    """A pair list as vfxListPair takes it: its count, the uv1 pairs' bits, their transforms
+    four bits each, and the uv1 pairs that take no transform's place (a uv0 pair's transform
+    is its index less those before it)."""
+    codes = pairs.split()
+    uv1 = [int(c.strip('[]')) for c in codes if c.startswith('[')]
+    assert len(uv1) <= 7 and max(uv1, default=0) < 16, pairs
+    shift_at, pending = 0, []
+    for j, c in enumerate(codes):
+        if c.startswith('['):
+            pending.append(j)
+            continue
+        need = j - int(c) - bin(shift_at).count('1')
+        assert 0 <= need <= len(pending), pairs
+        for k in pending[len(pending) - need:]:
+            shift_at |= 1 << k
+        pending = []
+    return (len(codes), sum(1 << j for j, c in enumerate(codes) if c.startswith('[')),
+            sum(k << (4 * n) for n, k in enumerate(uv1)), shift_at)
+
+
+def _v1_raw_vs(slot, form):
+    kind, raw, first, pairs, fresnel = form
+    lists = '%d, %d, %d, %d, %d' % (first, *_v1_list_pairs(pairs))
+    if kind == 'skin':
+        return 'actor_blend_vs_main', ['VfxActorRawListUvs<VfxActorSkinnedSpace, %s, %s, %s>' % (raw, fresnel, lists)]
+    if kind == 'inst':
+        return 'actor_blend_instanced_vs_main', ['VfxActorRawListUvs<VfxActorInstance, %s, %s, %s>' % (raw, fresnel, lists),
+                                                 'NoVertexAnim']
+    # The tornado bends the normal its fresnel does not see.
+    space = 'VfxActorMovedPointSpace' if kind.startswith('VertexTornado') else 'VfxActorMovedSpace'
+    return 'actor_blend_anim_vs_main', ['VfxActorRawListUvs<%s<VfxActorSkinnedSpace, %s>, %s, %s, %s>'
+                                        % (space, kind, raw, fresnel, lists), kind]
+
+
+def _v1_vs(slot):
+    r = slot['retail'][0]
+    if r['shader'] == 'vfx_actor_blend_uber_unlit_polar':
+        pairs = _V1_POLAR_VS.get(r['perm'])
+        return pairs and ('actor_blend_vs_main', ['VfxActorUv0ListUvs<VfxActorSkinnedSpace, VfxFresnelAlphaEmissive, %d, %d, %d>'
+                                                  % _wind_pairs(pairs)])
+    raw = _V1_RAW_VS.get((r['shader'], r['perm']))
+    if raw is not None:
+        return _v1_raw_vs(slot, raw)
+    form = _V1_VS.get((r['shader'], r['perm']))
+    if form is None:
+        return None
+    kind, transforms, pairs, fresnel = form
+    if kind in ('skinWind', 'skinVelocity', 'skinRedMask'):
+        anim = _V1_ANIM[kind] % transforms
+        return 'actor_blend_anim_vs_main', [_v1_graph('VfxActorMovedSpace<VfxActorSkinnedSpace, %s>' % anim, fresnel,
+                                                      pairs), anim]
+    if kind == 'restWind':
+        anim = 'VertexWindNoise<WindNoiseRest, %d, %d, %d>' % transforms
+        return 'actor_blend_pose_vs_main', [_v1_graph('VfxActorMovedSpace<VfxActorRestSpace, %s>' % anim, fresnel,
+                                                      pairs), 'ObjectRestPose<%s>' % anim]
+    if kind == 'instWind':
+        anim = 'VfxInstanceWindNoise<%d, %d, %d>' % transforms
+        return 'actor_blend_instanced_vs_main', [_v1_graph('VfxActorMovedSpace<VfxActorInstance, %s>' % anim, fresnel,
+                                                           pairs), anim]
+    if kind == 'skin':
+        return 'actor_blend_vs_main', [_v1_graph('VfxActorSkinnedSpace', fresnel, pairs)]
+    if kind == 'inst':
+        return 'actor_blend_instanced_vs_main', [_v1_graph('VfxActorInstance', fresnel, pairs), 'NoVertexAnim']
+    return None
+
+
+vertex_translator(
+    'vfx_actor_blend_uber_lit_pbr_vertexAnim_skinEnabled', 'vfx_actor_blend_uber_lit_pbr_vertexAnim_skinEnabled_twoSided_noDOF',
+    'vfx_actor_blend_uber_lit_simpleLighting_vertexAnim_skinEnabled', 'vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled',
+    'vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided', 'vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided_noDOF',
+    'vfx_actor_blend_unique_waterfall', 'vfx_actor_blend_uber_unlit_vertexAnim_velocityOffset_skinEnabled_twoSided_noDOF',
+    'vfx_actor_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration',
+    'vfx_actor_blend_unique_unlit_spiritRealm_chromaticAberration',
+    'vfx_actor_blend_unique_unlit_spiritRealm_chromaticAberration_postDist_TEST',
+    'mm_vfx_actor_blend_alphaSwipe_uber_lit_pbr_vertexAnim_skinEnabled', 'vfx_actor_blend_uber_lit_simpleLighting_vertexAnim',
+    'store_vfx_actor_blend_uber_unlit_vertexAnim_01', 'vfx_actor_blend_uber_unlit_vertexAnim_twoSidedCylinder',
+    'DEPRECATED_vfx_actor_transparent_vertexAnimation_twoSided_2UVs', 'vfx_actor_blend_uber_lit_pbr_vertexAnim_instanced',
+    'vfx_actor_blend_uber_unlit_vertexAnim_instanced', 'vfx_actor_blend_uber_lit_pbr_vertexAnim_noUVDist',
+    'vfx_actor_blend_uber_lit_pbr_pbrTex_skinEnabled',
+    'IGC_SLA_GENERATED_dblSide_vfx_actor_transparent_uber_simple_unlit_twoSided_Default_Medium_Base_282276',
+    'vfx_actor_add_uber_pbr_lit_twoSided', 'vfx_actor_blend_uber_lit_pbr_dissolveEdge', 'vfx_actor_blend_uber_lit_pbr_instanced',
+    'vfx_actor_blend_uber_unlit_twoSided_noAA', 'vfx_actor_blend_uber_lit_pbr_pbrTex', 'environmentVFX_actor_transparent_uber_pbr_lit_noShadows',
+    'vfx_actor_blend_uber_unlit_fakeReflection', 'vfx_actor_blend_uber_lit_pbr_nearMask',
+    'vfx_actor_blend_uber_lit_flipBlendVerticalScroll_translucent', 'vfx_actor_blend_unique_lit_pbr_dissolveByTexture',
+    'DEPRECATED_vfx_actor_transparent_uber_pbr_skinEnabled_lit_cylindricalUV', 'vfx_actor_blend_uber_lit_pbr_twoUVs',
+    'vfx_actor_blend_uber_unlit_twoUVs', 'vfx_actor_blend_uber_lit_simpleLighting_twoUVs',
+    'vfx_actor_blend_uber_unlit_flipbookVerticalScroll_noise1uv2',
+    'vfx_actor_blend_uber_lit_pbr_vertexAnim_noise_directional_skinEnabled',
+    'vfx_actor_blend_uber_unlit_vertexAnim_noise_directional_skinEabled', 'vfx_actor_blend_uber_unlit_polar',
+    'Inarius_Tendril_Glow_vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided',
+    'MM_inarius_uvScale_3noise_vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided',
+    'MM_3noise_vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided',
+    'vfx_actor_blend_uber_lit_simpleLighting_vertexAnim_skinEnabled_tornado',
+)(_v1_vs)
+
+
+# ---- V5 round 3 (fork C) ----
+# The weapon trails, the spirit realm's and the lightning's actors, the ghosts and the mesh
+# ropes, drawn forward (roots/vfx/particle_ps.slang): graphs/vfx/weapon_trail.slang,
+# graphs/actor/monster/ghost.slang, graphs/vfx/rope_mesh.slang and their siblings.
+
+forward_translator('DoNotRender', 'scene_fwd_emis_ghost')(
+    lambda slot: ('vfx_forward_ps_main', ['ActorGhostHidden', 'AlphaTestOff']))
+forward_translator('npc_mirage')(lambda slot: ('vfx_forward_ps_main', ['ActorGhostMirage', 'AlphaTestOff']))
+forward_translator('rope_additive')(lambda slot: (
+    'vfx_forward_ps_main', ['VfxMeshRopeAdditive', alpha_test(slot)],
+    ['D4_VFX_PAIR_color=0', 'D4_S_particleAlbedoSampler=s0', 'D4_S_exposureSampler=s1']))
+forward_translator('rope_blend_lightning')(lambda slot: (
+    'vfx_forward_ps_main', ['VfxMeshRopeLightning', alpha_test(slot)],
+    ['D4_VFX_PAIR_distortion=0', 'D4_VFX_PAIR_shape=1', 'D4_VFX_PAIR_distortion2=2', 'D4_VFX_PAIR_noise1=3',
+     'D4_S_exposureSampler=s0', 'D4_S_gradientSampler=s1', 'D4_S_vfxShapeSampler=s2', 'D4_S_vfxNoiseSampler=s3']))
+
+#: The weapon trails' samplers: unlit, `_med`, lit (graphs/vfx/actor_blend_lit.slang's, the
+#: gradient's at s5).
+_WEAPON_TRAIL_UNLIT_SAMPLERS = ['D4_S_rampSampler=s0', 'D4_S_exposureSampler=s1', 'D4_S_gradientSampler=s2',
+                               'D4_S_vfxNoiseSampler=s3', 'D4_S_pass4=s4']
+_WEAPON_TRAIL_MED_SAMPLERS = ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_gradientSampler=s4',
+                              'D4_S_vfxNoiseSampler=s5', 'D4_S_pass4=s6']
+_WEAPON_TRAIL_LIT_SAMPLERS = ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_pass1=s3',
+                              'D4_S_pass2=s4', 'D4_S_gradientSampler=s5', 'D4_S_vfxNoiseSampler=s6', 'D4_S_passShadow=s7',
+                              'D4_S_pass4=s8']
+
+#: The weapon trails' UV sets, by role, read from their pixel programs.
+_WEAPON_TRAIL_SETS_MED = dict(normal=0, swipe=1, distortion=2, noise1=3, distortion2=4, shape=5, dissolve=6, alpha2=7)
+_WEAPON_TRAIL_SETS_UNLIT = dict(swipe=1, distortion=2, noise1=3, distortion2=4, shape=5, dissolve=6, alpha2=7)
+_WEAPON_TRAIL_SETS_PROP = dict(swipe=0, distortion=1, noise1=2, distortion2=3, shape=4, dissolve=5, alpha2=6)
+_WEAPON_TRAIL_SETS_ANIM = dict(swipe=0, noise1=1, distortion=6, distortion2=7, shape=8, alpha2=11, dissolve=12)
+_WEAPON_TRAIL_SETS_SINGLE = dict(normal=0, swipe=1, noise1=2, distortion=3, distortion2=4, color=5, shape=6, alpha2=7,
+                                 dissolve=8)
+_WEAPON_TRAIL_SETS_PLAIN = dict(normal=2, swipe=2, distortion=3, distortion2=4, noise1=5, alpha2=6, dissolve=7)
+
+
+def _weapon_trail_scrolling(white, dissolve='VfxWeaponTrailDissolveVertex', sampler='VfxWeaponTrailShapeOnNoise',
+                            uv='VfxWeaponTrailShapeMoved'):
+    return 'VfxWeaponTrailAlphaScrolling<VfxWeaponTrail%s, %s, %s, %s>' % (white, dissolve, sampler, uv)
+
+
+#: The weapon trails: (actor, alpha, colour, glow, tail, sets, samplers).
+_WEAPON_TRAILS = {
+    'vfx_actor_weaponTrail_colorGradient_med': (
+        'VfxActorSkinned', _weapon_trail_scrolling('WhiteClamped', sampler='VfxWeaponTrailShapeOnGradient'),
+        'VfxWeaponTrailGradientFixedV', 'VfxWeaponTrailGlowFlat', 'VfxWeaponTrailMed<VfxLitFacingTwoSided>',
+        _WEAPON_TRAIL_SETS_MED, _WEAPON_TRAIL_MED_SAMPLERS),
+    'vfx_actor_weaponTrail_colorGradient_scrollingShapeWrap_med': (
+        'VfxActorSkinned', _weapon_trail_scrolling('WhiteThenClamped'), 'VfxWeaponTrailGradientFixedV',
+        'VfxWeaponTrailGlowShaped', 'VfxWeaponTrailMed<VfxLitFacingNone>', _WEAPON_TRAIL_SETS_MED, _WEAPON_TRAIL_MED_SAMPLERS),
+    'vfx_actor_weaponTrail_unlit_colorGradient_scrollingShapeWrap': (
+        'VfxActorSkinned', _weapon_trail_scrolling('WhiteThenClamped'), 'VfxWeaponTrailGradientFixedV',
+        'VfxWeaponTrailGlowShaped', 'VfxWeaponTrailUnlit<VfxBlendFogPlain>', _WEAPON_TRAIL_SETS_UNLIT,
+        _WEAPON_TRAIL_UNLIT_SAMPLERS),
+    'vfx_actor_weaponTrail_prop_colorGradient_scrollingShapeWrap_unlit': (
+        'VfxActorSkinned', _weapon_trail_scrolling('WhiteThenClamped', dissolve='VfxWeaponTrailDissolveMaterial'),
+        'VfxWeaponTrailGradientFixedV', 'VfxWeaponTrailGlowShaped', 'VfxWeaponTrailUnlit<VfxBlendFogPlain>',
+        _WEAPON_TRAIL_SETS_PROP, _WEAPON_TRAIL_UNLIT_SAMPLERS),
+    'vfx_actor_weaponTrail_vertexAnim': (
+        'VfxActorVertex', _weapon_trail_scrolling('WhiteThenClamped', sampler='VfxWeaponTrailShapeOnGradient'),
+        'VfxWeaponTrailGradientFixedV', 'VfxWeaponTrailGlowFlat', 'VfxWeaponTrailUnlit<VfxBlendFogPlain>',
+        _WEAPON_TRAIL_SETS_ANIM, _WEAPON_TRAIL_UNLIT_SAMPLERS),
+    'vfx_actor_weaponTrail_fresnel_vertexAnim': (
+        'VfxActorVertex', _weapon_trail_scrolling('WhiteThenClamped', sampler='VfxWeaponTrailShapeOnGradient'),
+        'VfxWeaponTrailGradientFixedV', 'VfxWeaponTrailGlowFresnel', 'VfxWeaponTrailUnlit<VfxBlendFogPlain>',
+        _WEAPON_TRAIL_SETS_ANIM, _WEAPON_TRAIL_UNLIT_SAMPLERS),
+    'vfx_actor_weaponTrail_colorSingle_med': (
+        'VfxActorVertex', _weapon_trail_scrolling('WhiteNone', sampler='VfxWeaponTrailShapeOnGradient',
+                                                  uv='VfxWeaponTrailShapeFixed'),
+        'VfxWeaponTrailColorMapped', 'VfxWeaponTrailGlowFlat', 'VfxWeaponTrailMed<VfxLitFacingTwoSided>',
+        _WEAPON_TRAIL_SETS_SINGLE, _WEAPON_TRAIL_MED_SAMPLERS),
+    'vfx_actor_weaponTrail_unlit': (
+        'VfxActorSkinned', 'VfxWeaponTrailAlphaSwiped', 'VfxWeaponTrailGradientScaledV', 'VfxWeaponTrailGlowTinted',
+        'VfxWeaponTrailUnlit<VfxBlendFogPlain>', _WEAPON_TRAIL_SETS_PLAIN, _WEAPON_TRAIL_UNLIT_SAMPLERS),
+    'vfx_actor_weaponTrail': (
+        'VfxActorSkinned', 'VfxWeaponTrailAlphaSwiped', 'VfxWeaponTrailGradientScaledV', 'VfxWeaponTrailGlowTinted',
+        'VfxWeaponTrailLit<VfxLitFacingTwoSided>', _WEAPON_TRAIL_SETS_PLAIN, _WEAPON_TRAIL_LIT_SAMPLERS),
+    'vfx_actor_weaponTrail_blur': (
+        'VfxActorSkinned', 'VfxWeaponTrailAlphaSwiped', 'VfxWeaponTrailGradientFixedV', 'VfxWeaponTrailGlowTintedUnscaled',
+        'VfxWeaponTrailLit<VfxLitFacingTwoSided>', _WEAPON_TRAIL_SETS_PLAIN, _WEAPON_TRAIL_LIT_SAMPLERS),
+}
+
+
+@forward_translator(*_WEAPON_TRAILS)
+def _weapon_trail_ps(slot):
+    actor, alpha, color, glow, tail, sets, samplers = _WEAPON_TRAILS[slot['retail'][0]['shader']]
+    defines = ['D4_VFX_PAIR_%s=%d' % kv for kv in sets.items()] + ['D4_VFX_FRESNEL=%d' % last_texcoord(slot)]
+    graph = 'VfxWeaponTrail<%s, %s, %s, %s, %s>' % (actor, alpha, color, glow, tail)
+    return 'vfx_forward_ps_main', [graph, alpha_test(slot)], defines + samplers
+
+
+_GHOST_SAMPLERS = ['D4_S_material=s0', 'D4_S_dissolveSampler=s1', 'D4_S_pass4=s2']
+
+#: `monster_ghost2`'s noise and UV sets (from TEXCOORD8, two to one), by permutation.
+_GHOST2_PERMS = {
+    0: ('ActorGhostNoiseOff', dict(mask=2, color=3, normal=4, dissolve=6)),
+    3: ('ActorGhostNoiseMapped', dict(mask=2, noise1=3, color=4, normal=5, dissolve=7)),
+    6: ('ActorGhostNoisePolar', dict(mask=2, color=4, normal=5, dissolve=7)),
+}
+
+
+@forward_translator('monster_ghost2')
+def _ghost2_ps(slot):
+    perm = _GHOST2_PERMS.get(slot['retail'][0]['perm'])
+    if perm is None:
+        return None
+    noise, sets = perm
+    return ('vfx_forward_ps_main', ['ActorGhostPrepass<%s>' % noise, alpha_test(slot)],
+            ['D4_VFX_PAIR_%s=%d' % kv for kv in sets.items()] + ['D4_MATTEX_GHOST_NOISE=%d' % mattex_row(slot)] +
+            _GHOST_SAMPLERS)
+
+
+forward_translator('item_ghost')(lambda slot: (
+    'vfx_forward_ps_main', ['ActorGhostCut', 'AlphaTestOff'],
+    ['D4_VFX_PAIR_color=2', 'D4_VFX_PAIR_normal=3', 'D4_VFX_PAIR_dissolve=5'] + _GHOST_SAMPLERS))
+
+forward_translator('mount_ghost_armor')(lambda slot: (
+    'vfx_forward_ps_main', ['ActorGhostArmorCut', alpha_test(slot)],
+    ['D4_VFX_PAIR_innerNormal=2', 'D4_VFX_PAIR_distortion=3', 'D4_VFX_PAIR_normal=4', 'D4_VFX_PAIR_mask=6'] +
+    _GHOST_SAMPLERS))
+
+forward_translator('actor_transparent_ghost')(lambda slot: (
+    'vfx_forward_ps_main', ['ActorTransparentGhost', alpha_test(slot)],
+    ['D4_S_material=s0', 'D4_S_gradientSampler=s1']))
+
+# The cinematics' glowing skin (graphs/actor/igc/glow_skin.slang).
+forward_translator('IGC_glowSkin')(lambda slot: (
+    'vfx_forward_ps_main', ['ActorGlowSkin', alpha_test(slot)], ['D4_S_material=s0']))
+
+# A druid's spirit (graphs/actor/npc/druid_spirit.slang).
+forward_translator('npc_druid_rep_spirit')(lambda slot: (
+    'vfx_forward_ps_main', ['ActorDruidSpirit', alpha_test(slot)],
+    ['D4_S_material=s0', 'D4_S_exposureSampler=s1', 'D4_S_point=s2', 'D4_S_pass4=s3']))
+
+#: The spirit realm's actors' noise and UV sets, by permutation.
+_ACTOR_ABERRATED_PERMS = {
+    0: ('VfxTrailAberratedNoiseOne', dict(noise1=0, distortion=5, mask=6, distortion2=7, color=8, aberration=9, shape=10,
+                                          colorMask=12, shapeAlt=13, dissolve=15)),
+    3: ('VfxTrailAberratedNoiseTwo', dict(noise1=0, noise2=1, mask=6, distortion=7, distortion2=8, color=9, aberration=10,
+                                          shape=12, shapeAlt=14, colorMask=15, dissolve=16)),
+}
+
+
+@forward_translator('vfx_actor_blend_unique_unlit_spiritRealm_chromaticAberration',
+                    'vfx_actor_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration')
+def _actor_aberrated_ps(slot):
+    perm = _ACTOR_ABERRATED_PERMS.get(slot['retail'][0]['perm'])
+    if perm is None:
+        return None
+    noise, sets = perm
+    return ('vfx_forward_ps_main', ['VfxActorAberratedForward<%s>' % noise, alpha_test(slot)],
+            ['D4_VFX_PAIR_%s=%d' % kv for kv in sets.items()] + ['D4_VFX_FRESNEL=%d' % last_texcoord(slot)] +
+            ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_vfxShapeSampler=s3',
+             'D4_S_vfxNoiseSampler=s4', 'D4_S_pass4=s5'])
+
+
+def _unnamed_scalar(slot):
+    """Where the slot's shader keeps its one unnamed scalar, which material_defines skips."""
+    material_defines(slot)
+    i = _PARAMS[params_key(slot)]['scalars'].index('')
+    return 'gCommon[%d].%s' % (10 + i // 4, 'xyzw'[i % 4])
+
+
+# The lightning on an actor (graphs/vfx/actor_lightning.slang); its unnamed scalar mirrors the bolt.
+forward_translator('vfx_actor_unique_lightning_twoSided_noAA')(lambda slot: (
+    'vfx_forward_ps_main', ['VfxActorLightningForward', alpha_test(slot)],
+    ['D4_VFX_PAIR_distortion=0', 'D4_VFX_PAIR_bolt=1', 'D4_VFX_PAIR_dissolve=2',
+     'D4_MAT_BoltRandomMirror=' + _unnamed_scalar(slot),
+     'D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_gradientSampler=s3',
+     'D4_S_vfxNoiseSampler=s4', 'D4_S_pass4=s5']))
+
+
+# ---- V5 round 3 (fork E) ----
+# The lit transparent surfaces of actors and props (graphs/vfx/actor_transparent.slang, lit per
+# pixel under their occlusion by nodes/vfx/actor_lighting.slang) under roots/vfx/particle_ps.slang.
+# Each map's UV pair, from TEXCOORD7's xy, is the shader's (D4_FWD_PAIR_<map>).
+
+#: `actor_transparent_pbr`'s clip mask.
+TEXTURE_ROLES.update({i: 'tex%d' % i for i in (101,) if i not in TEXTURE_ROLES})
+
+#: The frame's samplers, after the material's where the shader has maps: the fog's far depth (the
+#: exposure's), the pass's (the split sum, projected textures and fog volumes), the clouds', the
+#: probes' cubes, the shadows' compare. A front's own come after them.
+_VFX_LIT_SURFACE_SAMPLERS = ['exposureSampler', 'pass1', 'pass2', 'pass3', 'passShadow']
+
+
+def _vfx_lit(front, pairs='', light='VfxLitOccluded', target='', alpha='', samplers=()):
+    """A shader's front and its maps' pairs, in pair order ('-' a pair it does not read); its light;
+    its second target ('Glow' or 'Velocity'), its alpha test where not alpha_test's, and the
+    samplers it adds."""
+    return front, pairs, light, target, alpha, list(samplers)
+
+
+_VFX_LIT_SURFACE_FRONTS = {
+    'actor_transparent_pbr': _vfx_lit('VfxLitFrontPbr', 'metal albedo ao normal clip roughness emissive',
+                                      'VfxLitOccludedReflectance'),
+    'actor_transparent_pbr_doublesided': _vfx_lit('VfxLitFrontPbrPlain', 'metal albedo ao normal emissive roughness'),
+    'actor_transparent_pbr_erode': _vfx_lit('VfxLitFrontPbrErode', 'metal albedo ao normal emissive roughness'),
+    'npc_transparent': _vfx_lit('VfxLitFrontNpc', '- - metal albedo ao normal emissive roughness'),
+    'X1_SpiritRealm_Tainted': _vfx_lit('VfxLitFrontGhost', 'albedo', 'VfxLitOpen'),
+    'X1_SpiritRealm': _vfx_lit('VfxLitFrontSpirit', '- - albedo noise', 'VfxLitOpen', samplers=['pass4']),
+    'IGC_POP_VAT_fire': _vfx_lit('VfxLitFrontVatFire', '', 'VfxLitOpen', 'Glow', 'AlphaTestGreaterEqual'),
+    'IGC_POP_VAT_fire_DOFSupport_Dithering': _vfx_lit('VfxLitFrontVatFireChecker', '', 'VfxLitOpen', 'Glow',
+                                                      'AlphaTestGreaterEqual'),
+    'magenta': _vfx_lit('VfxLitFrontMagenta', '', 'VfxLitDimmed', 'Velocity'),
+    'lacuni_trapper_bola_hlsl': _vfx_lit('VfxLitFrontFlatTinted', 'albedo', 'VfxLitDimmed', 'Velocity'),
+    'igc_actor_gbuff_lit_pbr_2sided_emissive_transparent': _vfx_lit(
+        'VfxLitFrontIgc', 'roughness/emissive - emissive2 - metal albedo ao normal'),
+    'igc_actor_gbuff_alpha_fresnel_blend_emissive_pbr': _vfx_lit(
+        'VfxLitFrontIgcFresnel', 'roughness/emissive - emissive2 - metal albedo ao normal'),
+    'Ideation_Hawezar_actor_transparent_softAlpha_pbr': _vfx_lit('VfxLitFrontSoftPbr', 'distortion albedo',
+                                                                 samplers=['pass4']),
+    'prop_transparent_distort_pbr': _vfx_lit('VfxLitFrontDistortPbr', 'distortion albedo', 'VfxLitOccludedUnlit'),
+    'scene_fwd_trans_basic': _vfx_lit('VfxLitFrontEnv<VfxLitEnvSceneUvs>', light='VfxLitOccludedUnlit'),
+    'prop_fwd_trans_basic': _vfx_lit('VfxLitFrontEnvFaded<VfxLitEnvPropUvs>'),
+    'scene_fwd_trans_fresnelControl': _vfx_lit('VfxLitFrontEnvFresnel<VfxLitEnvPropUvs>', light='VfxLitOccludedUnlit'),
+    'bloodTransformation_hlsl': _vfx_lit('VfxLitFrontBlood', '- - normal noise2 detail albedo - - - - noise roughness',
+                                         'VfxLitDimmed', 'Velocity'),
+}
+
+#: The ports left unbuilt: a constant dielectric (no metal map; fully rough or black in most),
+#: whose light the game's fast math folds (F/4 as pow5 * 0.24 + 0.01, F/pi as x * 0.96/pi +
+#: 0.04/pi in the spots and the capsule), so a few pixels differ by 1-576 ulp (2048 on 356's).
+_VFX_LIT_INEXACT = {'X1_SpiritRealm_Tainted', 'X1_SpiritRealm', 'IGC_POP_VAT_fire',
+                    'IGC_POP_VAT_fire_DOFSupport_Dithering', 'magenta', 'lacuni_trapper_bola_hlsl',
+                    'bloodTransformation_hlsl'}
+
+#: The IGC lit PBR's clip mask.
+TEXTURE_ROLES.update({i: 'tex%d' % i for i in (87,) if i not in TEXTURE_ROLES})
+
+
+def _vfx_lit_surface_facing(slot):
+    return {'FacingTwoSided': 'VfxLitFacingTwoSided', 'FacingAlways': 'VfxLitFacingAlways'}.get(
+        facing(slot), 'VfxLitFacingNone')
+
+
+@forward_translator(*_VFX_LIT_SURFACE_FRONTS)
+def _vfx_lit_surface_ps(slot):
+    if slot['retail'][0]['shader'] in _VFX_LIT_INEXACT:
+        return None
+    front, pairs, light, target, alpha, extra = _VFX_LIT_SURFACE_FRONTS[slot['retail'][0]['shader']]
+    defines = ['D4_FWD_PAIR_%s=%d' % (name, k) for k, names in enumerate(pairs.split()) for name in names.split('/')
+               if name != '-']
+    # The blue noise's point sampler follows the exposure's.
+    frame = _VFX_LIT_SURFACE_SAMPLERS[:1] + (['point'] if 40 in slot['retail'][0]['textures'] else []) + \
+        _VFX_LIT_SURFACE_SAMPLERS[1:]
+    count = sum(1 for r in slot['measured']['resources'] if r[0] == 1)
+    names = (['material'] if count > len(frame) + len(extra) else []) + frame + extra
+    graph = 'VfxActorTransparent%s<%s, %s, %s>' % ('Glow' if target == 'Glow' else '', front,
+                                                   _vfx_lit_surface_facing(slot), light)
+    root = {'Glow': 'vfx_forward_glow_ps_main', 'Velocity': 'vfx_forward_velocity_ps_main'}.get(target,
+                                                                                               'vfx_forward_ps_main')
+    return (root, [graph, alpha or alpha_test(slot)],
+            defines + ['D4_S_%s=s%d' % (name, k) for k, name in enumerate(names)])
+
+
+# ---- V5 round 3 (fork V2) ----
+# The vertex programs of the weapon trails, the mesh ropes, the portals and the unique effect
+# actors (graphs/vertex/vfx/actor_unique.slang): V3's and V1's roots, VfxActorRawListUvs (V1)
+# over a raw policy and a fresnel each.
+
+#: Per program, by its first shader and permutation: its root form ('skin', 'rest', 'inst'),
+#: its vertex animation (None, or a template over the frame), its raw policy (a template over
+#: the unmoved space), the TEXCOORD its pairs start at, the pairs (as _v1_list_pairs reads
+#: them) and the fresnel after them.
+_V2_VS = {
+    ('vfx_actor_weaponTrail_colorGradient_med', 0): ('skin', None, 'VfxActorSpaceRaw<%s>', 8, '0 1 2 3 4 5 6 7', 'VfxFresnelNone'),
+    ('vfx_actor_weaponTrail_prop_colorGradient_scrollingShapeWrap_unlit', 0):
+        ('skin', None, 'VfxActorSpaceRaw<%s>', 8, '0 1 2 3 4 5 6', 'VfxFresnelNone'),
+    ('vfx_actor_weaponTrail', 0): ('rest', None, 'VfxActorUv0Raw<%s>', 9, '0 1 2 3 4 5', 'VfxFresnelNone'),
+    ('treasuregoblin_fail_aethereal_meshes', 0): ('rest', None, 'VfxActorSpaceRaw<%s>', 8, '0 1 2', 'VfxFresnelNone'),
+    ('treasuregoblin_portal_line_energy', 0): ('rest', None, 'VfxActorSpaceRaw<%s>', 8, '0 1 2 3', 'VfxFresnelNone'),
+    ('PvP_invasionPortal_ring_V01', 0): ('rest', None, 'VfxActorSpaceRaw<%s>', 8, '0 1 2 3', 'VfxFresnelNone'),
+    ('PvP_invasionPortal_flatCircle', 0): ('rest', None, 'VfxActorSpaceRaw<%s>', 8, '[0] 1 2', 'VfxFresnelNone'),
+    ('treasuregoblin_portal_shader_infusion', 0): ('rest', None, 'VfxActorSpaceRaw<%s>', 8, '[0] [1]', 'VfxFresnelNone'),
+    ('treasuregoblin_twistedSphere_closingFlare', 0): ('rest', None, 'VfxActorUv0Raw<%s>', 8, '[0]', 'VfxFresnelNone'),
+    ('vfx_actor_weaponTrail_colorSingle_med', 0):
+        ('inst', None, 'VfxActorSpaceRaw<%s>', 8, '0 1 2 3 4 5 6 7 8', 'VfxFresnelNone'),
+    ('vfx_actor_weaponTrail_vertexAnim', 0):
+        ('inst', (3, 2, 7), 'VfxActorSpaceRaw<%s>', 8, '0 1 2 3 [2] [3] 4 5 6 7 [7] 8 9', 'VfxFresnelNone'),
+    ('vfx_actor_weaponTrail_fresnel_vertexAnim', 0):
+        ('inst', (3, 2, 7), 'VfxActorSpaceRaw<%s>', 8, '0 1 2 3 [2] [3] 4 5 6 7 [7] 8 9', 'VfxFresnelAlphaEmissive'),
+    ('vfx_actor_unique_blend_pbr_lit_vertexAnim_clampNoise_emissiveFresnel', 0):
+        ('inst', (3, 2, 8), 'VfxActorSpaceRaw<%s>', 8, '0 1 2 3 [2] [3] 4 5 6 7 8 9 [7] [8] 10', 'VfxFresnelAlphaEmissive'),
+    ('vfx_actor_unique_blend_pbr_lit_vertexAnim_clampNoise_emissiveFresnel', 1):
+        ('inst', (4, 3, 9), 'VfxActorSpaceRaw<%s>', 8, '0 1 2 3 4 [3] [4] 5 6 7 8 9 10 [8] [9] 11', 'VfxFresnelAlphaEmissive'),
+    ('vfx_actor_unique_druid_storm', 0):
+        ('inst', (3, 2, 8), 'VfxActorSpaceRaw<%s>', 8, '0 1 2 3 [2] [3] 4 5 6 7 8 9 [7] [8] 10', 'VfxFresnelAlphaEmissive'),
+    ('vfx_actor_unique_druid_storm', 1):
+        ('inst', (4, 3, 9), 'VfxActorSpaceRaw<%s>', 8, '0 1 2 3 4 [3] [4] 5 6 7 8 9 10 [8] [9] 11', 'VfxFresnelAlphaEmissive'),
+    ('vfx_actor_unique_blend_unlit_vertexAnimation_ANDARIEL', 3):
+        ('inst', (4, 3, 9), 'VfxActorSpaceRaw<%s>', 8, '0 1 2 3 4 [3] [4] 5 6 7 8 9 10 [8] [9] 11', 'ActorFresnelPlain'),
+    ('vfx_actor_unique_lightning_twoSided_noAA', 0): ('inst', None, 'VfxActorSpaceRaw<%s>', 8, '0 1 2', 'ActorFresnelPlain'),
+    ('vfx_actor_unique_prismatic', 3):
+        ('inst', None, 'VfxInstanceUv0ValuesRaw', 9, '0 1 2 3 4 5 6 [6] 7', 'VfxFresnelAlphaEmissive'),
+    ('vfx_andariel_stormDamage_power', 2):
+        ('inst', 'VfxStormSink<true, 3>', 'VfxInstancePositionValuesRaw', 9, '0 1 2 3 4 5 6 7', 'VfxFresnelNone'),
+    ('vfx_andariel_stormDamage', 2):
+        ('rest', 'VfxStormSink<false, 0>', 'VfxActorPositionRaw<%s>', 9, '0 1 2 3 [3] 4 5', 'VfxFresnelNone'),
+    ('vfx_andariel_stormDamage', 5):
+        ('rest', 'VfxStormSink<false, 0>', 'VfxActorPositionRaw<%s>', 9, '0 1 2 3 4 [4] 5 6', 'VfxFresnelNone'),
+    ('vfx_actor_unique_deathScreen_combined', 0): ('rest', None, 'VfxActorUv0Raw<%s>', 9, '0 1 2 3 4 5 6', 'VfxFresnelNone'),
+    ('vfx_actor_unique_mephisto_bubble', 3):
+        ('rest', 'VfxBubbleNoise', 'VfxActorSpaceRaw<%s>', 8, '0 1 2 3 4 5 6 7 [6] 8', 'VfxFresnelEmissiveAlpha'),
+    ('igc_blb_vfx_actor_unique_mephisto_bubble', 9):
+        ('skin', None, 'VfxActorSpaceRaw<%s>', 8, '0 1 2 3 4 5 6 7 [6] 8', 'VfxFresnelEmissiveAlpha'),
+    ('vfx_actor_unique_townPortal_windMesh', 3):
+        ('skin', None, 'VfxActorSpaceRaw<%s>', 8, '0 1 2 3 4 5 6 7 8 9 10 [9] 11', 'VfxFresnelColorAlphaEmissive'),
+    ('vfx_actor_unique_townPortal_windMesh', 0):
+        ('skin', None, 'VfxActorSpaceRaw<%s>', 8, '0 1 2 3 4 5 6 7 8 9 [8] 10', 'VfxFresnelColorAlphaEmissive'),
+    ('vfx_actor_unique_eliminateArea', 3):
+        ('skin', (3, 2, 9), 'VfxActorSpaceRaw<%s>', 8, '0 1 2 3 [2] [3] 4 5 6 7 8 9 10 [8] [9] 11',
+         'VfxFresnelColorAlphaEmissive'),
+    ('vfx_actor_unique_eliminateArea', 0):
+        ('skin', (2, 1, 8), 'VfxActorSpaceRaw<%s>', 8, '0 1 2 [1] [2] 3 4 5 6 7 8 9 [7] [8] 10', 'VfxFresnelColorAlphaEmissive'),
+    ('vfx_actor_unique_hellPortal', 0):
+        ('skin', (3, 2, 8), 'VfxActorOriginRaw<VfxActorUv0Raw<%s>, 16>', 8, '[0] [1] 2 3 [2] [3] [4] 5 6 7 8 [9] 10 11 [8]',
+         'VfxFresnelNone'),
+    ('IGC_BLB_vfx_actor_unique_hellPortal_topper', 0):
+        ('skin', (1, 0, 5), 'VfxActorOriginRaw<VfxActorSpaceRaw<%s>, 13>', 7, '0 [0] 1 [1] 2 3 4 5 [6] 7 8 [5]', 'VfxFresnelNone'),
+    ('vfx_actor_unique_townPortal', 0):
+        ('skin', (3, 1, 6), 'VfxActorSpaceRaw<%s>', 7, '[0] 1 [2] [1] 3 [3] [4] 5 6 [7] [6]', 'VfxFresnelNone'),
+    ('vfx_actor_uber_portal', 0):
+        ('skin', (3, 2, 7), 'VfxActorOriginRaw<VfxActorUv01Raw<%s>, 17>', 9, '0 1 2 [2] 3 [3] 4 5 6 7 8 [7] 9 [10] 11',
+         'VfxFresnelNone'),
+    ('vfx_actor_uber_portal', 5):
+        ('skin', (3, 2, 9), 'VfxActorOriginRaw<VfxActorUv01Raw<%s>, 18>', 10, '0 1 2 [2] 3 [3] 4 5 6 7 8 9 [9] 10 [11] 12',
+         'VfxFresnelNone'),
+    ('vfx_actor_unique_lilithCascade', 1):
+        ('rest', 'VertexAnimThen<VertexWindNoise<WindNoiseRest, 3, 2, 5>, VfxVertexBloat>', 'VfxActorUv1Raw<%s>', 9,
+         '0 1 2 [2] 3 [3] 4 5 6 [5] [6] 7 [8] [9] 10 11', 'VfxFresnelEmissiveAlpha'),
+    ('treasuregoblin_portal_mesh_ring', 0):
+        ('rest', (2, 1, 3), 'VfxActorSpaceRaw<%s>', 8, '0 1 2 [1] 3 [2] [3] 4', 'VfxFresnelNone'),
+    ('vfx_actor_unique_resurrect_godRay_actor_cameraFade', 3):
+        ('inst', 'VfxNoisePush', 'VfxActorSpaceRaw<%s>', 8, '0 1 2 3 4 5 6 7 [6] 8', 'ActorFresnelPlain'),
+    ('vfx_actor_unique_dark_shroud', 3):
+        ('skin', None, 'VfxShroudFresnelRaw<VfxActorSpaceRaw<%s>, %s>', 8, '0 1 2 3 4 5 6 7 8 [7] 9', 'VfxFresnelNone'),
+    ('vfx_actor_unique_volumetric_gradient_mesh', 0): ('inst', None, 'VfxActorPositionRaw<%s>', 8, '', 'VfxFresnelNone'),
+    ('IGC_BLB_vfx_bossPortal_shader', 0):
+        ('rest', 'VfxBossPortalSwell', 'VfxActorUv0Raw<%s>', 9, '0 1 2 3 4 5 6 7 8 9 10', 'VfxFresnelNone'),
+    ('vfx_actor_unique_blend_uber_lit_pbr_vertexAnim_vrig_wings_skinEnabled_noDOF', 0):
+        ('skin', 'VfxRigDrivenWind<2, 1, 5>', 'VfxActorPositionUv1Raw<%s>', 10, '0 1 [1] 2 [2] 3 4 5 6 [5] 7 [6] 8 9 10 11',
+         'VfxFresnelColorAlphaEmissive'),
+}
+_V2_SPACE = {'skin': 'VfxActorSkinnedSpace', 'rest': 'VfxActorRestSpace', 'inst': 'VfxActorInstance'}
+#: The wings' samplers: the driven rig's data and pivots take s0 and s1, the wind's s2 and s3.
+_V2_SAMPLERS = {
+    ('vfx_actor_unique_blend_uber_lit_pbr_vertexAnim_vrig_wings_skinEnabled_noDOF', 0): ['D4_S_material=s2', 'D4_S_point=s3'],
+}
+
+#: The mephisto bubble's soft-body VAT forms (roots/vfx/actor_unique_vs.slang), by (shader,
+#: permutation): the pose and the frames read. uv1 raw at TEXCOORD7, the pairs from TEXCOORD9,
+#: then the emissive's and the alpha's fresnel of the moved vertex.
+_V2_VAT_VS = {
+    ('igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd', 9): ('VatSkinned', 'VatOneFrame'),
+    ('igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd_udim', 3): ('VatUnskinned', 'VatOneFrame'),
+    ('igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd_udim', 7): ('VatUnskinned', 'VatTwoFrames'),
+}
+
+
+#: The mesh ropes on the forward trail's root (roots/vfx/trail_vs.slang), by shader: their raw
+#: policy and pairs from TEXCOORD8. A list with a pair per meter (`p`, as _VFX_TRAIL_VS_PAIRS
+#: spells them) goes through VfxRopeUvs, which reads the rope's length.
+_V2_ROPE_VS = {
+    'rope_additive': ('VfxRopeRaw', '0'),
+    'rope_blend_lightning': ('VfxRopeColor1Raw', '0 1 2 3'),
+    'rope_blend_chainLightning': ('VfxRopeRaw', '0 1 2 3 4 5'),
+    'vfx_ropeOrTrail_blend_textureSet1_lit_pbr': ('VfxRopeRaw', '0 0p'),
+}
+
+
+#: The rogue's shadow clones (skinned), by shader: the raw policy around last frame's clip
+#: position (TEXCOORD4) and the object point (TEXCOORD7), with the fresnel at TEXCOORD14. Their
+#: pairs from TEXCOORD9 take uv0's first transform again last, so they go through
+#: VfxActorCodedPairs.
+_V2_CLONE_VS = {
+    'vfx_actor_unique_rogue_shadowClone': 'VfxActorFresnelRaw<%s, VfxActorSkinnedSpace, ActorFresnelPlain, 14>',
+    'vfx_actor_unique_rogue_shadowClone_ult': 'VfxActorFresnelRaw<%s, VfxActorSkinnedSpace, VfxFresnelEmissiveAlpha, 14>',
+    'vfx_actor_unique_rogue_shadowClone_deathTrap':
+        'VfxActorNormalFresnelRaw<%s, VfxActorSkinnedSpace, ActorFresnelPlain, 14>',
+}
+
+
+def _v2_coded_pairs(raw: str, first: int, pairs: str) -> str:
+    """VfxActorCodedPairs of a pair list: `k` is transform k on uv0, `[k]` on uv1."""
+    codes = [int(c.strip('[]')) * 2 + c.startswith('[') for c in pairs.split()]
+    assert len(codes) <= 12 and max(codes) < 32, pairs
+    packed = [sum(c << (5 * j) for j, c in enumerate(codes[at:at + 6])) for at in (0, 6)]
+    return 'VfxActorCodedPairs<%s, %d, %d, %d, %d>' % (raw, first, len(codes), *packed)
+
+
+def _v2_vs(slot):
+    r = slot['retail'][0]
+    clone = _V2_CLONE_VS.get(r['shader'])
+    if clone is not None:
+        raw = clone % 'VfxActorLastClipRaw<VfxActorPositionRaw<VfxActorSkinnedSpace>>'
+        return 'actor_blend_vs_main', [_v2_coded_pairs(raw, 9, '[0] 1 2 3 [4] 5 6 [7] 0')]
+    rope = _V2_ROPE_VS.get(r['shader'])
+    if rope is not None:
+        raw, pairs = rope
+        if 'p' not in pairs:
+            return 'vfx_trail_vs_main', ['VfxActorRawPairs<%s, 8, %d, %d, %d, %d>' % (raw, *_v1_list_pairs(pairs))]
+        assert raw == 'VfxRopeRaw', raw
+        codes = [int(c.rstrip('p')) * 2 + c.endswith('p') for c in pairs.split()]
+        packed = [sum(c << (4 * j) for j, c in enumerate(codes[at:at + 7])) for at in (0, 7, 14)]
+        return 'vfx_trail_vs_main', ['VfxRopeUvs<%d, %d, %d, %d>' % (len(codes), *packed)]
+    vat = _V2_VAT_VS.get((r['shader'], r['perm']))
+    if vat is not None:
+        pose, frames = vat
+        anim = 'VatSoftBody<%s>' % frames
+        space = 'VfxVatSpace<%s, %s>' % (pose, anim)
+        return 'actor_blend_vat_vs_main', ['VfxActorRawListUvs<%s, VfxActorUv1Raw<%s>, VfxFresnelEmissiveAlpha, 9, %d, %d, %d, %d>'
+                                           % (space, space, *_v1_list_pairs('0 1 2 3 4 5 6 7 [6] 8')), pose, anim]
+    form = _V2_VS.get((r['shader'], r['perm']))
+    if form is None:
+        return None
+    kind, transforms, raw, first, pairs, fresnel = form
+    space = _V2_SPACE[kind]
+    # A tuple is the wind noise's transforms (of textures 100, 99 and 108), a string the anim.
+    anim = transforms
+    if isinstance(transforms, tuple):
+        anim = ('VfxInstanceWindNoise<%d, %d, %d>' % transforms if kind == 'inst' else
+                'VertexWindNoise<%s, %d, %d, %d>' % ('WindNoiseSkinned' if kind == 'skin' else 'WindNoiseRest', *transforms))
+    # The wings' fresnel sees the moved point but the skinned normal, as V1's tornado's.
+    moved = space if anim is None else '%s<%s, %s>' % (
+        'VfxActorMovedPointSpace' if anim.startswith('VfxRigDrivenWind') else 'VfxActorMovedSpace', space, anim)
+    raw = raw.replace('%s', space)
+    if fresnel == 'VfxFresnelNone':
+        graph = 'VfxActorRawPairs<%s, %d, %d, %d, %d, %d>' % (raw, first, *_v1_list_pairs(pairs))
+    else:
+        graph = 'VfxActorRawListUvs<%s, %s, %s, %d, %d, %d, %d, %d>' % (moved, raw, fresnel, first, *_v1_list_pairs(pairs))
+    if kind == 'inst':
+        return 'actor_blend_instanced_vs_main', [graph, anim or 'NoVertexAnim']
+    if kind == 'rest':
+        return 'actor_blend_pose_vs_main', [graph, 'ObjectRestPose<%s>' % (anim or 'NoVertexAnim')]
+    if (r['shader'], r['perm']) in _V2_SAMPLERS:
+        return 'actor_blend_anim_vs_main', [graph, anim], _V2_SAMPLERS[(r['shader'], r['perm'])]
+    if anim is not None:
+        return 'actor_blend_anim_vs_main', [graph, anim]
+    return 'actor_blend_vs_main', [graph]
+
+
+#: Every shader of these programs, the first ones and those that share them: each vertex
+#: program of theirs is one of the table's.
+vertex_translator(*sorted({s for s, _ in _V2_VS} | set(_V2_ROPE_VS) | set(_V2_CLONE_VS) | {s for s, _ in _V2_VAT_VS} | {
+    'vfx_actor_weaponTrail_colorGradient_scrollingShapeWrap_med', 'vfx_actor_weaponTrail_unlit_colorGradient_scrollingShapeWrap',
+    'vfx_actor_weaponTrail_blur', 'vfx_actor_weaponTrail_unlit', 'treasuregoblin_portal_fail_flatCircle',
+    'invasionPortal_primary_V01', 'igc_mbv_vfx_actor_unique_mephisto_bubble', 'sprint_cat_spectral',
+    'vfx_actor_unique_treasureGoblin_portal', 'vfx_actor_unique_treasureGoblin_portal_noZBuffer', 'vfx_actor_uber_portal_noDOF',
+    'vfx_bossPortal_shader'}))(_v2_vs)
+
+
+# ---- V5 round 3 (fork G) ----
+# The flipbook blends' model surfaces (graphs/vfx/actor_flipbook.slang) under
+# roots/vfx/particle_ps.slang: the flipbook particle's shape and policies on an effect actor.
+
+#: The flipbook blends' samplers, the flipbook particle's: the ramp, the shape's, the exposure's,
+#: the noises' and the scene depth's (s4).
+_ACTOR_FLIPBOOK_SAMPLERS = ['D4_S_rampSampler=s0', 'D4_S_vfxShapeSampler=s1', 'D4_S_exposureSampler=s2',
+                            'D4_S_vfxNoiseSampler=s3']
+
+
+#: The flipbook blends' forms by shader: per permutation, the flipbook particle's permutation
+#: (_FLIPBOOK_PS: its distortion, noise and pair order) and the UV pairs where the vertex program
+#: does not pack them in that order; and its form (IVfxActorFlipbookForm).
+_ACTOR_FLIPBOOK_FORMS = {
+    'actor_blend_flipbookBlend_unlit': ({2: (2, None), 3: (3, None), 5: (5, None)}, 'Plain'),
+    'actor_blend_flipbookBlend_unlit_Max_de_jour': ({6: (2, None)}, 'Graded'),
+    'actor_blend_flipbookBlend_unlit_vertexAnim': (
+        {3: (3, dict(noise1=4, distortion=9, color=10, shape=11, dissolve=14))}, 'Plain'),
+}
+
+
+def _actor_flipbook_parts(slot):
+    """The flipbook particle's distortion and noise, and the UV pairs: packed as the particle's
+    after the frame step (TEXCOORD8.xy), so counted from TEXCOORD7 the first is 4."""
+    r = slot['retail'][0]
+    perms, form = _ACTOR_FLIPBOOK_FORMS[r['shader']]
+    if r['perm'] not in perms:
+        return None
+    perm, sets = perms[r['perm']]
+    parts, order = _FLIPBOOK_PS[perm]
+    sets = sets or {n: 4 + k for k, n in enumerate(order.split())}
+    distortion, noise = ('VfxParticle' + p for p in parts.split())
+    return distortion, noise, 'VfxActorFlipbook' + form, ['D4_VFX_PAIR_%s=%d' % kv for kv in sets.items()]
+
+
+@forward_translator(*_ACTOR_FLIPBOOK_FORMS)
+def _actor_flipbook_ps(slot):
+    parts = _actor_flipbook_parts(slot)
+    if parts is None:
+        return None
+    distortion, noise, form, pairs = parts
+    return ('vfx_forward_ps_main', ['VfxActorFlipbookForward<%s, %s, VfxActorFlipbookDissolve, %s, VfxBlendFogPlain>' %
+                                    (distortion, noise, form), alpha_test(slot)], pairs + _ACTOR_FLIPBOOK_SAMPLERS)
+
+
+#: The lit flipbook blends by shader: the flipbook particle's permutation by theirs, and their
+#: shadows (IVfxSimpleShadows).
+_ACTOR_FLIPBOOK_LIT = {
+    'actor_blend_flipbookBlend_lit': ({2: 2, 3: 3}, 'Fine'),
+    'actor_blend_flipbookBlend_lit_environment_noShadow': ({2: 2, 3: 3}, 'None'),
+}
+
+
+@forward_translator(*_ACTOR_FLIPBOOK_LIT)
+def _actor_flipbook_lit_ps(slot):
+    r = slot['retail'][0]
+    perms, light = _ACTOR_FLIPBOOK_LIT[r['shader']]
+    if r['perm'] not in perms:
+        return None
+    parts, order = _FLIPBOOK_PS[perms[r['perm']]]
+    distortion, noise = ('VfxParticle' + p for p in parts.split())
+    pairs = ['D4_VFX_PAIR_%s=%d' % (n, 4 + k) for k, n in enumerate(order.split())]
+    shadow = ['D4_S_passShadow=s5', 'D4_S_pass4=s6'] if light == 'Fine' else ['D4_S_pass4=s5']
+    return ('vfx_forward_ps_main', ['VfxActorFlipbookLit<%s, %s, VfxActorFlipbookDissolve, VfxSimpleShadows%s>' %
+                                    (distortion, noise, light), alpha_test(slot)],
+            pairs + ['D4_S_rampSampler=s0', 'D4_S_vfxShapeSampler=s1', 'D4_S_exposureSampler=s2', 'D4_S_pass1=s3',
+                     'D4_S_vfxNoiseSampler=s4'] + shadow)
+
+
+# The fog actors (graphs/vfx/actor_fog.slang).
+
+#: Their forms by shader: shadows, lit by the sun's strength, faded over Env Soft Alpha Distance.
+_ACTOR_FOG_FORMS = {
+    'actor_transparent_fogEXT': ('Fine', True, True),
+    'actor_transparent_fogEXT_noShadows': ('None', True, False),
+    'actor_transparent_fogDUN': ('Fine', False, False),
+}
+
+
+@forward_translator(*_ACTOR_FOG_FORMS)
+def _actor_fog_ps(slot):
+    shadows, sunlit, fade = _ACTOR_FOG_FORMS[slot['retail'][0]['shader']]
+    rest = (['D4_S_pass2=s1', 'D4_S_pass1=s2', 'D4_S_passShadow=s3', 'D4_S_pass4=s4'] if shadows == 'Fine' else
+            ['D4_S_pass2=s1', 'D4_S_pass1=s2', 'D4_S_pass4=s3'])
+    return ('vfx_forward_ps_main', ['VfxActorFog<VfxSimpleShadows%s, %s, %s>' % (shadows, str(sunlit).lower(),
+                                                                                str(fade).lower()), alpha_test(slot)],
+            ['D4_S_material=s0'] + rest)
+
+
+# The cinematics' footage planes (graphs/vfx/actor_footage.slang).
+
+@forward_translator('IGC_Footage')
+def _actor_footage_ps(slot):
+    return ('vfx_forward_ps_main', ['VfxActorFootage', alpha_test(slot)],
+            ['D4_S_material=s0', 'D4_S_pass2=s1', 'D4_S_pass1=s2', 'D4_S_pass4=s3'])
+
+
+@forward_translator('IGC_Footage_CamFacing')
+def _actor_footage_atlas_ps(slot):
+    return ('vfx_forward_ps_main', ['VfxActorFootageAtlas', alpha_test(slot)],
+            ['D4_S_material=s0', 'D4_S_pass2=s1', 'D4_S_pass1=s2', 'D4_S_rampSampler=s3', 'D4_S_pass4=s4'])
+
+
+#: The procedural footage planes' UV sets by shader and permutation: the environment
+#: translucent's; the camera-facing form's two places on.
+_FOOTAGE_PLANE_SETS = {
+    ('IGC_footage_plane_procedural_noise_transparent_uber_pbr_lit', 2):
+        dict(normal=0, noise1=1, metal=2, mask=3, distortion=4, color=5, shape=6, colorMask=7, shapeAlt=8, dissolve=9),
+    ('IGC_footage_plane_procedural_noise_transparent_uber_pbr_lit_cam_facing', 2):
+        dict(normal=2, noise1=3, metal=4, mask=5, distortion=6, color=7, shape=8, colorMask=9, shapeAlt=10, dissolve=11),
+}
+
+
+@forward_translator(*{shader for shader, _ in _FOOTAGE_PLANE_SETS})
+def _footage_plane_ps(slot):
+    # Fork B's simply lit uber, its alpha raised, its shadows the per-pixel light's cube bias.
+    r = slot['retail'][0]
+    sets = _FOOTAGE_PLANE_SETS.get((r['shader'], r['perm']))
+    if sets is None:
+        return None
+    actor, noise, distortion = vfx_actor_policies(slot)
+    actor = 'VfxActorCamFacing' if r['shader'].endswith('_cam_facing') else actor
+    return ('vfx_forward_ps_main', ['VfxActorFootagePlane<%s, %s, %s, VfxSimpleMappedFine<VfxPbrMapped>>' %
+                                    (actor, noise, distortion), alpha_test(slot)],
+            vfx_pairs(sets, slot) + _VFX_BLEND_SIMPLE_SAMPLERS)
+
+
+# The noise-additive ubers (graphs/vfx/actor_noise_additive.slang): the values on TEXCOORD7.
+
+#: Their UV pairs by shader and permutation, read from the pixel programs.
+_NOISE_ADDITIVE_SETS = {
+    ('vfx_actor_transparent_uber_pbr_unlit_noiseAdditive', 1):
+        dict(noise1=1, noise2=2, mask=4, distortion=5, color=6, shape=7, colorMask=8, shapeAlt=9, dissolve=10),
+    ('vfx_actor_transparent_uber_pbr_unlit_noiseAdditive_vertexAnim', 1):
+        dict(noise1=0, noise2=1, distortion=6, color=7, shape=9, shapeAlt=11, mask=14, colorMask=15, dissolve=16),
+}
+
+
+@forward_translator(*{shader for shader, _ in _NOISE_ADDITIVE_SETS})
+def _noise_additive_ps(slot):
+    r = slot['retail'][0]
+    sets = _NOISE_ADDITIVE_SETS.get((r['shader'], r['perm']))
+    if sets is None:
+        return None
+    return ('vfx_forward_ps_main', ['VfxActorNoiseAdditiveUnlit<VfxActorVertex, VfxDistortionMapped, VfxBlendFogPlain>',
+                                    alpha_test(slot)],
+            vfx_pairs(sets, slot) + ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2',
+                                     'D4_S_vfxShapeSampler=s3', 'D4_S_vfxNoiseSampler=s4', 'D4_S_pass4=s5'])
+
+
+# The translucent effect actors (graphs/vfx/actor_translucent.slang).
+
+#: Their UV pairs by shader and permutation, read from the pixel programs.
+_TRANSLUCENT_SETS = {
+    ('environmentVFX_actor_transparent_lit_noShadows_translucent', 0):
+        dict(normal=0, noise1=1, metal=2, mask=3, color=4, shape=5, colorMask=6, shapeAlt=7, dissolve=8),
+    ('environmentVFX_actor_transparent_lit_noShadows_translucent', 2):
+        dict(normal=0, noise1=1, metal=2, mask=3, distortion=4, color=5, shape=6, colorMask=7, shapeAlt=8, dissolve=9),
+    ('environmentVFX_actor_transparent_lit_noShadows_translucent', 3):
+        dict(normal=0, noise1=1, noise2=2, metal=3, mask=4, distortion=5, color=6, shape=7, colorMask=8, shapeAlt=9,
+             dissolve=10),
+    ('environmentVFX_actor_transparent_lit_noShadows_translucent_vertexAnim', 3):
+        dict(noise1=0, noise2=1, distortion=6, color=7, shape=9, shapeAlt=11, normal=12, metal=13, mask=14, colorMask=15,
+             dissolve=16),
+    ('vfx_actor_transparent_uber_pbr_lit_noiseAdditive', 1):
+        dict(normal=0, noise1=1, noise2=2, metal=3, mask=4, distortion=5, color=6, shape=7, colorMask=8, shapeAlt=9,
+             dissolve=10),
+    ('vfx_actor_transparent_uber_pbr_lit_noiseAdditive_vertexAnim', 1):
+        dict(noise1=0, noise2=1, distortion=6, color=7, shape=9, shapeAlt=11, normal=12, metal=13, mask=14, colorMask=15,
+             dissolve=16),
+}
+
+#: Their values, shape, light and facing by shader: the noise-additive's shape (its noises
+#: always both), shadows and the skinned form's dye.
+_TRANSLUCENT_FORMS = {
+    'environmentVFX_actor_transparent_lit_noShadows_translucent': (
+        'VfxActorVertex', None, 'VfxTranslucentUnshadowed', 'VfxLitFacingNone'),
+    'environmentVFX_actor_transparent_lit_noShadows_translucent_vertexAnim': (
+        'VfxActorVertex', None, 'VfxTranslucentUnshadowed', 'VfxLitFacingNone'),
+    'vfx_actor_transparent_uber_pbr_lit_noiseAdditive': (
+        'VfxActorVertex', 'VfxShaperAdditive', 'VfxTranslucentShadowed', 'VfxLitFacingTwoSided'),
+    'vfx_actor_transparent_uber_pbr_lit_noiseAdditive_vertexAnim': (
+        'VfxActorSkinned', 'VfxShaperAdditive', 'VfxTranslucentShadowed', 'VfxLitFacingNone'),
+}
+
+
+@forward_translator(*_TRANSLUCENT_FORMS)
+def _translucent_ps(slot):
+    r = slot['retail'][0]
+    sets = _TRANSLUCENT_SETS.get((r['shader'], r['perm']))
+    if sets is None:
+        return None
+    values, shaper, light, facing = _TRANSLUCENT_FORMS[r['shader']]
+    textures = r['textures']
+    shaper = shaper or 'VfxShaperBlend<%s>' % ('VfxNoiseTwo' if 98 in textures else 'VfxNoiseOne')
+    distortion = 'VfxDistortionMapped' if 105 in textures else 'VfxDistortionOff'
+    samplers = (_VFX_BLEND_SIMPLE_SAMPLERS if light == 'VfxTranslucentShadowed' else
+                ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_pass1=s3',
+                 'D4_S_vfxShapeSampler=s4', 'D4_S_vfxNoiseSampler=s5', 'D4_S_pass4=s6'])
+    return ('vfx_forward_ps_main', ['VfxActorBlendTranslucent<%s, %s, %s, %s, %s>' % (values, shaper, distortion, light, facing),
+                                    alpha_test(slot)], vfx_pairs(sets, slot) + samplers)
+
+
+# The cinematics' motion-vector flipbook (graphs/vfx/actor_igc_flipbook.slang): the exposure
+# and the fog volumes' far depth share s1, the reflections' cubes read through s3.
+@forward_translator('IGC_vfx_flipbookAtlas_mv_6d')
+def _igc_flipbook_ps(slot):
+    return ('vfx_forward_ps_main', ['VfxActorIgcFlipbook', alpha_test(slot)],
+            ['D4_S_material=s0', 'D4_S_exposureSampler=s1', 'D4_S_pass1=s2', 'D4_S_pass3=s3', 'D4_S_pass4=s4'])
+
+
+# Fork A's lit uber with no shadow map and no cloud shadow (graphs/vfx/actor_blend_lit_clear.slang):
+# its sets from the program, the reflections' cubes through the noise's sampler.
+@forward_translator('vfx_actor_transparent_lit_noShadows_environment')
+def _vfx_blend_lit_clear_ps(slot):
+    return _vfx_blend_lit_graph(slot, (None, 'VfxFormAlphaTest', 'VfxPbrMaterial', 'VfxLitFacingNone', 'VfxBlendLitClear'),
+                                ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_pass1=s3',
+                                 'D4_S_vfxShapeSampler=s4', 'D4_S_vfxNoiseSampler=s5', 'D4_S_pass4=s6'])
+
+
+# ---- V5 round 3 (fork U) ----
+# The unique effect actors drawn forward (roots/vfx/particle_ps.slang): the god rays
+# (graphs/vfx/actor_godray.slang), the portals, the barriers, the shadow clones and the other
+# one-of-a-kind surfaces. Each map's UV pair, from TEXCOORD8, is read from the pixel program.
+
+#: The unlit uber's samplers as the rigid god rays bind them: the ramp, the material's, the
+#: exposure's, the shape's, the noises' and the scene depth's.
+_UNIQUE_UNLIT_SAMPLERS = ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_vfxShapeSampler=s3',
+                          'D4_S_vfxNoiseSampler=s4', 'D4_S_pass4=s5']
+
+#: The god rays' UV sets by permutation.
+_GODRAY_UV_SETS = {
+    0: dict(noise1=0, color=1, shape=2, shapeAlt=3, colorMask=4, dissolve=5),
+    1: dict(noise1=0, noise2=1, color=2, shape=3, shapeAlt=4, colorMask=5, dissolve=6),
+    3: dict(distortion=0, noise1=1, noise2=2, color=3, shape=4, shapeAlt=5, colorMask=6, dissolve=7),
+}
+_GODRAY_FORMS = {'vfx_actor_env_godray': 'VfxGodrayEnv', 'vfx_actor_ToD_godray': 'VfxGodrayTimeOfDay'}
+
+
+@forward_translator(*_GODRAY_FORMS)
+def _godray_ps(slot):
+    r = slot['retail'][0]
+    sets = _GODRAY_UV_SETS.get(r['perm'])
+    if sets is None:
+        return None
+    _, noise, distortion = vfx_actor_policies(slot)
+    return ('vfx_forward_ps_main', ['VfxActorGodray<%s, %s, %s>' % (noise, distortion, _GODRAY_FORMS[r['shader']]),
+                                    alpha_test(slot)], vfx_pairs(sets, slot) + _UNIQUE_UNLIT_SAMPLERS)
+
+
+forward_translator('vfx_actor_unique_resurrect_godRay_actor_cameraFade')(lambda slot: slot['retail'][0]['perm'] == 3 and (
+    'vfx_forward_ps_main', ['VfxActorCameraFaded<VfxNoiseTwo, VfxDistortionMapped>', alpha_test(slot)],
+    vfx_pairs(dict(noise1=0, noise2=1, mask=3, distortion=4, color=5, shape=6, colorMask=7, shapeAlt=8, dissolve=9), slot) +
+    _UNIQUE_UNLIT_SAMPLERS) or None)
+
+#: The uber portal's UV sets by permutation (graphs/vfx/actor_portal.slang); its world position
+#: rides the last TEXCOORD, its noises' and shape's transforms CBMatTex rows 0, 4 and 32.
+_PORTAL_UV_SETS = {
+    0: dict(height1=8, height2=9, color=10, ring=14, mask=15, dissolve=16),
+    5: dict(distortion=10, height1=11, height2=12, color=13, ring=17, mask=18, dissolve=19),
+}
+_PORTAL_SAMPLERS = ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_portalColorSampler=s3',
+                    'D4_S_vfxNoiseSampler=s4', 'D4_S_pass4=s5']
+
+
+@forward_translator('vfx_actor_uber_portal', 'vfx_actor_uber_portal_noDOF')
+def _portal_ps(slot):
+    sets = _PORTAL_UV_SETS.get(slot['retail'][0]['perm'])
+    rows = sorted(r for r in slot['measured']['rows'].get('cb8', []) if isinstance(r, int))
+    if sets is None or rows != [0, 1, 4, 5, 32, 33]:
+        return None
+    distortion = 'VfxDistortionMapped' if 'distortion' in sets else 'VfxDistortionOff'
+    return ('vfx_forward_ps_main', ['VfxActorPortal<%s>' % distortion, alpha_test(slot)],
+            vfx_pairs(sets, slot) + ['D4_PORTAL_WORLD=%d' % last_texcoord(slot)] + _PORTAL_SAMPLERS)
+
+
+#: The player proximity barriers' UV sets and forms (graphs/vfx/actor_barrier.slang); the
+#: distortion's and the dissolve's CBMatTex rows are the program's third and fourth transforms.
+_BARRIER_FORMS = {
+    'vfx_actor_playerProximityBarrier':
+        ('VfxBarrierPlain', dict(color=9, shape=11, shapeAlt=13, mask=15, colorMask=16)),
+    'vfx_actor_playerProximityBubbleBarrier':
+        ('VfxBarrierBubble', dict(mask=4, color=6, shape=7, colorMask=8, shapeAlt=9)),
+}
+
+
+@forward_translator(*_BARRIER_FORMS)
+def _barrier_ps(slot):
+    r = slot['retail'][0]
+    rows = sorted(x for x in slot['measured']['rows'].get('cb8', []) if isinstance(x, int))
+    if r['perm'] != 0 or len(rows) != 8 or rows[:4] != [0, 1, 4, 5]:
+        return None
+    form, sets = _BARRIER_FORMS[r['shader']]
+    return ('vfx_forward_ps_main', ['VfxActorProximityBarrier<%s>' % form, alpha_test(slot)],
+            vfx_pairs(sets, slot) + ['D4_MATTEX_BARRIER_DISTORTION=%d' % rows[4], 'D4_MATTEX_BARRIER_DISSOLVE=%d' % rows[6]] +
+            _UNIQUE_UNLIT_SAMPLERS)
+
+
+#: The rogue's shadow clones (graphs/vfx/actor_clone.slang), on the opaque layer with their
+#: velocity: their forms, and their pairs as fork V2's vertex program packs them (the alpha's
+#: dissolve on uv1, the colour's on uv0); noises and mask through CBMatTex rows 4, 8 and 12.
+_CLONE_FORMS = {'vfx_actor_unique_rogue_shadowClone': 'VfxClonePlain', 'vfx_actor_unique_rogue_shadowClone_ult': 'VfxCloneUlt',
+                'vfx_actor_unique_rogue_shadowClone_deathTrap': 'VfxCloneDeathTrap'}
+_CLONE_SAMPLERS = ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_point=s3',
+                   'D4_S_vfxShapeSampler=s4', 'D4_S_vfxNoiseSampler=s5', 'D4_S_pass4=s6']
+
+
+@forward_translator(*_CLONE_FORMS)
+def _clone_ps(slot):
+    r = slot['retail'][0]
+    rows = sorted(x for x in slot['measured']['rows'].get('cb8', []) if isinstance(x, int))
+    if r['perm'] != 0 or rows != [4, 5, 8, 9, 12, 13]:
+        return None
+    return ('vfx_forward_velocity_ps_main', ['VfxActorShadowClone<%s>' % _CLONE_FORMS[r['shader']], alpha_test(slot)],
+            vfx_pairs(dict(dissolve=2, emissive=6, color=7, colorMask=8, shape=9, dissolve2=10), slot) + _CLONE_SAMPLERS)
+
+
+#: The parallax portals (graphs/vfx/actor_parallax_portal.slang); noise 1's UV at TEXCOORD7.
+forward_translator('vfx_actor_unique_townPortal', 'vfx_actor_unique_treasureGoblin_portal',
+                   'vfx_actor_unique_treasureGoblin_portal_noZBuffer')(lambda slot: slot['retail'][0]['perm'] == 0 and (
+    'vfx_forward_ps_main', ['VfxActorParallaxPortal', alpha_test(slot)],
+    vfx_pairs(dict(noise2=0, mask=4, color=5, shape=7), slot) +
+    ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_pomSampler=s3', 'D4_S_vfxNoiseSampler=s4',
+     'D4_S_emissiveMaskSampler=s5', 'D4_S_pass4=s6']) or None)
+
+#: The hell portal (graphs/vfx/actor_portal.slang); its origin and world position ride TEXCOORD16..17.
+forward_translator('vfx_actor_unique_hellPortal')(lambda slot: slot['retail'][0]['perm'] == 0 and (
+    'vfx_forward_ps_main', ['VfxActorHellPortal', alpha_test(slot)],
+    vfx_pairs(dict(noise1=0, noise2=1, mask=6, height1=7, color=8, height2=9, shape=11, emberMask=12, ring=13), slot) +
+    ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_vfxNoiseSampler=s3',
+     'D4_S_emissiveMaskSampler=s4', 'D4_S_pass4=s5']) or None)
+
+#: The hell portal's topper (graphs/vfx/actor_portal.slang); origin and world position at TEXCOORD13..14.
+forward_translator('IGC_BLB_vfx_actor_unique_hellPortal_topper')(lambda slot: slot['retail'][0]['perm'] == 0 and (
+    'vfx_forward_ps_main', ['VfxActorHellPortalTopper', alpha_test(slot)],
+    vfx_pairs(dict(index=2, height1=3, height2=4, shape=6, ring=7, emberMask=8), slot) +
+    ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_vfxNoiseSampler=s3',
+     'D4_S_portalIndexSampler=s4', 'D4_S_pass4=s5']) or None)
+
+#: The volumetric gradient (graphs/vfx/actor_volume.slang); the object position at TEXCOORD7.
+forward_translator('vfx_actor_unique_volumetric_gradient_mesh')(lambda slot: slot['retail'][0]['perm'] == 0 and (
+    'vfx_forward_ps_main', ['VfxActorVolumeGradient', alpha_test(slot)], ['D4_S_exposureSampler=s0', 'D4_S_pass4=s1']) or None)
+
+#: The unique forward ubers (graphs/vfx/actor_blend_unique.slang), by shader and permutation: the
+#: actor, distortion, form and own step policies and the UV sets. The elimination area's pass
+#: tests the stencil; the pixel program does not see it.
+_BLEND_UNIQUE = {
+    ('vfx_actor_unique_prismatic', 3): ('VfxActorFlatValues', 'VfxDistortionMapped', 'VfxFormAlphaTest', 'VfxUniquePrismatic',
+                                        dict(normal=2, noise1=3, noise2=4, mask=5, distortion=6, color=7, shape=8, shapeAlt=9,
+                                             dissolve=10)),
+    ('vfx_actor_transparent_emissive_unlit_twoSided_UV2PolarDissolve', 0):
+        ('VfxActorFlatValues', 'VfxDistortionOff', 'VfxFormAlphaTest', 'VfxUniquePolarDissolve',
+         dict(noise1=2, color=3, shape=4, shapeAlt=5, colorMask=6, dissolve=7, mask=8)),
+    ('vfx_actor_transparent_emissive_unlit_twoSided_UV2PolarDissolve', 1):
+        ('VfxActorFlatValues', 'VfxDistortionOff', 'VfxFormAlphaTest', 'VfxUniquePolarDissolve',
+         dict(noise1=2, noise2=3, mask=4, color=5, shape=6, colorMask=7, shapeAlt=8, dissolve=9)),
+    ('vfx_actor_unique_blend_unlit_vertexAnimation_ANDARIEL', 3):
+        ('VfxActorVertex', 'VfxDistortionMapped', 'VfxFormAlphaTest', 'VfxUniqueSwipe',
+         dict(swipe=0, noise1=1, noise2=2, mask=7, distortion=8, color=9, shape=10, colorMask=12, shapeAlt=13, dissolve=15)),
+    ('vfx_actor_unique_eliminateArea', 0):
+        ('VfxActorSkinned', 'VfxDistortionTwoMaps', 'VfxFormVertexAnim', 'VfxUniqueEliminateArea',
+         dict(noise1=0, mask=5, distortion=6, distortion2=7, color=8, shape=9, colorMask=11, shapeAlt=12, dissolve=14)),
+    ('vfx_actor_unique_eliminateArea', 3):
+        ('VfxActorSkinned', 'VfxDistortionTwoMaps', 'VfxFormVertexAnim', 'VfxUniqueEliminateArea',
+         dict(noise1=0, noise2=1, mask=6, distortion=7, distortion2=8, color=9, shape=10, colorMask=12, shapeAlt=13,
+              dissolve=15)),
+}
+
+
+@forward_translator(*sorted({s for s, _ in _BLEND_UNIQUE}))
+def _blend_unique_ps(slot):
+    r = slot['retail'][0]
+    form = _BLEND_UNIQUE.get((r['shader'], r['perm']))
+    if form is None:
+        return None
+    actor, distortion, tested, unique, sets = form
+    _, noise, _ = vfx_actor_policies(slot)
+    extra = []
+    if unique == 'VfxUniquePolarDissolve':
+        # Its dissolve's transform: the first CBMatTex row the program reads.
+        rows = sorted(x for x in slot['measured']['rows'].get('cb8', []) if isinstance(x, int))
+        if len(rows) != 2:
+            return None
+        extra = ['D4_MATTEX_POLAR_DISSOLVE=%d' % rows[0]]
+    return ('vfx_forward_ps_main', ['VfxActorBlendUnique<%s, %s, %s, %s, VfxBlendFogPlain, %s>' %
+                                    (actor, noise, distortion, tested, unique), alpha_test(slot)],
+            vfx_pairs(sets, slot) + _UNIQUE_UNLIT_SAMPLERS + extra)
+
+
+#: The treasure goblin's and the invasion's portal surfaces (graphs/vfx/actor_custom.slang): each
+#: material its own body; the colour gradient (tex 11), where read, takes s3 before the scene depth.
+_CUSTOM_BODIES = {
+    'invasionPortal_primary_V01': 'VfxCustomInvasionPortal',
+    'PvP_invasionPortal_flatCircle': 'VfxCustomInvasionCircle',
+    'PvP_invasionPortal_ring_V01': 'VfxCustomInvasionRing',
+    'treasuregoblin_fail_aethereal_meshes': 'VfxCustomAethereal',
+    'treasuregoblin_portal_fail_flatCircle': 'VfxCustomFailCircle',
+    'treasuregoblin_portal_line_energy': 'VfxCustomLineEnergy',
+    'treasuregoblin_portal_mesh_ring': 'VfxCustomMeshRing',
+    'treasuregoblin_portal_shader_infusion': 'VfxCustomInfusion',
+    'treasuregoblin_twistedSphere_closingFlare': 'VfxCustomClosingFlare',
+}
+
+
+@forward_translator(*_CUSTOM_BODIES)
+def _custom_ps(slot):
+    r = slot['retail'][0]
+    if r['perm'] != 0:
+        return None
+    graded = ['D4_S_vfxNoiseSampler=s3', 'D4_S_pass4=s4'] if 11 in r['textures'] else ['D4_S_pass4=s3']
+    return ('vfx_forward_ps_main', ['VfxActorCustom<%s>' % _CUSTOM_BODIES[r['shader']], alpha_test(slot)],
+            ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2'] + graded)
+
+
+# ---- V5 round 3 (fork V3) ----
+# The forward model surfaces' vertex programs outside the ubers: the ghosts, the transparent PBR
+# and fresnel actors, the flipbook blends, the fog actors and a few singles
+# (graphs/vertex/vfx/actor_forward.slang), on V3's and V1's roots and the instanced root with a
+# normal frame (roots/vfx/actor_forward_vs.slang): VfxActorColorPairs over a colour, a raw
+# policy and the pairs.
+
+_V3F_GHOST = 'VfxGhostDrift<VfxGhostActorFrame, %d, %s>'
+_V3F_FLIPBOOK = 'VfxFlipbookStepRaw<VfxActorSpaceRaw<%s>>'
+#: Per program, by a shader and permutation of its: its root form ('skin', 'rest', 'inst', or
+#: 'instFrame' with the instance's normal frame), its vertex animation (None or the anim), its
+#: raw policy (over the unmoved space, %s), the TEXCOORD its pairs start at, the pairs (`k`
+#: transform k on uv0, `[k]` on uv1) and the colour on COLOR0 (None: the root's fade, or none).
+_V3F_VS = {
+    ('monster_ghost2', 3): ('skin', _V3F_GHOST % (4, 'false'), 'VfxActorPositionRaw<%s>', 9, '0 1 2 3 4 5', None),
+    ('monster_ghost2', 6): ('skin', _V3F_GHOST % (4, 'false'), 'VfxActorPositionRaw<%s>', 9, '0 1 2 3 4 5', None),
+    ('monster_ghost2', 0): ('skin', _V3F_GHOST % (3, 'false'), 'VfxActorPositionRaw<%s>', 9, '0 1 2 3 4', None),
+    ('item_ghost', 0): ('skin', _V3F_GHOST % (2, 'false'), 'VfxActorPositionRaw<%s>', 9, '0 1 2 3', None),
+    ('mount_ghost_armor', 0): ('skin', _V3F_GHOST % (3, 'true'), 'VfxActorPositionRaw<%s>', 9, '0 1 2 3 4', None),
+    ('scene_fwd_emis_ghost', 0):
+        ('inst', 'VfxGhostDrift<VfxGhostInstanceFrame, 0, false>', 'VfxInstancePositionValuesRaw', 9, '0', None),
+    ('npc_druid_rep_spirit', 0):
+        ('skin', 'VfxSpiritDrift', 'VfxActorNormalAtRaw<VfxSkinnedPositionUvsRaw, 10>', 11, '0 1 2 3 4', 'VfxVertexColor'),
+    ('akarat_goldenGhost', 0): ('skin', None, 'VfxActorPositionRaw<%s>', 8, '[0] 1 2 3 0', None),
+    ('akarat_goldenGhost_hair', 0):
+        ('skin', 'VfxHairSway<8>', 'VfxActorPositionUv1Raw<%s>', 9, '[0] [1] 2 3 4 5 6 [7] [8] 0 9', None),
+    ('npc_mirage', 0): ('skin', 'VfxMirageNoise', 'VfxActorSpaceRaw<%s>', 8, '0', None),
+    ('X1_SpiritRealm', 0):
+        ('skin', None, 'VfxActorFresnelRaw<VfxActorPositionRaw<%s>, %s, VfxFresnelSpiritRealm, 9>', 8, '0 1', None),
+    ('Weapon_firstKhazra_Shadow', 0):
+        ('skin', None, 'VfxActorFresnelRaw<VfxActorSpaceRaw<%s>, %s, VfxFresnelShadow, 9>', 7, '0 1 2', 'VfxVertexColor'),
+    ('actor_gizmo_distanceScaling', 0):
+        ('rest', None, 'VfxActorFresnelRaw<VfxRestLastClipRaw<VfxActorSpaceRaw<%s>>, %s, VfxFresnelEmissive, 9>', 8, '0 1',
+         'VfxVertexColor'),
+    ('Obscurer', 0): ('rest', None, 'VfxViewOriginRaw', 8, '', None),
+    ('actor_transparent_pbr', 0): ('skin', None, 'VfxActorSpaceRaw<%s>', 7, '0 1 2 3 4 5 6', None),
+    ('npc_transparent', 0): ('skin', None, 'VfxActorPositionRaw<%s>', 8, '0 1 2 3 4 5', None),
+    ('actor_transparent_pbr_doublesided', 0): ('skin', None, 'VfxActorSpaceRaw<%s>', 7, '0 1 2 3 4 5', None),
+    ('actor_transparent_ghost', 0): ('skin', None, 'VfxActorUv0Raw<%s>', 8, '0', None),
+    ('X1_SpiritRealm_Tainted', 0): ('skin', None, 'VfxActorSpaceRaw<%s>', 7, '0', None),
+    ('death_damageType_firePseudo_hell', 0): ('skin', None, 'VfxActorUv0Raw<%s>', 8, '0 1 2 3 4 [5] 6 7', None),
+    ('monster_transparent', 0):
+        ('skin', None, 'VfxActorNormalAtRaw<VfxSkinnedPositionUvsRaw, 11>', 12, '0 1 2 3', 'VfxVertexColor'),
+    ('actor_gBuffer_lit_vertexAnimation_additiveMask', 5):
+        ('skin', 'VertexWindNoise<WindNoiseSkinned, 3, 2, 6>', 'VfxActorSpaceRaw<%s>', 8,
+         '0 1 2 [2] 3 [3] 4 5 6 7 [6] 8 9 10 [9] 11 12', 'VfxVertexColor'),
+    ('actor_add_trans', 0): ('skin', None, 'VfxActorSpaceRaw<%s>', 7, '0', 'VfxSecondVertexColor'),
+    ('actor_transparent_fresnel_am2x_cGrad_uvDist1_shapeMask', 0):
+        ('skin', None, 'VfxActorSpaceRaw<%s>', 7, '0 1 2 3', 'VfxSecondVertexColor'),
+    ('actor_blend_trans_am_cGrad', 0): ('rest', None, 'VfxActorSpaceRaw<%s>', 7, '0 1 2 3 4', None),
+    ('actor_transparent_fresnel_am2x_cGrad_uvDist1_supersoft', 0): ('rest', None, 'VfxActorSpaceRaw<%s>', 7, '0 1 2 3', None),
+    ('witch_fireball_proj_sphere_deletewhenyoucan', 0): ('rest', None, 'VfxActorSpaceRaw<%s>', 7, '0 1 2 3 4', None),
+    ('actor_transparent_fresnel_am2x_cGrad_uvDist2_2side', 0): ('rest', None, 'VfxActorSpaceRaw<%s>', 7, '0 1 2 3 4', None),
+    ('actor_transparent_oneSided_fresnel_am2x_cGrad_uvDist1_shapeMask', 0):
+        ('rest', None, 'VfxActorSpaceRaw<%s>', 7, '0 1 2 3', 'VfxSecondVertexColor'),
+    ('actor_blend_trans_cGrad', 1): ('rest', None, 'VfxActorSpaceRaw<%s>', 7, '0 1 2', 'VfxSecondVertexColor'),
+    ('actor_transparent_fogDUN', 0): ('instFrame', None, 'VfxNoRaw', 7, '0 1', 'VfxVertexColor'),
+    ('actor_blend_flipbookBlend_unlit', 2): ('rest', None, _V3F_FLIPBOOK, 9, '0 1 2 3', 'VfxVertexColor'),
+    ('actor_blend_flipbookBlend_unlit', 3): ('rest', None, _V3F_FLIPBOOK, 9, '0 1 2 3 4', 'VfxVertexColor'),
+    ('actor_blend_flipbookBlend_unlit', 5): ('rest', None, _V3F_FLIPBOOK, 9, '0 1 2 3 4 5', 'VfxVertexColor'),
+    ('actor_blend_flipbookBlend_unlit_Max_de_jour', 6): ('skin', None, _V3F_FLIPBOOK, 9, '0 1 2 3', 'VfxVertexColor'),
+    ('actor_blend_flipbookBlend_lit', 2): ('rest', None, _V3F_FLIPBOOK, 9, '0 1 2 3', 'VfxVertexColor'),
+    ('actor_blend_flipbookBlend_lit', 3): ('rest', None, _V3F_FLIPBOOK, 9, '0 1 2 3 4', 'VfxVertexColor'),
+    ('actor_blend_flipbookBlend_unlit_vertexAnim', 3):
+        ('rest', 'VertexWindNoise<WindNoiseRest, 2, 1, 6>', _V3F_FLIPBOOK, 9, '0 1 [1] 2 [2] 3 4 5 6 [6] 7', 'VfxVertexColor'),
+}
+_V3F_SPACE = {'skin': 'VfxActorSkinnedSpace', 'rest': 'VfxActorRestSpace', 'inst': 'VfxActorInstance',
+              'instFrame': 'VfxActorInstance'}
+
+
+def _v3f_pairs(colour: str, raw: str, first: int, pairs: str) -> str:
+    """VfxActorColorPairs of a pair list: its codes (transform * 2, + 1 on uv1) six to a word."""
+    codes = [int(c.strip('[]')) * 2 + c.startswith('[') for c in pairs.split()]
+    assert len(codes) <= 18 and max(codes, default=0) < 32, pairs
+    packed = [sum(c << (5 * j) for j, c in enumerate(codes[at:at + 6])) for at in (0, 6, 12)]
+    return 'VfxActorColorPairs<%s, %s, %d, %d, %d, %d, %d>' % (colour, raw, first, len(codes), *packed)
+
+
+def _v3f_vs(slot):
+    form = next((_V3F_VS[(r['shader'], r['perm'])] for r in slot['retail'] if (r['shader'], r['perm']) in _V3F_VS), None)
+    # `actor_blend_trans` passes its fade on COLOR2, which the interpolants have no setter for.
+    if form is None:
+        return None
+    kind, anim, raw, first, pairs, colour = form
+    graph = _v3f_pairs(colour or 'VfxNoColor', raw.replace('%s', _V3F_SPACE[kind]), first, pairs)
+    if kind == 'inst':
+        return 'actor_blend_instanced_vs_main', [graph, anim or 'NoVertexAnim']
+    if kind == 'instFrame':
+        return 'actor_blend_instanced_frame_vs_main', [graph, normal_frame(slot), anim or 'NoVertexAnim']
+    if kind == 'rest':
+        return 'actor_blend_pose_vs_main', [graph, 'ObjectRestPose<%s>' % (anim or 'NoVertexAnim')]
+    if anim is not None:
+        return 'actor_blend_anim_vs_main', [graph, anim]
+    return 'actor_blend_vs_main', [graph]
+
+
+vertex_translator(*sorted({s for s, _ in _V3F_VS} | {
+    'monster_ghost_hollowSwipe', 'monster_ghost', 'mount_ghost', 'global_keyhole', 'actor_transparent_pbr_erode',
+    'actor_fireball_sphereExplosion', 'actor_transparent_fogEXT', 'actor_transparent_fogEXT_noShadows',
+    'actor_blend_flipbookBlend_lit_environment_noShadow', 'actor_blend_trans'}))(_v3f_vs)
+
+
+# ---- V5 round 3 (fork H) ----
+# The tail of round 3's model surfaces, each shader a graph of its own: the old fresnel actors
+# (graphs/vfx/actor_fresnel.slang), the weapon's shadow (weapon_shadow.slang), the world boss's
+# spawn pools and their lit pieces (world_boss_pool.slang, world_boss_lit.slang), the fogged cut-outs
+# (actor_obscurer.slang), the scenes' unlit surfaces (scene_unlit.slang, on the velocity root),
+# the death screen, the cinematics' forward surfaces, the school fire, the scale wipe and the
+# forward dissolve by texture (death_screen, igc_forward, school_fire, prop_wipe,
+# actor_blend_lit_unique.slang).
+# Per shader: its graph and its samplers' registers, by the role the graph reads them in.
+
+#: The fresnel actors' samplers: the exposure, the gradient, the maps, the scene's depth.
+_H_FRESNEL_SAMPLERS = 'exposureSampler=s0 gradientSampler=s1 material=s2 pass4=s3'
+#: The scenes' unlit samplers: the maps, the exposure, the blue noise.
+_H_SCENE_SAMPLERS = 'material=s0 exposureSampler=s1 point=s2'
+#: The world boss's lit pieces' samplers: the damage ramp, the maps, the exposure, the frame's.
+_H_BOSS_LIT_SAMPLERS = 'rampSampler=s0 material=s1 exposureSampler=s2 pass1=s3 pass2=s4 pass3=s5 passShadow=s6 pass4=s7'
+
+_H_PS = {
+    'actor_add_trans': ('VfxActorAddTrans', 'material=s0 exposureSampler=s1 pass4=s2'),
+    'actor_blend_trans_cGrad': ('VfxActorBlendTrans', _H_FRESNEL_SAMPLERS),
+    'actor_blend_trans_am_cGrad': ('VfxActorBlendTransAm', _H_FRESNEL_SAMPLERS),
+    'actor_fireball_sphereExplosion': ('VfxActorFireball', _H_FRESNEL_SAMPLERS),
+    'witch_fireball_proj_sphere_deletewhenyoucan':
+        ('VfxWitchFireball', 'exposureSampler=s0 vfxShapeSampler=s1 gradientSampler=s2 material=s3 pass4=s4'),
+    'actor_transparent_fresnel_am2x_cGrad_uvDist1_supersoft': ('VfxActorFresnelSupersoft', _H_FRESNEL_SAMPLERS),
+    'actor_transparent_fresnel_am2x_cGrad_uvDist1_shapeMask': ('VfxActorFresnelShapeMask', _H_FRESNEL_SAMPLERS),
+    'actor_transparent_oneSided_fresnel_am2x_cGrad_uvDist1_shapeMask':
+        ('VfxActorFresnelOneSided', 'exposureSampler=s0 gradientSampler=s1 material=s2'),
+    'actor_transparent_fresnel_am2x_cGrad_uvDist2_2side':
+        ('VfxActorFresnelTwoSided', 'exposureSampler=s0 vfxShapeSampler=s1 material=s2 pass4=s3'),
+    'Obscurer': ('VfxObscurer', 'pass0=s0 pass3=s1 pass4=s2'),
+    'global_keyhole': ('VfxKeyhole', 'material=s0 pass0=s1 pass3=s2'),
+    'Weapon_firstKhazra_Shadow': ('VfxWeaponShadow', 'rampSampler=s0 exposureSampler=s1 material=s2 vfxNoiseSampler=s3'),
+    'worldBoss_abyssLord_spawnPool_wind':
+        ('VfxSpawnPool<VfxSpawnPoolMapsShared, false, true>',
+         'rampSampler=s0 material=s1 exposureSampler=s2 vfxNoiseSampler=s3 pass4=s4'),
+    'worldBoss_abyssLord_spawnPool_soulercoasters':
+        ('VfxSpawnPool<VfxSpawnPoolMapsOwn, true, false>',
+         'rampSampler=s0 material=s1 exposureSampler=s2 vfxNoiseSampler=s3 pass4=s4 vfxShapeSampler=s5'),
+    'deathScreen': ('VfxDeathScreen', 'rampSampler=s0 exposureSampler=s1 vfxShapeSampler=s2 vfxNoiseSampler=s3 pass4=s4'),
+    'igc_actor_gbuff_alphablend_emissive_pbr': ('VfxIgcEmissive', 'material=s0'),
+    'igc_atmo_gradient_no_light': ('VfxIgcAtmoGradient', 'material=s0'),
+    'igc_sixD_master': ('VfxIgcSixD', 'material=s0 point=s1 pass4=s2'),
+    'scene_fwd_unlit_basic': ('VfxSceneUnlit', _H_SCENE_SAMPLERS),
+    'IGC_scene_fwd_unlit_fog_control': ('VfxSceneUnlitFog', _H_SCENE_SAMPLERS),
+    'scene_fwd_editModeGizmo': ('VfxEditGizmo', 'exposureSampler=s0'),
+    'BVid_BlackScreen': ('VfxBlackScreen', ''),
+    'sean_test': ('VfxSeanTest', 'pass4=s0'),
+    'prop_opaque_scale_wipe_vertAnim':
+        ('VfxPropScaleWipe', 'material=s0 gradientSampler=s1 vfxShapeSampler=s2 vfxNoiseSampler=s3'),
+    'Axe Bad Data': ('VfxBadData', ''),
+    'vfx_actor_blend_unique_lit_pbr_dissolveByTexture':
+        ('VfxDissolveByTextureForward', 'rampSampler=s0 exposureSampler=s1 pass1=s2 pass2=s3 vfxShapeSampler=s4 '
+                                        'vfxNoiseSampler=s5 passShadow=s6 pass4=s7'),
+    # %s: the world position line's form (flags 32).
+    'vfxSchool_simpleFire_additive_hellgate_blizzcon2019': ('VfxSchoolFire<%s>', 'material=s0'),
+    # The distortion map shares the probes' sampler (pass3).
+    'worldBoss_abyssLord_spawnCrack_goo':
+        ('VfxActorTransparent<VfxLitFrontSpawnCrack, VfxLitFacingNone, VfxLitDimmed>', _H_BOSS_LIT_SAMPLERS),
+    'worldBoss_abyssLord_spawnPool_blackunder':
+        ('VfxActorTransparent<VfxLitFrontSpawnPoolUnder, VfxLitFacingNone, VfxLitDimmed>', _H_BOSS_LIT_SAMPLERS),
+}
+
+#: The shaders that write the screen velocity beside the colour.
+_H_VELOCITY = {'scene_fwd_unlit_basic', 'IGC_scene_fwd_unlit_fog_control', 'scene_fwd_editModeGizmo', 'BVid_BlackScreen'}
+
+
+@forward_translator(*_H_PS)
+def _h_ps(slot):
+    r = slot['retail'][0]
+    shader = r['shader']
+    graph, samplers = _H_PS[shader]
+    if '%s' in graph:
+        graph = graph % ('true' if r['flags'] & 32 else 'false')
+    entry = 'vfx_forward_velocity_ps_main' if shader in _H_VELOCITY else 'vfx_forward_ps_main'
+    return entry, [graph, alpha_test(slot)], ['D4_S_' + s for s in samplers.split()]
+
+
+#: `environmentVFX_actor_transparent_uber_pbr_lit_noShadows`'s UV sets by permutation: the simply
+#: lit plain form's, the distortion's set after the mask's.
+_H_ENV_LIT_UV_SETS = {
+    3: dict(normal=0, noise1=1, noise2=2, mask=3, distortion=4, color=5, shape=6, colorMask=7, shapeAlt=8, dissolve=9),
+}
+
+
+@forward_translator('environmentVFX_actor_transparent_uber_pbr_lit_noShadows')
+def _h_env_lit_ps(slot):
+    # The simply lit uber's plain form (fork B's) under the simple light with no shadow maps, one
+    # sided: no shadow sampler, the scene's depth one up.
+    r = slot['retail'][0]
+    sets = _H_ENV_LIT_UV_SETS.get(r['perm'])
+    if sets is None:
+        return None
+    actor, noise, distortion = vfx_actor_policies(slot)
+    distortion = 'VfxDistortionTwoMaps' if 106 in r['textures'] else distortion
+    graph = 'VfxActorBlendSimpleLit<%s, %s, %s, VfxFormAlphaTest, VfxSimpleMappedUnshadowed<VfxPbrMaterial>, ' \
+            'VfxLitFacingNever>' % (actor, noise, distortion)
+    samplers = 'rampSampler=s0 material=s1 exposureSampler=s2 pass1=s3 vfxShapeSampler=s4 vfxNoiseSampler=s5 pass4=s6'
+    return 'vfx_forward_ps_main', [graph, alpha_test(slot)], vfx_pairs(sets, slot) + ['D4_S_' + s for s in samplers.split()]
+
+
+# ---- V5 round 3 (fork V4) ----
+# The vertex programs of the remaining VFX actors: the noise-additive uber, the environment
+# translucents, the god rays, the proximity barriers, the opaque unlit ubers, the IGC effects,
+# the death screen, the resurrection ghost and the world boss's spawn pools. Most are V1's,
+# V2's and V3's roots and graphs over other pair lists (graphs/vertex/vfx/actor_effects.slang
+# holds the rest).
+
+#: Per program, by its first shader and permutation: its root form ('skin', 'rest', 'inst',
+#: 'vat'), its vertex animation (None, the wind noise's transforms of textures 100, 99 and 108,
+#: or the anim), its raw policy (over the unmoved space, %s), the TEXCOORD its pairs start at,
+#: the pairs (`k` transform k on uv0, `[k]` on uv1) and the fresnel after them.
+_V4_VS = {
+    ('vfx_actor_transparent_uber_pbr_lit_noiseAdditive', 1):
+        ('inst', None, 'VfxActorSpaceRaw<%s>', 8, '0 1 2 3 4 5 6 7 8 [7] 9', 'ActorFresnelPlain'),
+    ('vfx_actor_transparent_uber_pbr_unlit_noiseAdditive_vertexAnim', 1):
+        ('inst', (3, 2, 6), 'VfxActorSpaceRaw<%s>', 8, '0 1 2 [2] 3 [3] 4 5 6 7 [6] [7] 8 9 10 11 12', 'ActorFresnelPlain'),
+    ('vfx_actor_transparent_uber_pbr_lit_noiseAdditive_vertexAnim', 1):
+        ('rest', (3, 2, 6), 'VfxActorSpaceRaw<%s>', 8, '0 1 2 [2] 3 [3] 4 5 6 7 [6] [7] 8 9 10 11 12', 'ActorFresnelPlain'),
+    ('environmentVFX_actor_transparent_lit_noShadows_translucent', 0):
+        ('inst', None, 'VfxActorSpaceRaw<%s>', 8, '0 1 2 3 4 5 6 [5] 7', 'ActorFresnelPlain'),
+    ('environmentVFX_actor_transparent_lit_noShadows_translucent', 2):
+        ('inst', None, 'VfxActorSpaceRaw<%s>', 8, '0 1 2 3 4 5 6 7 [6] 8', 'ActorFresnelPlain'),
+    ('environmentVFX_actor_transparent_lit_noShadows_translucent', 3):
+        ('inst', None, 'VfxActorSpaceRaw<%s>', 8, '0 1 2 3 4 5 6 7 8 [7] 9', 'ActorFresnelPlain'),
+    ('environmentVFX_actor_transparent_lit_noShadows_translucent_vertexAnim', 3):
+        ('inst', (3, 2, 6), 'VfxActorSpaceRaw<%s>', 8, '0 1 2 [2] 3 [3] 4 5 6 7 [6] [7] 8 9 10 11 12', 'ActorFresnelPlain'),
+    ('environmentVFX_actor_transparent_lit_fakeDoF_noShadows_noDoF_translucent_mmos', 0):
+        ('rest', None, 'VfxActorSpaceRaw<%s>', 8, '0 1 2 3', 'ActorFresnelPlain'),
+    ('vfx_actor_transparent_lit_noShadows_environment', 2):
+        ('rest', None, 'VfxActorSpaceRaw<%s>', 8, '0 1 2 3 4 5 6 [5] 7', 'VfxFresnelAlphaEmissive'),
+    ('vfx_actor_env_godray', 0): ('inst', None, 'VfxActorSpaceRaw<%s>', 8, '0 1 2 [2] 3 4', 'VfxFresnelAlphaEmissive'),
+    ('vfx_actor_env_godray', 1): ('inst', None, 'VfxActorSpaceRaw<%s>', 8, '0 1 2 3 [3] 4 5', 'VfxFresnelAlphaEmissive'),
+    ('vfx_actor_env_godray', 3): ('inst', None, 'VfxActorSpaceRaw<%s>', 8, '0 1 2 3 4 [4] 5 6', 'VfxFresnelAlphaEmissive'),
+    ('vfx_actor_ToD_godray', 1): ('inst', None, 'VfxActorSpaceRaw<%s>', 8, '0 1 2 3 [3] 4 5', 'VfxFresnelAlphaEmissive'),
+    ('vfx_actor_playerProximityBarrier', 0):
+        ('rest', (3, 2, 6), 'VfxActorUv0Raw<%s>', 9, '0 1 2 [2] 3 [3] 4 5 6 7 [6] [7] 8 9 10 11', 'ActorFresnelPlain'),
+    ('IGC_BLB_FX_vein_actor_unique_mephisto_bubble', 9):
+        ('skin', None, 'VfxActorUv0Raw<%s>', 9, '0 1 2 3 4 5 6 7 8 [7] 9 10 11 12 13 14', 'VfxFresnelEmissiveAlpha'),
+    ('vfx_actor_playerProximityBubbleBarrier', 0):
+        ('rest', None, 'VfxActorUv0Raw<%s>', 9, '0 1 2 3 4 5 6 [5] 7', 'VfxFresnelBubbleBarrier'),
+    ('vfx_actor_transparent_emissive_unlit_twoSided_UV2PolarDissolve', 0):
+        ('inst', None, 'VfxInstanceUv1ValuesRaw', 9, '0 1 2 [2] 3 4 5', 'VfxFresnelAlphaEmissive'),
+    ('vfx_actor_transparent_emissive_unlit_twoSided_UV2PolarDissolve', 1):
+        ('inst', None, 'VfxInstanceUv1ValuesRaw', 9, '0 1 2 3 4 5 [4] 6', 'VfxFresnelAlphaEmissive'),
+    # The opaque unlit ubers pass last frame's clip position (TEXCOORD4) too.
+    ('vfx_actor_opaque_uber_unlit_alphatest', 0):
+        ('inst', None, 'VfxInstanceLastClipRaw<VfxActorSpaceRaw<%s>>', 8, '0 1 2 3 [3] 4 5 6', 'VfxFresnelAlphaEmissive'),
+    ('vfx_actor_opaque_uber_unlit_alphatest', 1):
+        ('inst', None, 'VfxInstanceLastClipRaw<VfxActorSpaceRaw<%s>>', 8, '0 1 2 3 4 5 6 [5] 7', 'VfxFresnelAlphaEmissive'),
+    ('vfx_actor_opaque_uber_unlit_noAA', 1):
+        ('rest', None, 'VfxRestLastClipRaw<VfxActorSpaceRaw<%s>>', 8, '0 1 2 3 4 5 6 [5] 7', 'VfxFresnelAlphaEmissive'),
+    ('vfx_actor_opaque_uber_unlit_noAA', 3):
+        ('rest', None, 'VfxRestLastClipRaw<VfxActorSpaceRaw<%s>>', 8, '0 1 2 3 4 5 6 7 [6] 8', 'VfxFresnelAlphaEmissive'),
+    # The veins pass uv2 beside their fresnel (VfxActorUv2FresnelListUvs); 'vat' is the VAT root
+    # (roots/vfx/actor_unique_vs.slang) over its pose and frames.
+    ('IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat_static', 3):
+        ('rest', None, 'VfxActorSpaceRaw<%s>', 8, '0 1 2 3 4 5 6 7 8 9 10', 'uv2 VfxFresnelEmissiveAlpha'),
+    ('IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat', 11):
+        ('vat', ('VatUnskinned', 'VatOneFrame'), 'VfxActorUv1Raw<%s>', 9, '0 1 2 3 4 5 6 7 8 9', 'uv2 VfxFresnelEmissiveAlpha'),
+    ('IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat', 15):
+        ('vat', ('VatUnskinned', 'VatTwoFrames'), 'VfxActorUv1Raw<%s>', 9, '0 1 2 3 4 5 6 7 8 9', 'uv2 VfxFresnelEmissiveAlpha'),
+    ('igc_vfx_spiritTear', 3): ('skin', (3, 2, 10), 'VfxActorUv0Raw<%s>', 9,
+                                '0 1 2 [2] 3 [3] 4 5 6 7 8 9 10 [10] [9] 11 12', 'VfxFresnelColorAlphaEmissive'),
+}
+#: The forms with no fresnel after their pairs (VfxActorColorPairs), as _V4_VS less the fresnel,
+#: with the colour on COLOR0 (None: none) last. 'restColorTangent' is 'rest' with the tangent
+#: and its sign from the vertex colour.
+_V4_PAIRS = {
+    ('IGC_vfx_flipbookAtlas_mv_6d', 0):
+        ('rest', None, 'VfxFlipbookAtlasStepRaw<VfxActorSpaceRaw<%s>>', 8, '0', 'VfxVertexColor'),
+    ('resurrect_playerGhost', 0): ('skin', 'VfxResurrectGhostDrift', 'VfxBoundsHeightRaw<VfxActorPositionRaw<%s>, 13>', 8,
+                                   '0 1 2 3 4 5 6 7 8', None),
+    ('resurrect_playerGhost_noAlbedo', 0): ('skin', 'VfxResurrectGhostDrift',
+                                            'VfxBoundsHeightRaw<VfxActorPositionRaw<%s>, 12>', 8, '0 1 2 3 4 5 6 7', None),
+    ('worldBoss_abyssLord_spawnPool_wind', 0):
+        ('skin', None, 'VfxActorFresnelRaw<VfxNoRaw, %s, ActorFresnelPlain, 9>', 7, '0 1 2 3', 'VfxVertexColor'),
+    ('worldBoss_abyssLord_spawnPool_soulercoasters', 0):
+        ('rest', None, 'VfxActorFresnelRaw<VfxNoRaw, %s, ActorFresnelPlain, 9>', 7, '0 1 2 3', 'VfxVertexColor'),
+    ('worldBoss_abyssLord_spawnPool_blackunder', 0):
+        ('skin', 'VfxSpawnPoolSwell', 'VfxActorUv0Raw<%s>', 8, '0 1 2 3 4 5', 'VfxVertexColor'),
+    ('worldBoss_abyssLord_spawnCrack_goo', 0):
+        ('skin', 'VfxSpawnPoolSwell', 'VfxActorUv0Raw<%s>', 8, '0 1 2 3 4 5 6 7 8 9', 'VfxVertexColor'),
+    ('worldBoss_abyssLord_spawnpool_DELETE_starswater', 0): ('skin', None, 'VfxNoRaw', 7, '0 1', None),
+    ('vfxSchool_simpleFire_additive_hellgate_blizzcon2019', 0): ('rest', None, 'VfxNoRaw', 7, '0 1', None),
+    ('deathScreen', 0): ('rest', None, 'VfxNoRaw', 8, '0 1 2 3 4 5 6', 'VfxVertexColor'),
+    ('vfx_maskedNoise_vertAnim', 0):
+        ('rest', 'VfxMaskedNoisePush<4>', 'VfxActorSpaceRaw<%s>', 8, '0 1 2 3 4', 'VfxVertexColor'),
+    ('vfx_actor_tornado_projectile', 0):
+        ('restColorTangent', (4, 3, 6), 'VfxTornadoFadeRaw<VfxActorUv0Raw<%s>, 13>', 8, '0 1 2 3 [3] 4 [4] 5 6 [6]',
+         'VfxVertexColor'),
+}
+_V4_SPACE = {'skin': 'VfxActorSkinnedSpace', 'rest': 'VfxActorRestSpace', 'inst': 'VfxActorInstance',
+             'restColorTangent': 'VfxActorRestSpace'}
+
+
+def _v4_pairs_vs(slot, form):
+    kind, anim, raw, first, pairs, colour = form
+    if isinstance(anim, tuple):
+        anim = 'VertexWindNoise<%s, %d, %d, %d>' % ('WindNoiseSkinned' if kind == 'skin' else 'WindNoiseRest', *anim)
+    graph = _v3f_pairs(colour or 'VfxNoColor', raw.replace('%s', _V4_SPACE[kind]), first, pairs)
+    if kind != 'skin':
+        pose = 'VfxRestPoseColorTangent' if kind == 'restColorTangent' else 'ObjectRestPose'
+        return 'actor_blend_pose_vs_main', [graph, '%s<%s>' % (pose, anim or 'NoVertexAnim')]
+    if anim is not None:
+        return 'actor_blend_anim_vs_main', [graph, anim]
+    return 'actor_blend_vs_main', [graph]
+
+
+def _v4_vs(slot):
+    keys = [(r['shader'], r['perm']) for r in slot['retail']]
+    paired = next((_V4_PAIRS[k] for k in keys if k in _V4_PAIRS), None)
+    if paired is not None:
+        return _v4_pairs_vs(slot, paired)
+    form = next((_V4_VS[k] for k in keys if k in _V4_VS), None)
+    if form is None:
+        return None
+    kind, anim, raw, first, pairs, fresnel = form
+    if kind == 'vat':
+        pose, frames = anim
+        anim = 'VatSoftBody<%s>' % frames
+        space = moved = 'VfxVatSpace<%s, %s>' % (pose, anim)
+    else:
+        space = _V4_SPACE[kind]
+        if isinstance(anim, tuple):
+            anim = ('VfxInstanceWindNoise<%d, %d, %d>' % anim if kind == 'inst' else
+                    'VertexWindNoise<%s, %d, %d, %d>' % ('WindNoiseSkinned' if kind == 'skin' else 'WindNoiseRest', *anim))
+        moved = space if anim is None else 'VfxActorMovedSpace<%s, %s>' % (space, anim)
+    tail, fresnel = fresnel.split() if ' ' in fresnel else ('list', fresnel)
+    graph = '%s<%s, %s, %s, %d, %d, %d, %d, %d>' % (
+        {'list': 'VfxActorRawListUvs', 'uv2': 'VfxActorUv2FresnelListUvs'}[tail], moved, raw.replace('%s', space),
+        fresnel, first, *_v1_list_pairs(pairs))
+    if kind == 'vat':
+        return 'actor_blend_vat_vs_main', [graph, pose, anim]
+    if kind == 'inst':
+        return 'actor_blend_instanced_vs_main', [graph, anim or 'NoVertexAnim']
+    if kind == 'rest':
+        return 'actor_blend_pose_vs_main', [graph, 'ObjectRestPose<%s>' % (anim or 'NoVertexAnim')]
+    if anim is not None:
+        return 'actor_blend_anim_vs_main', [graph, anim]
+    return 'actor_blend_vs_main', [graph]
+
+
+vertex_translator(*sorted({s for s, _ in _V4_VS} | {s for s, _ in _V4_PAIRS} |
+                         {'vfx_actor_transparent_uber_pbr_unlit_noiseAdditive',
+                          'IGC_footage_plane_procedural_noise_transparent_uber_pbr_lit',
+                          'vfx_actor_playerProximityBarrier_lit', 'deathScreen_blur'}))(_v4_vs)
+# The paint simulation: the simulation's own pose and fresnel (VfxSimulationUvs), in the actor's root.
+vertex_translator('IGC_vfx_actor_transparent_paint_vertexAnim_lit')(
+    lambda slot: ('actor_blend_pose_vs_main', ['VfxSimulationUvs', 'VfxSimulationPose']))
+
+
+# ---- V5 round 3 (fork V5) ----
+# The scene, prop and IGC surfaces that draw forward: their vertex programs, on V3's and V1's
+# roots (roots/vfx/actor_blend_vs.slang, actor_blend_moved_vs.slang, actor_forward_vs.slang),
+# the G-buffer's object roots and, for `Axe Bad Data`, roots/vfx/nothing_vs.slang; mostly V3's
+# VfxActorColorPairs (_v3f_pairs) over the G-buffer's animations and poses; their own pieces
+# are in graphs/vertex/vfx/surface_forward.slang.
+
+_V5V_GLOW = 'VertexExtrudedGlow<%s>'
+_V5V_LAST = 'VfxRestLastClipRaw<VfxNoRaw>'
+#: Per program, by a shader and permutation of its, as _V3F_VS: its root form ('skin', 'rest',
+#: 'inst', 'instFrame' with the instance's normal frame, 'object' the G-buffer's unskinned root
+#: with no forward tail), its vertex animation (None or the anim), its raw policy (over the
+#: unmoved space, %s), the TEXCOORD its pairs start at, the pairs (`k` transform k on uv0, `[k]`
+#: on uv1), the colour on COLOR0 (None: the root's fade, or none) and, where not the stream's,
+#: the uv0 the pairs read (VfxUv0ColorPairs).
+_V5V_VS = {
+    ('scene_fwd_trans_basic_alphablend_doublesided_vertanim_banner', 0):
+        ('instFrame', 'VertexBannerAt<1>', 'VfxActorSpaceRaw<%s>', 8, '0 1 2 [2] [0] 3 4 5', 'VfxInstanceFadeUnfloored'),
+    ('magenta', 0): ('rest', None, _V5V_LAST, 7, '', None),
+    ('igc_actor_gbuff_alpha_fresnel_blend_emissive_pbr', 0): ('skin', None, 'VfxActorUv01Raw<%s>', 9, '0 1 2 3', None),
+    ('scene_fwd_editModeGizmo', 0):
+        ('inst', 'VertexGizmoShrink', 'VfxInstanceMovedLastClipRaw<VertexGizmoShrink, VfxNoRaw>', 7, '', None),
+    ('Hero_Eye_WetPool', 0): ('skin', None, 'VfxNoRaw', 7, '0', None),
+    ('igc_swipefx', 0): ('rest', None, 'VfxActorUv0Raw<%s>', 8, '', None),
+    ('BVid_BlackScreen', 0): ('rest', None, _V5V_LAST, 7, '', None),
+    ('prop_fwd_trans_basic_alphablend_doublesided_vertanim_banner', 0):
+        ('skin', 'VertexPropFlutterRaised<2>', 'VfxNoRaw', 8, '0 1 2 3 [3] [1] 4 5 6', None),
+    ('igc_actor_gbuff_alphablend_emissive_pbr', 0): ('skin', None, 'VfxActorUv0Raw<%s>', 8, '0 1', None),
+    ('IGC_AQS_1050__actor_gBuffer_vertexAnim_VAT_refract', 0): ('skin', None, 'VfxNoRaw', 7, '', None),
+    ('igc_atmo_gradient_no_light', 0): ('rest', None, 'VfxActorUv0Raw<%s>', 8, '0', None),
+    ('prop_fwd_trans_basic', 0): ('skin', None, 'VfxNoRaw', 7, '0 [1] [0] 2 3', None),
+    ('DoNotRender', 0): ('skin', None, 'VfxNoRaw', 7, '', None),
+    ('igc_fluid_test', 0): ('instFrame', None, 'VfxNoRaw', 7, '0 1 2 3 4', None),
+    ('igc_atmo_gradient', 0): ('rest', None, 'VfxActorUv0Raw<%s>', 8, '0', None),
+    ('sean_test', 0): ('rest', None, 'VfxNoRaw', 7, '', None),
+    ('scene_fwd_trans_basic', 0): ('instFrame', None, 'VfxNoRaw', 7, '0 1 2 [2] [1] 3 4 5', None),
+    ('IGC_glowSkin', 0): ('skin', None, 'VfxActorUv0Raw<%s>', 8, '0', None),
+    ('igc_sixD_master', 0): ('skin', None, 'VfxNoRaw', 7, '0 1', None),
+    ('IGC_scene_fwd_unlit_fog_control', 0): ('object', None, 'VfxNoRaw', 7, '0', None),
+    ('igc_pfv_3110_vani_eye', 0): ('skin', None, 'VfxActorLastClipRaw<VfxNoRaw>', 7, '0 1 [1] [2] 3 4 5', None),
+    ('IGC_Footage', 0): ('rest', None, 'VfxNoRaw', 7, '0', None),
+    ('prop_transparent_distort_pbr', 0): ('rest', None, 'VfxNoRaw', 7, '0 1', None),
+    ('scene_fwd_unlit_basic', 0): ('object', None, 'VfxNoRaw', 7, '0', None),
+    ('actor_transparent_textureSet2_colorMult_uvDist2', 0): ('skin', None, 'VfxNoRaw', 7, '0 1 2 3 4', None),
+    ('scene_fwd_trans_basic_uvscale', 0):
+        ('instFrame', None, 'VfxNoRaw', 7, '0 1 2 [2] [1] 3 4 5', None, 'Uv0InstanceScaled'),
+    ('scene_fwd_trans_fresnelControl', 0): ('instFrame', None, 'VfxNoRaw', 7, '0 [1] [0] 2', None),
+    ('IGC_actor_transparent', 1): ('rest', None, 'VfxNoRaw', 8, '0 1 2', None),
+    ('Ideation_Hawezar_actor_transparent_softAlpha_pbr', 0): ('rest', None, 'VfxNoRaw', 7, '0 1', 'VfxVertexColor'),
+    ('IGC_def_Transparent_StainedGlass', 0): ('inst', None, 'VfxActorUv0Raw<%s>', 8, '0 1 2 3 [2] [1] 4 5 6 7', None),
+    ('prop_def_gbuff_basic_vertanim_noise_extrudedGlow', 0):
+        ('skin', _V5V_GLOW % 'VertexWindNoise<WindNoiseSkinned, 1, 0, 2>', 'WindNoiseUv0Raw', 8, '0 1 [0] 2 [1] [2] 3', None),
+    ('scene_def_gbuff_basic_vertanim_noise_extrudedGlow', 0):
+        ('instFrame', _V5V_GLOW % 'VfxInstanceWindNoise<1, 0, 2>', 'WindNoiseUv0Raw', 8, '0 1 [0] 2 [1] [2] 3', None),
+    ('scene_def_opaque_softBlendDithered_PhysicalTranslucency', 0):
+        ('instFrame', None, 'VfxInstanceLastClipRaw<VfxNoRaw>', 7, '0 1 [2] [1] 3', None),
+    ('lacuni_trapper_bola_hlsl', 0):
+        ('rest', 'VertexBolaSwing', 'VfxMovedLastClipRaw<VertexBolaSwing, VfxNoRaw>', 7, '0', None),
+    ('prop_def_opaque_softBlendDithered_physicalTranslucency_dissolve', 0):
+        ('skin', None, 'VfxActorLastClipRaw<VfxPropBoxRaw>', 10, '0 [1] [2] 3 4 5', None),
+    ('waterfall_blend_trans_am2x_cGrad_aGrad_uvDist2x', 0):
+        ('rest', None, 'VfxActorFresnelRaw<VfxNoRaw, %s, ActorFresnelPlain, 12>', 8, '0 1 2 3 4 5 6', None),
+    ('prop_opaque_scale_wipe_vertAnim', 0): ('rest', 'VertexScaleWipe', 'VfxNoRaw', 8, '0 [1] 2 3 [4] 5 6', None),
+}
+_V5V_SPACE = dict(_V3F_SPACE, object='VfxActorRestSpace')
+#: The VAT fires' and refractions' pose: a Houdini VAT read through a lookup, uv0 and the VAT's
+#: colour at its texel after it.
+_V5V_VAT_LOOKUP = ('actor_blend_pose_vs_main', ['VatLookupColorUvs<%s>' % _env_list('u0 -'), 'VatLookupPose'])
+#: The programs whose spec is not a pair list's: the root and its specialization.
+_V5V_SPECS = {
+    ('IGC_POP_VAT_fire', 0): _V5V_VAT_LOOKUP,
+    ('IGC_actor_gBuffer_vertexAnim_VAT_refract', 0): _V5V_VAT_LOOKUP,
+    ('bloodTransformation_hlsl', 0): ('actor_blend_pose_vs_main', [
+        'VfxDissolveUvs<%s>' % _v3f_pairs('VfxNoColor', 'VfxMovedLastClipRaw<VertexBloodTransformation, VfxNoRaw>', 8,
+                                          '0 [1] 2 3 4 [4] 5 [5] 1 6'),
+        'ObjectRestPose<VertexBloodTransformation>']),
+    ('IGC_opaque_subsurface_pbr_eye_dilation', 0): ('object_vs_main', ['ActorUvs<10, 4>']),
+    ('IGC_Footage_CamFacing', 0): ('actor_blend_instanced_frame_vs_main', [
+        'VfxCamFacingTangent<%s, InstanceNormalMatrix>' % _env_list('BoxI u0 -'), 'InstanceNormalMatrix', 'VertexCamFacing']),
+    ('IGC_footage_plane_procedural_noise_transparent_uber_pbr_lit_cam_facing', 2): ('actor_blend_instanced_vs_main', [
+        'VfxCamFacingTangent<%s, WorldViewFrame>' % _v3f_pairs(
+            'VfxVertexColor', 'VfxActorFresnelRaw<VfxInstanceUv0ValuesRaw, VfxActorMovedPointSpace<VfxActorInstance, '
+            'VertexCamFacing>, ActorFresnelPlain, 14>', 9, '0 1 2 3 4 5 6 7 [6] 8'),
+        'VertexCamFacing']),
+    ('prop_def_gbuff_basic_doublesided_eyelid_movement', 0):
+        ('object_anim_vs_main', [_v3f_pairs('VfxNoColor', 'VfxNoRaw', 7, '0 [1] [0] 2 3'), 'VertexEyelidBlink']),
+    ('IGC_trans_pbr_world_position_opacity_eyelid_movement', 0):
+        ('object_anim_vs_main', ['VfxHeightOpacityUvs<ActorColorUvs<11, 12>>', 'VertexEyelidBlink']),
+    ('Axe Bad Data', 0): ('vfx_nothing_vs_main', []),
+}
+
+
+def _v5v_vs(slot):
+    keys = [(r['shader'], r['perm']) for r in slot['retail']]
+    spec = next((_V5V_SPECS[k] for k in keys if k in _V5V_SPECS), None)
+    if spec is not None:
+        return spec
+    form = next((_V5V_VS[k] for k in keys if k in _V5V_VS), None)
+    if form is None:
+        return None
+    kind, anim, raw, first, pairs, colour, *uv0 = form
+    graph = _v3f_pairs(colour or 'VfxNoColor', raw.replace('%s', _V5V_SPACE[kind]), first, pairs)
+    if uv0:
+        graph = graph.replace('VfxActorColorPairs<', 'VfxUv0ColorPairs<%s, ' % uv0[0], 1)
+    if kind == 'object':
+        return 'object_pose_vs_main', [graph, 'ObjectRestPose<%s>' % (anim or 'NoVertexAnim')]
+    if kind == 'inst':
+        return 'actor_blend_instanced_vs_main', [graph, anim or 'NoVertexAnim']
+    if kind == 'instFrame':
+        return 'actor_blend_instanced_frame_vs_main', [graph, normal_frame(slot), anim or 'NoVertexAnim']
+    if kind == 'rest':
+        return 'actor_blend_pose_vs_main', [graph, 'ObjectRestPose<%s>' % (anim or 'NoVertexAnim')]
+    if anim is not None:
+        return 'actor_blend_anim_vs_main', [graph, anim]
+    return 'actor_blend_vs_main', [graph]
+
+
+vertex_translator(*sorted({s for s, _ in _V5V_VS} | {s for s, _ in _V5V_SPECS} | {
+    'igc_glass', 'igc_glass_actor', 'IGC_POP_VAT_fire_DOFSupport_Dithering',
+    'igc_actor_gbuff_lit_pbr_2sided_emissive_transparent'}))(_v5v_vs)
+
+
+# ---- V5 round 3 (fork L1) ----
+# The constant dielectrics whose lights the game's fast math folds (graphs/vfx/actor_transparent_folded.slang,
+# graphs/vfx/actor_blend_lit_folded.slang), and fork A's lit forms whose products it ordered its own way.
+
+#: The lit transparent surfaces lit by the folded lights. `magenta` stays unbuilt: its constant
+#: albedo (1, 0, 1) has the compiler drop green's diffuse, ambient and emission and order green's
+#: specular apart from red's and blue's, so a few pixels differ by 1-16 ulp and a green NaN.
+for _shader, _light in (('IGC_POP_VAT_fire', 'VfxLitOpenRough'), ('IGC_POP_VAT_fire_DOFSupport_Dithering', 'VfxLitOpenRough'),
+                        ('X1_SpiritRealm_Tainted', 'VfxLitOpenBlack'), ('X1_SpiritRealm', 'VfxLitOpenBlack'),
+                        ('lacuni_trapper_bola_hlsl', 'VfxLitDimmedRough'),
+                        ('bloodTransformation_hlsl', 'VfxLitDimmedDielectric')):
+    _VFX_LIT_SURFACE_FRONTS[_shader] = _VFX_LIT_SURFACE_FRONTS[_shader][:2] + (_light,) + \
+        _VFX_LIT_SURFACE_FRONTS[_shader][3:]
+    _VFX_LIT_INEXACT.discard(_shader)
+
+# The emissive fresnel's glow scaled by the value before the mask; the deprecated cylinder's glow.
+_VFX_BLEND_LIT_UNIQUE['vfx_actor_unique_blend_pbr_lit_vertexAnim_clampNoise_emissiveFresnel'] = \
+    _VFX_BLEND_LIT_UNIQUE['vfx_actor_unique_blend_pbr_lit_vertexAnim_clampNoise_emissiveFresnel'][:4] + \
+    ('VfxBlendLitEmissiveFresnelValued',)
+_VFX_BLEND_LIT_UNIQUE['DEPRECATED_vfx_actor_transparent_uber_pbr_skinEnabled_lit_cylindricalUV'] = \
+    _VFX_BLEND_LIT_UNIQUE['DEPRECATED_vfx_actor_transparent_uber_pbr_skinEnabled_lit_cylindricalUV'][:4] + \
+    ('VfxBlendLitCylinderGlow',)
+
+# The alpha swipe's permutation 0, and both lit as a rough dielectric outside the water.
+_VFX_BLEND_LIT_UNIQUE['mm_vfx_actor_blend_alphaSwipe_uber_lit_pbr_vertexAnim_skinEnabled'][0][0] = dict(
+    noise1=0, distortion=5, distortion2=6, color=7, shape=9, shapeAlt=11, normal=12, swipe=13, mask=14, colorMask=15,
+    dissolve=16)
+
+
+def _vfx_blend_lit_dielectric_ps(slot):
+    spec = _vfx_blend_lit_unique_ps(slot)
+    if spec is None:
+        return None
+    root, policies, defines = spec
+    graph = policies[0].replace('VfxActorBlendLit<', 'VfxActorBlendLitDielectric<', 1).replace(
+        ', VfxPbrConstant,', ', VfxPbrRoughDielectric,', 1)
+    return root, [graph] + policies[1:], defines
+
+
+FORWARD_TRANSLATORS['mm_vfx_actor_blend_alphaSwipe_uber_lit_pbr_vertexAnim_skinEnabled'] = _vfx_blend_lit_dielectric_ps
+
+
+# The additive lit uber: the plain lit form's sets and maps, its values on TEXCOORD7, lit under the
+# dimming lights.
+@forward_translator('vfx_actor_add_uber_pbr_lit_twoSided')
+def _vfx_add_lit_ps(slot):
+    sets = _with_normal(_VFX_BLEND_UV_SETS)
+    form = ({0: sets[0], 3: sets[9]}, 'VfxFormAlphaTest', 'VfxPbrMaterial', 'VfxLitFacingNone', 'VfxBlendLitDimmed')
+    return _vfx_blend_lit_graph(slot, form)
+
+
+# The lit chain lightning (graphs/vfx/rope_lightning_lit.slang): pairs from TEXCOORD8; the gradient
+# and the distortion maps read with the frame's s3 and s4, the probes' cubes with alpha 1's s6.
+forward_translator('rope_blend_chainLightning')(lambda slot: (
+    'vfx_forward_ps_main', ['VfxRopeLightningLit', alpha_test(slot)],
+    ['D4_VFX_PAIR_alphaMask=0', 'D4_VFX_PAIR_distortion=1', 'D4_VFX_PAIR_distortion2=2', 'D4_VFX_PAIR_dissolve=3',
+     'D4_VFX_PAIR_shape=4', 'D4_VFX_PAIR_alpha2=5', 'D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2',
+     'D4_S_pass1=s3', 'D4_S_pass2=s4', 'D4_S_lightningMaskSampler=s5',
+     'D4_S_vfxShapeSampler=s6', 'D4_S_passShadow=s7', 'D4_S_pass4=s8']))
+
+
+# ---- V5 round 3 (fork L2) ----
+# The boss portal (graphs/vfx/actor_boss_portal.slang), the resurrection's and Akarat's lit
+# ghosts and the lit mesh ropes, drawn forward (roots/vfx/particle_ps.slang).
+
+#: The boss portal's graph, UV pairs (packed from TEXCOORD9, counted from TEXCOORD8) and
+#: samplers, by shader: the unlit cinematic's, and the lit one's (the lit uber's, the gradient's
+#: at s5).
+_BOSS_PORTALS = {
+    'IGC_BLB_vfx_bossPortal_shader': (
+        'VfxActorBossPortal', dict(noise1=2, noise2=3, swirl=4, glowMask=5, mask=6, shade=7, distortion2=8,
+                                   distortion=9, shape=10, colorMask=11, emissive=12),
+        ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_gradientSampler=s3',
+         'D4_S_vfxNoiseSampler=s4', 'D4_S_pass4=s5']),
+    'vfx_bossPortal_shader': (
+        'VfxActorBossPortalLit', dict(noise1=2, noise2=3, swirl=4, normal=5, glowMask=6, mask=7, distortion2=8,
+                                      distortion=9, shape=10, colorMask=11, emissive=12),
+        ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_pass1=s3', 'D4_S_pass2=s4',
+         'D4_S_gradientSampler=s5', 'D4_S_vfxNoiseSampler=s6', 'D4_S_passShadow=s7', 'D4_S_pass4=s8']),
+}
+
+
+@forward_translator(*_BOSS_PORTALS)
+def _boss_portal_ps(slot):
+    graph, sets, samplers = _BOSS_PORTALS[slot['retail'][0]['shader']]
+    return ('vfx_forward_ps_main', [graph, alpha_test(slot)], ['D4_VFX_PAIR_%s=%d' % kv for kv in sets.items()] + samplers)
+
+
+#: The resurrection ghosts' colour policy and UV pairs (from TEXCOORD8) by shader
+#: (graphs/vfx/actor_resurrect_ghost.slang).
+_RESURRECT_GHOSTS = {
+    'resurrect_playerGhost': ('ResurrectAlbedoMapped', dict(metal=0, ao=1, noise1=2, color=3, noise2=4, alphaMask=5, normal=6,
+                                                            emissive=7, roughness=8)),
+    'resurrect_playerGhost_noAlbedo': ('ResurrectAlbedoBaked', dict(metal=0, ao=1, noise1=2, noise2=3, normal=4, alphaMask=5,
+                                                                    emissive=6, roughness=7)),
+}
+
+
+# The exposure and the fog volumes' far depth share s1; the volumes and the split sum s2, the
+# reflections' cubes s3.
+@forward_translator(*_RESURRECT_GHOSTS)
+def _resurrect_ghost_ps(slot):
+    albedo, sets = _RESURRECT_GHOSTS[slot['retail'][0]['shader']]
+    return ('vfx_forward_ps_main', ['VfxResurrectGhost<%s>' % albedo, alpha_test(slot)],
+            ['D4_VFX_PAIR_%s=%d' % kv for kv in sets.items()] +
+            ['D4_S_material=s0', 'D4_S_exposureSampler=s1', 'D4_S_pass1=s2', 'D4_S_pass3=s3', 'D4_S_pass4=s4'])
+
+
+# The lit mesh rope (graphs/vfx/rope_mesh_lit.slang): every map on the colour's base pair or
+# per-meter pair; the lit trail's samplers.
+@forward_translator('vfx_ropeOrTrail_blend_textureSet1_lit_pbr')
+def _mesh_rope_lit_ps(slot):
+    return ('vfx_forward_ps_main', ['VfxMeshRopeLit', alpha_test(slot)],
+            ['D4_VFX_PAIR_color=0', 'D4_VFX_PAIR_colorPM=1'] + _VFX_LIT_TRAIL_SAMPLERS)
+
+
+# ---- V5 round 3 (fork L4) ----
+# The leftovers of forks U, V2 and V3: the spiritborn ruler and its vertex half, the lit unique
+# actors, the storm's power, the death screen, the spirit tear, and `actor_blend_trans`'s vertex
+# half. Vertex graphs: graphs/vertex/vfx/actor_pairs_long.slang.
+
+
+def _l4_pairs(colour: str, raw: str, first: int, pairs: str) -> str:
+    """VfxActorColorPairsLong of a pair list (`k` transform k on uv0, `[k]` on uv1): its codes
+    (transform * 2, + 1 on uv1) six to a word, four words."""
+    codes = [int(c.strip('[]')) * 2 + c.startswith('[') for c in pairs.split()]
+    assert len(codes) <= 24 and max(codes, default=0) < 32, pairs
+    packed = [sum(c << (5 * j) for j, c in enumerate(codes[at:at + 6])) for at in (0, 6, 12, 18)]
+    return 'VfxActorColorPairsLong<%s, %s, %d, %d, %d, %d, %d, %d>' % (colour, raw, first, len(codes), *packed)
+
+
+#: The spiritborn ruler's vertex half (skinned, VertexWindNoise on transforms 5, 4 and 10): the
+#: linear vertex colour, the object point at TEXCOORD7, uv0 and uv1 at 8 and 9, the rim of the
+#: moved vertex at TEXCOORD23, and 24 pairs from TEXCOORD11. Fork V2's translator declined it
+#: (its pairs need a fourth code word); it answers this shader's other slots.
+_L4_RULER_WIND = 'VertexWindNoise<WindNoiseSkinned, 5, 4, 10>'
+_L4_RULER_VS = ('actor_blend_anim_vs_main', [
+    _l4_pairs('VfxVertexColor', 'VfxActorFresnelRaw<VfxSkinnedPositionUvsRaw, VfxActorMovedSpace<VfxActorSkinnedSpace, %s>, '
+              'VfxFresnelSquareRoot, 23>' % _L4_RULER_WIND, 11,
+              '0 1 [0] 2 [2] 3 4 5 [4] [5] 6 7 8 [6] [8] 9 10 [9] [10] 11 [11] 12 [12] 13'), _L4_RULER_WIND])
+_l4_v2_vs = VERTEX_TRANSLATORS.pop('sprint_cat_spectral')
+
+
+@vertex_translator('sprint_cat_spectral', 'vfx_actor_unique_spiritborn_ruler')
+def _l4_ruler_vs(slot):
+    if [(r['shader'], r['perm']) for r in slot['retail']] == [('sprint_cat_spectral', 0),
+                                                               ('vfx_actor_unique_spiritborn_ruler', 0)]:
+        return _L4_RULER_VS
+    return _l4_v2_vs(slot) if any(r['shader'] == 'sprint_cat_spectral' for r in slot['retail']) else None
+
+
+#: `actor_blend_trans` (unskinned): both vertex colours in linear, the fade on COLOR2, five pairs
+#: on uv0 from TEXCOORD7. Fork V3's translator declined it; it answers the shader's other slots.
+_l4_v3_vs = VERTEX_TRANSLATORS.pop('actor_blend_trans')
+
+
+@vertex_translator('actor_blend_trans')
+def _l4_blend_trans_vs(slot):
+    if [(r['shader'], r['perm']) for r in slot['retail']] == [('actor_blend_trans', 0)]:
+        return ('actor_blend_pose_vs_main',
+                [_v3f_pairs('VfxTwoVertexColorsFaded', 'VfxNoRaw', 7, '0 1 2 3 4'), 'ObjectRestPose<NoVertexAnim>'])
+    return _l4_v3_vs(slot)
+
+
+#: The spiritborn ruler's spectral pass (graphs/vfx/actor_spectral.slang): its pairs as its
+#: vertex half packs them; the shape's and second alpha's sampler s0, the blue noise's s3.
+forward_translator('sprint_cat_spectral')(lambda slot: slot['retail'][0]['perm'] == 0 and (
+    'vfx_forward_ps_main', ['VfxActorSpectral', alpha_test(slot)],
+    ['D4_S_vfxShapeSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_point=s3',
+     'D4_S_vfxNoiseSampler=s4', 'D4_S_pass4=s5']) or None)
+
+
+#: The lit player proximity barrier (graphs/vfx/actor_barrier_lit.slang): fork U's barrier with
+#: the normal map's set (pair 14) and the lit uber's samplers.
+@forward_translator('vfx_actor_playerProximityBarrier_lit')
+def _l4_barrier_lit_ps(slot):
+    rows = sorted(x for x in slot['measured']['rows'].get('cb8', []) if isinstance(x, int))
+    if slot['retail'][0]['perm'] != 0 or len(rows) != 8 or rows[:4] != [0, 1, 4, 5]:
+        return None
+    return ('vfx_forward_ps_main', ['VfxActorProximityBarrier<VfxBarrierLit>', alpha_test(slot)],
+            vfx_pairs(dict(color=9, shape=11, shapeAlt=13, normal=14, mask=15, colorMask=16), slot) +
+            ['D4_MATTEX_BARRIER_DISTORTION=%d' % rows[4], 'D4_MATTEX_BARRIER_DISSOLVE=%d' % rows[6]] +
+            _VFX_BLEND_LIT_SAMPLERS)
+
+
+#: `vfx_andariel_stormDamage` (graphs/vfx/actor_storm.slang): its pairs from TEXCOORD9 (fork V2's
+#: vertex packing), by permutation; the distortion map where the program reads one (`105`).
+_L4_STORM_SETS = {
+    2: dict(flow=2, noise1=3, noise2=4, shape=5, shapeAlt=6, dissolve=7, mask=8),
+    5: dict(flow=2, distortion=3, noise1=4, noise2=5, shape=6, shapeAlt=7, dissolve=8, mask=9),
+}
+_L4_STORM_SAMPLERS = ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_pass3=s3',
+                      'D4_S_vfxShapeSampler=s4', 'D4_S_vfxNoiseSampler=s5', 'D4_S_pass4=s6', 'D4_S_gradientSampler=s7']
+
+
+@forward_translator('vfx_andariel_stormDamage')
+def _l4_storm_ps(slot):
+    r = slot['retail'][0]
+    if r['perm'] not in _L4_STORM_SETS:
+        return None
+    distortion = 'VfxDistortionMapped' if 105 in r['textures'] else 'VfxDistortionOff'
+    return ('vfx_forward_ps_main', ['VfxActorStorm<%s>' % distortion, alpha_test(slot)],
+            ['D4_VFX_PAIR_%s=%d' % kv for kv in _L4_STORM_SETS[r['perm']].items()] + _L4_STORM_SAMPLERS)
+
+
+#: `vfx_actor_unique_druid_storm` (graphs/vfx/actor_druid_storm.slang): fork B's simply lit uber
+#: with a flash; its pairs from TEXCOORD8 (fork V2's vertex packing) by permutation.
+_L4_DRUID_STORM_SETS = {
+    0: dict(normal=0, noise1=1, mask=6, flash=7, color=8, shape=9, colorMask=11, shapeAlt=12, dissolve=14),
+    1: dict(normal=0, noise1=1, noise2=2, mask=7, flash=8, color=9, shape=10, colorMask=12, shapeAlt=13, dissolve=15),
+}
+
+
+@forward_translator('vfx_actor_unique_druid_storm')
+def _l4_druid_storm_ps(slot):
+    sets = _L4_DRUID_STORM_SETS.get(slot['retail'][0]['perm'])
+    if sets is None:
+        return None
+    actor, noise, distortion = vfx_actor_policies(slot)
+    return ('vfx_forward_ps_main', ['VfxActorDruidStorm<%s, %s, %s, VfxFormAlphaTest, VfxSimpleMapped<VfxPbrMaterial, false>, '
+                                    'VfxLitFacingTwoSided>' % (actor, noise, distortion), alpha_test(slot)],
+            vfx_pairs(sets, slot) + _VFX_BLEND_SIMPLE_SAMPLERS)
+
+
+#: Lilith's cascade (graphs/vfx/actor_lilith_cascade.slang): its pairs from TEXCOORD8 (fork V2's
+#: vertex packing), the vertex fresnel after them; the lit uber's samplers past the blue noise's.
+@forward_translator('vfx_actor_unique_lilithCascade')
+def _l4_lilith_cascade_ps(slot):
+    if slot['retail'][0]['perm'] != 1:
+        return None
+    return ('vfx_forward_ps_main', ['VfxActorLilithCascade', alpha_test(slot)],
+            vfx_pairs(dict(noise1=2, noise2=3, color=8, shape=10, shapeAlt=12, normal=13, swipe=14, mask=15, colorMask=16,
+                           dissolve=17), slot) +
+            ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_point=s3', 'D4_S_pass1=s4',
+             'D4_S_pass2=s5', 'D4_S_vfxShapeSampler=s6', 'D4_S_vfxNoiseSampler=s7', 'D4_S_passShadow=s8', 'D4_S_pass4=s9'])
+
+
+#: The wings (graphs/vfx/actor_wings.slang): unlit despite the name; pairs from TEXCOORD8 (fork
+#: V2's vertex packing), the vertex fresnel after them.
+@forward_translator('vfx_actor_unique_blend_uber_lit_pbr_vertexAnim_vrig_wings_skinEnabled_noDOF')
+def _l4_wings_ps(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    return ('vfx_forward_ps_main', ['VfxActorWings', alpha_test(slot)],
+            vfx_pairs(dict(noise1=4, distortion=9, color=10, shape=12, shapeAlt=15, noiseMask=16, wingFlow=17, colorMask=18,
+                           dissolve=19), slot) + _UNIQUE_UNLIT_SAMPLERS)
+
+
+#: The storm's power (graphs/vfx/actor_storm.slang): unlit, on its instance's values; its pairs
+#: from TEXCOORD9 (fork V2's vertex packing).
+@forward_translator('vfx_andariel_stormDamage_power')
+def _l4_storm_power_ps(slot):
+    r = slot['retail'][0]
+    if r['perm'] != 2:
+        return None
+    distortion = 'VfxDistortionMapped' if 105 in r['textures'] else 'VfxDistortionOff'
+    return ('vfx_forward_ps_main', ['VfxActorStormPower<%s>' % distortion, alpha_test(slot)],
+            ['D4_VFX_PAIR_%s=%d' % kv for kv in dict(flow=2, distortion=3, noise1=4, noise2=5, shape=6, alpha2=7, dissolve=8,
+                                                     mask=9).items()] +
+            ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_vfxNoiseSampler=s3', 'D4_S_pass4=s4',
+             'D4_S_vfxShapeSampler=s5', 'D4_S_gradientSampler=s6'])
+
+
+#: The combined death screen (graphs/vfx/death_screen_combined.slang): its pairs from TEXCOORD9
+#: (fork V2's vertex packing).
+@forward_translator('vfx_actor_unique_deathScreen_combined')
+def _l4_death_screen_combined_ps(slot):
+    if slot['retail'][0]['perm'] != 0:
+        return None
+    return ('vfx_forward_ps_main', ['VfxDeathScreenCombined', alpha_test(slot)],
+            ['D4_VFX_PAIR_%s=%d' % kv for kv in dict(screenCut=2, distortion=3, distortion2=4, screenEdge=5, ripple=6, dissolve=7,
+                                                     alpha2=8).items()] +
+            ['D4_S_rampSampler=s0', 'D4_S_exposureSampler=s1', 'D4_S_vfxShapeSampler=s2', 'D4_S_vfxNoiseSampler=s3'])
+
+
+#: The spirit tear (graphs/vfx/actor_spirit_tear.slang): fork C's spirit realm actor's two noises;
+#: its pairs from TEXCOORD9 (fork V4's vertex packing), the vertex fresnel after them; its
+#: samplers as fork C's.
+@forward_translator('igc_vfx_spiritTear')
+def _l4_spirit_tear_ps(slot):
+    if slot['retail'][0]['perm'] != 3:
+        return None
+    return ('vfx_forward_ps_main', ['VfxActorSpiritTear<VfxTrailAberratedNoiseTwo>', alpha_test(slot)],
+            vfx_pairs(dict(noise1=2, noise2=3, mask=8, distortion=9, distortion2=10, color=11, aberration=12, shape=13,
+                           shapeAlt=16, colorMask=17, dissolve=18), slot) +
+            ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_vfxShapeSampler=s3',
+             'D4_S_vfxNoiseSampler=s4', 'D4_S_pass4=s5'])
+
+
+# ---- V5 round 3 (fork L3) ----
+# The unlit actor ubers fork B left: the three-noise skinned forms (graphs/vfx/
+# actor_blend_three_noise.slang). Each program's sets are read from it.
+
+#: The plain unlit skinned forms' samplers past the ramp, material and exposure: shape, noise,
+#: the scene's depth.
+_L3_SKIN_SAMPLERS = _VFX_BLEND_SKIN_SAMPLERS + ['D4_S_vfxShapeSampler=s3', 'D4_S_vfxNoiseSampler=s4', 'D4_S_pass4=s5']
+
+#: The three-noise forms' (form, sets) by shader.
+_L3_THREE_NOISE = {
+    'MM_inarius_uvScale_3noise_vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided': ('VfxThreeNoiseInarius', dict(
+        noise1=4, noise2=5, noise1Alt=6, noise2Alt=8, distortion=12, distortion2=13, distortionAlt=14, color=15,
+        distortion2Alt=16, shape=17, noise3=19, mask=20, colorMask=21, dissolve=22)),
+    'MM_3noise_vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided': ('VfxThreeNoisePlain', dict(
+        noise1=2, noise2=3, noise1Alt=4, noise2Alt=5, distortion=10, distortion2=11, distortionAlt=12, color=13,
+        distortion2Alt=14, shape=15, noise3=17, mask=18, noise3Alt=19, colorMask=20, dissolve=21)),
+}
+
+
+@forward_translator(*_L3_THREE_NOISE)
+def _l3_three_noise_ps(slot):
+    r = slot['retail'][0]
+    if r['perm'] != 0:
+        return None
+    form, sets = _L3_THREE_NOISE[r['shader']]
+    return ('vfx_forward_ps_main', ['VfxActorBlendThreeNoise<%s>' % form, alpha_test(slot)],
+            vfx_pairs(sets, slot) + _L3_SKIN_SAMPLERS)
+
+
+#: The forms of graphs/vfx/actor_blend_unlit_forms.slang by (shader, permutation): the uber's
+#: policies and the sets.
+_L3_UNLIT_FORMS = {
+    ('vfx_actor_blend_uber_unlit_fakeReflection', 0): (
+        'VfxActorVertex, VfxNoiseOne, VfxDistortionOff, VfxFormAlphaTest, VfxBlendFogPlain, VfxBlendUnlitFakeReflection',
+        dict(noise1=2, mask=4, color=5, shape=6, colorMask=7, shapeAlt=8, dissolve=9)),
+    ('vfx_actor_blend_uber_unlit_vertexAnim_noise_directional_skinEabled', 3): (
+        'VfxActorSkinned, VfxNoiseTwo, VfxDistortionOff, VfxFormAlphaTest, VfxBlendFogPlain, VfxBlendUnlitMaskGlow',
+        dict(noise1=7, noise2=8, mask=11, color=12, shape=13, colorMask=14, shapeAlt=15, dissolve=16)),
+}
+
+
+@forward_translator(*{shader for shader, _ in _L3_UNLIT_FORMS})
+def _l3_unlit_forms_ps(slot):
+    r = slot['retail'][0]
+    form = _L3_UNLIT_FORMS.get((r['shader'], r['perm']))
+    if form is None:
+        return None
+    return ('vfx_forward_ps_main', ['VfxActorBlendUnlitFormed<%s>' % form[0], alpha_test(slot)],
+            vfx_pairs(form[1], slot) + _L3_SKIN_SAMPLERS)
+
+
+#: The instanced flipbook form's sets (graphs/vfx/actor_blend_flipbook.slang), from its
+#: permutation 1; its dissolve takes the program's one CBMatTex transform.
+_L3_FLIPBOOK_SETS = dict(alpha2=4, noise1=5, noise2=6, mask=7, maskAlt=8, distortion=9, distortionPM=10, color=11,
+                         shape=12, colorAlt=13, shapePM=14, colorMask=15)
+
+
+@forward_translator('vfx_actor_blend_uber_unlit_flipbookVerticalScroll_noise1uv2')
+def _l3_flipbook_ps(slot):
+    if slot['retail'][0]['perm'] != 1:
+        return None
+    return ('vfx_forward_ps_main', ['VfxActorBlendFlipbookScroll', alpha_test(slot)],
+            vfx_pairs(_L3_FLIPBOOK_SETS, slot) + ['D4_MATTEX_VFX_DISSOLVE=%d' % mattex_row(slot)] + _VFX_BLEND_SKIN_SAMPLERS +
+            ['D4_S_vfxNoiseSampler=s3', 'D4_S_pass4=s4'])
+
+
+#: The polar actor's sets by permutation (graphs/vfx/actor_blend_polar.slang); 9 reads the
+#: polar distortion. The emissive mask's polar tiling is the offset of the program's one
+#: CBMatTex transform.
+_L3_POLAR_SETS = {
+    3: dict(noise1=2, noise2=3, color=4, shape=5, colorMask=6, dissolve=7),
+    9: dict(noise1=2, noise2=3, distortion=5, color=6, shape=7, colorMask=8, dissolve=9),
+}
+
+
+@forward_translator('vfx_actor_blend_uber_unlit_polar')
+def _l3_polar_ps(slot):
+    perm = slot['retail'][0]['perm']
+    sets = _L3_POLAR_SETS.get(perm)
+    if sets is None:
+        return None
+    distortion = 'VfxDistortionPolar' if 'distortion' in sets else 'VfxDistortionOff'
+    return ('vfx_forward_ps_main', ['VfxActorBlendPolar<%s>' % distortion, alpha_test(slot)],
+            vfx_pairs(sets, slot) + ['D4_VFX_MASK_TRANSFORM=%d' % (mattex_row(slot) // 4)] + _L3_SKIN_SAMPLERS)
+
+#: The simply lit variants (graphs/vfx/actor_blend_simple_shaped.slang), by first shader and
+#: permutation: UV sets (from TEXCOORD8), fresnel interpolant (None: the last), distortion, form,
+#: facing, variant and samplers. The tornado binds one VFX sampler (s4) for its shape and noises.
+_L3_SIMPLE_SHAPED = {
+    ('vfx_actor_blend_uber_lit_simpleLighting_vertexAnim_skinEnabled_tornado', 0): (
+        dict(normal=0, noise1=1, noise2=2, mask=5, distortion=6, distortion2=7, color=8, colorMask=10, shape=11,
+             dissolve=13),
+        None, 'VfxDistortionTwoMaps', 'VfxSimpleMapped<VfxPbrConstant, false>', 'VfxLitFacingNever',
+        'VfxSimpleShapingTornado',
+        ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_pass1=s3',
+         'D4_S_vfxNoiseSampler=s4', 'D4_S_passShadow=s5', 'D4_S_pass4=s6']),
+    ('vfx_actor_unique_dark_shroud', 3): (
+        dict(normal=0, noise1=1, noise2=2, mask=3, distortion=4, distortion2=5, color=6, shape=7, colorMask=8,
+             shapeAlt=9, dissolve=10),
+        14, 'VfxDistortionTwoMapsUnscaled', 'VfxSimpleMappedDielectric', 'VfxLitFacingAlways', 'VfxSimpleShapingShroud',
+        _VFX_BLEND_SIMPLE_SAMPLERS + ['D4_VFX_FRESNEL_EMISSIVE=15']),
+}
+
+
+@forward_translator('vfx_actor_blend_uber_lit_simpleLighting_vertexAnim_skinEnabled_tornado', 'vfx_actor_unique_dark_shroud')
+def _l3_simple_shaped_ps(slot):
+    r = slot['retail'][0]
+    form = _L3_SIMPLE_SHAPED.get((r['shader'], r['perm']))
+    if form is None:
+        return None
+    sets, fresnel, distortion, lit, facing, shaping, samplers = form
+    return ('vfx_forward_ps_main', ['VfxActorBlendSimpleShaped<VfxActorSkinned, VfxNoiseTwo, %s, VfxFormVertexAnim, '
+                                    '%s, %s, %s>' % (distortion, lit, facing, shaping), alpha_test(slot)],
+            vfx_pairs(sets, slot, fresnel) + samplers)
+
+
+# ---- V5 round 3 (fork L5) ----
+# The last lit model surfaces: the additive-mask uber (graphs/vfx/actor_additive_mask_lit.slang),
+# Akarat's golden ghost (graphs/vfx/actor_golden_ghost.slang), the extruded glow's shell
+# (graphs/vfx/actor_extruded_glow.slang), the tornado and the masked noise
+# (graphs/vfx/actor_rough_lit.slang) and the actor's fake depth of field
+# (graphs/vfx/actor_fake_dof.slang), under roots/vfx/particle_ps.slang; the distance-scaled gizmo
+# (graphs/vfx/actor_gizmo_lit.slang) under roots/vfx/forward_velocity_ps.slang.
+
+#: The additive-mask uber's samplers: the lit uber's with the blue noise's point sampler at s3,
+#: the probes' cubes on the noise sampler, and the shape map's last.
+_L5_ADDITIVE_SAMPLERS = ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_point=s3',
+                         'D4_S_pass1=s4', 'D4_S_pass2=s5', 'D4_S_vfxNoiseSampler=s6', 'D4_S_passShadow=s7',
+                         'D4_S_pass4=s8', 'D4_S_vfxShapeSampler=s9']
+#: Its UV pairs (from TEXCOORD8), permutation 5's: the vertex program packs pairs 2..5, 8 and 10
+#: for its own noises.
+_L5_ADDITIVE_SETS = {5: dict(noise1=0, noise2=1, additiveGlow=6, color=7, shape=9, additiveColor=11, normal=12,
+                             additiveMask=13, normalAlt=14, mask=15, colorMask=16)}
+
+
+@forward_translator('actor_gBuffer_lit_vertexAnimation_additiveMask')
+def _l5_additive_mask_ps(slot):
+    sets = _L5_ADDITIVE_SETS.get(slot['retail'][0]['perm'])
+    if sets is None:
+        return None
+    return ('vfx_forward_ps_main', ['VfxActorAdditiveMaskLit', alpha_test(slot)],
+            ['D4_VFX_PAIR_%s=%d' % kv for kv in sets.items()] + _L5_ADDITIVE_SAMPLERS)
+
+
+# The golden ghost's pairs: the dissolve's own on the last (the vertex program's first UV again),
+# the first, the occlusion, the albedo and the normal; the dissolve's cylinder through the
+# program's one map transform. The exposure and the fog volumes' far depth share s1; the
+# volumes and the split sum s2, the clouds s3, the reflections' cubes s4, the scene depth s6.
+@forward_translator('akarat_goldenGhost')
+def _l5_golden_ghost_ps(slot):
+    return ('vfx_forward_ps_main', ['VfxGoldenGhost', alpha_test(slot)],
+            ['D4_VFX_PAIR_dissolveAlt=0', 'D4_VFX_PAIR_ao=1', 'D4_VFX_PAIR_color=2', 'D4_VFX_PAIR_normal=3',
+             'D4_VFX_PAIR_dissolve=4', 'D4_MATTEX_GOLDEN_DISSOLVE=%d' % mattex_row(slot),
+             'D4_S_material=s0', 'D4_S_exposureSampler=s1', 'D4_S_pass1=s2', 'D4_S_pass2=s3', 'D4_S_pass3=s4',
+             'D4_S_passShadow=s5', 'D4_S_pass4=s6'])
+
+
+
+# The extruded glow's shell: its mask on the vertex program's seventh pair (uv0's transform 3), the
+# blue noise's point sampler at s2, the lights' passes after it.
+@forward_translator('prop_def_gbuff_basic_vertanim_noise_extrudedGlow', 'scene_def_gbuff_basic_vertanim_noise_extrudedGlow')
+def _l5_extruded_glow_ps(slot):
+    return ('vfx_forward_ps_main',
+            ['VfxActorTransparent<VfxLitFrontExtrudedGlow, VfxLitFacingNone, VfxLitDimmedRoughGlowing>', alpha_test(slot)],
+            ['D4_VFX_PAIR_glowMask=6', 'D4_S_material=s0', 'D4_S_exposureSampler=s1', 'D4_S_point=s2', 'D4_S_pass1=s3',
+             'D4_S_pass2=s4', 'D4_S_pass3=s5', 'D4_S_passShadow=s6', 'D4_S_pass4=s7'])
+
+
+# The tornado: the normal map on the first pair; the damage ramp at s0, the noises and the
+# reflections' cubes on one sampler (s5).
+@forward_translator('vfx_actor_tornado_projectile')
+def _l5_tornado_ps(slot):
+    return ('vfx_forward_ps_main', ['VfxTornado', alpha_test(slot)],
+            ['D4_VFX_PAIR_normal=0', 'D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_pass1=s3',
+             'D4_S_pass2=s4', 'D4_S_vfxNoiseSampler=s5', 'D4_S_passShadow=s6', 'D4_S_pass4=s7'])
+
+
+# The gizmo: its colour and mask on the first two pairs, the vertex fresnel after them.
+@forward_translator('actor_gizmo_distanceScaling')
+def _l5_gizmo_ps(slot):
+    return ('vfx_forward_velocity_ps_main',
+            ['VfxActorTransparent<VfxLitFrontGizmo, VfxLitFacingNone, VfxLitOpenRough>', alpha_test(slot)],
+            ['D4_VFX_PAIR_color=0', 'D4_VFX_PAIR_mask=1', 'D4_VFX_FRESNEL=9', 'D4_S_rampSampler=s0', 'D4_S_material=s1',
+             'D4_S_exposureSampler=s2', 'D4_S_pass1=s3', 'D4_S_pass2=s4', 'D4_S_pass3=s5', 'D4_S_passShadow=s6'])
+
+
+# The masked noise: the distortion, noise 1, noise 2 and the mask on the four pairs; the colour
+# map at s5, the reflections' cubes at s6.
+@forward_translator('vfx_maskedNoise_vertAnim')
+def _l5_masked_noise_ps(slot):
+    return ('vfx_forward_ps_main', ['VfxMaskedNoise', alpha_test(slot)],
+            ['D4_VFX_PAIR_distortion=0', 'D4_VFX_PAIR_noise1=1', 'D4_VFX_PAIR_noise2=2', 'D4_VFX_PAIR_mask=3',
+             'D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_pass1=s3', 'D4_S_pass2=s4',
+             'D4_S_vfxNoiseSampler=s5', 'D4_S_pass3=s6', 'D4_S_passShadow=s7', 'D4_S_pass4=s8'])
+
+# The fake depth of field on an actor: the colour, sharp shape, dissolve and blurred shape on the
+# four pairs, the vertex fresnel after them; the exposure and the fog volumes' far depth share
+# s1, the volumes s2, the shapes and colour s3, the dissolve s4, the scene depth s5.
+@forward_translator('environmentVFX_actor_transparent_lit_fakeDoF_noShadows_noDoF_translucent_mmos')
+def _l5_fake_dof_ps(slot):
+    return ('vfx_forward_ps_main', ['VfxActorFakeDoF<VfxActorSkinned>', alpha_test(slot)],
+            vfx_pairs(dict(color=0, shape=1, dissolve=2, shapeAlt=3), slot) +
+            ['D4_S_rampSampler=s0', 'D4_S_exposureSampler=s1', 'D4_S_pass1=s2', 'D4_S_vfxShapeSampler=s3',
+             'D4_S_vfxNoiseSampler=s4', 'D4_S_pass4=s5'])
+
+
+# ---- V5 round 3 (fork L6) ----
+# The lit transparent surfaces fork E left, fronts on its VfxActorTransparent under
+# roots/vfx/particle_ps.slang: the banners and the eyelid (graphs/vfx/actor_transparent_env.slang),
+# the two-set actor (actor_transparent_sets.slang), the cinematics' flat surfaces
+# (actor_transparent_igc.slang) and the world boss's starry water (world_boss_stars.slang). Per shader: its graph and its samplers' registers, by the role the
+# graph reads them in.
+
+#: Fork E's samplers with the blue noise's point sampler: the maps, the fog's far depth (the
+#: exposure's), the blue noise, the pass's, the clouds', the probes' cubes, the shadows' compare.
+_L6_LIT_NOISE = 'material=s0 exposureSampler=s1 point=s2 pass1=s3 pass2=s4 pass3=s5 passShadow=s6'
+#: The same without the blue noise.
+_L6_LIT = 'material=s0 exposureSampler=s1 pass1=s2 pass2=s3 pass3=s4 passShadow=s5'
+
+_L6_PS = {
+    'prop_fwd_trans_basic_alphablend_doublesided_vertanim_banner':
+        ('VfxActorTransparent<VfxLitFrontBanner<VfxLitEnvBannerUvs, true>, VfxLitFacingAlways, VfxLitOccluded>',
+         _L6_LIT_NOISE + ' pass4=s7'),
+    'scene_fwd_trans_basic_alphablend_doublesided_vertanim_banner':
+        ('VfxActorTransparent<VfxLitFrontBanner<VfxLitEnvSceneBannerUvs, false>, VfxLitFacingAlways, '
+         'VfxLitOccludedDielectric>', _L6_LIT_NOISE + ' pass4=s7'),
+    # No fog, so no exposure's sampler.
+    'prop_def_gbuff_basic_doublesided_eyelid_movement':
+        ('VfxActorTransparentUnfogged<VfxLitFrontEyelid, VfxLitFacingAlways, VfxLitOccluded>',
+         'material=s0 point=s1 pass1=s2 pass2=s3 pass3=s4 passShadow=s5'),
+    # The alpha masks' second reads take a sampler of their own, after the exposure's.
+    'actor_transparent_textureSet2_colorMult_uvDist2':
+        ('VfxActorTransparent<VfxLitFrontColorMult, VfxLitFacingNone, VfxLitDimmed>',
+         'material=s0 exposureSampler=s1 vfxNoiseSampler=s2 pass1=s3 pass2=s4 pass3=s5 passShadow=s6'),
+    'igc_atmo_gradient':
+        ('VfxActorTransparent<VfxLitFrontAtmoGradient, VfxLitFacingNone, VfxLitDimmedRoughGlowing>', _L6_LIT),
+    'igc_swipefx': ('VfxActorTransparent<VfxLitFrontSwipe, VfxLitFacingAlways, VfxLitDimmedRoughGlowing>', _L6_LIT),
+    'worldBoss_abyssLord_spawnpool_DELETE_starswater':
+        ('VfxActorTransparent<VfxLitFrontStarsWater, VfxLitFacingNone, VfxLitDimmedRough>', _L6_LIT + ' pass4=s6'),
+    'actor_blend_trans':
+        ('VfxActorTransparent<VfxLitFrontBlendTrans, VfxLitFacingNone, VfxLitDimmed>', _L6_LIT + ' pass4=s6'),
+    # The gradient's colour map takes a sampler of its own, before the probes'.
+    'waterfall_blend_trans_am2x_cGrad_aGrad_uvDist2x':
+        ('VfxActorTransparent<VfxLitFrontWaterfall, VfxLitFacingNone, VfxLitDimmedDielectric>',
+         'material=s0 exposureSampler=s1 pass1=s2 pass2=s3 vfxNoiseSampler=s4 pass3=s5 passShadow=s6 pass4=s7'),
+}
+
+
+@forward_translator(*_L6_PS)
+def _l6_ps(slot):
+    graph, samplers = _L6_PS[slot['retail'][0]['shader']]
+    return 'vfx_forward_ps_main', [graph, alpha_test(slot)], ['D4_S_' + s for s in samplers.split()]

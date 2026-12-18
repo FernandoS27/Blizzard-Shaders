@@ -132,4 +132,25 @@ public D4GBuffer writeGBufferPacked<A : IAlphaTest, F : IFacing>(Surface s, floa
     o.rt3 = float4(s.albedo, 0.0);
     return o;
 }
+
+/// RT0 of a pass that writes no motion: no velocity, its exponent at the floor, which
+/// the effects' template spells as a log of zero.
+public float4 encodeNoVelocity()
+{
+    float exponent = min(max(ceil(log2(0.0)), -15.0), 0.0);  // formula: encodeVelocity's at no motion
+    return float4(0.5, 0.5, (exponent + 15.0) * kNibbleStep, 0.0);  // formula
+}
+
+/// The effects' template's tail (`ps_graph_effect_gbuffer`, the G-buffer particles): the
+/// alpha test, no motion, and the graph's normal already in view space.
+public D4GBuffer writeEffectGBuffer<A : IAlphaTest, F : IFacing>(Surface s, Interpolants i)
+{
+    A.apply(s.alpha);
+    D4GBuffer o;
+    o.rt0 = encodeNoVelocity();
+    o.rt1 = float4(F.encode(s.normal, i), encodeEmission(s.emission), 0.0);
+    o.rt2 = float4(s.roughness, encodeMetal(s.metal), s.ao, 0.0);
+    o.rt3 = float4(s.albedo, 0.0);
+    return o;
+}
 } // namespace diablo4::gbuffer

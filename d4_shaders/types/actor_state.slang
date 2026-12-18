@@ -103,6 +103,15 @@ public float pvpTint() { return gCommon[74].x; }
 /// programs pass it on in TEXCOORD3.
 [ForceInline] public float effectValue() { return gActor[0].x; }
 
+/// Row 0's y [inferred: the lit trail's soft falloff]: above 0, the local lights' inverse
+/// square is kept finite by 1 rather than a ten-thousandth.
+[ForceInline] public float effectSoftFalloff() { return gActor[0].y; }
+
+/// Row 0's z [inferred: the effect actor's flipbook clock] (V5 round 3, fork G): the flipbook's
+/// frame, its fraction how far toward the next; the vertex program steps the frame's UV by its
+/// floor (draw::flipbookFrameSize).
+[ForceInline] public float flipbookFrame() { return gActor[0].z; }
+
 /// Row 58's x [inferred]: a chest's glitter.
 [ForceInline] public float chestGlitter() { return gActor[58].x; }
 
@@ -118,6 +127,19 @@ public float pvpTint() { return gCommon[74].x; }
 [ForceInline] public float propCharge() { return gActor[59].x; }
 [ForceInline] public float creatureDamage() { return gActor[59].x; }
 [ForceInline] public float motionBlend() { return gActor[59].x; }
+
+/// Row 59's z, y and x [inferred: the effect actor's velocity in the world, stored z first]:
+/// the `_velocityOffset` forms trail their vertices behind it.
+[ForceInline] public float3 effectVelocity() { return gActor[59].zyx; }
+
+/// Row 59's y and z [inferred] (V5 round 3, fork C): a druid's spirit's alpha, and how far
+/// it has faded out (its alpha keeps 1 - 0.95 of it).
+[ForceInline] public float spiritAlpha() { return gActor[59].y; }
+[ForceInline] public float spiritFade() { return gActor[59].z; }
+
+/// Row 59's x [inferred] (V5 round 3, fork V4): how much wider the resurrection ghost's drift
+/// sways.
+[ForceInline] public float ghostSway() { return gActor[59].x; }
 
 /// Rows 63..67: the heraldry's five layers [inferred: each a layer's placement].
 [ForceInline] public float4 heraldry(uint layer) { return gActor[63 + layer]; }

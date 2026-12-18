@@ -1,5 +1,25 @@
 {
  "hash": {
+  "Axe Bad Data/0": [
+   [
+    "ps_forward",
+    376
+   ],
+   [
+    "vs_forward",
+    198
+   ]
+  ],
+  "BVid_BlackScreen/0": [
+   [
+    "ps_forward",
+    249
+   ],
+   [
+    "vs_forward",
+    40
+   ]
+  ],
   "Character_Blockout/0": [
    [
     "ps_gbuffer",
@@ -10,14 +30,204 @@
     162
    ]
   ],
-  "DEPRECATED_particle_add_uber_fogged/10": [
+  "DEPRECATED_particle_add_depth/0": [
    [
     "ps_forward",
-    13
+    85
    ],
    [
     "vs_forward",
-    14
+    315
+   ]
+  ],
+  "DEPRECATED_particle_add_trans_cGrad/0": [
+   [
+    "ps_forward",
+    286
+   ],
+   [
+    "vs_forward",
+    314
+   ]
+  ],
+  "DEPRECATED_particle_add_trans_cGrad_fresnel/0": [
+   [
+    "ps_forward",
+    259
+   ],
+   [
+    "vs_forward",
+    194
+   ]
+  ],
+  "DEPRECATED_particle_add_uber_fogged/10": [
+   [
+    "ps_forward",
+    195
+   ],
+   [
+    "vs_forward",
+    160
+   ]
+  ],
+  "DEPRECATED_particle_add_uber_unfogged/8": [
+   [
+    "ps_forward",
+    407
+   ],
+   [
+    "vs_forward",
+    193
+   ]
+  ],
+  "DEPRECATED_particle_blend_flipbook_lit/0": [
+   [
+    "ps_forward",
+    168
+   ],
+   [
+    "vs_forward",
+    182
+   ]
+  ],
+  "DEPRECATED_particle_blend_trans_am2x_cGrad_aGrad_uvDist2xFogged/0": [
+   [
+    "ps_forward",
+    253
+   ],
+   [
+    "vs_forward",
+    30
+   ]
+  ],
+  "DEPRECATED_particle_blend_trans_am2x_cGrad_aMask/0": [
+   [
+    "ps_forward",
+    309
+   ],
+   [
+    "vs_forward",
+    170
+   ]
+  ],
+  "DEPRECATED_particle_blend_trans_am2x_cGrad_aMorphMask/0": [
+   [
+    "ps_forward",
+    403
+   ],
+   [
+    "vs_forward",
+    286
+   ]
+  ],
+  "DEPRECATED_particle_blend_trans_am2x_cGrad_uvDist2x/0": [
+   [
+    "ps_forward",
+    231
+   ],
+   [
+    "vs_forward",
+    30
+   ]
+  ],
+  "DEPRECATED_particle_blend_trans_am2x_cGrad_uvDist2x_noLight/0": [
+   [
+    "ps_forward",
+    355
+   ],
+   [
+    "vs_forward",
+    114
+   ]
+  ],
+  "DEPRECATED_particle_blend_trans_cGrad_aGrad/0": [
+   [
+    "ps_forward",
+    379
+   ],
+   [
+    "vs_forward",
+    194
+   ]
+  ],
+  "DEPRECATED_particle_blend_uber_lit_color_alpha_noise1_dissolve/0": [
+   [
+    "ps_forward",
+    290
+   ],
+   [
+    "vs_forward",
+    238
+   ]
+  ],
+  "DEPRECATED_particle_blend_uber_lit_moon/17": [
+   [
+    "ps_forward",
+    145
+   ],
+   [
+    "vs_forward",
+    30
+   ]
+  ],
+  "DEPRECATED_particle_blend_uber_unlit_color_alpha_noise1_dissolve_dist1/0": [
+   [
+    "ps_forward",
+    440
+   ],
+   [
+    "vs_forward",
+    263
+   ]
+  ],
+  "DEPRECATED_particle_blend_uber_unlit_moon/15": [
+   [
+    "ps_forward",
+    106
+   ],
+   [
+    "vs_forward",
+    272
+   ]
+  ],
+  "DEPRECATED_particle_blend_uber_unlit_moon/2": [
+   [
+    "ps_forward",
+    221
+   ],
+   [
+    "vs_forward",
+    103
+   ]
+  ],
+  "DEPRECATED_vfx_actor_transparent_uber_pbr_skinEnabled_lit_cylindricalUV/3": [
+   [
+    "ps_forward",
+    113
+   ],
+   [
+    "vs_forward",
+    167
+   ]
+  ],
+  "DEPRECATED_vfx_actor_transparent_vertexAnimation_twoSided_2UVs/3": [
+   [
+    "ps_forward",
+    159
+   ],
+   [
+    "vs_forward",
+    20
+   ]
+  ],
+  "DoNotRender/0": [
+   [
+    "ps_forward",
+    441
+   ],
+   [
+    "vs_forward",
+    134
    ]
   ],
   "EPL_1130_actor_gbuff_lit_pbr_2sided_Subsurface_vat/0": [
@@ -28,6 +238,16 @@
    [
     "vs_gbuffer",
     192
+   ]
+  ],
+  "GENERATED_IGC_Be_vfx_particle_blend_uber_lit_Default_Medium_Base_946229/2": [
+   [
+    "ps_forward",
+    149
+   ],
+   [
+    "vs_forward",
+    173
    ]
   ],
   "Hair_pbr_rnd/0": [
@@ -50,6 +270,16 @@
     183
    ]
   ],
+  "Hero_Eye_WetPool/0": [
+   [
+    "ps_forward",
+    88
+   ],
+   [
+    "vs_forward",
+    28
+   ]
+  ],
   "HollowSwarmerSeed_sdr/0": [
    [
     "ps_gbuffer",
@@ -58,6 +288,16 @@
    [
     "vs_gbuffer",
     110
+   ]
+  ],
+  "IGC_AQS_1050__actor_gBuffer_vertexAnim_VAT_refract/0": [
+   [
+    "ps_forward",
+    184
+   ],
+   [
+    "vs_forward",
+    75
    ]
   ],
   "IGC_BLB_1180_FX_igc_character_gbuff_lit_pbr_neyrelle_arm_closeup/0": [
@@ -100,6 +340,66 @@
     42
    ]
   ],
+  "IGC_BLB_FX_vein_actor_unique_mephisto_bubble/9": [
+   [
+    "ps_forward",
+    306
+   ],
+   [
+    "vs_forward",
+    297
+   ]
+  ],
+  "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat/11": [
+   [
+    "ps_forward",
+    345
+   ],
+   [
+    "vs_forward",
+    48
+   ]
+  ],
+  "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat/15": [
+   [
+    "ps_forward",
+    345
+   ],
+   [
+    "vs_forward",
+    115
+   ]
+  ],
+  "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat_static/3": [
+   [
+    "ps_forward",
+    82
+   ],
+   [
+    "vs_forward",
+    290
+   ]
+  ],
+  "IGC_BLB_vfx_actor_unique_hellPortal_topper/0": [
+   [
+    "ps_forward",
+    167
+   ],
+   [
+    "vs_forward",
+    50
+   ]
+  ],
+  "IGC_BLB_vfx_bossPortal_shader/0": [
+   [
+    "ps_forward",
+    235
+   ],
+   [
+    "vs_forward",
+    255
+   ]
+  ],
   "IGC_BLD1140_actor_blood_mbVAT3/0": [
    [
     "ps_gbuffer",
@@ -118,6 +418,26 @@
    [
     "vs_gbuffer",
     141
+   ]
+  ],
+  "IGC_Footage/0": [
+   [
+    "ps_forward",
+    139
+   ],
+   [
+    "vs_forward",
+    183
+   ]
+  ],
+  "IGC_Footage_CamFacing/0": [
+   [
+    "ps_forward",
+    207
+   ],
+   [
+    "vs_forward",
+    65
    ]
   ],
   "IGC_LSC3130_opaque_subsurface_pbr_doubleSided/0": [
@@ -180,6 +500,26 @@
     464
    ]
   ],
+  "IGC_POP_VAT_fire/0": [
+   [
+    "ps_forward",
+    320
+   ],
+   [
+    "vs_forward",
+    305
+   ]
+  ],
+  "IGC_POP_VAT_fire_DOFSupport_Dithering/0": [
+   [
+    "ps_forward",
+    185
+   ],
+   [
+    "vs_forward",
+    305
+   ]
+  ],
   "IGC_POP_torch_cloth_opaque_pbr/0": [
    [
     "ps_gbuffer",
@@ -188,6 +528,16 @@
    [
     "vs_gbuffer",
     5
+   ]
+  ],
+  "IGC_SLA_GENERATED_dblSide_vfx_actor_transparent_uber_simple_unlit_twoSided_Default_Medium_Base_282276/0": [
+   [
+    "ps_forward",
+    196
+   ],
+   [
+    "vs_forward",
+    10
    ]
   ],
   "IGC_SLA_amalgam_monster_opaque_subsurface_pbr/0": [
@@ -228,6 +578,36 @@
    [
     "vs_gbuffer",
     76
+   ]
+  ],
+  "IGC_actor_gBuffer_vertexAnim_VAT_refract/0": [
+   [
+    "ps_forward",
+    394
+   ],
+   [
+    "vs_forward",
+    259
+   ]
+  ],
+  "IGC_actor_transparent/1": [
+   [
+    "ps_forward",
+    121
+   ],
+   [
+    "vs_forward",
+    273
+   ]
+  ],
+  "IGC_def_Transparent_StainedGlass/0": [
+   [
+    "ps_forward",
+    297
+   ],
+   [
+    "vs_forward",
+    306
    ]
   ],
   "IGC_doublesided_pbr/0": [
@@ -300,6 +680,56 @@
     108
    ]
   ],
+  "IGC_environmentVFX_particle_blend_lit_noShadow_noDoF/11": [
+   [
+    "ps_forward",
+    335
+   ],
+   [
+    "vs_forward",
+    310
+   ]
+  ],
+  "IGC_environmentVFX_particle_blend_lit_noShadow_noDoF/7": [
+   [
+    "ps_forward",
+    13
+   ],
+   [
+    "vs_forward",
+    316
+   ]
+  ],
+  "IGC_environmentVFX_particle_blend_lit_noShadow_noDoF/9": [
+   [
+    "ps_forward",
+    258
+   ],
+   [
+    "vs_forward",
+    101
+   ]
+  ],
+  "IGC_footage_plane_procedural_noise_transparent_uber_pbr_lit/2": [
+   [
+    "ps_forward",
+    161
+   ],
+   [
+    "vs_forward",
+    45
+   ]
+  ],
+  "IGC_footage_plane_procedural_noise_transparent_uber_pbr_lit_cam_facing/2": [
+   [
+    "ps_forward",
+    248
+   ],
+   [
+    "vs_forward",
+    186
+   ]
+  ],
   "IGC_genericMote/0": [
    [
     "ps_gbuffer",
@@ -308,6 +738,16 @@
    [
     "vs_gbuffer",
     7
+   ]
+  ],
+  "IGC_glowSkin/0": [
+   [
+    "ps_forward",
+    43
+   ],
+   [
+    "vs_forward",
+    166
    ]
   ],
   "IGC_hero_opaque_subsurface_pbr_bloodLerp/0": [
@@ -450,6 +890,16 @@
     35
    ]
   ],
+  "IGC_opaque_subsurface_pbr_eye_dilation/0": [
+   [
+    "ps_forward",
+    58
+   ],
+   [
+    "vs_forward",
+    215
+   ]
+  ],
   "IGC_opaque_subsurface_pbr_vat/12": [
    [
     "ps_gbuffer",
@@ -460,6 +910,16 @@
     330
    ]
   ],
+  "IGC_particle_blend_uber_unlit_alphaPower/3": [
+   [
+    "ps_forward",
+    190
+   ],
+   [
+    "vs_forward",
+    309
+   ]
+  ],
   "IGC_prop_def_gbuff_basic_doublesided_BLACtest/0": [
    [
     "ps_gbuffer",
@@ -468,6 +928,96 @@
    [
     "vs_gbuffer",
     279
+   ]
+  ],
+  "IGC_scene_fwd_unlit_fog_control/0": [
+   [
+    "ps_forward",
+    354
+   ],
+   [
+    "vs_forward",
+    171
+   ]
+  ],
+  "IGC_trans_pbr_world_position_opacity_eyelid_movement/0": [
+   [
+    "ps_forward",
+    209
+   ],
+   [
+    "vs_forward",
+    119
+   ]
+  ],
+  "IGC_vfx_actor_transparent_paint_vertexAnim_lit/0": [
+   [
+    "ps_forward",
+    107
+   ],
+   [
+    "vs_forward",
+    200
+   ]
+  ],
+  "IGC_vfx_flipbookAtlas_mv_6d/0": [
+   [
+    "ps_forward",
+    61
+   ],
+   [
+    "vs_forward",
+    233
+   ]
+  ],
+  "IGC_vfx_particle_blend_uber_lit_fakeReflection_noDOF_noAA/3": [
+   [
+    "ps_forward",
+    247
+   ],
+   [
+    "vs_forward",
+    270
+   ]
+  ],
+  "Ideation_Hawezar_actor_transparent_softAlpha_pbr/0": [
+   [
+    "ps_forward",
+    437
+   ],
+   [
+    "vs_forward",
+    293
+   ]
+  ],
+  "Inarius_Tendril_Glow_vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided/3": [
+   [
+    "ps_forward",
+    179
+   ],
+   [
+    "vs_forward",
+    4
+   ]
+  ],
+  "MM_3noise_vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided/0": [
+   [
+    "ps_forward",
+    338
+   ],
+   [
+    "vs_forward",
+    104
+   ]
+  ],
+  "MM_inarius_uvScale_3noise_vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided/0": [
+   [
+    "ps_forward",
+    15
+   ],
+   [
+    "vs_forward",
+    145
    ]
   ],
   "NPC_Eye/0": [
@@ -490,6 +1040,16 @@
     298
    ]
   ],
+  "Obscurer/0": [
+   [
+    "ps_forward",
+    158
+   ],
+   [
+    "vs_forward",
+    172
+   ]
+  ],
   "PostFX Build CLUT BT709/0": [
    [
     "cs_frame",
@@ -504,6 +1064,26 @@
    [
     "vs_frame",
     0
+   ]
+  ],
+  "PvP_invasionPortal_flatCircle/0": [
+   [
+    "ps_forward",
+    57
+   ],
+   [
+    "vs_forward",
+    206
+   ]
+  ],
+  "PvP_invasionPortal_ring_V01/0": [
+   [
+    "ps_forward",
+    187
+   ],
+   [
+    "vs_forward",
+    294
    ]
   ],
   "Remesh/0": [
@@ -566,6 +1146,36 @@
     411
    ]
   ],
+  "Weapon_firstKhazra_Shadow/0": [
+   [
+    "ps_forward",
+    170
+   ],
+   [
+    "vs_forward",
+    246
+   ]
+  ],
+  "X1_SpiritRealm/0": [
+   [
+    "ps_forward",
+    6
+   ],
+   [
+    "vs_forward",
+    211
+   ]
+  ],
+  "X1_SpiritRealm_Tainted/0": [
+   [
+    "ps_forward",
+    269
+   ],
+   [
+    "vs_forward",
+    112
+   ]
+  ],
   "_auto_test/0": [
    [
     "ps_gbuffer",
@@ -596,6 +1206,136 @@
     171
    ]
   ],
+  "actor_add_trans/0": [
+   [
+    "ps_forward",
+    116
+   ],
+   [
+    "vs_forward",
+    311
+   ]
+  ],
+  "actor_blend_flipbookBlend_lit/2": [
+   [
+    "ps_forward",
+    160
+   ],
+   [
+    "vs_forward",
+    143
+   ]
+  ],
+  "actor_blend_flipbookBlend_lit/3": [
+   [
+    "ps_forward",
+    236
+   ],
+   [
+    "vs_forward",
+    133
+   ]
+  ],
+  "actor_blend_flipbookBlend_lit_environment_noShadow/2": [
+   [
+    "ps_forward",
+    257
+   ],
+   [
+    "vs_forward",
+    143
+   ]
+  ],
+  "actor_blend_flipbookBlend_lit_environment_noShadow/3": [
+   [
+    "ps_forward",
+    363
+   ],
+   [
+    "vs_forward",
+    133
+   ]
+  ],
+  "actor_blend_flipbookBlend_unlit/2": [
+   [
+    "ps_forward",
+    151
+   ],
+   [
+    "vs_forward",
+    38
+   ]
+  ],
+  "actor_blend_flipbookBlend_unlit/3": [
+   [
+    "ps_forward",
+    56
+   ],
+   [
+    "vs_forward",
+    257
+   ]
+  ],
+  "actor_blend_flipbookBlend_unlit/5": [
+   [
+    "ps_forward",
+    80
+   ],
+   [
+    "vs_forward",
+    253
+   ]
+  ],
+  "actor_blend_flipbookBlend_unlit_Max_de_jour/6": [
+   [
+    "ps_forward",
+    237
+   ],
+   [
+    "vs_forward",
+    176
+   ]
+  ],
+  "actor_blend_flipbookBlend_unlit_vertexAnim/3": [
+   [
+    "ps_forward",
+    22
+   ],
+   [
+    "vs_forward",
+    242
+   ]
+  ],
+  "actor_blend_trans/0": [
+   [
+    "ps_forward",
+    312
+   ],
+   [
+    "vs_forward",
+    218
+   ]
+  ],
+  "actor_blend_trans_am_cGrad/0": [
+   [
+    "ps_forward",
+    260
+   ],
+   [
+    "vs_forward",
+    260
+   ]
+  ],
+  "actor_blend_trans_cGrad/1": [
+   [
+    "ps_forward",
+    391
+   ],
+   [
+    "vs_forward",
+    91
+   ]
+  ],
   "actor_def_gbuff_glass/0": [
    [
     "ps_gbuffer",
@@ -614,6 +1354,36 @@
    [
     "vs_gbuffer",
     16
+   ]
+  ],
+  "actor_fireball_sphereExplosion/0": [
+   [
+    "ps_forward",
+    365
+   ],
+   [
+    "vs_forward",
+    260
+   ]
+  ],
+  "actor_gBuffer_lit_vertexAnimation_additiveMask/5": [
+   [
+    "ps_forward",
+    283
+   ],
+   [
+    "vs_forward",
+    154
+   ]
+  ],
+  "actor_gizmo_distanceScaling/0": [
+   [
+    "ps_forward",
+    148
+   ],
+   [
+    "vs_forward",
+    105
    ]
   ],
   "actor_opaque_blockout_pbr/0": [
@@ -676,6 +1446,146 @@
     94
    ]
   ],
+  "actor_transparent_fogDUN/0": [
+   [
+    "ps_forward",
+    401
+   ],
+   [
+    "vs_forward",
+    25
+   ]
+  ],
+  "actor_transparent_fogEXT/0": [
+   [
+    "ps_forward",
+    198
+   ],
+   [
+    "vs_forward",
+    25
+   ]
+  ],
+  "actor_transparent_fogEXT_noShadows/0": [
+   [
+    "ps_forward",
+    64
+   ],
+   [
+    "vs_forward",
+    25
+   ]
+  ],
+  "actor_transparent_fresnel_am2x_cGrad_uvDist1_shapeMask/0": [
+   [
+    "ps_forward",
+    10
+   ],
+   [
+    "vs_forward",
+    265
+   ]
+  ],
+  "actor_transparent_fresnel_am2x_cGrad_uvDist1_supersoft/0": [
+   [
+    "ps_forward",
+    369
+   ],
+   [
+    "vs_forward",
+    52
+   ]
+  ],
+  "actor_transparent_fresnel_am2x_cGrad_uvDist2_2side/0": [
+   [
+    "ps_forward",
+    12
+   ],
+   [
+    "vs_forward",
+    179
+   ]
+  ],
+  "actor_transparent_ghost/0": [
+   [
+    "ps_forward",
+    357
+   ],
+   [
+    "vs_forward",
+    44
+   ]
+  ],
+  "actor_transparent_oneSided_fresnel_am2x_cGrad_uvDist1_shapeMask/0": [
+   [
+    "ps_forward",
+    31
+   ],
+   [
+    "vs_forward",
+    225
+   ]
+  ],
+  "actor_transparent_pbr/0": [
+   [
+    "ps_forward",
+    239
+   ],
+   [
+    "vs_forward",
+    221
+   ]
+  ],
+  "actor_transparent_pbr_doublesided/0": [
+   [
+    "ps_forward",
+    102
+   ],
+   [
+    "vs_forward",
+    149
+   ]
+  ],
+  "actor_transparent_pbr_erode/0": [
+   [
+    "ps_forward",
+    278
+   ],
+   [
+    "vs_forward",
+    149
+   ]
+  ],
+  "actor_transparent_textureSet2_colorMult_uvDist2/0": [
+   [
+    "ps_forward",
+    67
+   ],
+   [
+    "vs_forward",
+    226
+   ]
+  ],
+  "akarat_goldenGhost/0": [
+   [
+    "ps_forward",
+    68
+   ],
+   [
+    "vs_forward",
+    107
+   ]
+  ],
+  "akarat_goldenGhost_hair/0": [
+   [
+    "ps_forward",
+    62
+   ],
+   [
+    "vs_forward",
+    244
+   ]
+  ],
   "ambient_opaque/0": [
    [
     "ps_gbuffer",
@@ -694,6 +1604,16 @@
    [
     "vs_gbuffer",
     63
+   ]
+  ],
+  "bloodTransformation_hlsl/0": [
+   [
+    "ps_forward",
+    16
+   ],
+   [
+    "vs_forward",
+    43
    ]
   ],
   "boss_butcher_opaque_alphatest/0": [
@@ -866,6 +1786,36 @@
     173
    ]
   ],
+  "deathScreen/0": [
+   [
+    "ps_forward",
+    41
+   ],
+   [
+    "vs_forward",
+    307
+   ]
+  ],
+  "deathScreen_blur/0": [
+   [
+    "ps_forward",
+    41
+   ],
+   [
+    "vs_forward",
+    307
+   ]
+  ],
+  "death_damageType_firePseudo_hell/0": [
+   [
+    "ps_forward",
+    343
+   ],
+   [
+    "vs_forward",
+    80
+   ]
+  ],
   "duriel_body_intro/0": [
    [
     "ps_gbuffer",
@@ -884,6 +1834,126 @@
    [
     "vs_gbuffer",
     12
+   ]
+  ],
+  "environmentVFX_actor_transparent_lit_fakeDoF_noShadows_noDoF_translucent_mmos/0": [
+   [
+    "ps_forward",
+    97
+   ],
+   [
+    "vs_forward",
+    53
+   ]
+  ],
+  "environmentVFX_actor_transparent_lit_noShadows_translucent/0": [
+   [
+    "ps_forward",
+    34
+   ],
+   [
+    "vs_forward",
+    3
+   ]
+  ],
+  "environmentVFX_actor_transparent_lit_noShadows_translucent/2": [
+   [
+    "ps_forward",
+    436
+   ],
+   [
+    "vs_forward",
+    45
+   ]
+  ],
+  "environmentVFX_actor_transparent_lit_noShadows_translucent/3": [
+   [
+    "ps_forward",
+    33
+   ],
+   [
+    "vs_forward",
+    15
+   ]
+  ],
+  "environmentVFX_actor_transparent_lit_noShadows_translucent_vertexAnim/3": [
+   [
+    "ps_forward",
+    409
+   ],
+   [
+    "vs_forward",
+    189
+   ]
+  ],
+  "environmentVFX_actor_transparent_uber_pbr_lit_noShadows/3": [
+   [
+    "ps_forward",
+    36
+   ],
+   [
+    "vs_forward",
+    71
+   ]
+  ],
+  "environmentVFX_particle_blend_lit_fakeDoF/0": [
+   [
+    "ps_forward",
+    307
+   ],
+   [
+    "vs_forward",
+    21
+   ]
+  ],
+  "environmentVFX_particle_blend_lit_noShadow/11": [
+   [
+    "ps_forward",
+    335
+   ],
+   [
+    "vs_forward",
+    310
+   ]
+  ],
+  "environmentVFX_particle_blend_lit_noShadow/7": [
+   [
+    "ps_forward",
+    13
+   ],
+   [
+    "vs_forward",
+    316
+   ]
+  ],
+  "environmentVFX_particle_blend_lit_noShadow/8": [
+   [
+    "ps_forward",
+    347
+   ],
+   [
+    "vs_forward",
+    316
+   ]
+  ],
+  "environmentVFX_particle_blend_lit_noShadow/9": [
+   [
+    "ps_forward",
+    258
+   ],
+   [
+    "vs_forward",
+    101
+   ]
+  ],
+  "eoverfelt_test_particle_blend_uber_lit_screenSpaceAvailable/5": [
+   [
+    "ps_forward",
+    300
+   ],
+   [
+    "vs_forward",
+    207
    ]
   ],
   "gbuffer_light_capsule/0": [
@@ -954,6 +2024,16 @@
    [
     "vs_frame",
     1
+   ]
+  ],
+  "global_keyhole/0": [
+   [
+    "ps_forward",
+    188
+   ],
+   [
+    "vs_forward",
+    112
    ]
   ],
   "goatman_corrupted/0": [
@@ -1856,6 +2936,26 @@
     213
    ]
   ],
+  "igc_actor_gbuff_alpha_fresnel_blend_emissive_pbr/0": [
+   [
+    "ps_forward",
+    108
+   ],
+   [
+    "vs_forward",
+    22
+   ]
+  ],
+  "igc_actor_gbuff_alphablend_emissive_pbr/0": [
+   [
+    "ps_forward",
+    20
+   ],
+   [
+    "vs_forward",
+    63
+   ]
+  ],
   "igc_actor_gbuff_lit_pbr/0": [
    [
     "ps_gbuffer",
@@ -1916,6 +3016,16 @@
     32
    ]
   ],
+  "igc_actor_gbuff_lit_pbr_2sided_emissive_transparent/0": [
+   [
+    "ps_forward",
+    193
+   ],
+   [
+    "vs_forward",
+    22
+   ]
+  ],
   "igc_actor_gbuff_lit_pbr_colorpicker/0": [
    [
     "ps_gbuffer",
@@ -1934,6 +3044,66 @@
    [
     "vs_gbuffer",
     32
+   ]
+  ],
+  "igc_atmo_gradient/0": [
+   [
+    "ps_forward",
+    127
+   ],
+   [
+    "vs_forward",
+    142
+   ]
+  ],
+  "igc_atmo_gradient_no_light/0": [
+   [
+    "ps_forward",
+    201
+   ],
+   [
+    "vs_forward",
+    78
+   ]
+  ],
+  "igc_blb_vfx_actor_unique_mephisto_bubble/9": [
+   [
+    "ps_forward",
+    204
+   ],
+   [
+    "vs_forward",
+    54
+   ]
+  ],
+  "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd/9": [
+   [
+    "ps_forward",
+    75
+   ],
+   [
+    "vs_forward",
+    77
+   ]
+  ],
+  "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd_udim/3": [
+   [
+    "ps_forward",
+    75
+   ],
+   [
+    "vs_forward",
+    90
+   ]
+  ],
+  "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd_udim/7": [
+   [
+    "ps_forward",
+    75
+   ],
+   [
+    "vs_forward",
+    185
    ]
   ],
   "igc_bloodswipe_NKU/0": [
@@ -2036,6 +3206,46 @@
     165
    ]
   ],
+  "igc_fluid_test/0": [
+   [
+    "ps_forward",
+    326
+   ],
+   [
+    "vs_forward",
+    141
+   ]
+  ],
+  "igc_glass/0": [
+   [
+    "ps_forward",
+    29
+   ],
+   [
+    "vs_forward",
+    226
+   ]
+  ],
+  "igc_glass_actor/0": [
+   [
+    "ps_forward",
+    310
+   ],
+   [
+    "vs_forward",
+    226
+   ]
+  ],
+  "igc_mbv_vfx_actor_unique_mephisto_bubble/9": [
+   [
+    "ps_forward",
+    204
+   ],
+   [
+    "vs_forward",
+    54
+   ]
+  ],
   "igc_nec_golem_opaque_subsurface_pbr_colorLerp/0": [
    [
     "ps_gbuffer",
@@ -2076,6 +3286,16 @@
     398
    ]
   ],
+  "igc_pfv_3110_vani_eye/0": [
+   [
+    "ps_forward",
+    322
+   ],
+   [
+    "vs_forward",
+    181
+   ]
+  ],
   "igc_prop_def_gbuff_basic_ws_vertex_noise_vat/1": [
    [
     "ps_gbuffer",
@@ -2096,6 +3316,16 @@
     323
    ]
   ],
+  "igc_sixD_master/0": [
+   [
+    "ps_forward",
+    434
+   ],
+   [
+    "vs_forward",
+    169
+   ]
+  ],
   "igc_snow_def_gbuff_basic_subsurface/0": [
    [
     "ps_gbuffer",
@@ -2104,6 +3334,46 @@
    [
     "vs_gbuffer",
     23
+   ]
+  ],
+  "igc_swipefx/0": [
+   [
+    "ps_forward",
+    238
+   ],
+   [
+    "vs_forward",
+    33
+   ]
+  ],
+  "igc_vfx_spiritTear/3": [
+   [
+    "ps_forward",
+    232
+   ],
+   [
+    "vs_forward",
+    1
+   ]
+  ],
+  "invasionPortal_primary_V01/0": [
+   [
+    "ps_forward",
+    430
+   ],
+   [
+    "vs_forward",
+    294
+   ]
+  ],
+  "item_ghost/0": [
+   [
+    "ps_forward",
+    60
+   ],
+   [
+    "vs_forward",
+    196
    ]
   ],
   "item_opaque/0": [
@@ -2406,6 +3676,26 @@
     228
    ]
   ],
+  "lacuni_trapper_bola_hlsl/0": [
+   [
+    "ps_forward",
+    356
+   ],
+   [
+    "vs_forward",
+    214
+   ]
+  ],
+  "magenta/0": [
+   [
+    "ps_forward",
+    240
+   ],
+   [
+    "vs_forward",
+    16
+   ]
+  ],
   "malignant_tube_vertex_offset_opaque_pbr/0": [
    [
     "ps_gbuffer",
@@ -2446,6 +3736,26 @@
     103
    ]
   ],
+  "mm_vfx_actor_blend_alphaSwipe_uber_lit_pbr_vertexAnim_skinEnabled/0": [
+   [
+    "ps_forward",
+    44
+   ],
+   [
+    "vs_forward",
+    17
+   ]
+  ],
+  "mm_vfx_actor_blend_alphaSwipe_uber_lit_pbr_vertexAnim_skinEnabled/3": [
+   [
+    "ps_forward",
+    23
+   ],
+   [
+    "vs_forward",
+    288
+   ]
+  ],
   "monster_feathers/0": [
    [
     "ps_gbuffer",
@@ -2454,6 +3764,56 @@
    [
     "vs_gbuffer",
     160
+   ]
+  ],
+  "monster_ghost/0": [
+   [
+    "ps_forward",
+    60
+   ],
+   [
+    "vs_forward",
+    196
+   ]
+  ],
+  "monster_ghost2/0": [
+   [
+    "ps_forward",
+    341
+   ],
+   [
+    "vs_forward",
+    26
+   ]
+  ],
+  "monster_ghost2/3": [
+   [
+    "ps_forward",
+    181
+   ],
+   [
+    "vs_forward",
+    278
+   ]
+  ],
+  "monster_ghost2/6": [
+   [
+    "ps_forward",
+    165
+   ],
+   [
+    "vs_forward",
+    278
+   ]
+  ],
+  "monster_ghost_hollowSwipe/0": [
+   [
+    "ps_forward",
+    341
+   ],
+   [
+    "vs_forward",
+    26
    ]
   ],
   "monster_hair/0": [
@@ -2746,6 +4106,16 @@
     173
    ]
   ],
+  "monster_transparent/0": [
+   [
+    "ps_forward",
+    272
+   ],
+   [
+    "vs_forward",
+    37
+   ]
+  ],
   "monster_unique_warlock_summon/0": [
    [
     "ps_gbuffer",
@@ -2764,6 +4134,26 @@
    [
     "vs_gbuffer",
     397
+   ]
+  ],
+  "mount_ghost/0": [
+   [
+    "ps_forward",
+    60
+   ],
+   [
+    "vs_forward",
+    196
+   ]
+  ],
+  "mount_ghost_armor/0": [
+   [
+    "ps_forward",
+    270
+   ],
+   [
+    "vs_forward",
+    8
    ]
   ],
   "mount_hair/0": [
@@ -3216,6 +4606,16 @@
     146
    ]
   ],
+  "npc_druid_rep_spirit/0": [
+   [
+    "ps_forward",
+    214
+   ],
+   [
+    "vs_forward",
+    95
+   ]
+  ],
   "npc_fakeshadow_vertexalpha_dither_skin/0": [
    [
     "ps_gbuffer",
@@ -3254,6 +4654,16 @@
    [
     "vs_gbuffer",
     224
+   ]
+  ],
+  "npc_mirage/0": [
+   [
+    "ps_forward",
+    420
+   ],
+   [
+    "vs_forward",
+    190
    ]
   ],
   "npc_opaque/0": [
@@ -3324,6 +4734,176 @@
    [
     "vs_gbuffer",
     188
+   ]
+  ],
+  "npc_transparent/0": [
+   [
+    "ps_forward",
+    133
+   ],
+   [
+    "vs_forward",
+    268
+   ]
+  ],
+  "particle_blend_flipbookBlend_lit/5": [
+   [
+    "ps_forward",
+    59
+   ],
+   [
+    "vs_forward",
+    58
+   ]
+  ],
+  "particle_blend_flipbookBlend_unlit/2": [
+   [
+    "ps_forward",
+    339
+   ],
+   [
+    "vs_forward",
+    66
+   ]
+  ],
+  "particle_blend_flipbookBlend_unlit/3": [
+   [
+    "ps_forward",
+    431
+   ],
+   [
+    "vs_forward",
+    162
+   ]
+  ],
+  "particle_blend_flipbookBlend_unlit/5": [
+   [
+    "ps_forward",
+    244
+   ],
+   [
+    "vs_forward",
+    249
+   ]
+  ],
+  "particle_blend_flipbookBlend_unlit_alphaSoftErode/2": [
+   [
+    "ps_forward",
+    255
+   ],
+   [
+    "vs_forward",
+    66
+   ]
+  ],
+  "particle_blend_flipbookBlend_unlit_alphaSoftErode/3": [
+   [
+    "ps_forward",
+    333
+   ],
+   [
+    "vs_forward",
+    162
+   ]
+  ],
+  "particle_blend_flipbookBlend_unlit_alphaSoftErode/5": [
+   [
+    "ps_forward",
+    364
+   ],
+   [
+    "vs_forward",
+    249
+   ]
+  ],
+  "particle_blend_flipbookBlend_unlit_noAA/2": [
+   [
+    "ps_forward",
+    339
+   ],
+   [
+    "vs_forward",
+    66
+   ]
+  ],
+  "particle_blend_flipbookBlend_unlit_noDOF/2": [
+   [
+    "ps_forward",
+    339
+   ],
+   [
+    "vs_forward",
+    66
+   ]
+  ],
+  "particle_blend_rainSimple_distanceMult/0": [
+   [
+    "ps_forward",
+    96
+   ],
+   [
+    "vs_forward",
+    102
+   ]
+  ],
+  "particle_blend_uber_lit_additiveNoise/0": [
+   [
+    "ps_forward",
+    135
+   ],
+   [
+    "vs_forward",
+    173
+   ]
+  ],
+  "particle_blend_uber_lit_additiveNoise/1": [
+   [
+    "ps_forward",
+    393
+   ],
+   [
+    "vs_forward",
+    207
+   ]
+  ],
+  "particle_blend_uber_lit_emissive/2": [
+   [
+    "ps_forward",
+    63
+   ],
+   [
+    "vs_forward",
+    138
+   ]
+  ],
+  "particle_blend_uber_lit_emissive/3": [
+   [
+    "ps_forward",
+    19
+   ],
+   [
+    "vs_forward",
+    148
+   ]
+  ],
+  "particle_blend_uber_lit_emissive/5": [
+   [
+    "ps_forward",
+    1
+   ],
+   [
+    "vs_forward",
+    187
+   ]
+  ],
+  "particle_pbr/0": [
+   [
+    "ps_gbuffer_particle",
+    33
+   ],
+   [
+    "vs_gbuffer_particle",
+    0
    ]
   ],
   "pet_opaque/0": [
@@ -3736,6 +5316,16 @@
     137
    ]
   ],
+  "prop_def_gbuff_basic_doublesided_eyelid_movement/0": [
+   [
+    "ps_forward",
+    311
+   ],
+   [
+    "vs_forward",
+    291
+   ]
+  ],
   "prop_def_gbuff_basic_emissive/0": [
    [
     "ps_gbuffer",
@@ -4084,6 +5674,16 @@
    [
     "vs_gbuffer",
     424
+   ]
+  ],
+  "prop_def_gbuff_basic_vertanim_noise_extrudedGlow/0": [
+   [
+    "ps_forward",
+    262
+   ],
+   [
+    "vs_forward",
+    132
    ]
   ],
   "prop_def_gbuff_basic_vertanim_noise_ws_radial_dissolve/0": [
@@ -4796,6 +6396,36 @@
     112
    ]
   ],
+  "prop_def_opaque_softBlendDithered_physicalTranslucency_dissolve/0": [
+   [
+    "ps_forward",
+    222
+   ],
+   [
+    "vs_forward",
+    282
+   ]
+  ],
+  "prop_fwd_trans_basic/0": [
+   [
+    "ps_forward",
+    54
+   ],
+   [
+    "vs_forward",
+    86
+   ]
+  ],
+  "prop_fwd_trans_basic_alphablend_doublesided_vertanim_banner/0": [
+   [
+    "ps_forward",
+    146
+   ],
+   [
+    "vs_forward",
+    42
+   ]
+  ],
   "prop_opaque_emissive_mult_pbr/0": [
    [
     "ps_gbuffer",
@@ -4816,6 +6446,16 @@
     474
    ]
   ],
+  "prop_opaque_scale_wipe_vertAnim/0": [
+   [
+    "ps_forward",
+    366
+   ],
+   [
+    "vs_forward",
+    62
+   ]
+  ],
   "prop_temp_shader/0": [
    [
     "ps_gbuffer",
@@ -4824,6 +6464,86 @@
    [
     "vs_gbuffer",
     176
+   ]
+  ],
+  "prop_transparent_distort_pbr/0": [
+   [
+    "ps_forward",
+    318
+   ],
+   [
+    "vs_forward",
+    205
+   ]
+  ],
+  "resurrect_playerGhost/0": [
+   [
+    "ps_forward",
+    213
+   ],
+   [
+    "vs_forward",
+    94
+   ]
+  ],
+  "resurrect_playerGhost_noAlbedo/0": [
+   [
+    "ps_forward",
+    348
+   ],
+   [
+    "vs_forward",
+    68
+   ]
+  ],
+  "resurrect_trail_soulGlow/1": [
+   [
+    "ps_forward",
+    202
+   ],
+   [
+    "vs_forward",
+    98
+   ]
+  ],
+  "resurrect_trail_soulGlow/3": [
+   [
+    "ps_forward",
+    405
+   ],
+   [
+    "vs_forward",
+    81
+   ]
+  ],
+  "rope_additive/0": [
+   [
+    "ps_forward",
+    331
+   ],
+   [
+    "vs_forward",
+    267
+   ]
+  ],
+  "rope_blend_chainLightning/0": [
+   [
+    "ps_forward",
+    226
+   ],
+   [
+    "vs_forward",
+    312
+   ]
+  ],
+  "rope_blend_lightning/0": [
+   [
+    "ps_forward",
+    301
+   ],
+   [
+    "vs_forward",
+    264
    ]
   ],
   "scene_absoluteBasic/0": [
@@ -5344,6 +7064,16 @@
    [
     "vs_gbuffer",
     444
+   ]
+  ],
+  "scene_def_gbuff_basic_vertanim_noise_extrudedGlow/0": [
+   [
+    "ps_forward",
+    262
+   ],
+   [
+    "vs_forward",
+    153
    ]
   ],
   "scene_def_gbuff_basic_vertanim_noise_ws_radial_dissolve/0": [
@@ -6506,6 +8236,86 @@
     172
    ]
   ],
+  "scene_def_opaque_softBlendDithered_PhysicalTranslucency/0": [
+   [
+    "ps_forward",
+    375
+   ],
+   [
+    "vs_forward",
+    287
+   ]
+  ],
+  "scene_fwd_editModeGizmo/0": [
+   [
+    "ps_forward",
+    66
+   ],
+   [
+    "vs_forward",
+    27
+   ]
+  ],
+  "scene_fwd_emis_ghost/0": [
+   [
+    "ps_forward",
+    140
+   ],
+   [
+    "vs_forward",
+    61
+   ]
+  ],
+  "scene_fwd_trans_basic/0": [
+   [
+    "ps_forward",
+    352
+   ],
+   [
+    "vs_forward",
+    161
+   ]
+  ],
+  "scene_fwd_trans_basic_alphablend_doublesided_vertanim_banner/0": [
+   [
+    "ps_forward",
+    241
+   ],
+   [
+    "vs_forward",
+    12
+   ]
+  ],
+  "scene_fwd_trans_basic_uvscale/0": [
+   [
+    "ps_forward",
+    352
+   ],
+   [
+    "vs_forward",
+    229
+   ]
+  ],
+  "scene_fwd_trans_fresnelControl/0": [
+   [
+    "ps_forward",
+    261
+   ],
+   [
+    "vs_forward",
+    230
+   ]
+  ],
+  "scene_fwd_unlit_basic/0": [
+   [
+    "ps_forward",
+    382
+   ],
+   [
+    "vs_forward",
+    213
+   ]
+  ],
   "scene_goldenimage_def_gbuff_basic/0": [
    [
     "ps_gbuffer",
@@ -6544,6 +8354,16 @@
    [
     "vs_gbuffer",
     50
+   ]
+  ],
+  "sean_test/0": [
+   [
+    "ps_forward",
+    340
+   ],
+   [
+    "vs_forward",
+    146
    ]
   ],
   "sorc_hydra/0": [
@@ -6796,14 +8616,64 @@
     447
    ]
   ],
-  "store_vfx_actor_blend_uber_unlit_01/6": [
+  "sprint_cat_spectral/0": [
    [
     "ps_forward",
-    28
+    351
    ],
    [
     "vs_forward",
-    18
+    131
+   ]
+  ],
+  "store_vfx_actor_blend_uber_unlit_01/6": [
+   [
+    "ps_forward",
+    378
+   ],
+   [
+    "vs_forward",
+    227
+   ]
+  ],
+  "store_vfx_actor_blend_uber_unlit_vertexAnim_01/0": [
+   [
+    "ps_forward",
+    104
+   ],
+   [
+    "vs_forward",
+    195
+   ]
+  ],
+  "store_vfx_actor_blend_uber_unlit_vertexAnim_01/1": [
+   [
+    "ps_forward",
+    254
+   ],
+   [
+    "vs_forward",
+    123
+   ]
+  ],
+  "store_vfx_actor_blend_uber_unlit_vertexAnim_01/2": [
+   [
+    "ps_forward",
+    46
+   ],
+   [
+    "vs_forward",
+    110
+   ]
+  ],
+  "store_vfx_actor_blend_uber_unlit_vertexAnim_01/3": [
+   [
+    "ps_forward",
+    438
+   ],
+   [
+    "vs_forward",
+    313
    ]
   ],
   "treasure_goblin_crafting/0": [
@@ -6866,6 +8736,116 @@
     382
    ]
   ],
+  "treasuregoblin_fail_aethereal_meshes/0": [
+   [
+    "ps_forward",
+    26
+   ],
+   [
+    "vs_forward",
+    124
+   ]
+  ],
+  "treasuregoblin_portal_fail_flatCircle/0": [
+   [
+    "ps_forward",
+    344
+   ],
+   [
+    "vs_forward",
+    206
+   ]
+  ],
+  "treasuregoblin_portal_line_energy/0": [
+   [
+    "ps_forward",
+    132
+   ],
+   [
+    "vs_forward",
+    275
+   ]
+  ],
+  "treasuregoblin_portal_mesh_ring/0": [
+   [
+    "ps_forward",
+    265
+   ],
+   [
+    "vs_forward",
+    204
+   ]
+  ],
+  "treasuregoblin_portal_shader_infusion/0": [
+   [
+    "ps_forward",
+    302
+   ],
+   [
+    "vs_forward",
+    283
+   ]
+  ],
+  "treasuregoblin_twistedSphere_closingFlare/0": [
+   [
+    "ps_forward",
+    424
+   ],
+   [
+    "vs_forward",
+    5
+   ]
+  ],
+  "vfxSchool_simpleFire_additive_hellgate_blizzcon2019/0": [
+   [
+    "ps_forward",
+    332
+   ],
+   [
+    "vs_forward",
+    177
+   ]
+  ],
+  "vfxSchool_simpleFire_additive_hellgate_blizzcon2019/2": [
+   [
+    "ps_forward",
+    313
+   ],
+   [
+    "vs_forward",
+    177
+   ]
+  ],
+  "vfx_actor_ToD_godray/1": [
+   [
+    "ps_forward",
+    143
+   ],
+   [
+    "vs_forward",
+    266
+   ]
+  ],
+  "vfx_actor_add_uber_pbr_lit_twoSided/0": [
+   [
+    "ps_forward",
+    86
+   ],
+   [
+    "vs_forward",
+    10
+   ]
+  ],
+  "vfx_actor_add_uber_pbr_lit_twoSided/3": [
+   [
+    "ps_forward",
+    169
+   ],
+   [
+    "vs_forward",
+    71
+   ]
+  ],
   "vfx_actor_blend_simulation_lit_pbr/0": [
    [
     "ps_gbuffer",
@@ -6876,234 +8856,974 @@
     341
    ]
   ],
-  "vfx_actor_blend_uber_unlit/0": [
+  "vfx_actor_blend_uber_lit_flipBlendVerticalScroll_translucent/3": [
    [
     "ps_forward",
-    27
+    280
    ],
    [
     "vs_forward",
-    19
+    158
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr/0": [
+   [
+    "ps_forward",
+    79
+   ],
+   [
+    "vs_forward",
+    237
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr/3": [
+   [
+    "ps_forward",
+    291
+   ],
+   [
+    "vs_forward",
+    227
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr/6": [
+   [
+    "ps_forward",
+    287
+   ],
+   [
+    "vs_forward",
+    227
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr/9": [
+   [
+    "ps_forward",
+    282
+   ],
+   [
+    "vs_forward",
+    284
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr_dissolveEdge/0": [
+   [
+    "ps_forward",
+    372
+   ],
+   [
+    "vs_forward",
+    10
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr_dissolveEdge/1": [
+   [
+    "ps_forward",
+    396
+   ],
+   [
+    "vs_forward",
+    192
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr_dissolveEdge/2": [
+   [
+    "ps_forward",
+    126
+   ],
+   [
+    "vs_forward",
+    192
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr_dissolveEdge/3": [
+   [
+    "ps_forward",
+    7
+   ],
+   [
+    "vs_forward",
+    71
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr_instanced/0": [
+   [
+    "ps_forward",
+    227
+   ],
+   [
+    "vs_forward",
+    10
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr_nearMask/2": [
+   [
+    "ps_forward",
+    277
+   ],
+   [
+    "vs_forward",
+    276
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr_pbrTex/0": [
+   [
+    "ps_forward",
+    392
+   ],
+   [
+    "vs_forward",
+    47
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr_pbrTex_skinEnabled/0": [
+   [
+    "ps_forward",
+    353
+   ],
+   [
+    "vs_forward",
+    298
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr_pbrTex_skinEnabled/3": [
+   [
+    "ps_forward",
+    321
+   ],
+   [
+    "vs_forward",
+    49
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr_pbrTex_skinEnabled/6": [
+   [
+    "ps_forward",
+    25
+   ],
+   [
+    "vs_forward",
+    49
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr_pbrTex_skinEnabled/9": [
+   [
+    "ps_forward",
+    70
+   ],
+   [
+    "vs_forward",
+    108
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr_twoUVs/0": [
+   [
+    "ps_forward",
+    266
+   ],
+   [
+    "vs_forward",
+    83
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr_vertexAnim/0": [
+   [
+    "ps_forward",
+    162
+   ],
+   [
+    "vs_forward",
+    308
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr_vertexAnim/1": [
+   [
+    "ps_forward",
+    120
+   ],
+   [
+    "vs_forward",
+    262
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr_vertexAnim/2": [
+   [
+    "ps_forward",
+    327
+   ],
+   [
+    "vs_forward",
+    88
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr_vertexAnim/3": [
+   [
+    "ps_forward",
+    439
+   ],
+   [
+    "vs_forward",
+    152
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr_vertexAnim_instanced/0": [
+   [
+    "ps_forward",
+    425
+   ],
+   [
+    "vs_forward",
+    220
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr_vertexAnim_instanced/1": [
+   [
+    "ps_forward",
+    200
+   ],
+   [
+    "vs_forward",
+    247
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr_vertexAnim_noUVDist/0": [
+   [
+    "ps_forward",
+    52
+   ],
+   [
+    "vs_forward",
+    140
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr_vertexAnim_noise_directional_skinEnabled/3": [
+   [
+    "ps_forward",
+    206
+   ],
+   [
+    "vs_forward",
+    89
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr_vertexAnim_noise_directional_skinEnabled/6": [
+   [
+    "ps_forward",
+    91
+   ],
+   [
+    "vs_forward",
+    150
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr_vertexAnim_noise_directional_skinEnabled/9": [
+   [
+    "ps_forward",
+    360
+   ],
+   [
+    "vs_forward",
+    23
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr_vertexAnim_skinEnabled/0": [
+   [
+    "ps_forward",
+    142
+   ],
+   [
+    "vs_forward",
+    126
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr_vertexAnim_skinEnabled/3": [
+   [
+    "ps_forward",
+    242
+   ],
+   [
+    "vs_forward",
+    18
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr_vertexAnim_skinEnabled_twoSided_noDOF/0": [
+   [
+    "ps_forward",
+    410
+   ],
+   [
+    "vs_forward",
+    126
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_pbr_vertexAnim_skinEnabled_twoSided_noDOF/3": [
+   [
+    "ps_forward",
+    155
+   ],
+   [
+    "vs_forward",
+    18
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_simpleLighting/0": [
+   [
+    "ps_forward",
+    304
+   ],
+   [
+    "vs_forward",
+    237
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_simpleLighting/3": [
+   [
+    "ps_forward",
+    316
+   ],
+   [
+    "vs_forward",
+    227
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_simpleLighting/6": [
+   [
+    "ps_forward",
+    380
+   ],
+   [
+    "vs_forward",
+    227
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_simpleLighting/9": [
+   [
+    "ps_forward",
+    103
+   ],
+   [
+    "vs_forward",
+    284
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_simpleLighting_twoUVs/0": [
+   [
+    "ps_forward",
+    294
+   ],
+   [
+    "vs_forward",
+    231
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_simpleLighting_vertexAnim/0": [
+   [
+    "ps_forward",
+    273
+   ],
+   [
+    "vs_forward",
+    36
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_simpleLighting_vertexAnim/3": [
+   [
+    "ps_forward",
+    417
+   ],
+   [
+    "vs_forward",
+    222
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_simpleLighting_vertexAnim/6": [
+   [
+    "ps_forward",
+    55
+   ],
+   [
+    "vs_forward",
+    7
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_simpleLighting_vertexAnim/9": [
+   [
+    "ps_forward",
+    21
+   ],
+   [
+    "vs_forward",
+    234
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_simpleLighting_vertexAnim_skinEnabled/3": [
+   [
+    "ps_forward",
+    219
+   ],
+   [
+    "vs_forward",
+    18
+   ]
+  ],
+  "vfx_actor_blend_uber_lit_simpleLighting_vertexAnim_skinEnabled_tornado/0": [
+   [
+    "ps_forward",
+    131
+   ],
+   [
+    "vs_forward",
+    32
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit/0": [
+   [
+    "ps_forward",
+    374
+   ],
+   [
+    "vs_forward",
+    237
    ]
   ],
   "vfx_actor_blend_uber_unlit/3": [
    [
     "ps_forward",
-    16
+    230
    ],
    [
     "vs_forward",
-    18
+    227
    ]
   ],
   "vfx_actor_blend_uber_unlit/6": [
    [
     "ps_forward",
-    28
+    378
    ],
    [
     "vs_forward",
-    18
+    227
    ]
   ],
   "vfx_actor_blend_uber_unlit/9": [
    [
     "ps_forward",
-    29
+    404
    ],
    [
     "vs_forward",
-    22
+    284
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_fakeReflection/0": [
+   [
+    "ps_forward",
+    45
+   ],
+   [
+    "vs_forward",
+    241
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_flipbookVerticalScroll_noise1uv2/1": [
+   [
+    "ps_forward",
+    53
+   ],
+   [
+    "vs_forward",
+    111
    ]
   ],
   "vfx_actor_blend_uber_unlit_noDOF/0": [
    [
     "ps_forward",
-    27
+    374
    ],
    [
     "vs_forward",
-    19
+    237
    ]
   ],
   "vfx_actor_blend_uber_unlit_noDOF/3": [
    [
     "ps_forward",
-    16
+    230
    ],
    [
     "vs_forward",
-    18
+    227
    ]
   ],
   "vfx_actor_blend_uber_unlit_noDOF/6": [
    [
     "ps_forward",
-    28
+    378
    ],
    [
     "vs_forward",
-    18
+    227
    ]
   ],
   "vfx_actor_blend_uber_unlit_noDOF/9": [
    [
     "ps_forward",
-    29
+    404
    ],
    [
     "vs_forward",
-    22
+    284
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_polar/3": [
+   [
+    "ps_forward",
+    87
+   ],
+   [
+    "vs_forward",
+    82
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_polar/9": [
+   [
+    "ps_forward",
+    334
+   ],
+   [
+    "vs_forward",
+    258
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_twoSided_noAA/0": [
+   [
+    "ps_forward",
+    225
+   ],
+   [
+    "vs_forward",
+    10
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_twoSided_noAA/1": [
+   [
+    "ps_forward",
+    191
+   ],
+   [
+    "vs_forward",
+    192
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_twoSided_noAA/2": [
+   [
+    "ps_forward",
+    399
+   ],
+   [
+    "vs_forward",
+    192
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_twoSided_noAA/3": [
+   [
+    "ps_forward",
+    435
+   ],
+   [
+    "vs_forward",
+    71
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_twoUVs/0": [
+   [
+    "ps_forward",
+    383
+   ],
+   [
+    "vs_forward",
+    83
    ]
   ],
   "vfx_actor_blend_uber_unlit_vertexAnim/0": [
    [
     "ps_forward",
-    32
+    428
    ],
    [
     "vs_forward",
-    24
+    308
    ]
   ],
   "vfx_actor_blend_uber_unlit_vertexAnim/1": [
    [
     "ps_forward",
-    18
+    252
    ],
    [
     "vs_forward",
-    21
+    262
    ]
   ],
   "vfx_actor_blend_uber_unlit_vertexAnim/2": [
    [
     "ps_forward",
-    1
+    18
    ],
    [
     "vs_forward",
-    10
+    88
    ]
   ],
   "vfx_actor_blend_uber_unlit_vertexAnim/3": [
    [
     "ps_forward",
-    20
+    274
    ],
    [
     "vs_forward",
-    13
+    152
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_vertexAnim_instanced/0": [
+   [
+    "ps_forward",
+    296
+   ],
+   [
+    "vs_forward",
+    220
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_vertexAnim_instanced/1": [
+   [
+    "ps_forward",
+    284
+   ],
+   [
+    "vs_forward",
+    247
    ]
   ],
   "vfx_actor_blend_uber_unlit_vertexAnim_noDOF/1": [
    [
     "ps_forward",
-    18
+    252
    ],
    [
     "vs_forward",
-    21
+    262
    ]
   ],
   "vfx_actor_blend_uber_unlit_vertexAnim_noDOF/2": [
    [
     "ps_forward",
-    1
+    18
    ],
    [
     "vs_forward",
-    10
+    88
    ]
   ],
   "vfx_actor_blend_uber_unlit_vertexAnim_noDOF/3": [
    [
     "ps_forward",
-    20
+    274
    ],
    [
     "vs_forward",
-    13
+    152
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_vertexAnim_noise_directional_skinEabled/3": [
+   [
+    "ps_forward",
+    325
+   ],
+   [
+    "vs_forward",
+    281
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled/0": [
+   [
+    "ps_forward",
+    315
+   ],
+   [
+    "vs_forward",
+    126
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled/3": [
+   [
+    "ps_forward",
+    427
+   ],
+   [
+    "vs_forward",
+    18
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided/0": [
+   [
+    "ps_forward",
+    49
+   ],
+   [
+    "vs_forward",
+    126
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided/3": [
+   [
+    "ps_forward",
+    246
+   ],
+   [
+    "vs_forward",
+    18
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided_noDOF/0": [
+   [
+    "ps_forward",
+    49
+   ],
+   [
+    "vs_forward",
+    126
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided_noDOF/3": [
+   [
+    "ps_forward",
+    246
+   ],
+   [
+    "vs_forward",
+    18
    ]
   ],
   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided/0": [
    [
     "ps_forward",
-    32
+    428
    ],
    [
     "vs_forward",
-    24
+    308
    ]
   ],
   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided/1": [
    [
     "ps_forward",
-    18
+    252
    ],
    [
     "vs_forward",
-    21
+    262
    ]
   ],
   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided/2": [
    [
     "ps_forward",
-    1
+    18
    ],
    [
     "vs_forward",
-    10
+    88
    ]
   ],
   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided/3": [
    [
     "ps_forward",
-    20
+    274
    ],
    [
     "vs_forward",
-    13
+    152
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_vertexAnim_twoSidedCylinder/2": [
+   [
+    "ps_forward",
+    46
+   ],
+   [
+    "vs_forward",
+    110
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_vertexAnim_twoSidedCylinder/3": [
+   [
+    "ps_forward",
+    438
+   ],
+   [
+    "vs_forward",
+    313
    ]
   ],
   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF/0": [
    [
     "ps_forward",
-    32
+    428
    ],
    [
     "vs_forward",
-    24
+    308
    ]
   ],
   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF/1": [
+   [
+    "ps_forward",
+    252
+   ],
+   [
+    "vs_forward",
+    262
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF/2": [
    [
     "ps_forward",
     18
    ],
    [
     "vs_forward",
-    21
-   ]
-  ],
-  "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF/2": [
-   [
-    "ps_forward",
-    1
-   ],
-   [
-    "vs_forward",
-    10
+    88
    ]
   ],
   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF/3": [
    [
     "ps_forward",
-    20
+    274
    ],
    [
     "vs_forward",
-    13
+    152
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_vertexAnim_velocityOffset_skinEnabled_twoSided_noDOF/0": [
+   [
+    "ps_forward",
+    49
+   ],
+   [
+    "vs_forward",
+    217
+   ]
+  ],
+  "vfx_actor_blend_uber_unlit_vertexAnim_velocityOffset_skinEnabled_twoSided_noDOF/3": [
+   [
+    "ps_forward",
+    246
+   ],
+   [
+    "vs_forward",
+    300
+   ]
+  ],
+  "vfx_actor_blend_unique_lit_pbr_dissolveByTexture/0": [
+   [
+    "ps_forward",
+    416
+   ],
+   [
+    "vs_forward",
+    184
+   ]
+  ],
+  "vfx_actor_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration/0": [
+   [
+    "ps_forward",
+    422
+   ],
+   [
+    "vs_forward",
+    137
+   ]
+  ],
+  "vfx_actor_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration/3": [
+   [
+    "ps_forward",
+    177
+   ],
+   [
+    "vs_forward",
+    84
+   ]
+  ],
+  "vfx_actor_blend_unique_unlit_spiritRealm_chromaticAberration/0": [
+   [
+    "ps_forward",
+    390
+   ],
+   [
+    "vs_forward",
+    137
+   ]
+  ],
+  "vfx_actor_blend_unique_unlit_spiritRealm_chromaticAberration/3": [
+   [
+    "ps_forward",
+    298
+   ],
+   [
+    "vs_forward",
+    84
+   ]
+  ],
+  "vfx_actor_blend_unique_unlit_spiritRealm_chromaticAberration_postDist_TEST/3": [
+   [
+    "ps_forward",
+    298
+   ],
+   [
+    "vs_forward",
+    84
+   ]
+  ],
+  "vfx_actor_blend_unique_waterfall/3": [
+   [
+    "ps_forward",
+    72
+   ],
+   [
+    "vs_forward",
+    245
+   ]
+  ],
+  "vfx_actor_env_godray/0": [
+   [
+    "ps_forward",
+    154
+   ],
+   [
+    "vs_forward",
+    251
+   ]
+  ],
+  "vfx_actor_env_godray/1": [
+   [
+    "ps_forward",
+    402
+   ],
+   [
+    "vs_forward",
+    303
+   ]
+  ],
+  "vfx_actor_env_godray/3": [
+   [
+    "ps_forward",
+    84
+   ],
+   [
+    "vs_forward",
+    163
    ]
   ],
   "vfx_actor_gBuffer_simulation_lit_pbr/0": [
@@ -7586,6 +10306,196 @@
     54
    ]
   ],
+  "vfx_actor_opaque_uber_unlit_alphatest/0": [
+   [
+    "ps_forward",
+    423
+   ],
+   [
+    "vs_forward",
+    301
+   ]
+  ],
+  "vfx_actor_opaque_uber_unlit_alphatest/1": [
+   [
+    "ps_forward",
+    358
+   ],
+   [
+    "vs_forward",
+    202
+   ]
+  ],
+  "vfx_actor_opaque_uber_unlit_alphatest/2": [
+   [
+    "ps_forward",
+    83
+   ],
+   [
+    "vs_forward",
+    202
+   ]
+  ],
+  "vfx_actor_opaque_uber_unlit_noAA/1": [
+   [
+    "ps_forward",
+    314
+   ],
+   [
+    "vs_forward",
+    139
+   ]
+  ],
+  "vfx_actor_opaque_uber_unlit_noAA/3": [
+   [
+    "ps_forward",
+    39
+   ],
+   [
+    "vs_forward",
+    19
+   ]
+  ],
+  "vfx_actor_playerProximityBarrier/0": [
+   [
+    "ps_forward",
+    367
+   ],
+   [
+    "vs_forward",
+    29
+   ]
+  ],
+  "vfx_actor_playerProximityBarrier_lit/0": [
+   [
+    "ps_forward",
+    152
+   ],
+   [
+    "vs_forward",
+    29
+   ]
+  ],
+  "vfx_actor_playerProximityBubbleBarrier/0": [
+   [
+    "ps_forward",
+    144
+   ],
+   [
+    "vs_forward",
+    14
+   ]
+  ],
+  "vfx_actor_tornado_projectile/0": [
+   [
+    "ps_forward",
+    263
+   ],
+   [
+    "vs_forward",
+    228
+   ]
+  ],
+  "vfx_actor_transparent_emissive_unlit_twoSided_UV2PolarDissolve/0": [
+   [
+    "ps_forward",
+    138
+   ],
+   [
+    "vs_forward",
+    76
+   ]
+  ],
+  "vfx_actor_transparent_emissive_unlit_twoSided_UV2PolarDissolve/1": [
+   [
+    "ps_forward",
+    48
+   ],
+   [
+    "vs_forward",
+    159
+   ]
+  ],
+  "vfx_actor_transparent_lit_noShadows_environment/2": [
+   [
+    "ps_forward",
+    308
+   ],
+   [
+    "vs_forward",
+    168
+   ]
+  ],
+  "vfx_actor_transparent_uber_pbr_lit_noiseAdditive/1": [
+   [
+    "ps_forward",
+    178
+   ],
+   [
+    "vs_forward",
+    304
+   ]
+  ],
+  "vfx_actor_transparent_uber_pbr_lit_noiseAdditive_vertexAnim/1": [
+   [
+    "ps_forward",
+    3
+   ],
+   [
+    "vs_forward",
+    56
+   ]
+  ],
+  "vfx_actor_transparent_uber_pbr_unlit_noiseAdditive/1": [
+   [
+    "ps_forward",
+    186
+   ],
+   [
+    "vs_forward",
+    304
+   ]
+  ],
+  "vfx_actor_transparent_uber_pbr_unlit_noiseAdditive_vertexAnim/1": [
+   [
+    "ps_forward",
+    412
+   ],
+   [
+    "vs_forward",
+    120
+   ]
+  ],
+  "vfx_actor_uber_portal/0": [
+   [
+    "ps_forward",
+    397
+   ],
+   [
+    "vs_forward",
+    292
+   ]
+  ],
+  "vfx_actor_uber_portal/5": [
+   [
+    "ps_forward",
+    174
+   ],
+   [
+    "vs_forward",
+    74
+   ]
+  ],
+  "vfx_actor_uber_portal_noDOF/5": [
+   [
+    "ps_forward",
+    387
+   ],
+   [
+    "vs_forward",
+    74
+   ]
+  ],
   "vfx_actor_unique_batPlume/0": [
    [
     "ps_gbuffer",
@@ -7596,6 +10506,66 @@
     187
    ]
   ],
+  "vfx_actor_unique_blend_pbr_lit_vertexAnim_clampNoise_emissiveFresnel/0": [
+   [
+    "ps_forward",
+    92
+   ],
+   [
+    "vs_forward",
+    99
+   ]
+  ],
+  "vfx_actor_unique_blend_pbr_lit_vertexAnim_clampNoise_emissiveFresnel/1": [
+   [
+    "ps_forward",
+    183
+   ],
+   [
+    "vs_forward",
+    100
+   ]
+  ],
+  "vfx_actor_unique_blend_uber_lit_pbr_vertexAnim_vrig_wings_skinEnabled_noDOF/0": [
+   [
+    "ps_forward",
+    130
+   ],
+   [
+    "vs_forward",
+    235
+   ]
+  ],
+  "vfx_actor_unique_blend_unlit_vertexAnimation_ANDARIEL/3": [
+   [
+    "ps_forward",
+    99
+   ],
+   [
+    "vs_forward",
+    96
+   ]
+  ],
+  "vfx_actor_unique_dark_shroud/3": [
+   [
+    "ps_forward",
+    175
+   ],
+   [
+    "vs_forward",
+    240
+   ]
+  ],
+  "vfx_actor_unique_deathScreen_combined/0": [
+   [
+    "ps_forward",
+    27
+   ],
+   [
+    "vs_forward",
+    59
+   ]
+  ],
   "vfx_actor_unique_dreg_caster_tick_vertexAnimated/0": [
    [
     "ps_gbuffer",
@@ -7604,6 +10574,46 @@
    [
     "vs_gbuffer",
     360
+   ]
+  ],
+  "vfx_actor_unique_druid_storm/0": [
+   [
+    "ps_forward",
+    279
+   ],
+   [
+    "vs_forward",
+    67
+   ]
+  ],
+  "vfx_actor_unique_druid_storm/1": [
+   [
+    "ps_forward",
+    229
+   ],
+   [
+    "vs_forward",
+    117
+   ]
+  ],
+  "vfx_actor_unique_eliminateArea/0": [
+   [
+    "ps_forward",
+    65
+   ],
+   [
+    "vs_forward",
+    243
+   ]
+  ],
+  "vfx_actor_unique_eliminateArea/3": [
+   [
+    "ps_forward",
+    77
+   ],
+   [
+    "vs_forward",
+    106
    ]
   ],
   "vfx_actor_unique_gBuffer_layeredDissolve_lit_pbr/0": [
@@ -7626,6 +10636,36 @@
     195
    ]
   ],
+  "vfx_actor_unique_hellPortal/0": [
+   [
+    "ps_forward",
+    305
+   ],
+   [
+    "vs_forward",
+    155
+   ]
+  ],
+  "vfx_actor_unique_lightning_twoSided_noAA/0": [
+   [
+    "ps_forward",
+    210
+   ],
+   [
+    "vs_forward",
+    210
+   ]
+  ],
+  "vfx_actor_unique_lilithCascade/1": [
+   [
+    "ps_forward",
+    336
+   ],
+   [
+    "vs_forward",
+    223
+   ]
+  ],
   "vfx_actor_unique_mephisto/0": [
    [
     "ps_gbuffer",
@@ -7634,6 +10674,36 @@
    [
     "vs_gbuffer",
     144
+   ]
+  ],
+  "vfx_actor_unique_mephisto_bubble/3": [
+   [
+    "ps_forward",
+    386
+   ],
+   [
+    "vs_forward",
+    121
+   ]
+  ],
+  "vfx_actor_unique_prismatic/3": [
+   [
+    "ps_forward",
+    50
+   ],
+   [
+    "vs_forward",
+    201
+   ]
+  ],
+  "vfx_actor_unique_resurrect_godRay_actor_cameraFade/3": [
+   [
+    "ps_forward",
+    4
+   ],
+   [
+    "vs_forward",
+    122
    ]
   ],
   "vfx_actor_unique_rogueArrow/0": [
@@ -7646,6 +10716,56 @@
     467
    ]
   ],
+  "vfx_actor_unique_rogue_shadowClone/0": [
+   [
+    "ps_forward",
+    414
+   ],
+   [
+    "vs_forward",
+    236
+   ]
+  ],
+  "vfx_actor_unique_rogue_shadowClone_deathTrap/0": [
+   [
+    "ps_forward",
+    288
+   ],
+   [
+    "vs_forward",
+    280
+   ]
+  ],
+  "vfx_actor_unique_rogue_shadowClone_ult/0": [
+   [
+    "ps_forward",
+    268
+   ],
+   [
+    "vs_forward",
+    85
+   ]
+  ],
+  "vfx_actor_unique_spiritborn_ruler/0": [
+   [
+    "ps_forward",
+    351
+   ],
+   [
+    "vs_forward",
+    131
+   ]
+  ],
+  "vfx_actor_unique_townPortal/0": [
+   [
+    "ps_forward",
+    123
+   ],
+   [
+    "vs_forward",
+    72
+   ]
+  ],
   "vfx_actor_unique_townPortal_scrollOfTownPortal/0": [
    [
     "ps_gbuffer",
@@ -7654,6 +10774,196 @@
    [
     "vs_gbuffer",
     470
+   ]
+  ],
+  "vfx_actor_unique_townPortal_windMesh/0": [
+   [
+    "ps_forward",
+    275
+   ],
+   [
+    "vs_forward",
+    203
+   ]
+  ],
+  "vfx_actor_unique_townPortal_windMesh/3": [
+   [
+    "ps_forward",
+    115
+   ],
+   [
+    "vs_forward",
+    70
+   ]
+  ],
+  "vfx_actor_unique_treasureGoblin_portal/0": [
+   [
+    "ps_forward",
+    156
+   ],
+   [
+    "vs_forward",
+    72
+   ]
+  ],
+  "vfx_actor_unique_treasureGoblin_portal_noZBuffer/0": [
+   [
+    "ps_forward",
+    156
+   ],
+   [
+    "vs_forward",
+    72
+   ]
+  ],
+  "vfx_actor_unique_volumetric_gradient_mesh/0": [
+   [
+    "ps_forward",
+    388
+   ],
+   [
+    "vs_forward",
+    254
+   ]
+  ],
+  "vfx_actor_weaponTrail/0": [
+   [
+    "ps_forward",
+    359
+   ],
+   [
+    "vs_forward",
+    178
+   ]
+  ],
+  "vfx_actor_weaponTrail_blur/0": [
+   [
+    "ps_forward",
+    163
+   ],
+   [
+    "vs_forward",
+    178
+   ]
+  ],
+  "vfx_actor_weaponTrail_colorGradient_med/0": [
+   [
+    "ps_forward",
+    324
+   ],
+   [
+    "vs_forward",
+    64
+   ]
+  ],
+  "vfx_actor_weaponTrail_colorGradient_scrollingShapeWrap_med/0": [
+   [
+    "ps_forward",
+    256
+   ],
+   [
+    "vs_forward",
+    64
+   ]
+  ],
+  "vfx_actor_weaponTrail_colorSingle_med/0": [
+   [
+    "ps_forward",
+    101
+   ],
+   [
+    "vs_forward",
+    212
+   ]
+  ],
+  "vfx_actor_weaponTrail_fresnel_vertexAnim/0": [
+   [
+    "ps_forward",
+    251
+   ],
+   [
+    "vs_forward",
+    296
+   ]
+  ],
+  "vfx_actor_weaponTrail_prop_colorGradient_scrollingShapeWrap_unlit/0": [
+   [
+    "ps_forward",
+    35
+   ],
+   [
+    "vs_forward",
+    197
+   ]
+  ],
+  "vfx_actor_weaponTrail_unlit/0": [
+   [
+    "ps_forward",
+    199
+   ],
+   [
+    "vs_forward",
+    178
+   ]
+  ],
+  "vfx_actor_weaponTrail_unlit_colorGradient_scrollingShapeWrap/0": [
+   [
+    "ps_forward",
+    342
+   ],
+   [
+    "vs_forward",
+    64
+   ]
+  ],
+  "vfx_actor_weaponTrail_vertexAnim/0": [
+   [
+    "ps_forward",
+    395
+   ],
+   [
+    "vs_forward",
+    97
+   ]
+  ],
+  "vfx_andariel_stormDamage/2": [
+   [
+    "ps_forward",
+    176
+   ],
+   [
+    "vs_forward",
+    180
+   ]
+  ],
+  "vfx_andariel_stormDamage/5": [
+   [
+    "ps_forward",
+    411
+   ],
+   [
+    "vs_forward",
+    299
+   ]
+  ],
+  "vfx_andariel_stormDamage_power/2": [
+   [
+    "ps_forward",
+    173
+   ],
+   [
+    "vs_forward",
+    93
+   ]
+  ],
+  "vfx_bossPortal_shader/0": [
+   [
+    "ps_forward",
+    295
+   ],
+   [
+    "vs_forward",
+    255
    ]
   ],
   "vfx_ferro_fluid_puddle/0": [
@@ -7696,6 +11006,16 @@
     389
    ]
   ],
+  "vfx_hollow_goop_liquid_proc_particle/0": [
+   [
+    "ps_gbuffer_particle",
+    21
+   ],
+   [
+    "vs_gbuffer_particle",
+    1
+   ]
+  ],
   "vfx_hollow_goop_liquid_rope/0": [
    [
     "ps_gbuffer",
@@ -7704,6 +11024,16 @@
    [
     "vs_gbuffer",
     352
+   ]
+  ],
+  "vfx_hollow_goop_puddle_proc_particle/0": [
+   [
+    "ps_gbuffer_particle",
+    30
+   ],
+   [
+    "vs_gbuffer_particle",
+    11
    ]
   ],
   "vfx_houdiniVAT_gBuffer_gradient_lit/0": [
@@ -7716,674 +11046,2344 @@
     443
    ]
   ],
-  "vfx_particle_blend_uber_lit/10": [
+  "vfx_maskedNoise_vertAnim/0": [
    [
     "ps_forward",
-    15
+    5
    ],
    [
     "vs_forward",
-    20
+    127
+   ]
+  ],
+  "vfx_particle_blend_flowMap_lit/1": [
+   [
+    "ps_forward",
+    105
+   ],
+   [
+    "vs_forward",
+    173
+   ]
+  ],
+  "vfx_particle_blend_flowMap_lit/2": [
+   [
+    "ps_forward",
+    217
+   ],
+   [
+    "vs_forward",
+    207
+   ]
+  ],
+  "vfx_particle_blend_fog_lit_flow/1": [
+   [
+    "ps_forward",
+    370
+   ],
+   [
+    "vs_forward",
+    138
+   ]
+  ],
+  "vfx_particle_blend_fog_lit_flow/3": [
+   [
+    "ps_forward",
+    30
+   ],
+   [
+    "vs_forward",
+    138
+   ]
+  ],
+  "vfx_particle_blend_fullscreen_lowHealth/10": [
+   [
+    "ps_forward",
+    429
+   ],
+   [
+    "vs_forward",
+    57
+   ]
+  ],
+  "vfx_particle_blend_fullscreen_lowHealth/11": [
+   [
+    "ps_forward",
+    319
+   ],
+   [
+    "vs_forward",
+    46
+   ]
+  ],
+  "vfx_particle_blend_fullscreen_lowHealth/8": [
+   [
+    "ps_forward",
+    32
+   ],
+   [
+    "vs_forward",
+    165
+   ]
+  ],
+  "vfx_particle_blend_fullscreen_lowHealth/9": [
+   [
+    "ps_forward",
+    220
+   ],
+   [
+    "vs_forward",
+    57
+   ]
+  ],
+  "vfx_particle_blend_uber_lit/10": [
+   [
+    "ps_forward",
+    224
+   ],
+   [
+    "vs_forward",
+    248
    ]
   ],
   "vfx_particle_blend_uber_lit/11": [
    [
     "ps_forward",
-    24
+    335
    ],
    [
     "vs_forward",
-    0
+    6
    ]
   ],
   "vfx_particle_blend_uber_lit/6": [
    [
     "ps_forward",
+    285
+   ],
+   [
+    "vs_forward",
+    69
+   ]
+  ],
+  "vfx_particle_blend_uber_lit/7": [
+   [
+    "ps_forward",
+    13
+   ],
+   [
+    "vs_forward",
+    125
+   ]
+  ],
+  "vfx_particle_blend_uber_lit/8": [
+   [
+    "ps_forward",
+    347
+   ],
+   [
+    "vs_forward",
+    125
+   ]
+  ],
+  "vfx_particle_blend_uber_lit/9": [
+   [
+    "ps_forward",
+    258
+   ],
+   [
+    "vs_forward",
+    248
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_fakeReflection/0": [
+   [
+    "ps_forward",
+    350
+   ],
+   [
+    "vs_forward",
+    173
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_fakeReflection/1": [
+   [
+    "ps_forward",
+    93
+   ],
+   [
+    "vs_forward",
+    207
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_fakeReflection/3": [
+   [
+    "ps_forward",
+    247
+   ],
+   [
+    "vs_forward",
+    270
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_fakeReflection/5": [
+   [
+    "ps_forward",
+    125
+   ],
+   [
+    "vs_forward",
+    239
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_fakeReflection_noAA/2": [
+   [
+    "ps_forward",
+    89
+   ],
+   [
+    "vs_forward",
+    216
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_fakeReflection_noDOF/0": [
+   [
+    "ps_forward",
+    350
+   ],
+   [
+    "vs_forward",
+    173
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_fakeReflection_noDOF/2": [
+   [
+    "ps_forward",
+    89
+   ],
+   [
+    "vs_forward",
+    207
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_fakeReflection_noDOF/3": [
+   [
+    "ps_forward",
+    247
+   ],
+   [
+    "vs_forward",
+    270
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_flow/0": [
+   [
+    "ps_forward",
+    346
+   ],
+   [
+    "vs_forward",
     21
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_flow/1": [
+   [
+    "ps_forward",
+    328
+   ],
+   [
+    "vs_forward",
+    173
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_flow/2": [
+   [
+    "ps_forward",
+    114
+   ],
+   [
+    "vs_forward",
+    173
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_flow/3": [
+   [
+    "ps_forward",
+    90
+   ],
+   [
+    "vs_forward",
+    173
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_flow/5": [
+   [
+    "ps_forward",
+    299
+   ],
+   [
+    "vs_forward",
+    173
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_nearMask/10": [
+   [
+    "ps_forward",
+    9
+   ],
+   [
+    "vs_forward",
+    148
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_nearMask/8": [
+   [
+    "ps_forward",
+    38
+   ],
+   [
+    "vs_forward",
+    138
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_noAA/8": [
+   [
+    "ps_forward",
+    347
+   ],
+   [
+    "vs_forward",
+    125
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_noAA/9": [
+   [
+    "ps_forward",
+    258
+   ],
+   [
+    "vs_forward",
+    248
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_noDOF/10": [
+   [
+    "ps_forward",
+    224
+   ],
+   [
+    "vs_forward",
+    248
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_noDOF/11": [
+   [
+    "ps_forward",
+    335
    ],
    [
     "vs_forward",
     6
    ]
   ],
-  "vfx_particle_blend_uber_lit/7": [
+  "vfx_particle_blend_uber_lit_noDOF/6": [
+   [
+    "ps_forward",
+    285
+   ],
+   [
+    "vs_forward",
+    69
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_noDOF/8": [
+   [
+    "ps_forward",
+    347
+   ],
+   [
+    "vs_forward",
+    125
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_noDOF/9": [
+   [
+    "ps_forward",
+    258
+   ],
+   [
+    "vs_forward",
+    248
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_polar/2": [
+   [
+    "ps_forward",
+    233
+   ],
+   [
+    "vs_forward",
+    151
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_polar/3": [
+   [
+    "ps_forward",
+    415
+   ],
+   [
+    "vs_forward",
+    113
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_polar/5": [
+   [
+    "ps_forward",
+    398
+   ],
+   [
+    "vs_forward",
+    0
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_reactiveDistortion/3": [
+   [
+    "ps_forward",
+    111
+   ],
+   [
+    "vs_forward",
+    173
+   ]
+  ],
+  "vfx_particle_blend_uber_lit_reactiveDistortion/5": [
+   [
+    "ps_forward",
+    37
+   ],
+   [
+    "vs_forward",
+    207
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit/0": [
+   [
+    "ps_forward",
+    243
+   ],
+   [
+    "vs_forward",
+    9
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit/1": [
+   [
+    "ps_forward",
+    137
+   ],
+   [
+    "vs_forward",
+    11
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit/10": [
+   [
+    "ps_forward",
+    195
+   ],
+   [
+    "vs_forward",
+    160
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit/11": [
+   [
+    "ps_forward",
+    418
+   ],
+   [
+    "vs_forward",
+    175
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit/2": [
+   [
+    "ps_forward",
+    119
+   ],
+   [
+    "vs_forward",
+    11
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit/3": [
+   [
+    "ps_forward",
+    216
+   ],
+   [
+    "vs_forward",
+    13
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit/6": [
+   [
+    "ps_forward",
+    323
+   ],
+   [
+    "vs_forward",
+    302
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit/7": [
+   [
+    "ps_forward",
+    157
+   ],
+   [
+    "vs_forward",
+    35
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit/8": [
+   [
+    "ps_forward",
+    373
+   ],
+   [
+    "vs_forward",
+    35
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit/9": [
+   [
+    "ps_forward",
+    166
+   ],
+   [
+    "vs_forward",
+    160
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_HLM/8": [
+   [
+    "ps_forward",
+    373
+   ],
+   [
+    "vs_forward",
+    35
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_UI/0": [
+   [
+    "ps_forward",
+    442
+   ],
+   [
+    "vs_forward",
+    116
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_UI/1": [
+   [
+    "ps_forward",
+    371
+   ],
+   [
+    "vs_forward",
+    157
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_UI/2": [
+   [
+    "ps_forward",
+    385
+   ],
+   [
+    "vs_forward",
+    157
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_UI/3": [
+   [
+    "ps_forward",
+    421
+   ],
+   [
+    "vs_forward",
+    271
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_UI/4": [
+   [
+    "ps_forward",
+    194
+   ],
+   [
+    "vs_forward",
+    271
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_UI/5": [
+   [
+    "ps_forward",
+    293
+   ],
+   [
+    "vs_forward",
+    256
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_emissive/0": [
+   [
+    "ps_forward",
+    245
+   ],
+   [
+    "vs_forward",
+    279
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_emissive/1": [
+   [
+    "ps_forward",
+    215
+   ],
+   [
+    "vs_forward",
+    261
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_emissive/2": [
+   [
+    "ps_forward",
+    381
+   ],
+   [
+    "vs_forward",
+    261
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_emissive/3": [
+   [
+    "ps_forward",
+    42
+   ],
+   [
+    "vs_forward",
+    31
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_emissive/4": [
+   [
+    "ps_forward",
+    81
+   ],
+   [
+    "vs_forward",
+    31
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_emissive/5": [
+   [
+    "ps_forward",
+    134
+   ],
+   [
+    "vs_forward",
+    129
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_emissive_noDOF/0": [
+   [
+    "ps_forward",
+    245
+   ],
+   [
+    "vs_forward",
+    279
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_emissive_noDOF/3": [
+   [
+    "ps_forward",
+    42
+   ],
+   [
+    "vs_forward",
+    31
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_emissive_noDOF/5": [
+   [
+    "ps_forward",
+    134
+   ],
+   [
+    "vs_forward",
+    129
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_flow/0": [
+   [
+    "ps_forward",
+    211
+   ],
+   [
+    "vs_forward",
+    263
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_flow/1": [
+   [
+    "ps_forward",
+    112
+   ],
+   [
+    "vs_forward",
+    224
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_flow/3": [
+   [
+    "ps_forward",
+    180
+   ],
+   [
+    "vs_forward",
+    224
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_nearMask_noAA/0": [
+   [
+    "ps_forward",
+    11
+   ],
+   [
+    "vs_forward",
+    2
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noAA/0": [
+   [
+    "ps_forward",
+    243
+   ],
+   [
+    "vs_forward",
+    9
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noAA/10": [
+   [
+    "ps_forward",
+    195
+   ],
+   [
+    "vs_forward",
+    160
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noAA/11": [
+   [
+    "ps_forward",
+    418
+   ],
+   [
+    "vs_forward",
+    175
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noAA/6": [
+   [
+    "ps_forward",
+    323
+   ],
+   [
+    "vs_forward",
+    302
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noAA/7": [
+   [
+    "ps_forward",
+    157
+   ],
+   [
+    "vs_forward",
+    35
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noAA/8": [
+   [
+    "ps_forward",
+    373
+   ],
+   [
+    "vs_forward",
+    35
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noDOF/10": [
+   [
+    "ps_forward",
+    195
+   ],
+   [
+    "vs_forward",
+    160
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noDOF/11": [
+   [
+    "ps_forward",
+    418
+   ],
+   [
+    "vs_forward",
+    175
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noDOF/6": [
+   [
+    "ps_forward",
+    323
+   ],
+   [
+    "vs_forward",
+    302
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noDOF/7": [
+   [
+    "ps_forward",
+    157
+   ],
+   [
+    "vs_forward",
+    35
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noDOF/8": [
+   [
+    "ps_forward",
+    373
+   ],
+   [
+    "vs_forward",
+    35
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noDOF/9": [
+   [
+    "ps_forward",
+    166
+   ],
+   [
+    "vs_forward",
+    160
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noUVDist/10": [
+   [
+    "ps_forward",
+    195
+   ],
+   [
+    "vs_forward",
+    160
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noUVDist/8": [
+   [
+    "ps_forward",
+    373
+   ],
+   [
+    "vs_forward",
+    35
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_noUVDist/9": [
+   [
+    "ps_forward",
+    166
+   ],
+   [
+    "vs_forward",
+    160
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_polar/0": [
+   [
+    "ps_forward",
+    271
+   ],
+   [
+    "vs_forward",
+    136
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_polar/1": [
+   [
+    "ps_forward",
+    433
+   ],
+   [
+    "vs_forward",
+    309
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_polar/2": [
+   [
+    "ps_forward",
+    2
+   ],
+   [
+    "vs_forward",
+    309
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_polar/3": [
+   [
+    "ps_forward",
+    362
+   ],
+   [
+    "vs_forward",
+    252
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_polar/4": [
+   [
+    "ps_forward",
+    8
+   ],
+   [
+    "vs_forward",
+    252
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_polar/5": [
+   [
+    "ps_forward",
+    384
+   ],
+   [
+    "vs_forward",
+    285
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_polar_chromaticAberration/2": [
+   [
+    "ps_forward",
+    28
+   ],
+   [
+    "vs_forward",
+    252
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_polar_chromaticAberration/3": [
    [
     "ps_forward",
     0
    ],
    [
     "vs_forward",
-    12
+    285
    ]
   ],
-  "vfx_particle_blend_uber_lit/8": [
+  "vfx_particle_blend_uber_unlit_polar_chromaticAberration/5": [
    [
     "ps_forward",
-    25
+    276
    ],
    [
     "vs_forward",
-    12
+    51
    ]
   ],
-  "vfx_particle_blend_uber_lit/9": [
+  "vfx_particle_blend_uber_unlit_polar_doublesided/1": [
    [
     "ps_forward",
-    19
+    433
    ],
    [
     "vs_forward",
-    20
+    309
    ]
   ],
-  "vfx_particle_blend_uber_lit_noAA/8": [
+  "vfx_particle_blend_uber_unlit_polar_doublesided/2": [
    [
     "ps_forward",
-    25
+    2
    ],
    [
     "vs_forward",
-    12
+    309
    ]
   ],
-  "vfx_particle_blend_uber_lit_noAA/9": [
+  "vfx_particle_blend_uber_unlit_polar_doublesided/3": [
    [
     "ps_forward",
-    19
+    362
    ],
    [
     "vs_forward",
-    20
+    252
    ]
   ],
-  "vfx_particle_blend_uber_lit_noDOF/10": [
+  "vfx_particle_blend_uber_unlit_polar_doublesided/4": [
    [
     "ps_forward",
-    15
+    8
    ],
    [
     "vs_forward",
-    20
+    252
    ]
   ],
-  "vfx_particle_blend_uber_lit_noDOF/11": [
+  "vfx_particle_blend_uber_unlit_polar_doublesided/5": [
+   [
+    "ps_forward",
+    384
+   ],
+   [
+    "vs_forward",
+    285
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_polar_noDOF/1": [
+   [
+    "ps_forward",
+    433
+   ],
+   [
+    "vs_forward",
+    309
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_polar_noDOF/2": [
+   [
+    "ps_forward",
+    2
+   ],
+   [
+    "vs_forward",
+    309
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_polar_noDOF/3": [
+   [
+    "ps_forward",
+    362
+   ],
+   [
+    "vs_forward",
+    252
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_polar_noDOF/5": [
+   [
+    "ps_forward",
+    384
+   ],
+   [
+    "vs_forward",
+    285
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_polar_twoDissolve/11": [
+   [
+    "ps_forward",
+    205
+   ],
+   [
+    "vs_forward",
+    252
+   ]
+  ],
+  "vfx_particle_blend_uber_unlit_polar_twoDissolve/7": [
    [
     "ps_forward",
     24
    ],
    [
     "vs_forward",
-    0
-   ]
-  ],
-  "vfx_particle_blend_uber_lit_noDOF/6": [
-   [
-    "ps_forward",
-    21
-   ],
-   [
-    "vs_forward",
-    6
-   ]
-  ],
-  "vfx_particle_blend_uber_lit_noDOF/8": [
-   [
-    "ps_forward",
-    25
-   ],
-   [
-    "vs_forward",
-    12
-   ]
-  ],
-  "vfx_particle_blend_uber_lit_noDOF/9": [
-   [
-    "ps_forward",
-    19
-   ],
-   [
-    "vs_forward",
-    20
-   ]
-  ],
-  "vfx_particle_blend_uber_unlit/0": [
-   [
-    "ps_forward",
-    17
-   ],
-   [
-    "vs_forward",
-    1
-   ]
-  ],
-  "vfx_particle_blend_uber_unlit/1": [
-   [
-    "ps_forward",
-    9
-   ],
-   [
-    "vs_forward",
-    2
-   ]
-  ],
-  "vfx_particle_blend_uber_unlit/10": [
-   [
-    "ps_forward",
-    13
-   ],
-   [
-    "vs_forward",
-    14
-   ]
-  ],
-  "vfx_particle_blend_uber_unlit/11": [
-   [
-    "ps_forward",
-    30
-   ],
-   [
-    "vs_forward",
-    16
-   ]
-  ],
-  "vfx_particle_blend_uber_unlit/2": [
-   [
-    "ps_forward",
-    7
-   ],
-   [
-    "vs_forward",
-    2
-   ]
-  ],
-  "vfx_particle_blend_uber_unlit/3": [
-   [
-    "ps_forward",
-    14
-   ],
-   [
-    "vs_forward",
-    3
-   ]
-  ],
-  "vfx_particle_blend_uber_unlit/6": [
-   [
-    "ps_forward",
-    23
-   ],
-   [
-    "vs_forward",
-    23
-   ]
-  ],
-  "vfx_particle_blend_uber_unlit/7": [
-   [
-    "ps_forward",
-    10
-   ],
-   [
-    "vs_forward",
-    5
-   ]
-  ],
-  "vfx_particle_blend_uber_unlit/8": [
-   [
-    "ps_forward",
-    26
-   ],
-   [
-    "vs_forward",
-    5
-   ]
-  ],
-  "vfx_particle_blend_uber_unlit/9": [
-   [
-    "ps_forward",
-    11
-   ],
-   [
-    "vs_forward",
-    14
-   ]
-  ],
-  "vfx_particle_blend_uber_unlit_HLM/8": [
-   [
-    "ps_forward",
-    26
-   ],
-   [
-    "vs_forward",
-    5
-   ]
-  ],
-  "vfx_particle_blend_uber_unlit_noAA/0": [
-   [
-    "ps_forward",
-    17
-   ],
-   [
-    "vs_forward",
-    1
-   ]
-  ],
-  "vfx_particle_blend_uber_unlit_noAA/10": [
-   [
-    "ps_forward",
-    13
-   ],
-   [
-    "vs_forward",
-    14
-   ]
-  ],
-  "vfx_particle_blend_uber_unlit_noAA/11": [
-   [
-    "ps_forward",
-    30
-   ],
-   [
-    "vs_forward",
-    16
-   ]
-  ],
-  "vfx_particle_blend_uber_unlit_noAA/6": [
-   [
-    "ps_forward",
-    23
-   ],
-   [
-    "vs_forward",
-    23
-   ]
-  ],
-  "vfx_particle_blend_uber_unlit_noAA/7": [
-   [
-    "ps_forward",
-    10
-   ],
-   [
-    "vs_forward",
-    5
-   ]
-  ],
-  "vfx_particle_blend_uber_unlit_noAA/8": [
-   [
-    "ps_forward",
-    26
-   ],
-   [
-    "vs_forward",
-    5
-   ]
-  ],
-  "vfx_particle_blend_uber_unlit_noDOF/10": [
-   [
-    "ps_forward",
-    13
-   ],
-   [
-    "vs_forward",
-    14
-   ]
-  ],
-  "vfx_particle_blend_uber_unlit_noDOF/11": [
-   [
-    "ps_forward",
-    30
-   ],
-   [
-    "vs_forward",
-    16
-   ]
-  ],
-  "vfx_particle_blend_uber_unlit_noDOF/6": [
-   [
-    "ps_forward",
-    23
-   ],
-   [
-    "vs_forward",
-    23
-   ]
-  ],
-  "vfx_particle_blend_uber_unlit_noDOF/7": [
-   [
-    "ps_forward",
-    10
-   ],
-   [
-    "vs_forward",
-    5
-   ]
-  ],
-  "vfx_particle_blend_uber_unlit_noDOF/8": [
-   [
-    "ps_forward",
-    26
-   ],
-   [
-    "vs_forward",
-    5
-   ]
-  ],
-  "vfx_particle_blend_uber_unlit_noDOF/9": [
-   [
-    "ps_forward",
-    11
-   ],
-   [
-    "vs_forward",
-    14
-   ]
-  ],
-  "vfx_particle_blend_uber_unlit_noUVDist/10": [
-   [
-    "ps_forward",
-    13
-   ],
-   [
-    "vs_forward",
-    14
-   ]
-  ],
-  "vfx_particle_blend_uber_unlit_noUVDist/8": [
-   [
-    "ps_forward",
-    26
-   ],
-   [
-    "vs_forward",
-    5
-   ]
-  ],
-  "vfx_particle_blend_uber_unlit_noUVDist/9": [
-   [
-    "ps_forward",
-    11
-   ],
-   [
-    "vs_forward",
-    14
+    285
    ]
   ],
   "vfx_particle_blend_uber_unlit_twoSided/10": [
    [
     "ps_forward",
-    13
+    195
    ],
    [
     "vs_forward",
-    14
+    160
    ]
   ],
   "vfx_particle_blend_uber_unlit_twoSided/11": [
    [
     "ps_forward",
-    30
+    418
    ],
    [
     "vs_forward",
-    16
+    175
    ]
   ],
   "vfx_particle_blend_uber_unlit_twoSided/5": [
    [
     "ps_forward",
-    22
+    292
    ],
    [
     "vs_forward",
-    17
+    199
    ]
   ],
   "vfx_particle_blend_uber_unlit_twoSided/6": [
    [
     "ps_forward",
-    23
+    323
    ],
    [
     "vs_forward",
-    23
+    302
    ]
   ],
   "vfx_particle_blend_uber_unlit_twoSided/7": [
    [
     "ps_forward",
-    10
+    157
    ],
    [
     "vs_forward",
-    5
+    35
    ]
   ],
   "vfx_particle_blend_uber_unlit_twoSided/8": [
    [
     "ps_forward",
-    26
+    373
    ],
    [
     "vs_forward",
-    5
+    35
    ]
   ],
   "vfx_particle_blend_uber_unlit_twoSided/9": [
    [
     "ps_forward",
-    11
+    166
    ],
    [
     "vs_forward",
-    14
+    160
    ]
   ],
   "vfx_particle_blend_uber_unlit_twoSided_noAA/11": [
    [
     "ps_forward",
-    30
+    418
    ],
    [
     "vs_forward",
-    16
+    175
    ]
   ],
   "vfx_particle_blend_uber_unlit_twoSided_noAA/6": [
    [
     "ps_forward",
-    23
+    323
    ],
    [
     "vs_forward",
-    23
+    302
    ]
   ],
   "vfx_particle_blend_uber_unlit_twoSided_noAA/8": [
    [
     "ps_forward",
-    26
+    373
    ],
    [
     "vs_forward",
-    5
+    35
    ]
   ],
   "vfx_particle_blend_uber_unlit_twoSided_noAA/9": [
    [
     "ps_forward",
-    11
+    166
    ],
    [
     "vs_forward",
-    14
+    160
    ]
   ],
   "vfx_particle_blend_uber_unlit_twoSided_noDOF/11": [
    [
     "ps_forward",
-    30
+    418
    ],
    [
     "vs_forward",
-    16
+    175
    ]
   ],
   "vfx_particle_blend_uber_unlit_twoSided_noDOF/8": [
    [
     "ps_forward",
-    26
+    373
    ],
    [
     "vs_forward",
-    5
+    35
    ]
   ],
   "vfx_particle_blend_uber_unlit_twoSided_noDOF/9": [
    [
     "ps_forward",
-    11
+    166
    ],
    [
     "vs_forward",
+    160
+   ]
+  ],
+  "vfx_particle_blend_unique_simpleCandle/0": [
+   [
+    "ps_forward",
+    361
+   ],
+   [
+    "vs_forward",
+    147
+   ]
+  ],
+  "vfx_particle_blend_unique_simpleCandle/1": [
+   [
+    "ps_forward",
+    189
+   ],
+   [
+    "vs_forward",
+    41
+   ]
+  ],
+  "vfx_particle_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration/1": [
+   [
+    "ps_forward",
+    337
+   ],
+   [
+    "vs_forward",
+    263
+   ]
+  ],
+  "vfx_particle_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration/2": [
+   [
+    "ps_forward",
+    408
+   ],
+   [
+    "vs_forward",
+    224
+   ]
+  ],
+  "vfx_particle_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration/3": [
+   [
+    "ps_forward",
+    128
+   ],
+   [
+    "vs_forward",
+    164
+   ]
+  ],
+  "vfx_particle_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration/5": [
+   [
+    "ps_forward",
+    330
+   ],
+   [
+    "vs_forward",
+    219
+   ]
+  ],
+  "vfx_particle_blend_unique_unlit_spiritRealm_chromaticAberration/1": [
+   [
+    "ps_forward",
+    337
+   ],
+   [
+    "vs_forward",
+    263
+   ]
+  ],
+  "vfx_particle_blend_unique_unlit_spiritRealm_chromaticAberration/2": [
+   [
+    "ps_forward",
+    408
+   ],
+   [
+    "vs_forward",
+    224
+   ]
+  ],
+  "vfx_particle_blend_unique_unlit_spiritRealm_chromaticAberration/3": [
+   [
+    "ps_forward",
+    128
+   ],
+   [
+    "vs_forward",
+    164
+   ]
+  ],
+  "vfx_particle_blend_unique_unlit_spiritRealm_chromaticAberration/4": [
+   [
+    "ps_forward",
+    212
+   ],
+   [
+    "vs_forward",
+    164
+   ]
+  ],
+  "vfx_particle_blend_unique_unlit_spiritRealm_chromaticAberration/5": [
+   [
+    "ps_forward",
+    330
+   ],
+   [
+    "vs_forward",
+    219
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit/0": [
+   [
+    "ps_gbuffer_particle",
+    34
+   ],
+   [
+    "vs_gbuffer_particle",
+    2
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit/1": [
+   [
+    "ps_gbuffer_particle",
+    38
+   ],
+   [
+    "vs_gbuffer_particle",
+    6
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit/2": [
+   [
+    "ps_gbuffer_particle",
+    29
+   ],
+   [
+    "vs_gbuffer_particle",
+    6
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit/3": [
+   [
+    "ps_gbuffer_particle",
+    5
+   ],
+   [
+    "vs_gbuffer_particle",
+    8
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit/4": [
+   [
+    "ps_gbuffer_particle",
+    28
+   ],
+   [
+    "vs_gbuffer_particle",
+    8
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit/5": [
+   [
+    "ps_gbuffer_particle",
+    24
+   ],
+   [
+    "vs_gbuffer_particle",
+    9
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit_dissolveNormal/0": [
+   [
+    "ps_gbuffer_particle",
+    13
+   ],
+   [
+    "vs_gbuffer_particle",
+    2
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit_dissolveNormal/1": [
+   [
+    "ps_gbuffer_particle",
+    6
+   ],
+   [
+    "vs_gbuffer_particle",
+    6
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit_dissolveNormal/2": [
+   [
+    "ps_gbuffer_particle",
+    23
+   ],
+   [
+    "vs_gbuffer_particle",
+    6
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit_dissolveNormal/3": [
+   [
+    "ps_gbuffer_particle",
+    39
+   ],
+   [
+    "vs_gbuffer_particle",
+    8
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit_dissolveNormal/4": [
+   [
+    "ps_gbuffer_particle",
+    19
+   ],
+   [
+    "vs_gbuffer_particle",
+    8
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit_dissolveNormal/5": [
+   [
+    "ps_gbuffer_particle",
+    15
+   ],
+   [
+    "vs_gbuffer_particle",
+    9
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit_dissolveNormal_emissive/0": [
+   [
+    "ps_gbuffer_particle",
+    2
+   ],
+   [
+    "vs_gbuffer_particle",
+    6
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit_dissolveNormal_emissive/1": [
+   [
+    "ps_gbuffer_particle",
+    3
+   ],
+   [
+    "vs_gbuffer_particle",
+    8
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit_dissolveNormal_emissive/2": [
+   [
+    "ps_gbuffer_particle",
+    31
+   ],
+   [
+    "vs_gbuffer_particle",
+    8
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit_dissolveNormal_emissive/3": [
+   [
+    "ps_gbuffer_particle",
+    8
+   ],
+   [
+    "vs_gbuffer_particle",
+    9
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit_dissolveNormal_emissive/5": [
+   [
+    "ps_gbuffer_particle",
+    37
+   ],
+   [
+    "vs_gbuffer_particle",
+    7
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit_dissolveNormal_polarUV/2": [
+   [
+    "ps_gbuffer_particle",
+    17
+   ],
+   [
+    "vs_gbuffer_particle",
+    5
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit_dissolveNormal_polarUV/3": [
+   [
+    "ps_gbuffer_particle",
+    26
+   ],
+   [
+    "vs_gbuffer_particle",
+    10
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit_dissolveNormal_polarUV/5": [
+   [
+    "ps_gbuffer_particle",
+    9
+   ],
+   [
+    "vs_gbuffer_particle",
+    4
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit_dithered/0": [
+   [
+    "ps_gbuffer_particle",
+    1
+   ],
+   [
+    "vs_gbuffer_particle",
+    3
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit_dithered/10": [
+   [
+    "ps_gbuffer_particle",
+    0
+   ],
+   [
+    "vs_gbuffer_particle",
+    8
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit_dithered/2": [
+   [
+    "ps_gbuffer_particle",
+    16
+   ],
+   [
+    "vs_gbuffer_particle",
+    2
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit_dithered/4": [
+   [
+    "ps_gbuffer_particle",
+    25
+   ],
+   [
+    "vs_gbuffer_particle",
+    2
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit_dithered/6": [
+   [
+    "ps_gbuffer_particle",
+    18
+   ],
+   [
+    "vs_gbuffer_particle",
+    6
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit_dithered/8": [
+   [
+    "ps_gbuffer_particle",
+    4
+   ],
+   [
+    "vs_gbuffer_particle",
+    6
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit_noUVDist_pbrTex/0": [
+   [
+    "ps_gbuffer_particle",
+    12
+   ],
+   [
+    "vs_gbuffer_particle",
+    8
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit_noUVDist_pbrTex/1": [
+   [
+    "ps_gbuffer_particle",
     14
+   ],
+   [
+    "vs_gbuffer_particle",
+    9
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit_noUVDist_pbrTex/2": [
+   [
+    "ps_gbuffer_particle",
+    35
+   ],
+   [
+    "vs_gbuffer_particle",
+    7
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit_polar/3": [
+   [
+    "ps_gbuffer_particle",
+    27
+   ],
+   [
+    "vs_gbuffer_particle",
+    10
+   ]
+  ],
+  "vfx_particle_gBuffer_uber_lit_polar/5": [
+   [
+    "ps_gbuffer_particle",
+    20
+   ],
+   [
+    "vs_gbuffer_particle",
+    4
+   ]
+  ],
+  "vfx_particle_gbuffer_uber_lit_alphaSwipe/3": [
+   [
+    "ps_gbuffer_particle",
+    36
+   ],
+   [
+    "vs_gbuffer_particle",
+    9
+   ]
+  ],
+  "vfx_particle_gbuffer_uber_lit_noAA/0": [
+   [
+    "ps_gbuffer_particle",
+    34
+   ],
+   [
+    "vs_gbuffer_particle",
+    2
+   ]
+  ],
+  "vfx_particle_gbuffer_uber_lit_noAA/2": [
+   [
+    "ps_gbuffer_particle",
+    29
+   ],
+   [
+    "vs_gbuffer_particle",
+    6
+   ]
+  ],
+  "vfx_particle_gbuffer_uber_lit_noAA/3": [
+   [
+    "ps_gbuffer_particle",
+    5
+   ],
+   [
+    "vs_gbuffer_particle",
+    8
+   ]
+  ],
+  "vfx_particle_gbuffer_uber_lit_noAA_doubleSided/2": [
+   [
+    "ps_gbuffer_particle",
+    22
+   ],
+   [
+    "vs_gbuffer_particle",
+    6
+   ]
+  ],
+  "vfx_particle_gbuffer_uber_lit_pbrTex/0": [
+   [
+    "ps_gbuffer_particle",
+    11
+   ],
+   [
+    "vs_gbuffer_particle",
+    6
+   ]
+  ],
+  "vfx_particle_gbuffer_uber_lit_pbrTex/2": [
+   [
+    "ps_gbuffer_particle",
+    10
+   ],
+   [
+    "vs_gbuffer_particle",
+    8
+   ]
+  ],
+  "vfx_particle_gbuffer_uber_lit_pbrTex/3": [
+   [
+    "ps_gbuffer_particle",
+    7
+   ],
+   [
+    "vs_gbuffer_particle",
+    9
+   ]
+  ],
+  "vfx_particle_gbuffer_uber_lit_pbrTex/5": [
+   [
+    "ps_gbuffer_particle",
+    32
+   ],
+   [
+    "vs_gbuffer_particle",
+    7
    ]
   ],
   "vfx_particle_opaque_uber_unlit_noAA/0": [
    [
     "ps_forward",
-    17
+    243
    ],
    [
     "vs_forward",
-    1
+    9
    ]
   ],
   "vfx_particle_opaque_uber_unlit_noAA/11": [
    [
     "ps_forward",
-    30
+    418
    ],
    [
     "vs_forward",
-    16
+    175
    ]
   ],
   "vfx_particle_opaque_uber_unlit_noAA/6": [
    [
     "ps_forward",
-    23
+    323
    ],
    [
     "vs_forward",
-    23
+    302
    ]
   ],
   "vfx_particle_opaque_uber_unlit_noAA/7": [
    [
     "ps_forward",
-    10
+    157
    ],
    [
     "vs_forward",
-    5
+    35
    ]
   ],
   "vfx_particle_opaque_uber_unlit_noAA/8": [
    [
     "ps_forward",
-    26
+    373
    ],
    [
     "vs_forward",
-    5
+    35
    ]
   ],
   "vfx_particle_opaque_uber_unlit_noAA/9": [
    [
     "ps_forward",
-    11
+    166
    ],
    [
     "vs_forward",
+    160
+   ]
+  ],
+  "vfx_particle_transparent_lit_noShadows_environment/11": [
+   [
+    "ps_forward",
+    335
+   ],
+   [
+    "vs_forward",
+    310
+   ]
+  ],
+  "vfx_particle_transparent_lit_noShadows_environment/9": [
+   [
+    "ps_forward",
+    258
+   ],
+   [
+    "vs_forward",
+    101
+   ]
+  ],
+  "vfx_particle_unique_blend_lightning_noAA/0": [
+   [
+    "ps_forward",
+    389
+   ],
+   [
+    "vs_forward",
+    2
+   ]
+  ],
+  "vfx_particle_unique_blend_lightning_noAA_noDOF/0": [
+   [
+    "ps_forward",
+    389
+   ],
+   [
+    "vs_forward",
+    2
+   ]
+  ],
+  "vfx_particle_unique_blend_lightning_noAA_twoSided/0": [
+   [
+    "ps_forward",
+    389
+   ],
+   [
+    "vs_forward",
+    2
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_textureSet1_lit_pbr/0": [
+   [
+    "ps_forward",
+    317
+   ],
+   [
+    "vs_forward",
+    144
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_lit_pbr/0": [
+   [
+    "ps_forward",
+    171
+   ],
+   [
+    "vs_forward",
+    174
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_lit_pbr/1": [
+   [
+    "ps_forward",
+    281
+   ],
+   [
+    "vs_forward",
+    98
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_lit_pbr/2": [
+   [
+    "ps_forward",
+    164
+   ],
+   [
+    "vs_forward",
+    79
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_lit_pbr/3": [
+   [
+    "ps_forward",
+    40
+   ],
+   [
+    "vs_forward",
+    81
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_lit_pbr/5": [
+   [
+    "ps_forward",
     14
+   ],
+   [
+    "vs_forward",
+    81
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_lit_pbr/6": [
+   [
+    "ps_forward",
+    443
+   ],
+   [
+    "vs_forward",
+    34
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_lit_pbr/7": [
+   [
+    "ps_forward",
+    95
+   ],
+   [
+    "vs_forward",
+    73
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_lit_pbr_Alpha2Add/3": [
+   [
+    "ps_forward",
+    223
+   ],
+   [
+    "vs_forward",
+    209
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_lit_pbr_motionBlur/1": [
+   [
+    "ps_forward",
+    69
+   ],
+   [
+    "vs_forward",
+    98
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_lit_pbr_motionBlur/2": [
+   [
+    "ps_forward",
+    228
+   ],
+   [
+    "vs_forward",
+    79
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_lit_pbr_motionBlur/3": [
+   [
+    "ps_forward",
+    192
+   ],
+   [
+    "vs_forward",
+    81
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_lit_pbr_motionBlur/5": [
+   [
+    "ps_forward",
+    267
+   ],
+   [
+    "vs_forward",
+    81
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_lit_pbr_motionBlur/7": [
+   [
+    "ps_forward",
+    117
+   ],
+   [
+    "vs_forward",
+    73
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex/0": [
+   [
+    "ps_forward",
+    250
+   ],
+   [
+    "vs_forward",
+    232
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex/1": [
+   [
+    "ps_forward",
+    377
+   ],
+   [
+    "vs_forward",
+    128
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex/2": [
+   [
+    "ps_forward",
+    147
+   ],
+   [
+    "vs_forward",
+    109
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex/3": [
+   [
+    "ps_forward",
+    289
+   ],
+   [
+    "vs_forward",
+    295
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex/5": [
+   [
+    "ps_forward",
+    124
+   ],
+   [
+    "vs_forward",
+    295
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex/6": [
+   [
+    "ps_forward",
+    432
+   ],
+   [
+    "vs_forward",
+    92
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex/7": [
+   [
+    "ps_forward",
+    129
+   ],
+   [
+    "vs_forward",
+    208
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex_noDOF/3": [
+   [
+    "ps_forward",
+    289
+   ],
+   [
+    "vs_forward",
+    295
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex_noDOF/5": [
+   [
+    "ps_forward",
+    124
+   ],
+   [
+    "vs_forward",
+    295
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex_noDOF/7": [
+   [
+    "ps_forward",
+    129
+   ],
+   [
+    "vs_forward",
+    208
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex_noiseAdditive/3": [
+   [
+    "ps_forward",
+    413
+   ],
+   [
+    "vs_forward",
+    208
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex_translucent/1": [
+   [
+    "ps_forward",
+    74
+   ],
+   [
+    "vs_forward",
+    128
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_lit_twoAlpha/1": [
+   [
+    "ps_forward",
+    71
+   ],
+   [
+    "vs_forward",
+    250
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_lit_twoAlpha/3": [
+   [
+    "ps_forward",
+    141
+   ],
+   [
+    "vs_forward",
+    55
    ]
   ],
   "vfx_ropeOrTrail_blend_uber_unlit/0": [
    [
     "ps_forward",
-    3
+    78
    ],
    [
     "vs_forward",
-    15
+    174
    ]
   ],
   "vfx_ropeOrTrail_blend_uber_unlit/1": [
    [
     "ps_forward",
-    6
+    118
    ],
    [
     "vs_forward",
-    11
+    98
    ]
   ],
   "vfx_ropeOrTrail_blend_uber_unlit/2": [
    [
     "ps_forward",
-    8
+    136
    ],
    [
     "vs_forward",
-    8
+    79
    ]
   ],
   "vfx_ropeOrTrail_blend_uber_unlit/3": [
    [
     "ps_forward",
-    4
+    94
    ],
    [
     "vs_forward",
-    9
+    81
    ]
   ],
   "vfx_ropeOrTrail_blend_uber_unlit/4": [
    [
     "ps_forward",
-    5
+    109
    ],
    [
     "vs_forward",
-    8
+    79
    ]
   ],
   "vfx_ropeOrTrail_blend_uber_unlit/5": [
    [
     "ps_forward",
-    2
+    76
    ],
    [
     "vs_forward",
-    9
+    81
    ]
   ],
   "vfx_ropeOrTrail_blend_uber_unlit/6": [
    [
     "ps_forward",
-    12
+    182
    ],
    [
     "vs_forward",
-    4
+    34
    ]
   ],
   "vfx_ropeOrTrail_blend_uber_unlit/7": [
    [
     "ps_forward",
-    31
+    419
    ],
    [
     "vs_forward",
-    7
+    73
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_unlit_flipbookVerticalScroll/1": [
+   [
+    "ps_forward",
+    426
+   ],
+   [
+    "vs_forward",
+    269
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_unlit_flipbookVerticalScroll/3": [
+   [
+    "ps_forward",
+    406
+   ],
+   [
+    "vs_forward",
+    39
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_unlit_noDOF/1": [
+   [
+    "ps_forward",
+    234
+   ],
+   [
+    "vs_forward",
+    128
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_unlit_noDOF/2": [
+   [
+    "ps_forward",
+    329
+   ],
+   [
+    "vs_forward",
+    109
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_unlit_noDOF/3": [
+   [
+    "ps_forward",
+    264
+   ],
+   [
+    "vs_forward",
+    295
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_unlit_noDOF/5": [
+   [
+    "ps_forward",
+    172
+   ],
+   [
+    "vs_forward",
+    295
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_unlit_noDOF/7": [
+   [
+    "ps_forward",
+    368
+   ],
+   [
+    "vs_forward",
+    208
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_unlit_pbr_motionBlur/0": [
+   [
+    "ps_forward",
+    203
+   ],
+   [
+    "vs_forward",
+    174
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_unlit_pbr_motionBlur/1": [
+   [
+    "ps_forward",
+    69
+   ],
+   [
+    "vs_forward",
+    98
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_unlit_pbr_motionBlur/3": [
+   [
+    "ps_forward",
+    192
+   ],
+   [
+    "vs_forward",
+    81
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_unlit_pbr_motionBlur/5": [
+   [
+    "ps_forward",
+    267
+   ],
+   [
+    "vs_forward",
+    81
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_unlit_pbr_motionBlur/6": [
+   [
+    "ps_forward",
+    110
+   ],
+   [
+    "vs_forward",
+    34
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_uber_unlit_pbr_motionBlur/7": [
+   [
+    "ps_forward",
+    117
+   ],
+   [
+    "vs_forward",
+    73
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration/0": [
+   [
+    "ps_forward",
+    47
+   ],
+   [
+    "vs_forward",
+    87
+   ]
+  ],
+  "vfx_ropeOrTrail_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration/1": [
+   [
+    "ps_forward",
+    400
+   ],
+   [
+    "vs_forward",
+    156
    ]
   ],
   "vfx_ropeOrTrail_gbuffer_uber_lit_pbr_dissolveNormal_pbrTex/1": [
@@ -8516,6 +13516,66 @@
     96
    ]
   ],
+  "vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex/2": [
+   [
+    "ps_forward",
+    100
+   ],
+   [
+    "vs_forward",
+    118
+   ]
+  ],
+  "vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex/3": [
+   [
+    "ps_forward",
+    98
+   ],
+   [
+    "vs_forward",
+    317
+   ]
+  ],
+  "vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex/5": [
+   [
+    "ps_forward",
+    122
+   ],
+   [
+    "vs_forward",
+    191
+   ]
+  ],
+  "vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex/6": [
+   [
+    "ps_forward",
+    208
+   ],
+   [
+    "vs_forward",
+    191
+   ]
+  ],
+  "vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex/7": [
+   [
+    "ps_forward",
+    349
+   ],
+   [
+    "vs_forward",
+    130
+   ]
+  ],
+  "vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex_flowmap/15": [
+   [
+    "ps_forward",
+    150
+   ],
+   [
+    "vs_forward",
+    191
+   ]
+  ],
   "vfx_scene_def_gbuff_basic/0": [
    [
     "ps_gbuffer",
@@ -8544,6 +13604,76 @@
    [
     "vs_gbuffer",
     138
+   ]
+  ],
+  "waterfall_blend_trans_am2x_cGrad_aGrad_uvDist2x/0": [
+   [
+    "ps_forward",
+    51
+   ],
+   [
+    "vs_forward",
+    274
+   ]
+  ],
+  "witch_fireball_proj_sphere_deletewhenyoucan/0": [
+   [
+    "ps_forward",
+    17
+   ],
+   [
+    "vs_forward",
+    24
+   ]
+  ],
+  "worldBoss_abyssLord_spawnCrack_goo/0": [
+   [
+    "ps_forward",
+    303
+   ],
+   [
+    "vs_forward",
+    277
+   ]
+  ],
+  "worldBoss_abyssLord_spawnPool_blackunder/0": [
+   [
+    "ps_forward",
+    197
+   ],
+   [
+    "vs_forward",
+    135
+   ]
+  ],
+  "worldBoss_abyssLord_spawnPool_soulercoasters/0": [
+   [
+    "ps_forward",
+    218
+   ],
+   [
+    "vs_forward",
+    188
+   ]
+  ],
+  "worldBoss_abyssLord_spawnPool_wind/0": [
+   [
+    "ps_forward",
+    73
+   ],
+   [
+    "vs_forward",
+    60
+   ]
+  ],
+  "worldBoss_abyssLord_spawnpool_DELETE_starswater/0": [
+   [
+    "ps_forward",
+    153
+   ],
+   [
+    "vs_forward",
+    289
    ]
   ],
   "worldBoss_abysslord/0": [
@@ -8612,22 +13742,243 @@
    "PostFX Build CLUT BT709"
   ],
   "ps_forward/0": [
-   "vfx_particle_blend_uber_lit"
+   "vfx_particle_blend_uber_unlit_polar_chromaticAberration"
   ],
   "ps_forward/1": [
-   "vfx_actor_blend_uber_unlit_vertexAnim",
-   "vfx_actor_blend_uber_unlit_vertexAnim_noDOF",
-   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided",
-   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF"
+   "particle_blend_uber_lit_emissive"
   ],
   "ps_forward/10": [
+   "actor_transparent_fresnel_am2x_cGrad_uvDist1_shapeMask"
+  ],
+  "ps_forward/100": [
+   "vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex"
+  ],
+  "ps_forward/101": [
+   "vfx_actor_weaponTrail_colorSingle_med"
+  ],
+  "ps_forward/102": [
+   "actor_transparent_pbr_doublesided"
+  ],
+  "ps_forward/103": [
+   "vfx_actor_blend_uber_lit_simpleLighting"
+  ],
+  "ps_forward/104": [
+   "store_vfx_actor_blend_uber_unlit_vertexAnim_01"
+  ],
+  "ps_forward/105": [
+   "vfx_particle_blend_flowMap_lit"
+  ],
+  "ps_forward/106": [
+   "DEPRECATED_particle_blend_uber_unlit_moon"
+  ],
+  "ps_forward/107": [
+   "IGC_vfx_actor_transparent_paint_vertexAnim_lit"
+  ],
+  "ps_forward/108": [
+   "igc_actor_gbuff_alpha_fresnel_blend_emissive_pbr"
+  ],
+  "ps_forward/109": [
+   "vfx_ropeOrTrail_blend_uber_unlit"
+  ],
+  "ps_forward/11": [
+   "vfx_particle_blend_uber_unlit_nearMask_noAA"
+  ],
+  "ps_forward/110": [
+   "vfx_ropeOrTrail_blend_uber_unlit_pbr_motionBlur"
+  ],
+  "ps_forward/111": [
+   "vfx_particle_blend_uber_lit_reactiveDistortion"
+  ],
+  "ps_forward/112": [
+   "vfx_particle_blend_uber_unlit_flow"
+  ],
+  "ps_forward/113": [
+   "DEPRECATED_vfx_actor_transparent_uber_pbr_skinEnabled_lit_cylindricalUV"
+  ],
+  "ps_forward/114": [
+   "vfx_particle_blend_uber_lit_flow"
+  ],
+  "ps_forward/115": [
+   "vfx_actor_unique_townPortal_windMesh"
+  ],
+  "ps_forward/116": [
+   "actor_add_trans"
+  ],
+  "ps_forward/117": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_motionBlur",
+   "vfx_ropeOrTrail_blend_uber_unlit_pbr_motionBlur"
+  ],
+  "ps_forward/118": [
+   "vfx_ropeOrTrail_blend_uber_unlit"
+  ],
+  "ps_forward/119": [
+   "vfx_particle_blend_uber_unlit"
+  ],
+  "ps_forward/12": [
+   "actor_transparent_fresnel_am2x_cGrad_uvDist2_2side"
+  ],
+  "ps_forward/120": [
+   "vfx_actor_blend_uber_lit_pbr_vertexAnim"
+  ],
+  "ps_forward/121": [
+   "IGC_actor_transparent"
+  ],
+  "ps_forward/122": [
+   "vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex"
+  ],
+  "ps_forward/123": [
+   "vfx_actor_unique_townPortal"
+  ],
+  "ps_forward/124": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex",
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex_noDOF"
+  ],
+  "ps_forward/125": [
+   "vfx_particle_blend_uber_lit_fakeReflection"
+  ],
+  "ps_forward/126": [
+   "vfx_actor_blend_uber_lit_pbr_dissolveEdge"
+  ],
+  "ps_forward/127": [
+   "igc_atmo_gradient"
+  ],
+  "ps_forward/128": [
+   "vfx_particle_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration",
+   "vfx_particle_blend_unique_unlit_spiritRealm_chromaticAberration"
+  ],
+  "ps_forward/129": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex",
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex_noDOF"
+  ],
+  "ps_forward/13": [
+   "IGC_environmentVFX_particle_blend_lit_noShadow_noDoF",
+   "environmentVFX_particle_blend_lit_noShadow",
+   "vfx_particle_blend_uber_lit"
+  ],
+  "ps_forward/130": [
+   "vfx_actor_unique_blend_uber_lit_pbr_vertexAnim_vrig_wings_skinEnabled_noDOF"
+  ],
+  "ps_forward/131": [
+   "vfx_actor_blend_uber_lit_simpleLighting_vertexAnim_skinEnabled_tornado"
+  ],
+  "ps_forward/132": [
+   "treasuregoblin_portal_line_energy"
+  ],
+  "ps_forward/133": [
+   "npc_transparent"
+  ],
+  "ps_forward/134": [
+   "vfx_particle_blend_uber_unlit_emissive",
+   "vfx_particle_blend_uber_unlit_emissive_noDOF"
+  ],
+  "ps_forward/135": [
+   "particle_blend_uber_lit_additiveNoise"
+  ],
+  "ps_forward/136": [
+   "vfx_ropeOrTrail_blend_uber_unlit"
+  ],
+  "ps_forward/137": [
+   "vfx_particle_blend_uber_unlit"
+  ],
+  "ps_forward/138": [
+   "vfx_actor_transparent_emissive_unlit_twoSided_UV2PolarDissolve"
+  ],
+  "ps_forward/139": [
+   "IGC_Footage"
+  ],
+  "ps_forward/14": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr"
+  ],
+  "ps_forward/140": [
+   "scene_fwd_emis_ghost"
+  ],
+  "ps_forward/141": [
+   "vfx_ropeOrTrail_blend_uber_lit_twoAlpha"
+  ],
+  "ps_forward/142": [
+   "vfx_actor_blend_uber_lit_pbr_vertexAnim_skinEnabled"
+  ],
+  "ps_forward/143": [
+   "vfx_actor_ToD_godray"
+  ],
+  "ps_forward/144": [
+   "vfx_actor_playerProximityBubbleBarrier"
+  ],
+  "ps_forward/145": [
+   "DEPRECATED_particle_blend_uber_lit_moon"
+  ],
+  "ps_forward/146": [
+   "prop_fwd_trans_basic_alphablend_doublesided_vertanim_banner"
+  ],
+  "ps_forward/147": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex"
+  ],
+  "ps_forward/148": [
+   "actor_gizmo_distanceScaling"
+  ],
+  "ps_forward/149": [
+   "GENERATED_IGC_Be_vfx_particle_blend_uber_lit_Default_Medium_Base_946229"
+  ],
+  "ps_forward/15": [
+   "MM_inarius_uvScale_3noise_vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided"
+  ],
+  "ps_forward/150": [
+   "vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex_flowmap"
+  ],
+  "ps_forward/151": [
+   "actor_blend_flipbookBlend_unlit"
+  ],
+  "ps_forward/152": [
+   "vfx_actor_playerProximityBarrier_lit"
+  ],
+  "ps_forward/153": [
+   "worldBoss_abyssLord_spawnpool_DELETE_starswater"
+  ],
+  "ps_forward/154": [
+   "vfx_actor_env_godray"
+  ],
+  "ps_forward/155": [
+   "vfx_actor_blend_uber_lit_pbr_vertexAnim_skinEnabled_twoSided_noDOF"
+  ],
+  "ps_forward/156": [
+   "vfx_actor_unique_treasureGoblin_portal",
+   "vfx_actor_unique_treasureGoblin_portal_noZBuffer"
+  ],
+  "ps_forward/157": [
    "vfx_particle_blend_uber_unlit",
    "vfx_particle_blend_uber_unlit_noAA",
    "vfx_particle_blend_uber_unlit_noDOF",
    "vfx_particle_blend_uber_unlit_twoSided",
    "vfx_particle_opaque_uber_unlit_noAA"
   ],
-  "ps_forward/11": [
+  "ps_forward/158": [
+   "Obscurer"
+  ],
+  "ps_forward/159": [
+   "DEPRECATED_vfx_actor_transparent_vertexAnimation_twoSided_2UVs"
+  ],
+  "ps_forward/16": [
+   "bloodTransformation_hlsl"
+  ],
+  "ps_forward/160": [
+   "actor_blend_flipbookBlend_lit"
+  ],
+  "ps_forward/161": [
+   "IGC_footage_plane_procedural_noise_transparent_uber_pbr_lit"
+  ],
+  "ps_forward/162": [
+   "vfx_actor_blend_uber_lit_pbr_vertexAnim"
+  ],
+  "ps_forward/163": [
+   "vfx_actor_weaponTrail_blur"
+  ],
+  "ps_forward/164": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr"
+  ],
+  "ps_forward/165": [
+   "monster_ghost2"
+  ],
+  "ps_forward/166": [
    "vfx_particle_blend_uber_unlit",
    "vfx_particle_blend_uber_unlit_noDOF",
    "vfx_particle_blend_uber_unlit_noUVDist",
@@ -8636,32 +13987,47 @@
    "vfx_particle_blend_uber_unlit_twoSided_noDOF",
    "vfx_particle_opaque_uber_unlit_noAA"
   ],
-  "ps_forward/12": [
-   "vfx_ropeOrTrail_blend_uber_unlit"
+  "ps_forward/167": [
+   "IGC_BLB_vfx_actor_unique_hellPortal_topper"
   ],
-  "ps_forward/13": [
-   "DEPRECATED_particle_add_uber_fogged",
-   "vfx_particle_blend_uber_unlit",
-   "vfx_particle_blend_uber_unlit_noAA",
-   "vfx_particle_blend_uber_unlit_noDOF",
-   "vfx_particle_blend_uber_unlit_noUVDist",
-   "vfx_particle_blend_uber_unlit_twoSided"
+  "ps_forward/168": [
+   "DEPRECATED_particle_blend_flipbook_lit"
   ],
-  "ps_forward/14": [
-   "vfx_particle_blend_uber_unlit"
-  ],
-  "ps_forward/15": [
-   "vfx_particle_blend_uber_lit",
-   "vfx_particle_blend_uber_lit_noDOF"
-  ],
-  "ps_forward/16": [
-   "vfx_actor_blend_uber_unlit",
-   "vfx_actor_blend_uber_unlit_noDOF"
+  "ps_forward/169": [
+   "vfx_actor_add_uber_pbr_lit_twoSided"
   ],
   "ps_forward/17": [
-   "vfx_particle_blend_uber_unlit",
-   "vfx_particle_blend_uber_unlit_noAA",
-   "vfx_particle_opaque_uber_unlit_noAA"
+   "witch_fireball_proj_sphere_deletewhenyoucan"
+  ],
+  "ps_forward/170": [
+   "Weapon_firstKhazra_Shadow"
+  ],
+  "ps_forward/171": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr"
+  ],
+  "ps_forward/172": [
+   "vfx_ropeOrTrail_blend_uber_unlit_noDOF"
+  ],
+  "ps_forward/173": [
+   "vfx_andariel_stormDamage_power"
+  ],
+  "ps_forward/174": [
+   "vfx_actor_uber_portal"
+  ],
+  "ps_forward/175": [
+   "vfx_actor_unique_dark_shroud"
+  ],
+  "ps_forward/176": [
+   "vfx_andariel_stormDamage"
+  ],
+  "ps_forward/177": [
+   "vfx_actor_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration"
+  ],
+  "ps_forward/178": [
+   "vfx_actor_transparent_uber_pbr_lit_noiseAdditive"
+  ],
+  "ps_forward/179": [
+   "Inarius_Tendril_Glow_vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided"
   ],
   "ps_forward/18": [
    "vfx_actor_blend_uber_unlit_vertexAnim",
@@ -8669,28 +14035,518 @@
    "vfx_actor_blend_uber_unlit_vertexAnim_twoSided",
    "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF"
   ],
-  "ps_forward/19": [
-   "vfx_particle_blend_uber_lit",
-   "vfx_particle_blend_uber_lit_noAA",
-   "vfx_particle_blend_uber_lit_noDOF"
+  "ps_forward/180": [
+   "vfx_particle_blend_uber_unlit_flow"
   ],
-  "ps_forward/2": [
+  "ps_forward/181": [
+   "monster_ghost2"
+  ],
+  "ps_forward/182": [
    "vfx_ropeOrTrail_blend_uber_unlit"
   ],
+  "ps_forward/183": [
+   "vfx_actor_unique_blend_pbr_lit_vertexAnim_clampNoise_emissiveFresnel"
+  ],
+  "ps_forward/184": [
+   "IGC_AQS_1050__actor_gBuffer_vertexAnim_VAT_refract"
+  ],
+  "ps_forward/185": [
+   "IGC_POP_VAT_fire_DOFSupport_Dithering"
+  ],
+  "ps_forward/186": [
+   "vfx_actor_transparent_uber_pbr_unlit_noiseAdditive"
+  ],
+  "ps_forward/187": [
+   "PvP_invasionPortal_ring_V01"
+  ],
+  "ps_forward/188": [
+   "global_keyhole"
+  ],
+  "ps_forward/189": [
+   "vfx_particle_blend_unique_simpleCandle"
+  ],
+  "ps_forward/19": [
+   "particle_blend_uber_lit_emissive"
+  ],
+  "ps_forward/190": [
+   "IGC_particle_blend_uber_unlit_alphaPower"
+  ],
+  "ps_forward/191": [
+   "vfx_actor_blend_uber_unlit_twoSided_noAA"
+  ],
+  "ps_forward/192": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_motionBlur",
+   "vfx_ropeOrTrail_blend_uber_unlit_pbr_motionBlur"
+  ],
+  "ps_forward/193": [
+   "igc_actor_gbuff_lit_pbr_2sided_emissive_transparent"
+  ],
+  "ps_forward/194": [
+   "vfx_particle_blend_uber_unlit_UI"
+  ],
+  "ps_forward/195": [
+   "DEPRECATED_particle_add_uber_fogged",
+   "vfx_particle_blend_uber_unlit",
+   "vfx_particle_blend_uber_unlit_noAA",
+   "vfx_particle_blend_uber_unlit_noDOF",
+   "vfx_particle_blend_uber_unlit_noUVDist",
+   "vfx_particle_blend_uber_unlit_twoSided"
+  ],
+  "ps_forward/196": [
+   "IGC_SLA_GENERATED_dblSide_vfx_actor_transparent_uber_simple_unlit_twoSided_Default_Medium_Base_282276"
+  ],
+  "ps_forward/197": [
+   "worldBoss_abyssLord_spawnPool_blackunder"
+  ],
+  "ps_forward/198": [
+   "actor_transparent_fogEXT"
+  ],
+  "ps_forward/199": [
+   "vfx_actor_weaponTrail_unlit"
+  ],
+  "ps_forward/2": [
+   "vfx_particle_blend_uber_unlit_polar",
+   "vfx_particle_blend_uber_unlit_polar_doublesided",
+   "vfx_particle_blend_uber_unlit_polar_noDOF"
+  ],
   "ps_forward/20": [
+   "igc_actor_gbuff_alphablend_emissive_pbr"
+  ],
+  "ps_forward/200": [
+   "vfx_actor_blend_uber_lit_pbr_vertexAnim_instanced"
+  ],
+  "ps_forward/201": [
+   "igc_atmo_gradient_no_light"
+  ],
+  "ps_forward/202": [
+   "resurrect_trail_soulGlow"
+  ],
+  "ps_forward/203": [
+   "vfx_ropeOrTrail_blend_uber_unlit_pbr_motionBlur"
+  ],
+  "ps_forward/204": [
+   "igc_blb_vfx_actor_unique_mephisto_bubble",
+   "igc_mbv_vfx_actor_unique_mephisto_bubble"
+  ],
+  "ps_forward/205": [
+   "vfx_particle_blend_uber_unlit_polar_twoDissolve"
+  ],
+  "ps_forward/206": [
+   "vfx_actor_blend_uber_lit_pbr_vertexAnim_noise_directional_skinEnabled"
+  ],
+  "ps_forward/207": [
+   "IGC_Footage_CamFacing"
+  ],
+  "ps_forward/208": [
+   "vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex"
+  ],
+  "ps_forward/209": [
+   "IGC_trans_pbr_world_position_opacity_eyelid_movement"
+  ],
+  "ps_forward/21": [
+   "vfx_actor_blend_uber_lit_simpleLighting_vertexAnim"
+  ],
+  "ps_forward/210": [
+   "vfx_actor_unique_lightning_twoSided_noAA"
+  ],
+  "ps_forward/211": [
+   "vfx_particle_blend_uber_unlit_flow"
+  ],
+  "ps_forward/212": [
+   "vfx_particle_blend_unique_unlit_spiritRealm_chromaticAberration"
+  ],
+  "ps_forward/213": [
+   "resurrect_playerGhost"
+  ],
+  "ps_forward/214": [
+   "npc_druid_rep_spirit"
+  ],
+  "ps_forward/215": [
+   "vfx_particle_blend_uber_unlit_emissive"
+  ],
+  "ps_forward/216": [
+   "vfx_particle_blend_uber_unlit"
+  ],
+  "ps_forward/217": [
+   "vfx_particle_blend_flowMap_lit"
+  ],
+  "ps_forward/218": [
+   "worldBoss_abyssLord_spawnPool_soulercoasters"
+  ],
+  "ps_forward/219": [
+   "vfx_actor_blend_uber_lit_simpleLighting_vertexAnim_skinEnabled"
+  ],
+  "ps_forward/22": [
+   "actor_blend_flipbookBlend_unlit_vertexAnim"
+  ],
+  "ps_forward/220": [
+   "vfx_particle_blend_fullscreen_lowHealth"
+  ],
+  "ps_forward/221": [
+   "DEPRECATED_particle_blend_uber_unlit_moon"
+  ],
+  "ps_forward/222": [
+   "prop_def_opaque_softBlendDithered_physicalTranslucency_dissolve"
+  ],
+  "ps_forward/223": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_Alpha2Add"
+  ],
+  "ps_forward/224": [
+   "vfx_particle_blend_uber_lit",
+   "vfx_particle_blend_uber_lit_noDOF"
+  ],
+  "ps_forward/225": [
+   "vfx_actor_blend_uber_unlit_twoSided_noAA"
+  ],
+  "ps_forward/226": [
+   "rope_blend_chainLightning"
+  ],
+  "ps_forward/227": [
+   "vfx_actor_blend_uber_lit_pbr_instanced"
+  ],
+  "ps_forward/228": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_motionBlur"
+  ],
+  "ps_forward/229": [
+   "vfx_actor_unique_druid_storm"
+  ],
+  "ps_forward/23": [
+   "mm_vfx_actor_blend_alphaSwipe_uber_lit_pbr_vertexAnim_skinEnabled"
+  ],
+  "ps_forward/230": [
+   "vfx_actor_blend_uber_unlit",
+   "vfx_actor_blend_uber_unlit_noDOF"
+  ],
+  "ps_forward/231": [
+   "DEPRECATED_particle_blend_trans_am2x_cGrad_uvDist2x"
+  ],
+  "ps_forward/232": [
+   "igc_vfx_spiritTear"
+  ],
+  "ps_forward/233": [
+   "vfx_particle_blend_uber_lit_polar"
+  ],
+  "ps_forward/234": [
+   "vfx_ropeOrTrail_blend_uber_unlit_noDOF"
+  ],
+  "ps_forward/235": [
+   "IGC_BLB_vfx_bossPortal_shader"
+  ],
+  "ps_forward/236": [
+   "actor_blend_flipbookBlend_lit"
+  ],
+  "ps_forward/237": [
+   "actor_blend_flipbookBlend_unlit_Max_de_jour"
+  ],
+  "ps_forward/238": [
+   "igc_swipefx"
+  ],
+  "ps_forward/239": [
+   "actor_transparent_pbr"
+  ],
+  "ps_forward/24": [
+   "vfx_particle_blend_uber_unlit_polar_twoDissolve"
+  ],
+  "ps_forward/240": [
+   "magenta"
+  ],
+  "ps_forward/241": [
+   "scene_fwd_trans_basic_alphablend_doublesided_vertanim_banner"
+  ],
+  "ps_forward/242": [
+   "vfx_actor_blend_uber_lit_pbr_vertexAnim_skinEnabled"
+  ],
+  "ps_forward/243": [
+   "vfx_particle_blend_uber_unlit",
+   "vfx_particle_blend_uber_unlit_noAA",
+   "vfx_particle_opaque_uber_unlit_noAA"
+  ],
+  "ps_forward/244": [
+   "particle_blend_flipbookBlend_unlit"
+  ],
+  "ps_forward/245": [
+   "vfx_particle_blend_uber_unlit_emissive",
+   "vfx_particle_blend_uber_unlit_emissive_noDOF"
+  ],
+  "ps_forward/246": [
+   "vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided",
+   "vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided_noDOF",
+   "vfx_actor_blend_uber_unlit_vertexAnim_velocityOffset_skinEnabled_twoSided_noDOF"
+  ],
+  "ps_forward/247": [
+   "IGC_vfx_particle_blend_uber_lit_fakeReflection_noDOF_noAA",
+   "vfx_particle_blend_uber_lit_fakeReflection",
+   "vfx_particle_blend_uber_lit_fakeReflection_noDOF"
+  ],
+  "ps_forward/248": [
+   "IGC_footage_plane_procedural_noise_transparent_uber_pbr_lit_cam_facing"
+  ],
+  "ps_forward/249": [
+   "BVid_BlackScreen"
+  ],
+  "ps_forward/25": [
+   "vfx_actor_blend_uber_lit_pbr_pbrTex_skinEnabled"
+  ],
+  "ps_forward/250": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex"
+  ],
+  "ps_forward/251": [
+   "vfx_actor_weaponTrail_fresnel_vertexAnim"
+  ],
+  "ps_forward/252": [
    "vfx_actor_blend_uber_unlit_vertexAnim",
    "vfx_actor_blend_uber_unlit_vertexAnim_noDOF",
    "vfx_actor_blend_uber_unlit_vertexAnim_twoSided",
    "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF"
   ],
-  "ps_forward/21": [
+  "ps_forward/253": [
+   "DEPRECATED_particle_blend_trans_am2x_cGrad_aGrad_uvDist2xFogged"
+  ],
+  "ps_forward/254": [
+   "store_vfx_actor_blend_uber_unlit_vertexAnim_01"
+  ],
+  "ps_forward/255": [
+   "particle_blend_flipbookBlend_unlit_alphaSoftErode"
+  ],
+  "ps_forward/256": [
+   "vfx_actor_weaponTrail_colorGradient_scrollingShapeWrap_med"
+  ],
+  "ps_forward/257": [
+   "actor_blend_flipbookBlend_lit_environment_noShadow"
+  ],
+  "ps_forward/258": [
+   "IGC_environmentVFX_particle_blend_lit_noShadow_noDoF",
+   "environmentVFX_particle_blend_lit_noShadow",
+   "vfx_particle_blend_uber_lit",
+   "vfx_particle_blend_uber_lit_noAA",
+   "vfx_particle_blend_uber_lit_noDOF",
+   "vfx_particle_transparent_lit_noShadows_environment"
+  ],
+  "ps_forward/259": [
+   "DEPRECATED_particle_add_trans_cGrad_fresnel"
+  ],
+  "ps_forward/26": [
+   "treasuregoblin_fail_aethereal_meshes"
+  ],
+  "ps_forward/260": [
+   "actor_blend_trans_am_cGrad"
+  ],
+  "ps_forward/261": [
+   "scene_fwd_trans_fresnelControl"
+  ],
+  "ps_forward/262": [
+   "prop_def_gbuff_basic_vertanim_noise_extrudedGlow",
+   "scene_def_gbuff_basic_vertanim_noise_extrudedGlow"
+  ],
+  "ps_forward/263": [
+   "vfx_actor_tornado_projectile"
+  ],
+  "ps_forward/264": [
+   "vfx_ropeOrTrail_blend_uber_unlit_noDOF"
+  ],
+  "ps_forward/265": [
+   "treasuregoblin_portal_mesh_ring"
+  ],
+  "ps_forward/266": [
+   "vfx_actor_blend_uber_lit_pbr_twoUVs"
+  ],
+  "ps_forward/267": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_motionBlur",
+   "vfx_ropeOrTrail_blend_uber_unlit_pbr_motionBlur"
+  ],
+  "ps_forward/268": [
+   "vfx_actor_unique_rogue_shadowClone_ult"
+  ],
+  "ps_forward/269": [
+   "X1_SpiritRealm_Tainted"
+  ],
+  "ps_forward/27": [
+   "vfx_actor_unique_deathScreen_combined"
+  ],
+  "ps_forward/270": [
+   "mount_ghost_armor"
+  ],
+  "ps_forward/271": [
+   "vfx_particle_blend_uber_unlit_polar"
+  ],
+  "ps_forward/272": [
+   "monster_transparent"
+  ],
+  "ps_forward/273": [
+   "vfx_actor_blend_uber_lit_simpleLighting_vertexAnim"
+  ],
+  "ps_forward/274": [
+   "vfx_actor_blend_uber_unlit_vertexAnim",
+   "vfx_actor_blend_uber_unlit_vertexAnim_noDOF",
+   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided",
+   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF"
+  ],
+  "ps_forward/275": [
+   "vfx_actor_unique_townPortal_windMesh"
+  ],
+  "ps_forward/276": [
+   "vfx_particle_blend_uber_unlit_polar_chromaticAberration"
+  ],
+  "ps_forward/277": [
+   "vfx_actor_blend_uber_lit_pbr_nearMask"
+  ],
+  "ps_forward/278": [
+   "actor_transparent_pbr_erode"
+  ],
+  "ps_forward/279": [
+   "vfx_actor_unique_druid_storm"
+  ],
+  "ps_forward/28": [
+   "vfx_particle_blend_uber_unlit_polar_chromaticAberration"
+  ],
+  "ps_forward/280": [
+   "vfx_actor_blend_uber_lit_flipBlendVerticalScroll_translucent"
+  ],
+  "ps_forward/281": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr"
+  ],
+  "ps_forward/282": [
+   "vfx_actor_blend_uber_lit_pbr"
+  ],
+  "ps_forward/283": [
+   "actor_gBuffer_lit_vertexAnimation_additiveMask"
+  ],
+  "ps_forward/284": [
+   "vfx_actor_blend_uber_unlit_vertexAnim_instanced"
+  ],
+  "ps_forward/285": [
    "vfx_particle_blend_uber_lit",
    "vfx_particle_blend_uber_lit_noDOF"
   ],
-  "ps_forward/22": [
+  "ps_forward/286": [
+   "DEPRECATED_particle_add_trans_cGrad"
+  ],
+  "ps_forward/287": [
+   "vfx_actor_blend_uber_lit_pbr"
+  ],
+  "ps_forward/288": [
+   "vfx_actor_unique_rogue_shadowClone_deathTrap"
+  ],
+  "ps_forward/289": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex",
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex_noDOF"
+  ],
+  "ps_forward/29": [
+   "igc_glass"
+  ],
+  "ps_forward/290": [
+   "DEPRECATED_particle_blend_uber_lit_color_alpha_noise1_dissolve"
+  ],
+  "ps_forward/291": [
+   "vfx_actor_blend_uber_lit_pbr"
+  ],
+  "ps_forward/292": [
    "vfx_particle_blend_uber_unlit_twoSided"
   ],
-  "ps_forward/23": [
+  "ps_forward/293": [
+   "vfx_particle_blend_uber_unlit_UI"
+  ],
+  "ps_forward/294": [
+   "vfx_actor_blend_uber_lit_simpleLighting_twoUVs"
+  ],
+  "ps_forward/295": [
+   "vfx_bossPortal_shader"
+  ],
+  "ps_forward/296": [
+   "vfx_actor_blend_uber_unlit_vertexAnim_instanced"
+  ],
+  "ps_forward/297": [
+   "IGC_def_Transparent_StainedGlass"
+  ],
+  "ps_forward/298": [
+   "vfx_actor_blend_unique_unlit_spiritRealm_chromaticAberration",
+   "vfx_actor_blend_unique_unlit_spiritRealm_chromaticAberration_postDist_TEST"
+  ],
+  "ps_forward/299": [
+   "vfx_particle_blend_uber_lit_flow"
+  ],
+  "ps_forward/3": [
+   "vfx_actor_transparent_uber_pbr_lit_noiseAdditive_vertexAnim"
+  ],
+  "ps_forward/30": [
+   "vfx_particle_blend_fog_lit_flow"
+  ],
+  "ps_forward/300": [
+   "eoverfelt_test_particle_blend_uber_lit_screenSpaceAvailable"
+  ],
+  "ps_forward/301": [
+   "rope_blend_lightning"
+  ],
+  "ps_forward/302": [
+   "treasuregoblin_portal_shader_infusion"
+  ],
+  "ps_forward/303": [
+   "worldBoss_abyssLord_spawnCrack_goo"
+  ],
+  "ps_forward/304": [
+   "vfx_actor_blend_uber_lit_simpleLighting"
+  ],
+  "ps_forward/305": [
+   "vfx_actor_unique_hellPortal"
+  ],
+  "ps_forward/306": [
+   "IGC_BLB_FX_vein_actor_unique_mephisto_bubble"
+  ],
+  "ps_forward/307": [
+   "environmentVFX_particle_blend_lit_fakeDoF"
+  ],
+  "ps_forward/308": [
+   "vfx_actor_transparent_lit_noShadows_environment"
+  ],
+  "ps_forward/309": [
+   "DEPRECATED_particle_blend_trans_am2x_cGrad_aMask"
+  ],
+  "ps_forward/31": [
+   "actor_transparent_oneSided_fresnel_am2x_cGrad_uvDist1_shapeMask"
+  ],
+  "ps_forward/310": [
+   "igc_glass_actor"
+  ],
+  "ps_forward/311": [
+   "prop_def_gbuff_basic_doublesided_eyelid_movement"
+  ],
+  "ps_forward/312": [
+   "actor_blend_trans"
+  ],
+  "ps_forward/313": [
+   "vfxSchool_simpleFire_additive_hellgate_blizzcon2019"
+  ],
+  "ps_forward/314": [
+   "vfx_actor_opaque_uber_unlit_noAA"
+  ],
+  "ps_forward/315": [
+   "vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled"
+  ],
+  "ps_forward/316": [
+   "vfx_actor_blend_uber_lit_simpleLighting"
+  ],
+  "ps_forward/317": [
+   "vfx_ropeOrTrail_blend_textureSet1_lit_pbr"
+  ],
+  "ps_forward/318": [
+   "prop_transparent_distort_pbr"
+  ],
+  "ps_forward/319": [
+   "vfx_particle_blend_fullscreen_lowHealth"
+  ],
+  "ps_forward/32": [
+   "vfx_particle_blend_fullscreen_lowHealth"
+  ],
+  "ps_forward/320": [
+   "IGC_POP_VAT_fire"
+  ],
+  "ps_forward/321": [
+   "vfx_actor_blend_uber_lit_pbr_pbrTex_skinEnabled"
+  ],
+  "ps_forward/322": [
+   "igc_pfv_3110_vani_eye"
+  ],
+  "ps_forward/323": [
    "vfx_particle_blend_uber_unlit",
    "vfx_particle_blend_uber_unlit_noAA",
    "vfx_particle_blend_uber_unlit_noDOF",
@@ -8698,16 +14554,186 @@
    "vfx_particle_blend_uber_unlit_twoSided_noAA",
    "vfx_particle_opaque_uber_unlit_noAA"
   ],
-  "ps_forward/24": [
-   "vfx_particle_blend_uber_lit",
-   "vfx_particle_blend_uber_lit_noDOF"
+  "ps_forward/324": [
+   "vfx_actor_weaponTrail_colorGradient_med"
   ],
-  "ps_forward/25": [
+  "ps_forward/325": [
+   "vfx_actor_blend_uber_unlit_vertexAnim_noise_directional_skinEabled"
+  ],
+  "ps_forward/326": [
+   "igc_fluid_test"
+  ],
+  "ps_forward/327": [
+   "vfx_actor_blend_uber_lit_pbr_vertexAnim"
+  ],
+  "ps_forward/328": [
+   "vfx_particle_blend_uber_lit_flow"
+  ],
+  "ps_forward/329": [
+   "vfx_ropeOrTrail_blend_uber_unlit_noDOF"
+  ],
+  "ps_forward/33": [
+   "environmentVFX_actor_transparent_lit_noShadows_translucent"
+  ],
+  "ps_forward/330": [
+   "vfx_particle_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration",
+   "vfx_particle_blend_unique_unlit_spiritRealm_chromaticAberration"
+  ],
+  "ps_forward/331": [
+   "rope_additive"
+  ],
+  "ps_forward/332": [
+   "vfxSchool_simpleFire_additive_hellgate_blizzcon2019"
+  ],
+  "ps_forward/333": [
+   "particle_blend_flipbookBlend_unlit_alphaSoftErode"
+  ],
+  "ps_forward/334": [
+   "vfx_actor_blend_uber_unlit_polar"
+  ],
+  "ps_forward/335": [
+   "IGC_environmentVFX_particle_blend_lit_noShadow_noDoF",
+   "environmentVFX_particle_blend_lit_noShadow",
+   "vfx_particle_blend_uber_lit",
+   "vfx_particle_blend_uber_lit_noDOF",
+   "vfx_particle_transparent_lit_noShadows_environment"
+  ],
+  "ps_forward/336": [
+   "vfx_actor_unique_lilithCascade"
+  ],
+  "ps_forward/337": [
+   "vfx_particle_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration",
+   "vfx_particle_blend_unique_unlit_spiritRealm_chromaticAberration"
+  ],
+  "ps_forward/338": [
+   "MM_3noise_vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided"
+  ],
+  "ps_forward/339": [
+   "particle_blend_flipbookBlend_unlit",
+   "particle_blend_flipbookBlend_unlit_noAA",
+   "particle_blend_flipbookBlend_unlit_noDOF"
+  ],
+  "ps_forward/34": [
+   "environmentVFX_actor_transparent_lit_noShadows_translucent"
+  ],
+  "ps_forward/340": [
+   "sean_test"
+  ],
+  "ps_forward/341": [
+   "monster_ghost2",
+   "monster_ghost_hollowSwipe"
+  ],
+  "ps_forward/342": [
+   "vfx_actor_weaponTrail_unlit_colorGradient_scrollingShapeWrap"
+  ],
+  "ps_forward/343": [
+   "death_damageType_firePseudo_hell"
+  ],
+  "ps_forward/344": [
+   "treasuregoblin_portal_fail_flatCircle"
+  ],
+  "ps_forward/345": [
+   "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat"
+  ],
+  "ps_forward/346": [
+   "vfx_particle_blend_uber_lit_flow"
+  ],
+  "ps_forward/347": [
+   "environmentVFX_particle_blend_lit_noShadow",
    "vfx_particle_blend_uber_lit",
    "vfx_particle_blend_uber_lit_noAA",
    "vfx_particle_blend_uber_lit_noDOF"
   ],
-  "ps_forward/26": [
+  "ps_forward/348": [
+   "resurrect_playerGhost_noAlbedo"
+  ],
+  "ps_forward/349": [
+   "vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex"
+  ],
+  "ps_forward/35": [
+   "vfx_actor_weaponTrail_prop_colorGradient_scrollingShapeWrap_unlit"
+  ],
+  "ps_forward/350": [
+   "vfx_particle_blend_uber_lit_fakeReflection",
+   "vfx_particle_blend_uber_lit_fakeReflection_noDOF"
+  ],
+  "ps_forward/351": [
+   "sprint_cat_spectral",
+   "vfx_actor_unique_spiritborn_ruler"
+  ],
+  "ps_forward/352": [
+   "scene_fwd_trans_basic",
+   "scene_fwd_trans_basic_uvscale"
+  ],
+  "ps_forward/353": [
+   "vfx_actor_blend_uber_lit_pbr_pbrTex_skinEnabled"
+  ],
+  "ps_forward/354": [
+   "IGC_scene_fwd_unlit_fog_control"
+  ],
+  "ps_forward/355": [
+   "DEPRECATED_particle_blend_trans_am2x_cGrad_uvDist2x_noLight"
+  ],
+  "ps_forward/356": [
+   "lacuni_trapper_bola_hlsl"
+  ],
+  "ps_forward/357": [
+   "actor_transparent_ghost"
+  ],
+  "ps_forward/358": [
+   "vfx_actor_opaque_uber_unlit_alphatest"
+  ],
+  "ps_forward/359": [
+   "vfx_actor_weaponTrail"
+  ],
+  "ps_forward/36": [
+   "environmentVFX_actor_transparent_uber_pbr_lit_noShadows"
+  ],
+  "ps_forward/360": [
+   "vfx_actor_blend_uber_lit_pbr_vertexAnim_noise_directional_skinEnabled"
+  ],
+  "ps_forward/361": [
+   "vfx_particle_blend_unique_simpleCandle"
+  ],
+  "ps_forward/362": [
+   "vfx_particle_blend_uber_unlit_polar",
+   "vfx_particle_blend_uber_unlit_polar_doublesided",
+   "vfx_particle_blend_uber_unlit_polar_noDOF"
+  ],
+  "ps_forward/363": [
+   "actor_blend_flipbookBlend_lit_environment_noShadow"
+  ],
+  "ps_forward/364": [
+   "particle_blend_flipbookBlend_unlit_alphaSoftErode"
+  ],
+  "ps_forward/365": [
+   "actor_fireball_sphereExplosion"
+  ],
+  "ps_forward/366": [
+   "prop_opaque_scale_wipe_vertAnim"
+  ],
+  "ps_forward/367": [
+   "vfx_actor_playerProximityBarrier"
+  ],
+  "ps_forward/368": [
+   "vfx_ropeOrTrail_blend_uber_unlit_noDOF"
+  ],
+  "ps_forward/369": [
+   "actor_transparent_fresnel_am2x_cGrad_uvDist1_supersoft"
+  ],
+  "ps_forward/37": [
+   "vfx_particle_blend_uber_lit_reactiveDistortion"
+  ],
+  "ps_forward/370": [
+   "vfx_particle_blend_fog_lit_flow"
+  ],
+  "ps_forward/371": [
+   "vfx_particle_blend_uber_unlit_UI"
+  ],
+  "ps_forward/372": [
+   "vfx_actor_blend_uber_lit_pbr_dissolveEdge"
+  ],
+  "ps_forward/373": [
    "vfx_particle_blend_uber_unlit",
    "vfx_particle_blend_uber_unlit_HLM",
    "vfx_particle_blend_uber_unlit_noAA",
@@ -8718,23 +14744,164 @@
    "vfx_particle_blend_uber_unlit_twoSided_noDOF",
    "vfx_particle_opaque_uber_unlit_noAA"
   ],
-  "ps_forward/27": [
+  "ps_forward/374": [
    "vfx_actor_blend_uber_unlit",
    "vfx_actor_blend_uber_unlit_noDOF"
   ],
-  "ps_forward/28": [
+  "ps_forward/375": [
+   "scene_def_opaque_softBlendDithered_PhysicalTranslucency"
+  ],
+  "ps_forward/376": [
+   "Axe Bad Data"
+  ],
+  "ps_forward/377": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex"
+  ],
+  "ps_forward/378": [
    "store_vfx_actor_blend_uber_unlit_01",
    "vfx_actor_blend_uber_unlit",
    "vfx_actor_blend_uber_unlit_noDOF"
   ],
-  "ps_forward/29": [
+  "ps_forward/379": [
+   "DEPRECATED_particle_blend_trans_cGrad_aGrad"
+  ],
+  "ps_forward/38": [
+   "vfx_particle_blend_uber_lit_nearMask"
+  ],
+  "ps_forward/380": [
+   "vfx_actor_blend_uber_lit_simpleLighting"
+  ],
+  "ps_forward/381": [
+   "vfx_particle_blend_uber_unlit_emissive"
+  ],
+  "ps_forward/382": [
+   "scene_fwd_unlit_basic"
+  ],
+  "ps_forward/383": [
+   "vfx_actor_blend_uber_unlit_twoUVs"
+  ],
+  "ps_forward/384": [
+   "vfx_particle_blend_uber_unlit_polar",
+   "vfx_particle_blend_uber_unlit_polar_doublesided",
+   "vfx_particle_blend_uber_unlit_polar_noDOF"
+  ],
+  "ps_forward/385": [
+   "vfx_particle_blend_uber_unlit_UI"
+  ],
+  "ps_forward/386": [
+   "vfx_actor_unique_mephisto_bubble"
+  ],
+  "ps_forward/387": [
+   "vfx_actor_uber_portal_noDOF"
+  ],
+  "ps_forward/388": [
+   "vfx_actor_unique_volumetric_gradient_mesh"
+  ],
+  "ps_forward/389": [
+   "vfx_particle_unique_blend_lightning_noAA",
+   "vfx_particle_unique_blend_lightning_noAA_noDOF",
+   "vfx_particle_unique_blend_lightning_noAA_twoSided"
+  ],
+  "ps_forward/39": [
+   "vfx_actor_opaque_uber_unlit_noAA"
+  ],
+  "ps_forward/390": [
+   "vfx_actor_blend_unique_unlit_spiritRealm_chromaticAberration"
+  ],
+  "ps_forward/391": [
+   "actor_blend_trans_cGrad"
+  ],
+  "ps_forward/392": [
+   "vfx_actor_blend_uber_lit_pbr_pbrTex"
+  ],
+  "ps_forward/393": [
+   "particle_blend_uber_lit_additiveNoise"
+  ],
+  "ps_forward/394": [
+   "IGC_actor_gBuffer_vertexAnim_VAT_refract"
+  ],
+  "ps_forward/395": [
+   "vfx_actor_weaponTrail_vertexAnim"
+  ],
+  "ps_forward/396": [
+   "vfx_actor_blend_uber_lit_pbr_dissolveEdge"
+  ],
+  "ps_forward/397": [
+   "vfx_actor_uber_portal"
+  ],
+  "ps_forward/398": [
+   "vfx_particle_blend_uber_lit_polar"
+  ],
+  "ps_forward/399": [
+   "vfx_actor_blend_uber_unlit_twoSided_noAA"
+  ],
+  "ps_forward/4": [
+   "vfx_actor_unique_resurrect_godRay_actor_cameraFade"
+  ],
+  "ps_forward/40": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr"
+  ],
+  "ps_forward/400": [
+   "vfx_ropeOrTrail_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration"
+  ],
+  "ps_forward/401": [
+   "actor_transparent_fogDUN"
+  ],
+  "ps_forward/402": [
+   "vfx_actor_env_godray"
+  ],
+  "ps_forward/403": [
+   "DEPRECATED_particle_blend_trans_am2x_cGrad_aMorphMask"
+  ],
+  "ps_forward/404": [
    "vfx_actor_blend_uber_unlit",
    "vfx_actor_blend_uber_unlit_noDOF"
   ],
-  "ps_forward/3": [
-   "vfx_ropeOrTrail_blend_uber_unlit"
+  "ps_forward/405": [
+   "resurrect_trail_soulGlow"
   ],
-  "ps_forward/30": [
+  "ps_forward/406": [
+   "vfx_ropeOrTrail_blend_uber_unlit_flipbookVerticalScroll"
+  ],
+  "ps_forward/407": [
+   "DEPRECATED_particle_add_uber_unfogged"
+  ],
+  "ps_forward/408": [
+   "vfx_particle_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration",
+   "vfx_particle_blend_unique_unlit_spiritRealm_chromaticAberration"
+  ],
+  "ps_forward/409": [
+   "environmentVFX_actor_transparent_lit_noShadows_translucent_vertexAnim"
+  ],
+  "ps_forward/41": [
+   "deathScreen",
+   "deathScreen_blur"
+  ],
+  "ps_forward/410": [
+   "vfx_actor_blend_uber_lit_pbr_vertexAnim_skinEnabled_twoSided_noDOF"
+  ],
+  "ps_forward/411": [
+   "vfx_andariel_stormDamage"
+  ],
+  "ps_forward/412": [
+   "vfx_actor_transparent_uber_pbr_unlit_noiseAdditive_vertexAnim"
+  ],
+  "ps_forward/413": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex_noiseAdditive"
+  ],
+  "ps_forward/414": [
+   "vfx_actor_unique_rogue_shadowClone"
+  ],
+  "ps_forward/415": [
+   "vfx_particle_blend_uber_lit_polar"
+  ],
+  "ps_forward/416": [
+   "vfx_actor_blend_unique_lit_pbr_dissolveByTexture"
+  ],
+  "ps_forward/417": [
+   "vfx_actor_blend_uber_lit_simpleLighting_vertexAnim"
+  ],
+  "ps_forward/418": [
    "vfx_particle_blend_uber_unlit",
    "vfx_particle_blend_uber_unlit_noAA",
    "vfx_particle_blend_uber_unlit_noDOF",
@@ -8743,31 +14910,284 @@
    "vfx_particle_blend_uber_unlit_twoSided_noDOF",
    "vfx_particle_opaque_uber_unlit_noAA"
   ],
-  "ps_forward/31": [
+  "ps_forward/419": [
    "vfx_ropeOrTrail_blend_uber_unlit"
   ],
-  "ps_forward/32": [
+  "ps_forward/42": [
+   "vfx_particle_blend_uber_unlit_emissive",
+   "vfx_particle_blend_uber_unlit_emissive_noDOF"
+  ],
+  "ps_forward/420": [
+   "npc_mirage"
+  ],
+  "ps_forward/421": [
+   "vfx_particle_blend_uber_unlit_UI"
+  ],
+  "ps_forward/422": [
+   "vfx_actor_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration"
+  ],
+  "ps_forward/423": [
+   "vfx_actor_opaque_uber_unlit_alphatest"
+  ],
+  "ps_forward/424": [
+   "treasuregoblin_twistedSphere_closingFlare"
+  ],
+  "ps_forward/425": [
+   "vfx_actor_blend_uber_lit_pbr_vertexAnim_instanced"
+  ],
+  "ps_forward/426": [
+   "vfx_ropeOrTrail_blend_uber_unlit_flipbookVerticalScroll"
+  ],
+  "ps_forward/427": [
+   "vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled"
+  ],
+  "ps_forward/428": [
    "vfx_actor_blend_uber_unlit_vertexAnim",
    "vfx_actor_blend_uber_unlit_vertexAnim_twoSided",
    "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF"
   ],
-  "ps_forward/4": [
-   "vfx_ropeOrTrail_blend_uber_unlit"
+  "ps_forward/429": [
+   "vfx_particle_blend_fullscreen_lowHealth"
+  ],
+  "ps_forward/43": [
+   "IGC_glowSkin"
+  ],
+  "ps_forward/430": [
+   "invasionPortal_primary_V01"
+  ],
+  "ps_forward/431": [
+   "particle_blend_flipbookBlend_unlit"
+  ],
+  "ps_forward/432": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex"
+  ],
+  "ps_forward/433": [
+   "vfx_particle_blend_uber_unlit_polar",
+   "vfx_particle_blend_uber_unlit_polar_doublesided",
+   "vfx_particle_blend_uber_unlit_polar_noDOF"
+  ],
+  "ps_forward/434": [
+   "igc_sixD_master"
+  ],
+  "ps_forward/435": [
+   "vfx_actor_blend_uber_unlit_twoSided_noAA"
+  ],
+  "ps_forward/436": [
+   "environmentVFX_actor_transparent_lit_noShadows_translucent"
+  ],
+  "ps_forward/437": [
+   "Ideation_Hawezar_actor_transparent_softAlpha_pbr"
+  ],
+  "ps_forward/438": [
+   "store_vfx_actor_blend_uber_unlit_vertexAnim_01",
+   "vfx_actor_blend_uber_unlit_vertexAnim_twoSidedCylinder"
+  ],
+  "ps_forward/439": [
+   "vfx_actor_blend_uber_lit_pbr_vertexAnim"
+  ],
+  "ps_forward/44": [
+   "mm_vfx_actor_blend_alphaSwipe_uber_lit_pbr_vertexAnim_skinEnabled"
+  ],
+  "ps_forward/440": [
+   "DEPRECATED_particle_blend_uber_unlit_color_alpha_noise1_dissolve_dist1"
+  ],
+  "ps_forward/441": [
+   "DoNotRender"
+  ],
+  "ps_forward/442": [
+   "vfx_particle_blend_uber_unlit_UI"
+  ],
+  "ps_forward/443": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr"
+  ],
+  "ps_forward/45": [
+   "vfx_actor_blend_uber_unlit_fakeReflection"
+  ],
+  "ps_forward/46": [
+   "store_vfx_actor_blend_uber_unlit_vertexAnim_01",
+   "vfx_actor_blend_uber_unlit_vertexAnim_twoSidedCylinder"
+  ],
+  "ps_forward/47": [
+   "vfx_ropeOrTrail_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration"
+  ],
+  "ps_forward/48": [
+   "vfx_actor_transparent_emissive_unlit_twoSided_UV2PolarDissolve"
+  ],
+  "ps_forward/49": [
+   "vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided",
+   "vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided_noDOF",
+   "vfx_actor_blend_uber_unlit_vertexAnim_velocityOffset_skinEnabled_twoSided_noDOF"
   ],
   "ps_forward/5": [
-   "vfx_ropeOrTrail_blend_uber_unlit"
+   "vfx_maskedNoise_vertAnim"
+  ],
+  "ps_forward/50": [
+   "vfx_actor_unique_prismatic"
+  ],
+  "ps_forward/51": [
+   "waterfall_blend_trans_am2x_cGrad_aGrad_uvDist2x"
+  ],
+  "ps_forward/52": [
+   "vfx_actor_blend_uber_lit_pbr_vertexAnim_noUVDist"
+  ],
+  "ps_forward/53": [
+   "vfx_actor_blend_uber_unlit_flipbookVerticalScroll_noise1uv2"
+  ],
+  "ps_forward/54": [
+   "prop_fwd_trans_basic"
+  ],
+  "ps_forward/55": [
+   "vfx_actor_blend_uber_lit_simpleLighting_vertexAnim"
+  ],
+  "ps_forward/56": [
+   "actor_blend_flipbookBlend_unlit"
+  ],
+  "ps_forward/57": [
+   "PvP_invasionPortal_flatCircle"
+  ],
+  "ps_forward/58": [
+   "IGC_opaque_subsurface_pbr_eye_dilation"
+  ],
+  "ps_forward/59": [
+   "particle_blend_flipbookBlend_lit"
   ],
   "ps_forward/6": [
-   "vfx_ropeOrTrail_blend_uber_unlit"
+   "X1_SpiritRealm"
+  ],
+  "ps_forward/60": [
+   "item_ghost",
+   "monster_ghost",
+   "mount_ghost"
+  ],
+  "ps_forward/61": [
+   "IGC_vfx_flipbookAtlas_mv_6d"
+  ],
+  "ps_forward/62": [
+   "akarat_goldenGhost_hair"
+  ],
+  "ps_forward/63": [
+   "particle_blend_uber_lit_emissive"
+  ],
+  "ps_forward/64": [
+   "actor_transparent_fogEXT_noShadows"
+  ],
+  "ps_forward/65": [
+   "vfx_actor_unique_eliminateArea"
+  ],
+  "ps_forward/66": [
+   "scene_fwd_editModeGizmo"
+  ],
+  "ps_forward/67": [
+   "actor_transparent_textureSet2_colorMult_uvDist2"
+  ],
+  "ps_forward/68": [
+   "akarat_goldenGhost"
+  ],
+  "ps_forward/69": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_motionBlur",
+   "vfx_ropeOrTrail_blend_uber_unlit_pbr_motionBlur"
   ],
   "ps_forward/7": [
-   "vfx_particle_blend_uber_unlit"
+   "vfx_actor_blend_uber_lit_pbr_dissolveEdge"
   ],
-  "ps_forward/8": [
+  "ps_forward/70": [
+   "vfx_actor_blend_uber_lit_pbr_pbrTex_skinEnabled"
+  ],
+  "ps_forward/71": [
+   "vfx_ropeOrTrail_blend_uber_lit_twoAlpha"
+  ],
+  "ps_forward/72": [
+   "vfx_actor_blend_unique_waterfall"
+  ],
+  "ps_forward/73": [
+   "worldBoss_abyssLord_spawnPool_wind"
+  ],
+  "ps_forward/74": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex_translucent"
+  ],
+  "ps_forward/75": [
+   "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd",
+   "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd_udim"
+  ],
+  "ps_forward/76": [
    "vfx_ropeOrTrail_blend_uber_unlit"
   ],
+  "ps_forward/77": [
+   "vfx_actor_unique_eliminateArea"
+  ],
+  "ps_forward/78": [
+   "vfx_ropeOrTrail_blend_uber_unlit"
+  ],
+  "ps_forward/79": [
+   "vfx_actor_blend_uber_lit_pbr"
+  ],
+  "ps_forward/8": [
+   "vfx_particle_blend_uber_unlit_polar",
+   "vfx_particle_blend_uber_unlit_polar_doublesided"
+  ],
+  "ps_forward/80": [
+   "actor_blend_flipbookBlend_unlit"
+  ],
+  "ps_forward/81": [
+   "vfx_particle_blend_uber_unlit_emissive"
+  ],
+  "ps_forward/82": [
+   "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat_static"
+  ],
+  "ps_forward/83": [
+   "vfx_actor_opaque_uber_unlit_alphatest"
+  ],
+  "ps_forward/84": [
+   "vfx_actor_env_godray"
+  ],
+  "ps_forward/85": [
+   "DEPRECATED_particle_add_depth"
+  ],
+  "ps_forward/86": [
+   "vfx_actor_add_uber_pbr_lit_twoSided"
+  ],
+  "ps_forward/87": [
+   "vfx_actor_blend_uber_unlit_polar"
+  ],
+  "ps_forward/88": [
+   "Hero_Eye_WetPool"
+  ],
+  "ps_forward/89": [
+   "vfx_particle_blend_uber_lit_fakeReflection_noAA",
+   "vfx_particle_blend_uber_lit_fakeReflection_noDOF"
+  ],
   "ps_forward/9": [
-   "vfx_particle_blend_uber_unlit"
+   "vfx_particle_blend_uber_lit_nearMask"
+  ],
+  "ps_forward/90": [
+   "vfx_particle_blend_uber_lit_flow"
+  ],
+  "ps_forward/91": [
+   "vfx_actor_blend_uber_lit_pbr_vertexAnim_noise_directional_skinEnabled"
+  ],
+  "ps_forward/92": [
+   "vfx_actor_unique_blend_pbr_lit_vertexAnim_clampNoise_emissiveFresnel"
+  ],
+  "ps_forward/93": [
+   "vfx_particle_blend_uber_lit_fakeReflection"
+  ],
+  "ps_forward/94": [
+   "vfx_ropeOrTrail_blend_uber_unlit"
+  ],
+  "ps_forward/95": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr"
+  ],
+  "ps_forward/96": [
+   "particle_blend_rainSimple_distanceMult"
+  ],
+  "ps_forward/97": [
+   "environmentVFX_actor_transparent_lit_fakeDoF_noShadows_noDoF_translucent_mmos"
+  ],
+  "ps_forward/98": [
+   "vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex"
+  ],
+  "ps_forward/99": [
+   "vfx_actor_unique_blend_unlit_vertexAnimation_ANDARIEL"
   ],
   "ps_frame/0": [
    "PostFX ToneMap DisplayMap"
@@ -10992,6 +17412,129 @@
   "ps_gbuffer/99": [
    "vfx_actor_gbuffer_uber_lit_pbr_alphatest"
   ],
+  "ps_gbuffer_particle/0": [
+   "vfx_particle_gBuffer_uber_lit_dithered"
+  ],
+  "ps_gbuffer_particle/1": [
+   "vfx_particle_gBuffer_uber_lit_dithered"
+  ],
+  "ps_gbuffer_particle/10": [
+   "vfx_particle_gbuffer_uber_lit_pbrTex"
+  ],
+  "ps_gbuffer_particle/11": [
+   "vfx_particle_gbuffer_uber_lit_pbrTex"
+  ],
+  "ps_gbuffer_particle/12": [
+   "vfx_particle_gBuffer_uber_lit_noUVDist_pbrTex"
+  ],
+  "ps_gbuffer_particle/13": [
+   "vfx_particle_gBuffer_uber_lit_dissolveNormal"
+  ],
+  "ps_gbuffer_particle/14": [
+   "vfx_particle_gBuffer_uber_lit_noUVDist_pbrTex"
+  ],
+  "ps_gbuffer_particle/15": [
+   "vfx_particle_gBuffer_uber_lit_dissolveNormal"
+  ],
+  "ps_gbuffer_particle/16": [
+   "vfx_particle_gBuffer_uber_lit_dithered"
+  ],
+  "ps_gbuffer_particle/17": [
+   "vfx_particle_gBuffer_uber_lit_dissolveNormal_polarUV"
+  ],
+  "ps_gbuffer_particle/18": [
+   "vfx_particle_gBuffer_uber_lit_dithered"
+  ],
+  "ps_gbuffer_particle/19": [
+   "vfx_particle_gBuffer_uber_lit_dissolveNormal"
+  ],
+  "ps_gbuffer_particle/2": [
+   "vfx_particle_gBuffer_uber_lit_dissolveNormal_emissive"
+  ],
+  "ps_gbuffer_particle/20": [
+   "vfx_particle_gBuffer_uber_lit_polar"
+  ],
+  "ps_gbuffer_particle/21": [
+   "vfx_hollow_goop_liquid_proc_particle"
+  ],
+  "ps_gbuffer_particle/22": [
+   "vfx_particle_gbuffer_uber_lit_noAA_doubleSided"
+  ],
+  "ps_gbuffer_particle/23": [
+   "vfx_particle_gBuffer_uber_lit_dissolveNormal"
+  ],
+  "ps_gbuffer_particle/24": [
+   "vfx_particle_gBuffer_uber_lit"
+  ],
+  "ps_gbuffer_particle/25": [
+   "vfx_particle_gBuffer_uber_lit_dithered"
+  ],
+  "ps_gbuffer_particle/26": [
+   "vfx_particle_gBuffer_uber_lit_dissolveNormal_polarUV"
+  ],
+  "ps_gbuffer_particle/27": [
+   "vfx_particle_gBuffer_uber_lit_polar"
+  ],
+  "ps_gbuffer_particle/28": [
+   "vfx_particle_gBuffer_uber_lit"
+  ],
+  "ps_gbuffer_particle/29": [
+   "vfx_particle_gBuffer_uber_lit",
+   "vfx_particle_gbuffer_uber_lit_noAA"
+  ],
+  "ps_gbuffer_particle/3": [
+   "vfx_particle_gBuffer_uber_lit_dissolveNormal_emissive"
+  ],
+  "ps_gbuffer_particle/30": [
+   "vfx_hollow_goop_puddle_proc_particle"
+  ],
+  "ps_gbuffer_particle/31": [
+   "vfx_particle_gBuffer_uber_lit_dissolveNormal_emissive"
+  ],
+  "ps_gbuffer_particle/32": [
+   "vfx_particle_gbuffer_uber_lit_pbrTex"
+  ],
+  "ps_gbuffer_particle/33": [
+   "particle_pbr"
+  ],
+  "ps_gbuffer_particle/34": [
+   "vfx_particle_gBuffer_uber_lit",
+   "vfx_particle_gbuffer_uber_lit_noAA"
+  ],
+  "ps_gbuffer_particle/35": [
+   "vfx_particle_gBuffer_uber_lit_noUVDist_pbrTex"
+  ],
+  "ps_gbuffer_particle/36": [
+   "vfx_particle_gbuffer_uber_lit_alphaSwipe"
+  ],
+  "ps_gbuffer_particle/37": [
+   "vfx_particle_gBuffer_uber_lit_dissolveNormal_emissive"
+  ],
+  "ps_gbuffer_particle/38": [
+   "vfx_particle_gBuffer_uber_lit"
+  ],
+  "ps_gbuffer_particle/39": [
+   "vfx_particle_gBuffer_uber_lit_dissolveNormal"
+  ],
+  "ps_gbuffer_particle/4": [
+   "vfx_particle_gBuffer_uber_lit_dithered"
+  ],
+  "ps_gbuffer_particle/5": [
+   "vfx_particle_gBuffer_uber_lit",
+   "vfx_particle_gbuffer_uber_lit_noAA"
+  ],
+  "ps_gbuffer_particle/6": [
+   "vfx_particle_gBuffer_uber_lit_dissolveNormal"
+  ],
+  "ps_gbuffer_particle/7": [
+   "vfx_particle_gbuffer_uber_lit_pbrTex"
+  ],
+  "ps_gbuffer_particle/8": [
+   "vfx_particle_gBuffer_uber_lit_dissolveNormal_emissive"
+  ],
+  "ps_gbuffer_particle/9": [
+   "vfx_particle_gBuffer_uber_lit_dissolveNormal_polarUV"
+  ],
   "ps_prepass/0": [
    "speed_tree_8_alpha_pbr"
   ],
@@ -10999,35 +17542,243 @@
    "speed_tree_8_alpha_BelialFade"
   ],
   "vs_forward/0": [
-   "vfx_particle_blend_uber_lit",
-   "vfx_particle_blend_uber_lit_noDOF"
+   "vfx_particle_blend_uber_lit_polar"
   ],
   "vs_forward/1": [
-   "vfx_particle_blend_uber_unlit",
-   "vfx_particle_blend_uber_unlit_noAA",
-   "vfx_particle_opaque_uber_unlit_noAA"
+   "igc_vfx_spiritTear"
   ],
   "vs_forward/10": [
-   "vfx_actor_blend_uber_unlit_vertexAnim",
-   "vfx_actor_blend_uber_unlit_vertexAnim_noDOF",
-   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided",
-   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF"
+   "IGC_SLA_GENERATED_dblSide_vfx_actor_transparent_uber_simple_unlit_twoSided_Default_Medium_Base_282276",
+   "vfx_actor_add_uber_pbr_lit_twoSided",
+   "vfx_actor_blend_uber_lit_pbr_dissolveEdge",
+   "vfx_actor_blend_uber_lit_pbr_instanced",
+   "vfx_actor_blend_uber_unlit_twoSided_noAA"
+  ],
+  "vs_forward/100": [
+   "vfx_actor_unique_blend_pbr_lit_vertexAnim_clampNoise_emissiveFresnel"
+  ],
+  "vs_forward/101": [
+   "IGC_environmentVFX_particle_blend_lit_noShadow_noDoF",
+   "environmentVFX_particle_blend_lit_noShadow",
+   "vfx_particle_transparent_lit_noShadows_environment"
+  ],
+  "vs_forward/102": [
+   "particle_blend_rainSimple_distanceMult"
+  ],
+  "vs_forward/103": [
+   "DEPRECATED_particle_blend_uber_unlit_moon"
+  ],
+  "vs_forward/104": [
+   "MM_3noise_vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided"
+  ],
+  "vs_forward/105": [
+   "actor_gizmo_distanceScaling"
+  ],
+  "vs_forward/106": [
+   "vfx_actor_unique_eliminateArea"
+  ],
+  "vs_forward/107": [
+   "akarat_goldenGhost"
+  ],
+  "vs_forward/108": [
+   "vfx_actor_blend_uber_lit_pbr_pbrTex_skinEnabled"
+  ],
+  "vs_forward/109": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex",
+   "vfx_ropeOrTrail_blend_uber_unlit_noDOF"
   ],
   "vs_forward/11": [
-   "vfx_ropeOrTrail_blend_uber_unlit"
+   "vfx_particle_blend_uber_unlit"
+  ],
+  "vs_forward/110": [
+   "store_vfx_actor_blend_uber_unlit_vertexAnim_01",
+   "vfx_actor_blend_uber_unlit_vertexAnim_twoSidedCylinder"
+  ],
+  "vs_forward/111": [
+   "vfx_actor_blend_uber_unlit_flipbookVerticalScroll_noise1uv2"
+  ],
+  "vs_forward/112": [
+   "X1_SpiritRealm_Tainted",
+   "global_keyhole"
+  ],
+  "vs_forward/113": [
+   "vfx_particle_blend_uber_lit_polar"
+  ],
+  "vs_forward/114": [
+   "DEPRECATED_particle_blend_trans_am2x_cGrad_uvDist2x_noLight"
+  ],
+  "vs_forward/115": [
+   "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat"
+  ],
+  "vs_forward/116": [
+   "vfx_particle_blend_uber_unlit_UI"
+  ],
+  "vs_forward/117": [
+   "vfx_actor_unique_druid_storm"
+  ],
+  "vs_forward/118": [
+   "vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex"
+  ],
+  "vs_forward/119": [
+   "IGC_trans_pbr_world_position_opacity_eyelid_movement"
   ],
   "vs_forward/12": [
+   "scene_fwd_trans_basic_alphablend_doublesided_vertanim_banner"
+  ],
+  "vs_forward/120": [
+   "vfx_actor_transparent_uber_pbr_unlit_noiseAdditive_vertexAnim"
+  ],
+  "vs_forward/121": [
+   "vfx_actor_unique_mephisto_bubble"
+  ],
+  "vs_forward/122": [
+   "vfx_actor_unique_resurrect_godRay_actor_cameraFade"
+  ],
+  "vs_forward/123": [
+   "store_vfx_actor_blend_uber_unlit_vertexAnim_01"
+  ],
+  "vs_forward/124": [
+   "treasuregoblin_fail_aethereal_meshes"
+  ],
+  "vs_forward/125": [
    "vfx_particle_blend_uber_lit",
    "vfx_particle_blend_uber_lit_noAA",
    "vfx_particle_blend_uber_lit_noDOF"
   ],
+  "vs_forward/126": [
+   "vfx_actor_blend_uber_lit_pbr_vertexAnim_skinEnabled",
+   "vfx_actor_blend_uber_lit_pbr_vertexAnim_skinEnabled_twoSided_noDOF",
+   "vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled",
+   "vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided",
+   "vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided_noDOF"
+  ],
+  "vs_forward/127": [
+   "vfx_maskedNoise_vertAnim"
+  ],
+  "vs_forward/128": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex",
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex_translucent",
+   "vfx_ropeOrTrail_blend_uber_unlit_noDOF"
+  ],
+  "vs_forward/129": [
+   "vfx_particle_blend_uber_unlit_emissive",
+   "vfx_particle_blend_uber_unlit_emissive_noDOF"
+  ],
   "vs_forward/13": [
+   "vfx_particle_blend_uber_unlit"
+  ],
+  "vs_forward/130": [
+   "vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex"
+  ],
+  "vs_forward/131": [
+   "sprint_cat_spectral",
+   "vfx_actor_unique_spiritborn_ruler"
+  ],
+  "vs_forward/132": [
+   "prop_def_gbuff_basic_vertanim_noise_extrudedGlow"
+  ],
+  "vs_forward/133": [
+   "actor_blend_flipbookBlend_lit",
+   "actor_blend_flipbookBlend_lit_environment_noShadow"
+  ],
+  "vs_forward/134": [
+   "DoNotRender"
+  ],
+  "vs_forward/135": [
+   "worldBoss_abyssLord_spawnPool_blackunder"
+  ],
+  "vs_forward/136": [
+   "vfx_particle_blend_uber_unlit_polar"
+  ],
+  "vs_forward/137": [
+   "vfx_actor_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration",
+   "vfx_actor_blend_unique_unlit_spiritRealm_chromaticAberration"
+  ],
+  "vs_forward/138": [
+   "particle_blend_uber_lit_emissive",
+   "vfx_particle_blend_fog_lit_flow",
+   "vfx_particle_blend_uber_lit_nearMask"
+  ],
+  "vs_forward/139": [
+   "vfx_actor_opaque_uber_unlit_noAA"
+  ],
+  "vs_forward/14": [
+   "vfx_actor_playerProximityBubbleBarrier"
+  ],
+  "vs_forward/140": [
+   "vfx_actor_blend_uber_lit_pbr_vertexAnim_noUVDist"
+  ],
+  "vs_forward/141": [
+   "igc_fluid_test"
+  ],
+  "vs_forward/142": [
+   "igc_atmo_gradient"
+  ],
+  "vs_forward/143": [
+   "actor_blend_flipbookBlend_lit",
+   "actor_blend_flipbookBlend_lit_environment_noShadow"
+  ],
+  "vs_forward/144": [
+   "vfx_ropeOrTrail_blend_textureSet1_lit_pbr"
+  ],
+  "vs_forward/145": [
+   "MM_inarius_uvScale_3noise_vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided"
+  ],
+  "vs_forward/146": [
+   "sean_test"
+  ],
+  "vs_forward/147": [
+   "vfx_particle_blend_unique_simpleCandle"
+  ],
+  "vs_forward/148": [
+   "particle_blend_uber_lit_emissive",
+   "vfx_particle_blend_uber_lit_nearMask"
+  ],
+  "vs_forward/149": [
+   "actor_transparent_pbr_doublesided",
+   "actor_transparent_pbr_erode"
+  ],
+  "vs_forward/15": [
+   "environmentVFX_actor_transparent_lit_noShadows_translucent"
+  ],
+  "vs_forward/150": [
+   "vfx_actor_blend_uber_lit_pbr_vertexAnim_noise_directional_skinEnabled"
+  ],
+  "vs_forward/151": [
+   "vfx_particle_blend_uber_lit_polar"
+  ],
+  "vs_forward/152": [
+   "vfx_actor_blend_uber_lit_pbr_vertexAnim",
    "vfx_actor_blend_uber_unlit_vertexAnim",
    "vfx_actor_blend_uber_unlit_vertexAnim_noDOF",
    "vfx_actor_blend_uber_unlit_vertexAnim_twoSided",
    "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF"
   ],
-  "vs_forward/14": [
+  "vs_forward/153": [
+   "scene_def_gbuff_basic_vertanim_noise_extrudedGlow"
+  ],
+  "vs_forward/154": [
+   "actor_gBuffer_lit_vertexAnimation_additiveMask"
+  ],
+  "vs_forward/155": [
+   "vfx_actor_unique_hellPortal"
+  ],
+  "vs_forward/156": [
+   "vfx_ropeOrTrail_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration"
+  ],
+  "vs_forward/157": [
+   "vfx_particle_blend_uber_unlit_UI"
+  ],
+  "vs_forward/158": [
+   "vfx_actor_blend_uber_lit_flipBlendVerticalScroll_translucent"
+  ],
+  "vs_forward/159": [
+   "vfx_actor_transparent_emissive_unlit_twoSided_UV2PolarDissolve"
+  ],
+  "vs_forward/16": [
+   "magenta"
+  ],
+  "vs_forward/160": [
    "DEPRECATED_particle_add_uber_fogged",
    "vfx_particle_blend_uber_unlit",
    "vfx_particle_blend_uber_unlit_noAA",
@@ -11038,10 +17789,62 @@
    "vfx_particle_blend_uber_unlit_twoSided_noDOF",
    "vfx_particle_opaque_uber_unlit_noAA"
   ],
-  "vs_forward/15": [
-   "vfx_ropeOrTrail_blend_uber_unlit"
+  "vs_forward/161": [
+   "scene_fwd_trans_basic"
   ],
-  "vs_forward/16": [
+  "vs_forward/162": [
+   "particle_blend_flipbookBlend_unlit",
+   "particle_blend_flipbookBlend_unlit_alphaSoftErode"
+  ],
+  "vs_forward/163": [
+   "vfx_actor_env_godray"
+  ],
+  "vs_forward/164": [
+   "vfx_particle_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration",
+   "vfx_particle_blend_unique_unlit_spiritRealm_chromaticAberration"
+  ],
+  "vs_forward/165": [
+   "vfx_particle_blend_fullscreen_lowHealth"
+  ],
+  "vs_forward/166": [
+   "IGC_glowSkin"
+  ],
+  "vs_forward/167": [
+   "DEPRECATED_vfx_actor_transparent_uber_pbr_skinEnabled_lit_cylindricalUV"
+  ],
+  "vs_forward/168": [
+   "vfx_actor_transparent_lit_noShadows_environment"
+  ],
+  "vs_forward/169": [
+   "igc_sixD_master"
+  ],
+  "vs_forward/17": [
+   "mm_vfx_actor_blend_alphaSwipe_uber_lit_pbr_vertexAnim_skinEnabled"
+  ],
+  "vs_forward/170": [
+   "DEPRECATED_particle_blend_trans_am2x_cGrad_aMask"
+  ],
+  "vs_forward/171": [
+   "IGC_scene_fwd_unlit_fog_control"
+  ],
+  "vs_forward/172": [
+   "Obscurer"
+  ],
+  "vs_forward/173": [
+   "GENERATED_IGC_Be_vfx_particle_blend_uber_lit_Default_Medium_Base_946229",
+   "particle_blend_uber_lit_additiveNoise",
+   "vfx_particle_blend_flowMap_lit",
+   "vfx_particle_blend_uber_lit_fakeReflection",
+   "vfx_particle_blend_uber_lit_fakeReflection_noDOF",
+   "vfx_particle_blend_uber_lit_flow",
+   "vfx_particle_blend_uber_lit_reactiveDistortion"
+  ],
+  "vs_forward/174": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr",
+   "vfx_ropeOrTrail_blend_uber_unlit",
+   "vfx_ropeOrTrail_blend_uber_unlit_pbr_motionBlur"
+  ],
+  "vs_forward/175": [
    "vfx_particle_blend_uber_unlit",
    "vfx_particle_blend_uber_unlit_noAA",
    "vfx_particle_blend_uber_unlit_noDOF",
@@ -11050,37 +17853,505 @@
    "vfx_particle_blend_uber_unlit_twoSided_noDOF",
    "vfx_particle_opaque_uber_unlit_noAA"
   ],
-  "vs_forward/17": [
-   "vfx_particle_blend_uber_unlit_twoSided"
+  "vs_forward/176": [
+   "actor_blend_flipbookBlend_unlit_Max_de_jour"
+  ],
+  "vs_forward/177": [
+   "vfxSchool_simpleFire_additive_hellgate_blizzcon2019"
+  ],
+  "vs_forward/178": [
+   "vfx_actor_weaponTrail",
+   "vfx_actor_weaponTrail_blur",
+   "vfx_actor_weaponTrail_unlit"
+  ],
+  "vs_forward/179": [
+   "actor_transparent_fresnel_am2x_cGrad_uvDist2_2side"
   ],
   "vs_forward/18": [
-   "store_vfx_actor_blend_uber_unlit_01",
-   "vfx_actor_blend_uber_unlit",
-   "vfx_actor_blend_uber_unlit_noDOF"
+   "vfx_actor_blend_uber_lit_pbr_vertexAnim_skinEnabled",
+   "vfx_actor_blend_uber_lit_pbr_vertexAnim_skinEnabled_twoSided_noDOF",
+   "vfx_actor_blend_uber_lit_simpleLighting_vertexAnim_skinEnabled",
+   "vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled",
+   "vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided",
+   "vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided_noDOF"
+  ],
+  "vs_forward/180": [
+   "vfx_andariel_stormDamage"
+  ],
+  "vs_forward/181": [
+   "igc_pfv_3110_vani_eye"
+  ],
+  "vs_forward/182": [
+   "DEPRECATED_particle_blend_flipbook_lit"
+  ],
+  "vs_forward/183": [
+   "IGC_Footage"
+  ],
+  "vs_forward/184": [
+   "vfx_actor_blend_unique_lit_pbr_dissolveByTexture"
+  ],
+  "vs_forward/185": [
+   "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd_udim"
+  ],
+  "vs_forward/186": [
+   "IGC_footage_plane_procedural_noise_transparent_uber_pbr_lit_cam_facing"
+  ],
+  "vs_forward/187": [
+   "particle_blend_uber_lit_emissive"
+  ],
+  "vs_forward/188": [
+   "worldBoss_abyssLord_spawnPool_soulercoasters"
+  ],
+  "vs_forward/189": [
+   "environmentVFX_actor_transparent_lit_noShadows_translucent_vertexAnim"
   ],
   "vs_forward/19": [
+   "vfx_actor_opaque_uber_unlit_noAA"
+  ],
+  "vs_forward/190": [
+   "npc_mirage"
+  ],
+  "vs_forward/191": [
+   "vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex",
+   "vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex_flowmap"
+  ],
+  "vs_forward/192": [
+   "vfx_actor_blend_uber_lit_pbr_dissolveEdge",
+   "vfx_actor_blend_uber_unlit_twoSided_noAA"
+  ],
+  "vs_forward/193": [
+   "DEPRECATED_particle_add_uber_unfogged"
+  ],
+  "vs_forward/194": [
+   "DEPRECATED_particle_add_trans_cGrad_fresnel",
+   "DEPRECATED_particle_blend_trans_cGrad_aGrad"
+  ],
+  "vs_forward/195": [
+   "store_vfx_actor_blend_uber_unlit_vertexAnim_01"
+  ],
+  "vs_forward/196": [
+   "item_ghost",
+   "monster_ghost",
+   "mount_ghost"
+  ],
+  "vs_forward/197": [
+   "vfx_actor_weaponTrail_prop_colorGradient_scrollingShapeWrap_unlit"
+  ],
+  "vs_forward/198": [
+   "Axe Bad Data"
+  ],
+  "vs_forward/199": [
+   "vfx_particle_blend_uber_unlit_twoSided"
+  ],
+  "vs_forward/2": [
+   "vfx_particle_blend_uber_unlit_nearMask_noAA",
+   "vfx_particle_unique_blend_lightning_noAA",
+   "vfx_particle_unique_blend_lightning_noAA_noDOF",
+   "vfx_particle_unique_blend_lightning_noAA_twoSided"
+  ],
+  "vs_forward/20": [
+   "DEPRECATED_vfx_actor_transparent_vertexAnimation_twoSided_2UVs"
+  ],
+  "vs_forward/200": [
+   "IGC_vfx_actor_transparent_paint_vertexAnim_lit"
+  ],
+  "vs_forward/201": [
+   "vfx_actor_unique_prismatic"
+  ],
+  "vs_forward/202": [
+   "vfx_actor_opaque_uber_unlit_alphatest"
+  ],
+  "vs_forward/203": [
+   "vfx_actor_unique_townPortal_windMesh"
+  ],
+  "vs_forward/204": [
+   "treasuregoblin_portal_mesh_ring"
+  ],
+  "vs_forward/205": [
+   "prop_transparent_distort_pbr"
+  ],
+  "vs_forward/206": [
+   "PvP_invasionPortal_flatCircle",
+   "treasuregoblin_portal_fail_flatCircle"
+  ],
+  "vs_forward/207": [
+   "eoverfelt_test_particle_blend_uber_lit_screenSpaceAvailable",
+   "particle_blend_uber_lit_additiveNoise",
+   "vfx_particle_blend_flowMap_lit",
+   "vfx_particle_blend_uber_lit_fakeReflection",
+   "vfx_particle_blend_uber_lit_fakeReflection_noDOF",
+   "vfx_particle_blend_uber_lit_reactiveDistortion"
+  ],
+  "vs_forward/208": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex",
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex_noDOF",
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex_noiseAdditive",
+   "vfx_ropeOrTrail_blend_uber_unlit_noDOF"
+  ],
+  "vs_forward/209": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_Alpha2Add"
+  ],
+  "vs_forward/21": [
+   "environmentVFX_particle_blend_lit_fakeDoF",
+   "vfx_particle_blend_uber_lit_flow"
+  ],
+  "vs_forward/210": [
+   "vfx_actor_unique_lightning_twoSided_noAA"
+  ],
+  "vs_forward/211": [
+   "X1_SpiritRealm"
+  ],
+  "vs_forward/212": [
+   "vfx_actor_weaponTrail_colorSingle_med"
+  ],
+  "vs_forward/213": [
+   "scene_fwd_unlit_basic"
+  ],
+  "vs_forward/214": [
+   "lacuni_trapper_bola_hlsl"
+  ],
+  "vs_forward/215": [
+   "IGC_opaque_subsurface_pbr_eye_dilation"
+  ],
+  "vs_forward/216": [
+   "vfx_particle_blend_uber_lit_fakeReflection_noAA"
+  ],
+  "vs_forward/217": [
+   "vfx_actor_blend_uber_unlit_vertexAnim_velocityOffset_skinEnabled_twoSided_noDOF"
+  ],
+  "vs_forward/218": [
+   "actor_blend_trans"
+  ],
+  "vs_forward/219": [
+   "vfx_particle_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration",
+   "vfx_particle_blend_unique_unlit_spiritRealm_chromaticAberration"
+  ],
+  "vs_forward/22": [
+   "igc_actor_gbuff_alpha_fresnel_blend_emissive_pbr",
+   "igc_actor_gbuff_lit_pbr_2sided_emissive_transparent"
+  ],
+  "vs_forward/220": [
+   "vfx_actor_blend_uber_lit_pbr_vertexAnim_instanced",
+   "vfx_actor_blend_uber_unlit_vertexAnim_instanced"
+  ],
+  "vs_forward/221": [
+   "actor_transparent_pbr"
+  ],
+  "vs_forward/222": [
+   "vfx_actor_blend_uber_lit_simpleLighting_vertexAnim"
+  ],
+  "vs_forward/223": [
+   "vfx_actor_unique_lilithCascade"
+  ],
+  "vs_forward/224": [
+   "vfx_particle_blend_uber_unlit_flow",
+   "vfx_particle_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration",
+   "vfx_particle_blend_unique_unlit_spiritRealm_chromaticAberration"
+  ],
+  "vs_forward/225": [
+   "actor_transparent_oneSided_fresnel_am2x_cGrad_uvDist1_shapeMask"
+  ],
+  "vs_forward/226": [
+   "actor_transparent_textureSet2_colorMult_uvDist2",
+   "igc_glass",
+   "igc_glass_actor"
+  ],
+  "vs_forward/227": [
+   "store_vfx_actor_blend_uber_unlit_01",
+   "vfx_actor_blend_uber_lit_pbr",
+   "vfx_actor_blend_uber_lit_simpleLighting",
    "vfx_actor_blend_uber_unlit",
    "vfx_actor_blend_uber_unlit_noDOF"
   ],
-  "vs_forward/2": [
-   "vfx_particle_blend_uber_unlit"
+  "vs_forward/228": [
+   "vfx_actor_tornado_projectile"
   ],
-  "vs_forward/20": [
+  "vs_forward/229": [
+   "scene_fwd_trans_basic_uvscale"
+  ],
+  "vs_forward/23": [
+   "vfx_actor_blend_uber_lit_pbr_vertexAnim_noise_directional_skinEnabled"
+  ],
+  "vs_forward/230": [
+   "scene_fwd_trans_fresnelControl"
+  ],
+  "vs_forward/231": [
+   "vfx_actor_blend_uber_lit_simpleLighting_twoUVs"
+  ],
+  "vs_forward/232": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex"
+  ],
+  "vs_forward/233": [
+   "IGC_vfx_flipbookAtlas_mv_6d"
+  ],
+  "vs_forward/234": [
+   "vfx_actor_blend_uber_lit_simpleLighting_vertexAnim"
+  ],
+  "vs_forward/235": [
+   "vfx_actor_unique_blend_uber_lit_pbr_vertexAnim_vrig_wings_skinEnabled_noDOF"
+  ],
+  "vs_forward/236": [
+   "vfx_actor_unique_rogue_shadowClone"
+  ],
+  "vs_forward/237": [
+   "vfx_actor_blend_uber_lit_pbr",
+   "vfx_actor_blend_uber_lit_simpleLighting",
+   "vfx_actor_blend_uber_unlit",
+   "vfx_actor_blend_uber_unlit_noDOF"
+  ],
+  "vs_forward/238": [
+   "DEPRECATED_particle_blend_uber_lit_color_alpha_noise1_dissolve"
+  ],
+  "vs_forward/239": [
+   "vfx_particle_blend_uber_lit_fakeReflection"
+  ],
+  "vs_forward/24": [
+   "witch_fireball_proj_sphere_deletewhenyoucan"
+  ],
+  "vs_forward/240": [
+   "vfx_actor_unique_dark_shroud"
+  ],
+  "vs_forward/241": [
+   "vfx_actor_blend_uber_unlit_fakeReflection"
+  ],
+  "vs_forward/242": [
+   "actor_blend_flipbookBlend_unlit_vertexAnim"
+  ],
+  "vs_forward/243": [
+   "vfx_actor_unique_eliminateArea"
+  ],
+  "vs_forward/244": [
+   "akarat_goldenGhost_hair"
+  ],
+  "vs_forward/245": [
+   "vfx_actor_blend_unique_waterfall"
+  ],
+  "vs_forward/246": [
+   "Weapon_firstKhazra_Shadow"
+  ],
+  "vs_forward/247": [
+   "vfx_actor_blend_uber_lit_pbr_vertexAnim_instanced",
+   "vfx_actor_blend_uber_unlit_vertexAnim_instanced"
+  ],
+  "vs_forward/248": [
    "vfx_particle_blend_uber_lit",
    "vfx_particle_blend_uber_lit_noAA",
    "vfx_particle_blend_uber_lit_noDOF"
   ],
-  "vs_forward/21": [
+  "vs_forward/249": [
+   "particle_blend_flipbookBlend_unlit",
+   "particle_blend_flipbookBlend_unlit_alphaSoftErode"
+  ],
+  "vs_forward/25": [
+   "actor_transparent_fogDUN",
+   "actor_transparent_fogEXT",
+   "actor_transparent_fogEXT_noShadows"
+  ],
+  "vs_forward/250": [
+   "vfx_ropeOrTrail_blend_uber_lit_twoAlpha"
+  ],
+  "vs_forward/251": [
+   "vfx_actor_env_godray"
+  ],
+  "vs_forward/252": [
+   "vfx_particle_blend_uber_unlit_polar",
+   "vfx_particle_blend_uber_unlit_polar_chromaticAberration",
+   "vfx_particle_blend_uber_unlit_polar_doublesided",
+   "vfx_particle_blend_uber_unlit_polar_noDOF",
+   "vfx_particle_blend_uber_unlit_polar_twoDissolve"
+  ],
+  "vs_forward/253": [
+   "actor_blend_flipbookBlend_unlit"
+  ],
+  "vs_forward/254": [
+   "vfx_actor_unique_volumetric_gradient_mesh"
+  ],
+  "vs_forward/255": [
+   "IGC_BLB_vfx_bossPortal_shader",
+   "vfx_bossPortal_shader"
+  ],
+  "vs_forward/256": [
+   "vfx_particle_blend_uber_unlit_UI"
+  ],
+  "vs_forward/257": [
+   "actor_blend_flipbookBlend_unlit"
+  ],
+  "vs_forward/258": [
+   "vfx_actor_blend_uber_unlit_polar"
+  ],
+  "vs_forward/259": [
+   "IGC_actor_gBuffer_vertexAnim_VAT_refract"
+  ],
+  "vs_forward/26": [
+   "monster_ghost2",
+   "monster_ghost_hollowSwipe"
+  ],
+  "vs_forward/260": [
+   "actor_blend_trans_am_cGrad",
+   "actor_fireball_sphereExplosion"
+  ],
+  "vs_forward/261": [
+   "vfx_particle_blend_uber_unlit_emissive"
+  ],
+  "vs_forward/262": [
+   "vfx_actor_blend_uber_lit_pbr_vertexAnim",
    "vfx_actor_blend_uber_unlit_vertexAnim",
    "vfx_actor_blend_uber_unlit_vertexAnim_noDOF",
    "vfx_actor_blend_uber_unlit_vertexAnim_twoSided",
    "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF"
   ],
-  "vs_forward/22": [
+  "vs_forward/263": [
+   "DEPRECATED_particle_blend_uber_unlit_color_alpha_noise1_dissolve_dist1",
+   "vfx_particle_blend_uber_unlit_flow",
+   "vfx_particle_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration",
+   "vfx_particle_blend_unique_unlit_spiritRealm_chromaticAberration"
+  ],
+  "vs_forward/264": [
+   "rope_blend_lightning"
+  ],
+  "vs_forward/265": [
+   "actor_transparent_fresnel_am2x_cGrad_uvDist1_shapeMask"
+  ],
+  "vs_forward/266": [
+   "vfx_actor_ToD_godray"
+  ],
+  "vs_forward/267": [
+   "rope_additive"
+  ],
+  "vs_forward/268": [
+   "npc_transparent"
+  ],
+  "vs_forward/269": [
+   "vfx_ropeOrTrail_blend_uber_unlit_flipbookVerticalScroll"
+  ],
+  "vs_forward/27": [
+   "scene_fwd_editModeGizmo"
+  ],
+  "vs_forward/270": [
+   "IGC_vfx_particle_blend_uber_lit_fakeReflection_noDOF_noAA",
+   "vfx_particle_blend_uber_lit_fakeReflection",
+   "vfx_particle_blend_uber_lit_fakeReflection_noDOF"
+  ],
+  "vs_forward/271": [
+   "vfx_particle_blend_uber_unlit_UI"
+  ],
+  "vs_forward/272": [
+   "DEPRECATED_particle_blend_uber_unlit_moon"
+  ],
+  "vs_forward/273": [
+   "IGC_actor_transparent"
+  ],
+  "vs_forward/274": [
+   "waterfall_blend_trans_am2x_cGrad_aGrad_uvDist2x"
+  ],
+  "vs_forward/275": [
+   "treasuregoblin_portal_line_energy"
+  ],
+  "vs_forward/276": [
+   "vfx_actor_blend_uber_lit_pbr_nearMask"
+  ],
+  "vs_forward/277": [
+   "worldBoss_abyssLord_spawnCrack_goo"
+  ],
+  "vs_forward/278": [
+   "monster_ghost2"
+  ],
+  "vs_forward/279": [
+   "vfx_particle_blend_uber_unlit_emissive",
+   "vfx_particle_blend_uber_unlit_emissive_noDOF"
+  ],
+  "vs_forward/28": [
+   "Hero_Eye_WetPool"
+  ],
+  "vs_forward/280": [
+   "vfx_actor_unique_rogue_shadowClone_deathTrap"
+  ],
+  "vs_forward/281": [
+   "vfx_actor_blend_uber_unlit_vertexAnim_noise_directional_skinEabled"
+  ],
+  "vs_forward/282": [
+   "prop_def_opaque_softBlendDithered_physicalTranslucency_dissolve"
+  ],
+  "vs_forward/283": [
+   "treasuregoblin_portal_shader_infusion"
+  ],
+  "vs_forward/284": [
+   "vfx_actor_blend_uber_lit_pbr",
+   "vfx_actor_blend_uber_lit_simpleLighting",
    "vfx_actor_blend_uber_unlit",
    "vfx_actor_blend_uber_unlit_noDOF"
   ],
-  "vs_forward/23": [
+  "vs_forward/285": [
+   "vfx_particle_blend_uber_unlit_polar",
+   "vfx_particle_blend_uber_unlit_polar_chromaticAberration",
+   "vfx_particle_blend_uber_unlit_polar_doublesided",
+   "vfx_particle_blend_uber_unlit_polar_noDOF",
+   "vfx_particle_blend_uber_unlit_polar_twoDissolve"
+  ],
+  "vs_forward/286": [
+   "DEPRECATED_particle_blend_trans_am2x_cGrad_aMorphMask"
+  ],
+  "vs_forward/287": [
+   "scene_def_opaque_softBlendDithered_PhysicalTranslucency"
+  ],
+  "vs_forward/288": [
+   "mm_vfx_actor_blend_alphaSwipe_uber_lit_pbr_vertexAnim_skinEnabled"
+  ],
+  "vs_forward/289": [
+   "worldBoss_abyssLord_spawnpool_DELETE_starswater"
+  ],
+  "vs_forward/29": [
+   "vfx_actor_playerProximityBarrier",
+   "vfx_actor_playerProximityBarrier_lit"
+  ],
+  "vs_forward/290": [
+   "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat_static"
+  ],
+  "vs_forward/291": [
+   "prop_def_gbuff_basic_doublesided_eyelid_movement"
+  ],
+  "vs_forward/292": [
+   "vfx_actor_uber_portal"
+  ],
+  "vs_forward/293": [
+   "Ideation_Hawezar_actor_transparent_softAlpha_pbr"
+  ],
+  "vs_forward/294": [
+   "PvP_invasionPortal_ring_V01",
+   "invasionPortal_primary_V01"
+  ],
+  "vs_forward/295": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex",
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex_noDOF",
+   "vfx_ropeOrTrail_blend_uber_unlit_noDOF"
+  ],
+  "vs_forward/296": [
+   "vfx_actor_weaponTrail_fresnel_vertexAnim"
+  ],
+  "vs_forward/297": [
+   "IGC_BLB_FX_vein_actor_unique_mephisto_bubble"
+  ],
+  "vs_forward/298": [
+   "vfx_actor_blend_uber_lit_pbr_pbrTex_skinEnabled"
+  ],
+  "vs_forward/299": [
+   "vfx_andariel_stormDamage"
+  ],
+  "vs_forward/3": [
+   "environmentVFX_actor_transparent_lit_noShadows_translucent"
+  ],
+  "vs_forward/30": [
+   "DEPRECATED_particle_blend_trans_am2x_cGrad_aGrad_uvDist2xFogged",
+   "DEPRECATED_particle_blend_trans_am2x_cGrad_uvDist2x",
+   "DEPRECATED_particle_blend_uber_lit_moon"
+  ],
+  "vs_forward/300": [
+   "vfx_actor_blend_uber_unlit_vertexAnim_velocityOffset_skinEnabled_twoSided_noDOF"
+  ],
+  "vs_forward/301": [
+   "vfx_actor_opaque_uber_unlit_alphatest"
+  ],
+  "vs_forward/302": [
    "vfx_particle_blend_uber_unlit",
    "vfx_particle_blend_uber_unlit_noAA",
    "vfx_particle_blend_uber_unlit_noDOF",
@@ -11088,18 +18359,80 @@
    "vfx_particle_blend_uber_unlit_twoSided_noAA",
    "vfx_particle_opaque_uber_unlit_noAA"
   ],
-  "vs_forward/24": [
+  "vs_forward/303": [
+   "vfx_actor_env_godray"
+  ],
+  "vs_forward/304": [
+   "vfx_actor_transparent_uber_pbr_lit_noiseAdditive",
+   "vfx_actor_transparent_uber_pbr_unlit_noiseAdditive"
+  ],
+  "vs_forward/305": [
+   "IGC_POP_VAT_fire",
+   "IGC_POP_VAT_fire_DOFSupport_Dithering"
+  ],
+  "vs_forward/306": [
+   "IGC_def_Transparent_StainedGlass"
+  ],
+  "vs_forward/307": [
+   "deathScreen",
+   "deathScreen_blur"
+  ],
+  "vs_forward/308": [
+   "vfx_actor_blend_uber_lit_pbr_vertexAnim",
    "vfx_actor_blend_uber_unlit_vertexAnim",
    "vfx_actor_blend_uber_unlit_vertexAnim_twoSided",
    "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF"
   ],
-  "vs_forward/3": [
-   "vfx_particle_blend_uber_unlit"
+  "vs_forward/309": [
+   "IGC_particle_blend_uber_unlit_alphaPower",
+   "vfx_particle_blend_uber_unlit_polar",
+   "vfx_particle_blend_uber_unlit_polar_doublesided",
+   "vfx_particle_blend_uber_unlit_polar_noDOF"
   ],
-  "vs_forward/4": [
-   "vfx_ropeOrTrail_blend_uber_unlit"
+  "vs_forward/31": [
+   "vfx_particle_blend_uber_unlit_emissive",
+   "vfx_particle_blend_uber_unlit_emissive_noDOF"
   ],
-  "vs_forward/5": [
+  "vs_forward/310": [
+   "IGC_environmentVFX_particle_blend_lit_noShadow_noDoF",
+   "environmentVFX_particle_blend_lit_noShadow",
+   "vfx_particle_transparent_lit_noShadows_environment"
+  ],
+  "vs_forward/311": [
+   "actor_add_trans"
+  ],
+  "vs_forward/312": [
+   "rope_blend_chainLightning"
+  ],
+  "vs_forward/313": [
+   "store_vfx_actor_blend_uber_unlit_vertexAnim_01",
+   "vfx_actor_blend_uber_unlit_vertexAnim_twoSidedCylinder"
+  ],
+  "vs_forward/314": [
+   "DEPRECATED_particle_add_trans_cGrad"
+  ],
+  "vs_forward/315": [
+   "DEPRECATED_particle_add_depth"
+  ],
+  "vs_forward/316": [
+   "IGC_environmentVFX_particle_blend_lit_noShadow_noDoF",
+   "environmentVFX_particle_blend_lit_noShadow"
+  ],
+  "vs_forward/317": [
+   "vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex"
+  ],
+  "vs_forward/32": [
+   "vfx_actor_blend_uber_lit_simpleLighting_vertexAnim_skinEnabled_tornado"
+  ],
+  "vs_forward/33": [
+   "igc_swipefx"
+  ],
+  "vs_forward/34": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr",
+   "vfx_ropeOrTrail_blend_uber_unlit",
+   "vfx_ropeOrTrail_blend_uber_unlit_pbr_motionBlur"
+  ],
+  "vs_forward/35": [
    "vfx_particle_blend_uber_unlit",
    "vfx_particle_blend_uber_unlit_HLM",
    "vfx_particle_blend_uber_unlit_noAA",
@@ -11110,18 +18443,252 @@
    "vfx_particle_blend_uber_unlit_twoSided_noDOF",
    "vfx_particle_opaque_uber_unlit_noAA"
   ],
+  "vs_forward/36": [
+   "vfx_actor_blend_uber_lit_simpleLighting_vertexAnim"
+  ],
+  "vs_forward/37": [
+   "monster_transparent"
+  ],
+  "vs_forward/38": [
+   "actor_blend_flipbookBlend_unlit"
+  ],
+  "vs_forward/39": [
+   "vfx_ropeOrTrail_blend_uber_unlit_flipbookVerticalScroll"
+  ],
+  "vs_forward/4": [
+   "Inarius_Tendril_Glow_vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided"
+  ],
+  "vs_forward/40": [
+   "BVid_BlackScreen"
+  ],
+  "vs_forward/41": [
+   "vfx_particle_blend_unique_simpleCandle"
+  ],
+  "vs_forward/42": [
+   "prop_fwd_trans_basic_alphablend_doublesided_vertanim_banner"
+  ],
+  "vs_forward/43": [
+   "bloodTransformation_hlsl"
+  ],
+  "vs_forward/44": [
+   "actor_transparent_ghost"
+  ],
+  "vs_forward/45": [
+   "IGC_footage_plane_procedural_noise_transparent_uber_pbr_lit",
+   "environmentVFX_actor_transparent_lit_noShadows_translucent"
+  ],
+  "vs_forward/46": [
+   "vfx_particle_blend_fullscreen_lowHealth"
+  ],
+  "vs_forward/47": [
+   "vfx_actor_blend_uber_lit_pbr_pbrTex"
+  ],
+  "vs_forward/48": [
+   "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat"
+  ],
+  "vs_forward/49": [
+   "vfx_actor_blend_uber_lit_pbr_pbrTex_skinEnabled"
+  ],
+  "vs_forward/5": [
+   "treasuregoblin_twistedSphere_closingFlare"
+  ],
+  "vs_forward/50": [
+   "IGC_BLB_vfx_actor_unique_hellPortal_topper"
+  ],
+  "vs_forward/51": [
+   "vfx_particle_blend_uber_unlit_polar_chromaticAberration"
+  ],
+  "vs_forward/52": [
+   "actor_transparent_fresnel_am2x_cGrad_uvDist1_supersoft"
+  ],
+  "vs_forward/53": [
+   "environmentVFX_actor_transparent_lit_fakeDoF_noShadows_noDoF_translucent_mmos"
+  ],
+  "vs_forward/54": [
+   "igc_blb_vfx_actor_unique_mephisto_bubble",
+   "igc_mbv_vfx_actor_unique_mephisto_bubble"
+  ],
+  "vs_forward/55": [
+   "vfx_ropeOrTrail_blend_uber_lit_twoAlpha"
+  ],
+  "vs_forward/56": [
+   "vfx_actor_transparent_uber_pbr_lit_noiseAdditive_vertexAnim"
+  ],
+  "vs_forward/57": [
+   "vfx_particle_blend_fullscreen_lowHealth"
+  ],
+  "vs_forward/58": [
+   "particle_blend_flipbookBlend_lit"
+  ],
+  "vs_forward/59": [
+   "vfx_actor_unique_deathScreen_combined"
+  ],
   "vs_forward/6": [
    "vfx_particle_blend_uber_lit",
    "vfx_particle_blend_uber_lit_noDOF"
   ],
+  "vs_forward/60": [
+   "worldBoss_abyssLord_spawnPool_wind"
+  ],
+  "vs_forward/61": [
+   "scene_fwd_emis_ghost"
+  ],
+  "vs_forward/62": [
+   "prop_opaque_scale_wipe_vertAnim"
+  ],
+  "vs_forward/63": [
+   "igc_actor_gbuff_alphablend_emissive_pbr"
+  ],
+  "vs_forward/64": [
+   "vfx_actor_weaponTrail_colorGradient_med",
+   "vfx_actor_weaponTrail_colorGradient_scrollingShapeWrap_med",
+   "vfx_actor_weaponTrail_unlit_colorGradient_scrollingShapeWrap"
+  ],
+  "vs_forward/65": [
+   "IGC_Footage_CamFacing"
+  ],
+  "vs_forward/66": [
+   "particle_blend_flipbookBlend_unlit",
+   "particle_blend_flipbookBlend_unlit_alphaSoftErode",
+   "particle_blend_flipbookBlend_unlit_noAA",
+   "particle_blend_flipbookBlend_unlit_noDOF"
+  ],
+  "vs_forward/67": [
+   "vfx_actor_unique_druid_storm"
+  ],
+  "vs_forward/68": [
+   "resurrect_playerGhost_noAlbedo"
+  ],
+  "vs_forward/69": [
+   "vfx_particle_blend_uber_lit",
+   "vfx_particle_blend_uber_lit_noDOF"
+  ],
   "vs_forward/7": [
+   "vfx_actor_blend_uber_lit_simpleLighting_vertexAnim"
+  ],
+  "vs_forward/70": [
+   "vfx_actor_unique_townPortal_windMesh"
+  ],
+  "vs_forward/71": [
+   "environmentVFX_actor_transparent_uber_pbr_lit_noShadows",
+   "vfx_actor_add_uber_pbr_lit_twoSided",
+   "vfx_actor_blend_uber_lit_pbr_dissolveEdge",
+   "vfx_actor_blend_uber_unlit_twoSided_noAA"
+  ],
+  "vs_forward/72": [
+   "vfx_actor_unique_townPortal",
+   "vfx_actor_unique_treasureGoblin_portal",
+   "vfx_actor_unique_treasureGoblin_portal_noZBuffer"
+  ],
+  "vs_forward/73": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr",
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_motionBlur",
+   "vfx_ropeOrTrail_blend_uber_unlit",
+   "vfx_ropeOrTrail_blend_uber_unlit_pbr_motionBlur"
+  ],
+  "vs_forward/74": [
+   "vfx_actor_uber_portal",
+   "vfx_actor_uber_portal_noDOF"
+  ],
+  "vs_forward/75": [
+   "IGC_AQS_1050__actor_gBuffer_vertexAnim_VAT_refract"
+  ],
+  "vs_forward/76": [
+   "vfx_actor_transparent_emissive_unlit_twoSided_UV2PolarDissolve"
+  ],
+  "vs_forward/77": [
+   "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd"
+  ],
+  "vs_forward/78": [
+   "igc_atmo_gradient_no_light"
+  ],
+  "vs_forward/79": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr",
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_motionBlur",
    "vfx_ropeOrTrail_blend_uber_unlit"
   ],
   "vs_forward/8": [
-   "vfx_ropeOrTrail_blend_uber_unlit"
+   "mount_ghost_armor"
+  ],
+  "vs_forward/80": [
+   "death_damageType_firePseudo_hell"
+  ],
+  "vs_forward/81": [
+   "resurrect_trail_soulGlow",
+   "vfx_ropeOrTrail_blend_uber_lit_pbr",
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_motionBlur",
+   "vfx_ropeOrTrail_blend_uber_unlit",
+   "vfx_ropeOrTrail_blend_uber_unlit_pbr_motionBlur"
+  ],
+  "vs_forward/82": [
+   "vfx_actor_blend_uber_unlit_polar"
+  ],
+  "vs_forward/83": [
+   "vfx_actor_blend_uber_lit_pbr_twoUVs",
+   "vfx_actor_blend_uber_unlit_twoUVs"
+  ],
+  "vs_forward/84": [
+   "vfx_actor_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration",
+   "vfx_actor_blend_unique_unlit_spiritRealm_chromaticAberration",
+   "vfx_actor_blend_unique_unlit_spiritRealm_chromaticAberration_postDist_TEST"
+  ],
+  "vs_forward/85": [
+   "vfx_actor_unique_rogue_shadowClone_ult"
+  ],
+  "vs_forward/86": [
+   "prop_fwd_trans_basic"
+  ],
+  "vs_forward/87": [
+   "vfx_ropeOrTrail_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration"
+  ],
+  "vs_forward/88": [
+   "vfx_actor_blend_uber_lit_pbr_vertexAnim",
+   "vfx_actor_blend_uber_unlit_vertexAnim",
+   "vfx_actor_blend_uber_unlit_vertexAnim_noDOF",
+   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided",
+   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF"
+  ],
+  "vs_forward/89": [
+   "vfx_actor_blend_uber_lit_pbr_vertexAnim_noise_directional_skinEnabled"
   ],
   "vs_forward/9": [
-   "vfx_ropeOrTrail_blend_uber_unlit"
+   "vfx_particle_blend_uber_unlit",
+   "vfx_particle_blend_uber_unlit_noAA",
+   "vfx_particle_opaque_uber_unlit_noAA"
+  ],
+  "vs_forward/90": [
+   "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd_udim"
+  ],
+  "vs_forward/91": [
+   "actor_blend_trans_cGrad"
+  ],
+  "vs_forward/92": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex"
+  ],
+  "vs_forward/93": [
+   "vfx_andariel_stormDamage_power"
+  ],
+  "vs_forward/94": [
+   "resurrect_playerGhost"
+  ],
+  "vs_forward/95": [
+   "npc_druid_rep_spirit"
+  ],
+  "vs_forward/96": [
+   "vfx_actor_unique_blend_unlit_vertexAnimation_ANDARIEL"
+  ],
+  "vs_forward/97": [
+   "vfx_actor_weaponTrail_vertexAnim"
+  ],
+  "vs_forward/98": [
+   "resurrect_trail_soulGlow",
+   "vfx_ropeOrTrail_blend_uber_lit_pbr",
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_motionBlur",
+   "vfx_ropeOrTrail_blend_uber_unlit",
+   "vfx_ropeOrTrail_blend_uber_unlit_pbr_motionBlur"
+  ],
+  "vs_forward/99": [
+   "vfx_actor_unique_blend_pbr_lit_vertexAnim_clampNoise_emissiveFresnel"
   ],
   "vs_frame/0": [
    "PostFX ToneMap DisplayMap"
@@ -12802,6 +20369,66 @@
   ],
   "vs_gbuffer/99": [
    "scene_def_gbuff_layered_2_directional_blend_alphatest"
+  ],
+  "vs_gbuffer_particle/0": [
+   "particle_pbr"
+  ],
+  "vs_gbuffer_particle/1": [
+   "vfx_hollow_goop_liquid_proc_particle"
+  ],
+  "vs_gbuffer_particle/10": [
+   "vfx_particle_gBuffer_uber_lit_dissolveNormal_polarUV",
+   "vfx_particle_gBuffer_uber_lit_polar"
+  ],
+  "vs_gbuffer_particle/11": [
+   "vfx_hollow_goop_puddle_proc_particle"
+  ],
+  "vs_gbuffer_particle/2": [
+   "vfx_particle_gBuffer_uber_lit",
+   "vfx_particle_gBuffer_uber_lit_dissolveNormal",
+   "vfx_particle_gBuffer_uber_lit_dithered",
+   "vfx_particle_gbuffer_uber_lit_noAA"
+  ],
+  "vs_gbuffer_particle/3": [
+   "vfx_particle_gBuffer_uber_lit_dithered"
+  ],
+  "vs_gbuffer_particle/4": [
+   "vfx_particle_gBuffer_uber_lit_dissolveNormal_polarUV",
+   "vfx_particle_gBuffer_uber_lit_polar"
+  ],
+  "vs_gbuffer_particle/5": [
+   "vfx_particle_gBuffer_uber_lit_dissolveNormal_polarUV"
+  ],
+  "vs_gbuffer_particle/6": [
+   "vfx_particle_gBuffer_uber_lit",
+   "vfx_particle_gBuffer_uber_lit_dissolveNormal",
+   "vfx_particle_gBuffer_uber_lit_dissolveNormal_emissive",
+   "vfx_particle_gBuffer_uber_lit_dithered",
+   "vfx_particle_gbuffer_uber_lit_noAA",
+   "vfx_particle_gbuffer_uber_lit_noAA_doubleSided",
+   "vfx_particle_gbuffer_uber_lit_pbrTex"
+  ],
+  "vs_gbuffer_particle/7": [
+   "vfx_particle_gBuffer_uber_lit_dissolveNormal_emissive",
+   "vfx_particle_gBuffer_uber_lit_noUVDist_pbrTex",
+   "vfx_particle_gbuffer_uber_lit_pbrTex"
+  ],
+  "vs_gbuffer_particle/8": [
+   "vfx_particle_gBuffer_uber_lit",
+   "vfx_particle_gBuffer_uber_lit_dissolveNormal",
+   "vfx_particle_gBuffer_uber_lit_dissolveNormal_emissive",
+   "vfx_particle_gBuffer_uber_lit_dithered",
+   "vfx_particle_gBuffer_uber_lit_noUVDist_pbrTex",
+   "vfx_particle_gbuffer_uber_lit_noAA",
+   "vfx_particle_gbuffer_uber_lit_pbrTex"
+  ],
+  "vs_gbuffer_particle/9": [
+   "vfx_particle_gBuffer_uber_lit",
+   "vfx_particle_gBuffer_uber_lit_dissolveNormal",
+   "vfx_particle_gBuffer_uber_lit_dissolveNormal_emissive",
+   "vfx_particle_gBuffer_uber_lit_noUVDist_pbrTex",
+   "vfx_particle_gbuffer_uber_lit_alphaSwipe",
+   "vfx_particle_gbuffer_uber_lit_pbrTex"
   ],
   "vs_prepass/0": [
    "speed_tree_8_alpha_BelialFade",

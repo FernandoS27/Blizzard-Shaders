@@ -16,9 +16,7 @@ public Interpolants actor_blend_vs_main<G : vertex::IGraph>(VertexIn v)
     float3x4 skin = vertex::blendBones(gBones, v.blendIndices(), v.blendWeight());
     float3 p = mul(skin, pos);
     float3 n = mul((float3x3)skin, v.normal().xyz);
-    float4x4 worldView = draw::worldView();
-    float4 viewPos = float4(vertex::applyRow(worldView[0], p), vertex::applyRow(worldView[1], p),
-                            vertex::applyRow(worldView[2], p), vertex::applyRow(worldView[3], p));
+    float4 viewPos = vertex::applyRows(draw::worldView(), p);
 
     Interpolants o;
     o.setPosition(mul(scene::projection(), viewPos));
@@ -45,14 +43,14 @@ public Interpolants actor_blend_instanced_vs_main<G : vertex::IGraph, A : vertex
     float4 w0 = v.texcoord5(), w1 = v.texcoord6(), w2 = v.texcoord7();
     float4 m0 = vertex::composeRow(view[0], w0, w1, w2), m1 = vertex::composeRow(view[1], w0, w1, w2),
            m2 = vertex::composeRow(view[2], w0, w1, w2), m3 = vertex::composeRow(view[3], w0, w1, w2);
-    float4 viewPos = float4(vertex::applyRow(m0, p), vertex::applyRow(m1, p), vertex::applyRow(m2, p), vertex::applyRow(m3, p));
+    float4 viewPos = vertex::applyRows(float4x4(m0, m1, m2, m3), p);
 
     Interpolants o;
     o.setPosition(mul(scene::projection(), viewPos));
     o.setTexcoord0(float4(viewPos.xyz, 0.0));
-    float3x3 frame = float3x3(m0.xyz, m1.xyz, m2.xyz);
-    o.setTexcoord1(float4(normalize(mul(frame, n)), 0.0));
-    o.setTexcoord2(vertex::tangentOut(mul(frame, v.tangent().xyz), v.tangent().w));
+    float3x3 toView = float3x3(m0.xyz, m1.xyz, m2.xyz);
+    o.setTexcoord1(float4(normalize(mul(toView, n)), 0.0));
+    o.setTexcoord2(vertex::tangentOut(mul(toView, v.tangent().xyz), v.tangent().w));
     vfx::blendVertexTail(o, viewPos);
     vertex::setFade(o, FadeFloored.fade(v.texcoord17()));
 

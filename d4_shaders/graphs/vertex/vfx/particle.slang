@@ -44,24 +44,11 @@ public struct VfxParticleUnlit : IParticleLight
     }
 };
 
-/// The lit forms: where the particle is lit (CBOther 23.w), the frame's lights at its centre
-/// (TEXCOORD9) on the vertex's normal, in front (TEXCOORD4) and through it (TEXCOORD6), else
-/// the light in front whole and none through; and the froxel fog to the vertex (TEXCOORD5).
+/// The lit forms: the frame's lights (particle::passLight).
 public struct VfxParticleLit : IParticleLight
 {
     public static void light(VertexIn v, float4 viewPos, float4 clip, float3 viewNormal, inout Interpolants o)
     {
-        float4 front = float4(1.0, 1.0, 1.0, 1.0);
-        float3 back = float3(0.0, 0.0, 0.0);
-        [branch]
-        if (vertexlight::litSwitch() > 0.5)
-        {
-            vertexlight::Lighting l = vertexlight::particleLighting(v.texcoord9().xyz, viewNormal);
-            front = l.front;
-            back = l.back;
-        }
-        o.setTexcoord4(front);
-        o.setTexcoord5(vertexlight::froxelFog(viewPos, clip));
-        o.setTexcoord6(float4(back, 0.0));
+        particle::passLight<false>(v, viewPos, clip, viewNormal, o);
     }
 };

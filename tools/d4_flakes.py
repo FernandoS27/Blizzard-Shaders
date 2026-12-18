@@ -48,11 +48,12 @@ RECORD = {('POSITION', 0), ('NORMAL', 0), ('TANGENT', 0), ('COLOR', 0), ('COLOR'
 #: SpeedTree's packed streams, read as the game stores them from a stream of their own.
 TREE = {('POSITION', 0), ('TEXCOORD', 0), ('TEXCOORD', 1), ('TEXCOORD', 2), ('TEXCOORD', 3)}
 #: the highest texture / sampler register each backend's engine layout binds. D3's
-#: table, but the pixel stage's textures reach t31 on Vulkan and Metal, which the
-#: actor and layered programs need (t30); D3's programs stop at t19.
+#: table, but the pixel stage's textures reach t47 on Vulkan, Metal and WebGPU
+#: (binding 59), which the actor and layered programs (t30) and the lit trails
+#: (t39) need; D3's programs stop at t19.
 MAX_REGISTER = {be: dict(top) for be, top in D3F.MAX_REGISTER.items()}
-MAX_REGISTER['vulkan']['ps'] = MAX_REGISTER['metal']['ps'] = 31
-#: Vulkan's pixel t28-t31 sit past the vertex stage's storage buffers (48-50).
+MAX_REGISTER['vulkan']['ps'] = MAX_REGISTER['metal']['ps'] = MAX_REGISTER['webgpu']['ps'] = 47
+#: Vulkan's pixel t28-t47 sit past the vertex stage's storage buffers (48-50).
 VULKAN_PS_TOP_TEXTURE = 51
 
 _ROLE = re.compile(r'D4_([TS])_([A-Za-z0-9_]+)')
@@ -151,7 +152,7 @@ def locations(slot: dict) -> int:
 
 
 def register_binding(be: str, stage: str, kind: str, reg: int) -> int:
-    """D3's binding for a register, with Vulkan's pixel t28-t31 past the storage buffers."""
+    """D3's binding for a register, with Vulkan's pixel t28-t47 past the storage buffers."""
     if be == 'vulkan' and stage == 'ps' and kind == 'T' and reg >= 28:
         return VULKAN_PS_TOP_TEXTURE + reg - 28
     return D3F.register_binding(be, stage, kind, reg)
@@ -266,6 +267,8 @@ def slot_record(bundle: str, slot: dict) -> dict:
         rec['instance'] = any(r[0] == 'TEXCOORD' and r[1] >= (4 if rec['mesh_uvs'] else 2) for r in m['streams'])
     if m['transport']:
         rec['locations'] = locations(slot)
+    if 'cb7' in m['rows']:
+        rec['lights'] = True  # CBLights, the light list
     rec['textures'] = sorted({r[3] for r in m['resources'] if r[0] in (3, 4, 5)})
     rec['samplers'] = sorted({r[3] for r in m['resources'] if r[0] == 1})
     if stage != 'vs':

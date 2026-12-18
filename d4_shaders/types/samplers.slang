@@ -162,3 +162,43 @@ D4_SAMPLER(pigmentSampler)
 // The noise and colour maps' sampler, and the shape's (read with a bias).
 D4_SAMPLER(vfxNoiseSampler)
 D4_SAMPLER(vfxShapeSampler)
+
+// graphs/vfx/particle_pbr
+#ifndef D4_S_particleAlbedoSampler
+#define D4_S_particleAlbedoSampler s1
+#endif
+// The colour map's sampler (read with a bias).
+D4_SAMPLER(particleAlbedoSampler)
+
+// graphs/vfx/particle_ui
+#ifndef D4_S_uiColorTableSampler
+#define D4_S_uiColorTableSampler s1
+#endif
+// The sampler the UI particles' colour table (uiColorTable) is read with.
+D4_SAMPLER(uiColorTableSampler)
+
+// graphs/vfx/trail_lit_forms
+#ifndef D4_S_alphaBlendSampler
+#define D4_S_alphaBlendSampler s0
+#endif
+// The two-alpha trail's blend mask's sampler (its register per slot).
+D4_SAMPLER(alphaBlendSampler)
+
+// graphs/vfx/actor_portal
+#ifndef D4_S_portalColorSampler
+#define D4_S_portalColorSampler s3
+#endif
+// The uber portal's colour map's sampler, apart from its other maps'.
+D4_SAMPLER(portalColorSampler)
+#ifndef D4_S_portalIndexSampler
+#define D4_S_portalIndexSampler s4
+#endif
+// The hell portal topper's gradient index's sampler.
+D4_SAMPLER(portalIndexSampler)
+
+// graphs/vfx/rope_lightning_lit
+#ifndef D4_S_lightningMaskSampler
+#define D4_S_lightningMaskSampler s0
+#endif
+// The chain lightning's alpha mask's sampler (its register per slot).
+D4_SAMPLER(lightningMaskSampler)

@@ -37,7 +37,7 @@ import d4_shaders_cfg as C                 # noqa: E402
 FLAKES_ROOT = REPO / 'bls_out_d4_flakes'
 STAGE_DIR = {'vs': 'vertex', 'ps': 'pixel'}
 BUNDLES = ['vs_gbuffer', 'ps_gbuffer', 'vs_frame', 'ps_frame', 'cs_frame', 'vs_prepass', 'ps_prepass',
-           'vs_forward', 'ps_forward']
+           'vs_forward', 'ps_forward', 'vs_gbuffer_particle', 'ps_gbuffer_particle']
 
 SCHEMA = (
     'WhiteoutFlakes engine target of d4_shaders (D4_TARGET_FLAKES). bundles[<bundle>]: stage, slot count, '

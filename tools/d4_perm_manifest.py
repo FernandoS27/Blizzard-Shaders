@@ -10,6 +10,10 @@ A shader whose pass 0 draws only where a depth pre-pass did has that pass 1
 in the census's ``prepasses``: its programs are the ``prepass`` domain's, and
 their rows name the pass.
 
+A particle shader on the G-buffer's layer is the ``gbuffer_particle`` domain's:
+its vertex is the record the CPU builds, as a forward particle's is, so its
+programs live apart from the meshes' slots.
+
 The programs are read from the install, never stored: Flakes'
 ``D4ShaderAtlas`` writes a census of them to a scratch folder
 (``tools/d4_shader_atlas/atlas.py`` in Flakes), and this tool reads that
@@ -56,16 +60,18 @@ def domain_of(shader: dict) -> str:
     return 'frame' if shader['frame'] else 'gbuffer'
 
 
-DOMAINS = ('gbuffer', 'frame', 'prepass', 'forward')
+DOMAINS = ('gbuffer', 'frame', 'prepass', 'forward', 'gbuffer_particle')
+#: The domains placed root by root, which the in-scope check leaves out.
+PLACED_BY_ROOT = ('forward', 'gbuffer_particle')
 
 
 def passes_of(census: dict):
     """(domain, pass, shader row) for every pass the manifest covers. A shader off the
-    G-buffer's layer is also the forward domain's."""
+    G-buffer's layer is also the forward domain's, one on it the G-buffer particles'."""
     for s in census['shaders']:
         yield domain_of(s), 0, s
-        if not s['frame'] and s['layer'] != GBUFFER_LAYER:
-            yield 'forward', 0, s
+        if not s['frame']:
+            yield ('forward' if s['layer'] != GBUFFER_LAYER else 'gbuffer_particle'), 0, s
     for s in census.get('prepasses', []):
         yield 'prepass', 1, s
 
@@ -203,16 +209,18 @@ def check(census: dict, manifest: dict, cfg: dict) -> list:
             if got != b['slots']:
                 problems.append('%s: %d slots, d4_shaders.json says %d' % (bid, got, b['slots']))
     problems += ['%s %s %s: placed in %d roots' % (d, stage, n, k) for (d, stage, n), k in seen.items() if k > 1]
-    # Every in-scope program of every pass is placed or deferred. The forward domain
-    # is placed root by root (D4_VFX_PLAN.md in Flakes), so it is exempt.
+    # Every in-scope program of every pass is placed or deferred. The forward and the
+    # G-buffer particle domains are placed root by root (D4_VFX_PLAN.md in Flakes), so
+    # they are exempt; a G-buffer shader placed among the particles is placed.
     for domain, _, s in passes_of(census):
-        if domain == 'forward':
+        if domain in PLACED_BY_ROOT:
             continue
         for p in s['perms']:
             if not in_scope(domain, s, p):
                 continue
             for k, stage in enumerate(STAGES):
                 if (p['programs'][k] and (domain, stage, s['name']) not in seen
+                        and (domain != 'gbuffer' or ('gbuffer_particle', stage, s['name']) not in seen)
                         and (stage, s['name']) not in deferred):
                     problems.append('%s %s %s: in scope, placed nowhere' % (domain, stage, s['name']))
                     break

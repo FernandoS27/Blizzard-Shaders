@@ -61,6 +61,18 @@ public float applyRow(float4 row, float3 position)
     return row.w + mad(row.z, position.z, mad(row.y, position.y, row.x * position.x));
 }
 
+/// Each of @p rows applied to a point by applyRow.
+public float3 applyRows(float3x4 rows, float3 position)
+{
+    return float3(applyRow(rows[0], position), applyRow(rows[1], position), applyRow(rows[2], position));
+}
+
+public float4 applyRows(float4x4 rows, float3 position)
+{
+    return float4(applyRow(rows[0], position), applyRow(rows[1], position), applyRow(rows[2], position),
+                  applyRow(rows[3], position));
+}
+
 /// Where world point @p world falls on the force sim's map: its projection's rows applied one by one.
 [ForceInline] public float2 forceSimUv(float3 world)
 {

@@ -19,6 +19,28 @@ public static const float kInvPi = 0.31830987;
 public static const float kInvTwoPi = 0.15915494;
 /// Degrees to radians as the game spells it: a float above the nearest to pi / 180.
 public static const float kDegreesToRadians = 0.017453294;
+/// ln 2 (by its bits: the literal rounds a step off) and -log2(e): exp2(x · kNegLog2E) is
+/// exp(-x), and log2(t) · kLn2 is ln t.
+public static const float kLn2 = asfloat(0x3F317218u);
+public static const float kNegLog2E = -1.442695;
+
+/// The probe's order-1 SH with the cosine lobe folded in: pi Y00 and 2 pi / 3 Y1.
+public static const float kShBand0 = 0.88622755;
+public static const float kShBand1 = 1.0233277;
+
+/// MJP's 5x5 shadow tent in nine bilinear compares: an axis's outer taps weigh 4 - 3s and
+/// 1 + 3s and its middle 7, at (3 - 2s) / w0 - 2, (3 + s) / 7 and s / w2 + 2; the centre
+/// weighs 7², and all of them 144.
+public static const float kTentOuter = 4.0;
+public static const float kTentSlope = 3.0;
+public static const float kTentMiddle = 7.0;
+public static const float kInvTentMiddle = 0.14285715;
+public static const float kTentCentre = 49.0;
+public static const float kInvTentSum = 0.0069444445;
+/// The clouds' shadow is skipped below this strength.
+public static const float kMinCloudShadow = 0.001;
+/// The probes' cubes span roughness 0..1 over their mips to the seventh.
+public static const float kCubeRoughestMip = 7.0;
 
 /// Halves an interpolant that packs two UV sets: @p a its xy, @p b its zw.
 [ForceInline] public void split(float4 v, out float2 a, out float2 b)
@@ -103,6 +125,9 @@ public float downDarkening(float down) { return saturate(powExp2(down * kDownDar
 
 /// @p value, or its inverse 1 - value as @p invert goes 0..1.
 public float invertBy(float value, float invert) { return (value * -2.0 + 1.0) * invert + value; }
+
+/// @p value lerped toward 1 by @p amount: (1 - value) amount + value, in that order.
+[ForceInline] public float towardOne(float value, float amount) { return (1.0 - value) * amount + value; }
 
 /// 1 where @p value is above 0, else 0: a material value read as a switch.
 public float asSwitch(float value) { return saturate(ceil(value)); }

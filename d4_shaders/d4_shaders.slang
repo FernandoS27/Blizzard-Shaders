@@ -21,9 +21,9 @@
 // fast math, so the source spells the game's float order and nothing may move it.
 //
 // Names live in `diablo4` and its parts: scene, frame, draw, appearance (the
-// constant buffers' rows), actor, env, vertex, vat, speedtree, vfx, belial (the
-// graphs' shared nodes), gbuffer, brdf, ibl, sunlight, lights, grading, display
-// (the frame passes).
+// constant buffers' rows), actor, env, vertex, vat, speedtree, vfx, belial,
+// particle, forward, vertexlight, pixellight (the graphs' shared nodes), gbuffer,
+// brdf, ibl, sunlight, lights, grading, display (the frame passes).
 // Helpers every part shares sit in `diablo4` itself. The graphs and roots stay
 // global (a slot names them in -specialize), and so do resources and constant
 // buffers (the game's declarations). Every file starts with

@@ -241,6 +241,9 @@ public float4x4 pigmentProjection() { return float4x4(gOther[66], gOther[67], gO
 
 /// Row 13's xy: the player's position on the screen.
 [ForceInline] public float2 playerScreenPosition() { return gStatic[13].xy; }
+/// Row 13's z [inferred: the reactive distortion's mask about the player scales by it]: the
+/// player's size on the screen.
+[ForceInline] public float playerScreenSize() { return gStatic[13].z; }
 
 /// Row @p axis of the inverse view (rows 42..45).
 [ForceInline] public float4 inverseViewRow(uint axis) { return gStatic[42 + axis]; }
@@ -256,9 +259,21 @@ public float4x4 pigmentProjection() { return float4x4(gOther[66], gOther[67], gO
 [ForceInline] public float4 unprojectA() { return gStatic[49]; }
 [ForceInline] public float4 unprojectB() { return gStatic[50]; }
 
+/// The view-space z of device depth @p depth: the projection's depth terms inverted
+/// (rows 49 and 50, gbuffer::viewPositionFromDepth).
+[ForceInline] public float viewZFromDepth(float depth)
+{
+    float4 r49 = unprojectA(), r50 = unprojectB();
+    return (-r49.x - r50.y * depth) / (r50.x * depth + r49.y);
+}
+
 /// Row 53: one less the sun's shadow strength (y), and the clouds' shadow strength (z).
 [ForceInline] public float sunShadowFloor() { return gStatic[53].y; }
 [ForceInline] public float cloudShadowStrength() { return gStatic[53].z; }
+
+/// Row 57 [inferred: the view's billboard facing]: the quaternion a particle without a
+/// facing of its own turns by.
+[ForceInline] public float4 billboardFacing() { return gStatic[57]; }
 
 /// Row 55's x as Belial's arena reads it [inferred]: its fade's progress
 /// (helltideWetness() elsewhere).
@@ -271,6 +286,10 @@ public float4x4 pigmentProjection() { return float4x4(gOther[66], gOther[67], gO
 
 /// Row 67's w [inferred]: the alpha an ambient-sun surface takes with the sun's colour.
 [ForceInline] public float sunAlpha() { return gStatic[67].w; }
+
+/// Row 88 [inferred]: the local reflection probes give way to the global one with depth z,
+/// by saturate(z x + y).
+[ForceInline] public float2 probeDepthFade() { return gStatic[88].xy; }
 
 /// Rows 89 and 90 [inferred]: the world's wind, and its gust in xy.
 [ForceInline] public float3 worldWind() { return gStatic[89].xyz; }
@@ -316,6 +335,10 @@ public float4x4 pigmentProjection() { return float4x4(gOther[66], gOther[67], gO
 
 /// Row 107's w: the bias every SampleBias adds to its mip level.
 [ForceInline] public float mipBias() { return gStatic[107].w; }
+
+/// Rows 102 and 103 [inferred: the navmesh map (texture 211) laid over the world]: a world
+/// point's u and v in it, its x and y by each row's x and y, plus the row's z.
+[ForceInline] public float4 navmeshRow(uint row) { return gStatic[102 + row]; }
 } // namespace diablo4::scene
 
 namespace diablo4
@@ -327,6 +350,9 @@ public float2 uvTransform(int transform, float2 uv)
     float4 r0 = gMatTex[4 * transform], r1 = gMatTex[4 * transform + 1];
     return float2(mad(r0.y, uv.y, r0.x * uv.x) + r0.w, mad(r1.y, uv.y, r1.x * uv.x) + r1.w);
 }
+
+/// Transform k's offset alone: where it takes UV (0, 0).
+[ForceInline] public float2 uvTransformOffset(int transform) { return float2(gMatTex[4 * transform].w, gMatTex[4 * transform + 1].w); }
 } // namespace diablo4
 
 namespace diablo4::appearance
@@ -376,14 +402,29 @@ public uint flags() { return asuint(gAppearance[10].y); }
 [ForceInline] public float extentStart() { return gAppearance[6].y; }
 [ForceInline] public float extentEnd() { return gAppearance[6].z; }
 
+/// CBOther 5 [inferred: the reactive distortion reads x over y as the screen's aspect]: the
+/// view's size.
+[ForceInline] public float2 viewSize() { return gOther[5].xy; }
+
 /// CBOther 25 [inferred]: a rope's length (x) and its V's offset (y).
 [ForceInline] public float ropeLength() { return gOther[25].x; }
 [ForceInline] public float ropeOffset() { return gOther[25].y; }
 
-/// CBOther 23's w as a lit forward particle reads it [inferred]: above 0.5 its colour and
-/// translucency are saturated, and the exposure's compensation leaves the colour for the
-/// emission.
-[ForceInline] public float particleLightClamp() { return gOther[23].w; }
+/// CBOther 23 as the particle programs read it [inferred: the system's draw]: how far a
+/// corner's offset bends the normal out (x); above 0, whether the particle turns by its own
+/// facing rather than the view's (y); above 0, whether its local lights' inverse square is kept
+/// finite by 1 rather than a ten-thousandth (z); above 0.5, whether it is lit (w): its vertex
+/// gathers the frame's lights, and its pixel saturates its colour and translucency and moves
+/// the exposure's compensation from the colour to the emission.
+[ForceInline] public float particleNormalBend() { return gOther[23].x; }
+[ForceInline] public float particleOwnFacing() { return gOther[23].y; }
+[ForceInline] public float particleSoftFalloff() { return gOther[23].z; }
+[ForceInline] public float particleLit() { return gOther[23].w; }
+
+/// CBOther 24 [inferred]: a particle's alignment, its offset in half sizes (xy), which moves
+/// the corner by the record's half size; above 0.5, its normal is the world's up (z).
+[ForceInline] public float2 particleAlignment() { return gOther[24].xy; }
+[ForceInline] public float particleNormalUp() { return gOther[24].z; }
 
 /// CBOther 46..49 [inferred]: the world projected onto the force simulation's map, whole
 /// and by row.
@@ -396,6 +437,10 @@ namespace diablo4::draw
 /// The object's world, rows as stored at 2..4 [inferred: the dissolve's box is
 /// carried into world space by them].
 public float3x4 world() { return float3x4(gCommon[2], gCommon[3], gCommon[4]); }
+
+/// Row 5 [inferred: the world's fourth row, 0 0 0 1 for an affine world]: the lit
+/// particles' shadow points take their w from it.
+[ForceInline] public float4 worldLastRow() { return gCommon[5]; }
 
 /// The object's view · world, rows as stored at 56..59; last frame's at 48..51.
 public float4x4 worldView() { return float4x4(gCommon[56], gCommon[57], gCommon[58], gCommon[59]); }
@@ -420,6 +465,12 @@ public float4 objectPosition() { return gCommon[78]; }
 [ForceInline] public float4 objectFromWorldRow(uint row) { return gCommon[52 + row]; }
 [ForceInline] public float3x3 objectFromWorldRotation() { return float3x3(gCommon[52].xyz, gCommon[53].xyz, gCommon[54].xyz); }
 [ForceInline] public float3 worldUpInObject() { return float3(gCommon[52].z, gCommon[53].z, gCommon[54].z); }
+
+/// Row 72 [inferred: the flipbook's sheet, which the flipbook particles step through]: a
+/// frame's U and V (xy), the frames in the sheet (z) and, above 0.5, whether it loops (w).
+[ForceInline] public float2 flipbookFrameSize() { return gCommon[72].xy; }
+[ForceInline] public float flipbookFrameCount() { return gCommon[72].z; }
+[ForceInline] public float flipbookLoops() { return gCommon[72].w; }
 } // namespace diablo4::draw
 
 namespace diablo4::env

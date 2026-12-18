@@ -290,4 +290,55 @@ public enum HairColor
     Dye = 1,
     DyeTimesMaterial = 2,
 }
+
+/// UISmoothNoiseType: the noise the UI particle's banding is broken with, the frame's blue
+/// noise (else the pixel's interleaved gradient noise).
+public enum UiSmoothNoise
+{
+    BlueNoise = 1,
+}
+
+/// A world-space trail map's UV type (Noise1UVTypeRopeOrTrail and the like, and Color UV
+/// Type's first two): the world's UV through the map's transform, the trail's UV set, or its
+/// per-meter set; any other value reads the world's.
+public enum TrailUvType
+{
+    World = 0,
+    Trail = 1,
+    PerMeter = 2,
+}
+
+/// WorldSpaceUVMode: the world's UV as it is, or turned with the object about z.
+public enum WorldUvMode
+{
+    Plain = 0,
+    Turned = 1,
+}
+
+/// ZSwitchParticleFlowLoop: the lit `_flowMap` particle's second read a whole flow step back,
+/// or looped with the clock as the first is.
+public enum FlowLoop
+{
+    Stepped = 0,
+    Looped = 1,
+}
+
+/// NoiseBlendMode: how the uber portal's two noise alphas join (else multiplied).
+public enum PortalNoiseBlend
+{
+    Multiply = 0,
+    Add = 1,
+    Subtract = 2,
+    SubtractFrom = 3, ///< the second less the first
+    Screen = 4,
+}
+
+/// RingColorBlendMode: how the uber portal lays its rings' gradient over its colour (else added).
+public enum PortalRingBlend
+{
+    Add = 0,
+    Lerp = 1,
+    Multiply = 2, ///< the colour by the gradient, lerped from white
+    Subtract = 3,
+}
 } // namespace diablo4

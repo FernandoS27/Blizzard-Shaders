@@ -95,14 +95,38 @@ using namespace diablo4::scene;
 #ifndef D4_T_pass76
 #define D4_T_pass76 t0
 #endif
+#ifndef D4_T_pass83
+#define D4_T_pass83 t0
+#endif
+#ifndef D4_T_pass85
+#define D4_T_pass85 t0
+#endif
 #ifndef D4_T_pass134
 #define D4_T_pass134 t0
+#endif
+#ifndef D4_T_pass136
+#define D4_T_pass136 t0
+#endif
+#ifndef D4_T_pass137
+#define D4_T_pass137 t0
+#endif
+#ifndef D4_T_pass138
+#define D4_T_pass138 t0
+#endif
+#ifndef D4_T_pass139
+#define D4_T_pass139 t0
 #endif
 #ifndef D4_T_pass142
 #define D4_T_pass142 t0
 #endif
 #ifndef D4_T_pass143
 #define D4_T_pass143 t0
+#endif
+#ifndef D4_T_pass146
+#define D4_T_pass146 t0
+#endif
+#ifndef D4_T_pass147
+#define D4_T_pass147 t0
 #endif
 #ifndef D4_T_pass153
 #define D4_T_pass153 t0
@@ -178,6 +202,24 @@ D4_PASS_TEXTURE(Texture2D, 227)
 D4_PASS_TEXTURE(Texture2D, 238)
 D4_PASS_TEXTURE(Texture2D, 239)
 D4_PASS_TEXTURE(Texture2D, 249)
+/// What the lit trails' per-pixel lighting reads besides [inferred roles]: 83 the split
+/// sum's table (as 19), 136..139 the shadowed spots' cookies; 85 the global reflection
+/// cube, 146 and 147 the two local probes' (CBLights 718 + 10j, j < 742.x).
+D4_PASS_TEXTURE(Texture2D, 83)
+D4_PASS_TEXTURE(Texture2D, 136)
+D4_PASS_TEXTURE(Texture2D, 137)
+D4_PASS_TEXTURE(Texture2D, 138)
+D4_PASS_TEXTURE(Texture2D, 139)
+/// The probes' cubes, read at `scene::probeCoord` as 9 (pixellight::ProbeCube).
+#ifdef D4_TARGET_FLAKES
+D4_PASS_TEXTURE(TextureCubeArray, 85)
+D4_PASS_TEXTURE(TextureCubeArray, 146)
+D4_PASS_TEXTURE(TextureCubeArray, 147)
+#else
+D4_PASS_TEXTURE(TextureCube, 85)
+D4_PASS_TEXTURE(TextureCube, 146)
+D4_PASS_TEXTURE(TextureCube, 147)
+#endif
 
 #ifndef D4_S_pass0
 #define D4_S_pass0 s0

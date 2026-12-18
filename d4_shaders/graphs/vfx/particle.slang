@@ -13,11 +13,8 @@
 // sit in the TEXCOORD after them, the vertex fresnel in the next (D4_VFX_FRESNEL).
 
 /// The forward particle's UV pair @p pairIndex.
-float2 vfxParticlePair(Interpolants i, int pairIndex)
-{
-    float4 packed = i.texcoord(7 + pairIndex / 2);
-    return (pairIndex & 1) != 0 ? packed.zw : packed.xy;
-}
+[ForceInline]
+float2 vfxParticlePair(Interpolants i, int pairIndex) { return vfxPackedPair(i, 7, pairIndex); }
 
 /// Where the forward particle keeps the rest of what its vertex program wrote.
 public struct VfxParticleLayout
@@ -104,7 +101,7 @@ public struct VfxParticleNoiseOne : IVfxParticleNoise
     }
     public static float alphaShape(float alpha1, float2 noise)
     {
-        float white1 = (1.0 - noise.x) * mat(Noise1AlphaLerpToWhite) + noise.x;
+        float white1 = towardOne(noise.x, mat(Noise1AlphaLerpToWhite));
         return saturate((white1 * alpha1) * mat(AlphaShapeNoiseMultiplier));
     }
 };
@@ -123,8 +120,8 @@ public struct VfxParticleNoiseTwo : IVfxParticleNoise
     }
     public static float alphaShape(float alpha1, float2 noise)
     {
-        float white1 = (1.0 - noise.x) * mat(Noise1AlphaLerpToWhite) + noise.x;
-        float white2 = (1.0 - noise.y) * mat(Noise2AlphaLerpToWhite) + noise.y;
+        float white1 = towardOne(noise.x, mat(Noise1AlphaLerpToWhite));
+        float white2 = towardOne(noise.y, mat(Noise2AlphaLerpToWhite));
         return saturate((saturate(vfxNoiseBlend(white1, white2)) * alpha1) * mat(AlphaShapeNoiseMultiplier));
     }
 };
@@ -150,7 +147,7 @@ public struct VfxParticleDissolveOn : IVfxParticleDissolve
     {
         float2 uv = D.move(vfxParticlePair(i, D4_VFX_PAIR_dissolve), offset, mat(UVDistortionDissolveStrength));
         float value = sampleMapWith(vfx::dissolveMap, vfxNoiseSampler, uv).x;
-        return forward::uberDissolve(forward::uberDissolveAmount(VfxParticleLayout.dissolveAmount(i), gap), value);
+        return vfx::uberDissolve(forward::uberDissolveAmount(VfxParticleLayout.dissolveAmount(i), gap), value);
     }
     public static float gradientU(float shaped, float dyeT) { return (dyeT - shaped) * mat(ColorDissolveInfluence) + shaped; }
 };
@@ -187,9 +184,10 @@ public struct VfxParticleShadeLit : IVfxParticleShade
 {
     public static float3 shade(Interpolants i, float3 color, float alpha, float exposure)
     {
-        // Where CBOther 23.w is on, the exposure's compensation moves from the colour to the
-        // emission, and the colour and translucency are saturated.
-        bool clamped = appearance::particleLightClamp() > 0.5;
+        // Where the vertex lit the particle (appearance::particleLit), the exposure's
+        // compensation moves from the colour to the emission, and the colour and translucency
+        // are saturated.
+        bool clamped = appearance::particleLit() > 0.5;
         float onColor = clamped ? 0.0 : 1.0;
         bool compensated = matOn(ExposureCompensationEnabled);
         float3 rgb = compensated ? (color / exposure - color) * onColor + color : color;
@@ -210,6 +208,20 @@ public struct VfxParticleShadeLit : IVfxParticleShade
                                      VfxParticleLayout.fogVolume(i));
     }
 };
+
+/// The forward particles' tail: the alpha @p alpha by brightness and the vertex's, faded against
+/// the scene at depth gap @p gap, by the exposure's alpha and a threshold; the colour @p base lit
+/// by S.
+float4 vfxParticleForwardTail<S : IVfxParticleShade>(Interpolants i, float3 base, float alpha, float gap)
+{
+    float exposure = viewExposure();
+    float faded = saturate(mat(AlphaBrightnessGlobal) * alpha) * i.color0().w;
+    faded = faded * forward::softFade(gap, mat(AlphaSoftDistance));
+    faded = matOn(UseAlphaSoftFadeOutDistance) ? faded * (1.0 - forward::softFade(gap, mat(AlphaSoftFadeOutDistance))) :
+                                                 faded;
+    faded = forward::thresholded(saturate(faded * forward::exposureAlpha(exposure)));
+    return float4(S.shade(i, base, alpha, exposure), faded * mat(RemotePlayerAlphaFadeValue));
+}
 
 /// The forward particle: a shape (`12`, clipped where empty) under the noises, a colour from its
 /// map or a gradient along the shaped alpha, the uber's recolour, a soft edge against the scene,
@@ -235,18 +247,11 @@ public struct VfxParticleForward<D : IVfxParticleDistortion, N : IVfxParticleNoi
                              D.move(vfxParticlePair(i, D4_VFX_PAIR_color), offset, mat(UVDistortionShapeStrength));
         float4 color = sampleMapWith(vfx::colorMap, vfxNoiseSampler, colorUv);
         float3 tinted = (mat(ColorGlobalTint).xyz * i.color0().xyz) * color.xyz;
-        float3 base = vfxHostileTint(forward::uberRecolor(tinted, dyeT));
+        float3 base = vfxHostileTint(vfx::uberRecolor(tinted, dyeT));
 
         float method = mat(ZSwitchParticleFresnelAlphaMethod);
         float fresnel = method == FresnelMethod.None ? 1.0 : (method == FresnelMethod.Fresnel ? VfxParticleLayout.fresnel(i) : 0.0);
         float alpha = ((N.alphaShape(alpha1, noise) * color.w) * keep) * fresnel;
-
-        float exposure = viewExposure();
-        float faded = saturate(mat(AlphaBrightnessGlobal) * alpha) * i.color0().w;
-        faded = faded * forward::softFade(gap, mat(AlphaSoftDistance));
-        faded = matOn(UseAlphaSoftFadeOutDistance) ? faded * (1.0 - forward::softFade(gap, mat(AlphaSoftFadeOutDistance))) :
-                                                     faded;
-        faded = forward::thresholded(saturate(faded * forward::exposureAlpha(exposure)));
-        return float4(S.shade(i, base, alpha, exposure), faded * mat(RemotePlayerAlphaFadeValue));
+        return vfxParticleForwardTail<S>(i, base, alpha, gap);
     }
 };
