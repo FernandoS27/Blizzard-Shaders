@@ -7,6 +7,7 @@
 #include "prelude.slangh"
 
 __include "interfaces/alpha_test";
+__include "interfaces/blend_alpha";
 __include "interfaces/facing";
 __include "interfaces/graph";
 __include "interfaces/vertex_graph";

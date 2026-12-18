@@ -3746,10 +3746,10 @@ def forward_translator(*shaders):
 #: The engine's textures a forward program reads beside its material's, by slot id: the
 #: scene's depth (39), the sun's cascades (142, 143, 238, 239), the fog (134, 225-227) and
 #: the local lights' grid (66-76, 153, 249) [inferred], and what the lit trails' lighting
-#: reads besides (83, 85, 136-139, 146, 147). They take the frame's names
-#: (types/frame_textures.slang, `pass<id>`).
-ENGINE_TEXTURES = frozenset({39, 66, 67, 69, 70, 71, 72, 73, 74, 75, 76, 83, 85, 134, 136, 137, 138, 139, 142, 143,
-                             146, 147, 153, 225, 226, 227, 238, 239, 249})
+#: reads besides (83, 85, 136-139, 146, 147); the water's refraction copies (9, 131) and
+#: ripples (20). They take the frame's names (types/frame_textures.slang, `pass<id>`).
+ENGINE_TEXTURES = frozenset({9, 20, 39, 66, 67, 69, 70, 71, 72, 73, 74, 75, 76, 83, 85, 131, 134, 136, 137, 138, 139,
+                             142, 143, 146, 147, 153, 225, 226, 227, 238, 239, 249})
 
 
 def engine_texture_defines(slot: dict) -> list:
@@ -8917,3 +8917,820 @@ _L6_PS = {
 def _l6_ps(slot):
     graph, samplers = _L6_PS[slot['retail'][0]['shader']]
     return 'vfx_forward_ps_main', [graph, alpha_test(slot)], ['D4_S_' + s for s in samplers.split()]
+
+
+# ---- V5 round 4 (integrator) ----
+# The surfaces laid over the opaque G-buffer (layers 22 and 18) take the G-buffer's graphs
+# under roots/blend/gbuffer_blend_ps.slang, with the blend's alpha a policy.
+
+
+# ---- V5 round 4 (fork S1) ----
+# The environment's basic and blend-direction soft surfaces (layer 22, `*_gsoft_basic*`,
+# `*_gsoft_blenddir*`): their own graphs (graphs/env/soft_basic/) under the blend root, the soft
+# edge as the alpha, RT1.xy through the decal template's floored encode.
+
+def _s1_facing(slot):
+    """facing() for the decal template's encode."""
+    return 'Decal' + facing(slot)
+
+
+#: The soft programs' samplers: the maps, the exposure's, the blue noise's, the depth's.
+_S1_SAMPLERS = 'exposureSampler=s1 point=s2 pass4=s3'
+
+#: The dissolves': the gradient's, the maps, the exposure's, the blue noise's, the depth's.
+_S1_DISSOLVE_SAMPLERS = 'gradientSampler=s0 material=s1 exposureSampler=s2 point=s3 pass4=s4'
+
+#: Each slot's first shader -> its graph, samplers and the blend's alpha: the soft edge, or
+#: (the forms whose tested alpha carries the edge) the graph's alpha.
+_S1_PS = {
+    'scene_def_gsoft_basic': ('EnvSoftWorldDyeHsv', _S1_SAMPLERS),
+    'prop_def_gsoft_basic': ('EnvSoftPropBasic', _S1_SAMPLERS),
+    # The virtual texture's page table, then its caches after the depth's.
+    'scene_def_gsoft_basic_vtex': ('EnvSoftBasicVtex<VtexScene>', 'pageSampler=s1 point=s2 pass4=s3 cacheSampler=s4'),
+    'prop_def_gsoft_basic_dissolve': ('EnvSoftPropDissolve', _S1_DISSOLVE_SAMPLERS, 'BlendGraphAlpha'),
+    'scene_def_gsoft_blenddir': ('EnvSoftBlendDir', 'point=s1 pass4=s2'),
+    'prop_def_gsoft_blenddir': ('EnvSoftPropBlendDir', 'point=s1 pass4=s2'),
+    'prop_def_gsoft_blenddir_dissolve': ('EnvSoftPropBlendDirDissolve', 'point=s1 pass4=s2', 'BlendGraphAlpha'),
+    'prop_def_gsoft_basic_emissive': ('EnvSoftPropEmissive', 'point=s1 gradientSampler=s2 pass4=s3'),
+    'prop_def_gsoft_basic_fuzzy_alphaControl_dissolve': ('EnvSoftPropFuzzyDissolve', 'point=s1 pass4=s2', 'BlendGraphAlpha'),
+    'scene_def_gsoft_basic_alphablend_doublesided_vertanim_banner': ('EnvSoftBanner', 'point=s1 pass4=s2', 'BlendGraphAlpha'),
+    'prop_def_gsoft_basic_alphablend_doublesided_vertanim_banner': ('EnvSoftPropBanner', 'point=s1 pass4=s2', 'BlendGraphAlpha'),
+    # `noise`: the pulse noise's map transform (its CBMatTex row).
+    'prop_def_gsoft_basic_vertanim_pulseVertically': ('EnvSoftPulseVertical', 'point=s1 gradientSampler=s2 pass4=s3 noise',
+                                                      'BlendGraphAlpha'),
+    # No soft edge: the pulsing props' graph (the hit flash's rim through the frame once, not
+    # twice as the G-buffer banner's), its albedo's alpha blended by.
+    'prop_def_gsoft_emissive_pulsing_vertanim_banner_alphatest_doublesided': (
+        'EnvPropPulsing', 'exposureSampler=s1 point=s2 gradientSampler=s3 noise', 'BlendGraphAlpha'),
+    'prop_def_gsoft_emissive_pulsing': ('EnvPropPulsing', 'exposureSampler=s1 point=s2 gradientSampler=s3 noise',
+                                        'BlendGraphAlpha'),
+    # No soft edge either: the G-buffer sibling's graph, its tested alpha blended by.
+    'scene_def_gsoft_basic_bluenoise_alphatest_doublesided': ('EnvBlueNoiseDyed<BlueNoisePlain>', 'point=s1',
+                                                              'BlendGraphAlpha'),
+    'prop_def_gsoft_basic_bluenoise_alphatest_doublesided': ('EnvSoftBlueNoise', 'point=s1 pass4=s2', 'BlendGraphAlpha'),
+    'scene_def_gsoft_basic_alphablend_doublesided': ('EnvPropDyed<PropLayoutAt7>', 'point=s1', 'BlendGraphAlpha'),
+    'scene_def_gsoft_basic_skittering': ('EnvSoftSkittering',
+                                         'point=s1 skitterSampler=s2 pass4=s3 skitterColorSampler=s4'),
+    'prop_def_gsoft_basic_emissive_pulsing_vertanim_breathing': ('EnvSoftPropSteady', 'point=s1 pass4=s2', 'BlendGraphAlpha'),
+    'scene_def_gsoft_basic_fuzzy_vertanim_banner_alphaControl': ('EnvSoftFuzzyBanner', 'point=s1 pass4=s2', 'BlendGraphAlpha'),
+    # The G-buffer sibling's graph under the soft edge.
+    'prop_def_gsoft_emissive_pulseVertically': ('EnvPropPulseVertical',
+                                                'exposureSampler=s1 point=s2 gradientSampler=s3 pass4=s4 noise'),
+    'prop_def_gsoft_basic_vao': ('EnvSoftPropVao', 'point=s1 pass4=s2'),
+    'scene_def_gsoft_ditheredAlpha_alphaTested': ('EnvSoftDitheredAlpha', 'point=s1 pass4=s2', 'BlendGraphAlpha'),
+}
+
+
+def _s1_define(token, slot):
+    """A sampler's define, or `noise`'s map transform row."""
+    return 'D4_MATTEX_NOISE=%d' % mattex_row(slot) if token == 'noise' else 'D4_S_' + token
+
+
+@forward_translator(*_S1_PS)
+def _s1_ps(slot):
+    graph, samplers, *blend = _S1_PS[slot['retail'][0]['shader']]
+    return ('gbuffer_blend_ps_main', [graph, alpha_test(slot), _s1_facing(slot), (blend or ['BlendSoftEdge'])[0]],
+            [_s1_define(s, slot) for s in samplers.split()])
+
+
+def _s1_like(shader):
+    """The opaque sibling's vertex translator, asked on this program."""
+    return lambda slot: VERTEX_TRANSLATORS[shader](slot)
+
+
+#: Each vs_forward program of the soft surfaces -> its spec; the shaders' other slots decline.
+_S1_VS = {
+    # 5: the dissolve's position and box, then its sets.
+    '02426a733475ebb3': lambda slot: ('object_vs_main', [_env_list('P BoxO 0 [1] [0] 2 3 -')]),
+    # 52: the vertex colour in linear, the fade on COLOR1.
+    '1f06a365c8a6bbed': lambda slot: ('object_vs_main', [_env_list('0 [1] [0] 2', 'RawLinearColor')]),
+    # 159: the scene flutter, its noise through transform 2.
+    '5ace60bfa662b042': lambda slot: _instanced_anim(slot, _env_list('I16 0 1 2 3 [3] [1] 4 5 6 -'), 'VertexBanner'),
+    # 229: the same flutter on a prop.
+    '8c93cc9311d64504': lambda slot: ('object_anim_vs_main', [_env_list('0 1 2 3 [3] [1] 4 5 6 -', first=8),
+                                                              'VertexPropFlutter<2>']),
+    # 246: the opaque pulseVertically's sets; the pulse's wave under its band.
+    '9b099181def2f70a': lambda slot: ('object_anim_vs_main', [_env_list('P u0 - 0 1 2 -'), 'VertexPulseVertical']),
+    'cbce07b4dcd8e63f': _s1_like('scene_def_gbuff_basic_fuzzy_vertanim_banner'),
+    # 362: uv0 raw, then the sets.
+    'eb4e8587fbf99bda': _instanced(_env_list('u0 - 0 [1] [0] 2')),
+    'f06148521848709e': _s1_like('prop_def_gbuff_basic_emissive_pulsing_vertanim_breathing'),
+}
+
+
+@vertex_translator('prop_def_gsoft_basic_fuzzy_alphaControl_dissolve', 'prop_def_gsoft_basic_vao',
+                   'scene_def_gsoft_basic_alphablend_doublesided_vertanim_banner',
+                   'prop_def_gsoft_basic_alphablend_doublesided_vertanim_banner',
+                   'prop_def_gsoft_basic_vertanim_pulseVertically',
+                   'scene_def_gsoft_basic_fuzzy_vertanim_banner_alphaControl', 'scene_def_gsoft_basic_skittering',
+                   'prop_def_gsoft_basic_emissive_pulsing_vertanim_breathing')
+def _s1_vs(slot):
+    fn = _S1_VS.get(slot['program'])
+    return fn(slot) if fn else None
+
+
+# ---- V5 round 4 (fork S2) ----
+# The environment's other soft surfaces (layer 22): parallax occlusion, glass, ice, the two-layer
+# blends, hatred, triplanar (graphs/env/soft/), under the blend root with the soft edge as the
+# alpha and fork S1's decal-template encode of RT1.xy.
+
+#: The soft programs' samplers past the maps': the blue noise's, the parallax's, the depth's.
+_S2_POM_SAMPLERS = ['D4_S_point=s1', 'D4_S_pomSampler=s2', 'D4_S_pass4=s3']
+#: The blue noise's and the depth's.
+_S2_SAMPLERS = ['D4_S_point=s1', 'D4_S_pass4=s2']
+#: The dissolves': the edge's gradient first, then the maps', the blue noise's, the depth's.
+_S2_DISSOLVE_SAMPLERS = ['D4_S_gradientSampler=s0', 'D4_S_material=s1', 'D4_S_point=s2', 'D4_S_pass4=s3']
+#: The props' world dissolves': the exposure's before the blue noise's.
+_S2_WORLD_SAMPLERS = ['D4_S_gradientSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_point=s3',
+                      'D4_S_pass4=s4']
+
+
+def _s2_flowing(slot, flow, plain):
+    """The flowing permutation's graph where the program reads the flow map (88)."""
+    return flow if 88 in slot['retail'][0]['textures'] else plain
+
+
+#: Per shader: its graph (or a function of the slot that names it) and its samplers.
+_S2_PS = {
+    'scene_def_gsoft_parallaxocclusion': ('EnvSoftParallaxOcclusion', _S2_POM_SAMPLERS),
+    'scene_def_gsoft_parallaxocclusion_emissive_flicker': ('EnvSoftParallaxEmissiveFlicker', _S2_POM_SAMPLERS),
+    # The distortion map has its own sampler, between the parallax's and the depth's.
+    'scene_def_gsoft_parallaxocclusion_wo_normals_distort2': ('EnvSoftParallaxDistorted', [
+        'D4_S_point=s1', 'D4_S_pomSampler=s2', 'D4_S_uvNoiseSampler=s3', 'D4_S_pass4=s4']),
+    'scene_def_gsoft_hatred': (lambda slot: _s2_flowing(slot, 'EnvSceneHatredFlow', 'EnvSceneHatredPlain'),
+                               _S2_SAMPLERS),
+    'prop_def_gsoft_hatred_dissolve': (lambda slot: 'EnvSoftHatredDissolve<%s>' % _s2_flowing(
+        slot, 'HatredFlow', 'HatredPlain'), _S2_DISSOLVE_SAMPLERS),
+    'prop_def_gsoft_hatred_dissolve_world': (lambda slot: 'EnvSoftHatredDissolveWorld<%s>' % _s2_flowing(
+        slot, 'HatredFlow, HatredWorldAt12', 'HatredPlain, HatredWorldAt11'), _S2_WORLD_SAMPLERS),
+    'scene_def_gsoft_hatred_dissolve_world_sine': (
+        'EnvSoftSceneHatredDissolveWorldSine<HatredPlain, HatredWorldAt11>', _S2_DISSOLVE_SAMPLERS),
+    'prop_def_gsoft_hatred': (lambda slot: 'EnvSoftPropHatred<%s>' % _s2_flowing(slot, 'HatredScene', 'HatredScenePlain'),
+                              _S2_SAMPLERS),
+    'scene_def_gsoft_layered_2_directional_blend': ('EnvLayered2Directional', _S2_SAMPLERS),
+    'scene_def_gsoft_layered_2_mask_blend': ('EnvLayered2MaskBlend', _S2_SAMPLERS),
+    'prop_def_gsoft_layered_2_directional_blend': ('EnvSoftLayered2Prop', _S2_SAMPLERS),
+    'scene_def_gsoft_layered_2_directional_blend_HSVcontrol': ('EnvLayered2HsvControl', _S2_SAMPLERS),
+    'scene_def_gsoft_layered_2_directional_blend_softBlendControl': ('EnvLayered2SoftBlend', _S2_SAMPLERS),
+    # The glass covers by its albedo's alpha, no soft edge (fork W's BlendGraphAlpha).
+    'scene_def_gsoft_glass': ('EnvSoftGlass', ['D4_S_point=s1'], 'BlendGraphAlpha'),
+    'scene_def_gsoft_basic_emissive': ('EnvSoftSceneEmissive', ['D4_S_point=s1', 'D4_S_gradientSampler=s2',
+                                                                'D4_S_pass4=s3']),
+}
+
+
+@forward_translator(*_S2_PS)
+def _s2_ps(slot):
+    graph, samplers, *blend = _S2_PS[slot['retail'][0]['shader']]
+    graph = graph(slot) if callable(graph) else graph
+    return ('gbuffer_blend_ps_main', [graph, alpha_test(slot), 'Decal' + facing(slot), (blend or ['BlendSoftEdge'])[0]],
+            samplers)
+
+
+#: The forms that build their normal in view space, on fork W's view-graph blend root, each
+#: covering by its graph's alpha: the graph (None declines the slot) and the samplers.
+_S2_VIEW_PS = {
+    'scene_def_gsoft_glass_simple': (lambda slot: 'EnvSoftGlassSimple', ['D4_S_exposureSampler=s1', 'D4_S_point=s2']),
+    'scene_def_gsoft_triplanar_dirShrink_narrowAlpha': (
+        lambda slot: {0: 'EnvSoftTriplanarNarrow', 2: 'EnvSoftTriplanarFuzzyNarrow'}.get(slot['retail'][0]['perm']),
+        ['D4_S_pass4=s1']),
+    'scene_def_gsoft_ice_parallax': (lambda slot: 'EnvSoftIceParallax', _S2_SAMPLERS),
+}
+
+
+@forward_translator(*_S2_VIEW_PS)
+def _s2_view_ps(slot):
+    graph, samplers = _S2_VIEW_PS[slot['retail'][0]['shader']]
+    graph = graph(slot)
+    if graph is None:
+        return None
+    return ('water_blend_ps_main', [graph, alpha_test(slot), 'Decal' + facing(slot), 'BlendGraphAlpha'], samplers)
+
+
+# The vertex halves: the opaque siblings' programs with the soft forms' outputs. The parallax
+# forces its normal up where EnvForceVertNormalUp says (roots/blend/soft_instanced_vs.slang).
+vertex_translator('scene_def_gsoft_parallaxocclusion')(
+    lambda slot: ('soft_instanced_up_vs_main', VERTEX_TRANSLATORS['scene_def_gbuff_parallaxocclusion'](slot)[1]))
+for _s2_soft, _s2_opaque in {
+    'prop_def_gsoft_hatred_dissolve': 'prop_def_gbuff_hatred_dissolve',
+    'prop_def_gsoft_hatred_dissolve_world': 'prop_def_gbuff_hatred_dissolve_world',
+    'scene_def_gsoft_hatred_dissolve_world_sine': 'scene_def_gbuff_hatred_dissolve_world',
+    'scene_def_gsoft_triplanar_dirShrink_narrowAlpha': 'scene_def_gbuff_triplanar_noAlbedo_dirShrink',
+}.items():
+    vertex_translator(_s2_soft)(VERTEX_TRANSLATORS[_s2_opaque])
+# The scenery hatred's flowing permutation is 4 here (8 in the opaque one).
+vertex_translator('scene_def_gsoft_hatred')(lambda slot: _instanced_anim(
+    slot, 'HatredFlickerUvs<%s>' % _env_list('u0 - I16 0 -'), 'VertexHatredMagnet') if slot['retail'][0]['perm'] == 4
+    else _instanced_anim(slot, 'HatredFlickerAtUvs<%s, 9>' % _env_list('I16 0 -'), 'VertexHatredMagnet'))
+# The props' hatred: uv0 raw where it flows, transform 0, the flicker (graphs/vertex/env/soft_uvs.slang).
+vertex_translator('prop_def_gsoft_hatred')(lambda slot: ('object_anim_vs_main', [
+    'HatredPropFlickerUvs<%s, 10>' % _env_list('u0 - - - 0 -') if slot['retail'][0]['perm'] == 12 else
+    'HatredPropFlickerUvs<%s, 9>' % _env_list('0 -', first=8), 'VertexHatredDissolve']))
+# The glass's and the basic emissive's shared program: transforms 0 to 4 on uv0.
+vertex_translator('scene_def_gsoft_glass', 'scene_def_gsoft_basic_emissive')(
+    lambda slot: ('instanced_vs_main', [_env_list('0 1 2 3 4 -'), normal_frame(slot)]))
+# The distorted parallax: the instance's TEXCOORD16 on TEXCOORD7, transforms 0 and 1 on uv0.
+vertex_translator('scene_def_gsoft_parallaxocclusion_wo_normals_distort2')(
+    lambda slot: ('instanced_vs_main', ['InstanceRow16Uvs<%s>' % _env_list('0 1', first=8), normal_frame(slot)]))
+
+
+# ---- V5 round 4 (fork W) ----
+# Layer 18's water (`*_gwatr_*`, the actor, IGC and VFX water): the G-buffer's targets over the
+# refraction copy (roots/blend/water_blend_ps.slang). A vertex translator here answers only
+# its own vs_forward programs, so the shaders' other slots keep their specs.
+
+def _w_like(shader):
+    """The opaque sibling's vertex translator, asked on this program."""
+    return lambda slot: VERTEX_TRANSLATORS[shader](slot)
+
+
+def _w_spec(entry, *specialize):
+    return lambda slot: (entry, list(specialize))
+
+
+def _w_stretched(scale, routing, first=7):
+    """An env list on uv0 stretched by the instance's or the object's scale (graphs/water/vertex.slang)."""
+    return _env_list(routing, first=first).replace('EnvUvList<', 'WaterStretchedList<Water%sScale, ' % scale)
+
+
+def _w_wave(transforms, pairs):
+    """The blood wave's: the skinned wind noise (textures 100, 99 and 108's transforms), the
+    pairs as the program packs them, the alpha's fresnel after them."""
+    anim = 'VertexWindNoise<WindNoiseSkinned, %d, %d, %d>' % transforms
+    return _w_spec('object_anim_vs_main', 'VfxActorListUvs<VfxActorMovedSpace<VfxActorSkinnedSpace, %s>, '
+                   'WaterFresnelAlpha, %d, %d, %d>' % (anim, *_wind_pairs(pairs)), anim)
+
+
+#: Each vs_forward program of the water's -> its spec. Most are their opaque siblings' programs
+#: with the water's outputs.
+_W_VS = {
+    # 322: the flat simulations: the opaque va_flat's pose, its fade on COLOR0.
+    'd12a7fc261d29bf8': _w_like('prop_def_gbuff_va_flat'),
+    # 87: the simulated water: the opaque simulation's pose, its emissive fresnel alone.
+    '375fb1043a725c67': _w_spec('object_pose_vs_main', 'WaterSimulationUvs', 'VfxSimulationPose'),
+    # 107, 340: the IGC blood's held simulation, with the values baked beside it.
+    '4221551259d34ef5': _w_spec('object_pose_vs_main', 'WaterHeldValuesUvs', 'SimulationPoseHeld'),
+    'df873c87a49aeedb': _w_spec('object_pose_vs_main', 'WaterHeldValuesUvs', 'SimulationPoseHeld'),
+    # 170, 270: the IGC blood's VAT3 lookup.
+    '5f4a31725b6ebee7': _w_like('IGC_actor_blood_gBuffer_vertexAnim_lit_VAT3'),
+    'a90e3342d7a28282': _w_like('IGC_actor_blood_gBuffer_vertexAnim_lit_VAT3'),
+    # 108, 283, 265: the blood wave's uber.
+    '431f46efad7dea70': _w_wave((3, 2, 7), '0 1 2 [2] 3 [3] 4 5 6 7 8 [6] [7] 9'),
+    'b3d5265999837a45': _w_wave((4, 3, 9), '0 1 2 3 4 [3] [4] 5 6 7 8 9 10 [8] [9] 11'),
+    'a74cb67cc9f404f6': _w_wave((3, 2, 8), '0 1 2 3 [2] [3] 4 5 6 7 8 9 [7] [8] 10'),
+    # 117: the parallax's, on the stretched uv0.
+    '477799e243a80a0c': _instanced(_w_stretched('Instance', '0 1 2 -')),
+    # 123: the two-layer blend's.
+    '49dfc1c934d16477': _w_like('scene_def_gbuff_layered_2_directional_blend_vtex'),
+    # 166: the rigid VAT, its raw sets and pairs on the stretched uv0.
+    '5de2472b1673a3b0': lambda slot: _vat(slot, _w_stretched('Object', 'P u0 - u1 - u2 - u3 - 0 [1] [0] 2 3 4'),
+                                          'VatRigid<%s, VatNoSettle>'),
+    # 190: the glass's pairs and the flicker seed.
+    '6f34ab9f93b6e85c': _w_spec('object_vs_main', _env_list('0 1 2 [2] [1] 3 4 5 6 - SeedO')),
+    # 225, 273, 297: the ice's position, uv0 and pairs; the props' and `scene_def_gwatr_ice`'s
+    # uv0 stretched.
+    '8b7a053777373075': _w_spec('object_vs_main', _w_stretched('Object', 'P u0 - 0 1 [2] [0] 3 4')),
+    'a9c5f14065e2ee38': _instanced(_env_list('P u0 - 0 1 [2] [0] 3 4')),
+    'bea7919222384a78': _instanced(_w_stretched('Instance', 'P u0 - 0 1 [2] [0] 3 4')),
+    # 313: the hero's glass.
+    'ca0872a0e54756f9': _w_spec('object_vs_main', _env_list('P u0 - 0 1 2 [1] [2] 3 4 5 6 - SeedO')),
+    # 335: the soulstone's eleven transforms on the stretched uv0.
+    'd9414c698aecabdc': _w_spec('object_vs_main', _w_stretched('Object', '0 1 2 3 4 5 6 7 8 9 10 -')),
+    # 365: the IGC water, at rest.
+    'ec7a0ecd0f809c04': _w_spec('object_pose_vs_main', _env_list('0 1 2 -', first=8), 'ObjectRestPose<NoVertexAnim>'),
+    # 69, 99, 350: the ripple field's uv, then the pairs; the rising water's calm after them.
+    '28d845f273dd2713': _instanced('WaterRisingUvs<WaterWorldInstance, WaterRippleUvs<WaterWorldInstance, %s>>'
+                                   % _env_list('0 1 2 3 4 -', first=8)),
+    '3e7b9a6a04dd6700': _w_spec('object_vs_main', 'WaterRippleUvs<WaterWorldSkinned, %s>' % _env_list('0 [1] 2 -', first=8)),
+    'e279f39b689e9172': _w_spec('object_pose_vs_main', 'WaterRippleUvs<WaterWorldRest, %s>' % _env_list(''),
+                                'ObjectRestPose<NoVertexAnim>'),
+    # 243: the dissolving liquid: the position, no raw sets, then its pairs.
+    '985368c1461b184b': _w_spec('object_anim_vs_main', _env_list('[0] 1 2 3 4 [3] 5 [5] 6 7 8 9 0 -', 'RawPosition', 9),
+                                'VertexLiquidWaves'),
+    # 232: the world-space liquid: the wind noise at rest, its pairs alone.
+    '8fd9939280be8c32': _w_spec('object_pose_vs_main', 'WaterVfxPairs<VfxActorRestSpace, %d, %d, %d>'
+                                % _wind_pairs('0 1 2 3 4 [4] 5 [5] 6 7 [7] 8'),
+                                'ObjectRestPose<VertexWindNoise<WindNoiseRest, 5, 4, 7>>'),
+}
+
+_W_SHADERS = ('prop_def_gwatr_ice_regularUV', 'vfx_actor_unique_bloodWave', 'prop_water_liquid_dissolve_skinned',
+              'scene_def_gwatr_ice_regularUV', 'vfx_actor_unique_worldSpaceLiquid', 'scene_def_gwatr_icicle',
+              'vfx_actor_gBufferWater_simulation_lit_pbr_water', 'IGC_actor_water_pbr_blood_static',
+              'prop_def_gwatr_va_flat', 'scene_def_gwatr_ice', 'prop_def_gwatr_ice',
+              'prop_def_gsoft_glass_wigglyHighlight', 'scene_def_gsoft_ice_parallax_B',
+              'scene_def_gsoft_parallax_ice_soulstone', 'scene_def_gwatr_water',
+              'Actor_water_pbr_stochastic_vertAnim_flat', 'IGC_actor_water_pbr_blood_glob_FBX',
+              'prop_def_gwatr_ice_vertAnim_vat_rigid_body_dynamic', 'vfx_actor_unique_ancient_gsoft',
+              'IGC_actor_gbuff_pbr_blood_VAT3', 'IGC_actor_gbuff_pbr_blood_mblur_VAT', 'IGC_actor_water_pbr_blood_VAT',
+              'IGC_actor_water_pbr_blood_VAT3', 'IGC_water', 'procgen_water_golem', 'treasure_goblin_socketable',
+              'IGC_actor_gbuff_pbr_blood_static', 'hero_opaque_gsoft_glass_wigglyHighlight',
+              'scene_def_gsoft_blendheight', 'scene_def_gsoft_parallax', 'scene_def_gsoft_parallax_ice',
+              'scene_def_gwatr_basic', 'scene_def_gwatr_rising', 'scene_def_gwatr_worldUV',
+              'vfx_actor_gwater_unique_waterfall')
+
+
+@vertex_translator(*_W_SHADERS)
+def _w_vs(slot):
+    fn = _W_VS.get(slot['program'])
+    return fn(slot) if fn else None
+
+#: Each pixel slot's first shader -> its graph, its blend's alpha and its samplers: the depth's
+#: (pass4), the refraction copy's (pass3), the maps' (material), the blue noise's (point).
+_W_PS = {
+    'prop_def_gwatr_va_flat': ('WaterFlatSoft', 'BlendGraphAlpha', 'pass4=s1 pass3=s0'),
+    'Actor_water_pbr_stochastic_vertAnim_flat': ('WaterFlatStochastic', 'BlendGraphAlpha', 'point=s0 pass3=s1 pass4=s2'),
+    'IGC_actor_water_pbr_blood_VAT3': ('WaterIgcHeld<WaterHeldAt8Uvs>', 'BlendWhole', 'pass4=s1 pass3=s0'),
+    'IGC_actor_water_pbr_blood_VAT': ('WaterIgcHeld<WaterHeldAt7Uvs>', 'BlendWhole', 'pass4=s1 pass3=s0'),
+    'IGC_actor_gbuff_pbr_blood_VAT3': ('WaterIgcBlood<WaterHeldAt8Uvs>', 'BlendGraphAlpha', 'point=s0 pass4=s1'),
+    'IGC_actor_gbuff_pbr_blood_mblur_VAT': ('WaterIgcBlood<WaterHeldAt7Uvs>', 'BlendGraphAlpha', 'point=s0 pass4=s1'),
+    'IGC_actor_gbuff_pbr_blood_static': ('WaterIgcBloodStatic', 'BlendWhole', ''),
+    'IGC_actor_water_pbr_blood_glob_FBX': ('WaterIgcGlob', 'BlendWhole', 'point=s0 pass4=s2 pass3=s1'),
+    'scene_def_gwatr_water': ('WaterRippled', 'BlendGraphAlpha', 'pass4=s2 pass3=s1'),
+    'IGC_actor_water_pbr_blood_static': ('WaterIgcStatic', 'BlendWhole', 'pass4=s2 pass3=s1'),
+}
+
+
+@forward_translator(*_W_PS)
+def _w_ps(slot):
+    graph, blend, samplers = _W_PS[slot['retail'][0]['shader']]
+    return ('water_blend_ps_main', [graph, alpha_test(slot), 'Decal' + facing(slot), blend],
+            ['D4_S_' + s for s in samplers.split()])
+
+
+# fork W2
+# The water programs fork W left: the ice (graphs/water/ice.slang).
+
+#: The ice's samplers: the maps', the page table's, the blue noise's, the refraction copy's, the
+#: depth's, the virtual texture caches'.
+_W2_ICE_SAMPLERS = ['D4_S_pageSampler=s1', 'D4_S_point=s2', 'D4_S_pass3=s3', 'D4_S_pass4=s4', 'D4_S_cacheSampler=s5']
+
+
+@forward_translator('prop_def_gwatr_ice', 'scene_def_gwatr_ice', 'prop_def_gwatr_ice_vertAnim_vat_rigid_body_dynamic')
+def _w2_ice(slot):
+    """The scenes' ice takes no hit flash; the rigid VAT's sets ride three interpolants further on;
+    the forms flagged 16 read the depth colour's red alone."""
+    r = slot['retail'][0]
+    uvs = 'WaterIceAt12Uvs' if r['shader'].endswith('_dynamic') else 'WaterIceAt9Uvs'
+    hit = 'WaterIceUnhit' if r['shader'].startswith('scene_') else 'WaterIceHit'
+    color = 'WaterIceDepthGrey' if r['flags'] & 16 else 'WaterIceDepthRgb'
+    return ('water_blend_ps_main', ['WaterIce<%s, %s, %s>' % (uvs, hit, color), alpha_test(slot),
+                                    'Decal' + facing(slot), 'BlendWhole'], _W2_ICE_SAMPLERS)
+
+
+@forward_translator('prop_water_liquid_dissolve_skinned')
+def _w2_liquid(slot):
+    """The skinned liquid (graphs/water/liquid.slang): its samplers the exposure's, the blue
+    noise's, the distortion's and the depth's."""
+    return ('water_blend_ps_main', ['WaterLiquidDissolve', alpha_test(slot), 'Decal' + facing(slot), 'BlendSoftEdge'],
+            ['D4_S_exposureSampler=s1', 'D4_S_point=s2', 'D4_S_uvNoiseSampler=s3', 'D4_S_pass4=s4'])
+
+
+@forward_translator('vfx_actor_gBufferWater_simulation_lit_pbr_water')
+def _w2_vfx_simulation(slot):
+    """The effects' simulated water (graphs/water/vfx.slang) on the G-buffer's template."""
+    return ('gbuffer_blend_ps_main', ['WaterVfxSimulation', alpha_test(slot), 'Decal' + facing(slot),
+                                      'BlendGraphAlpha'],
+            ['D4_S_rampSampler=s0', 'D4_S_exposureSampler=s1', 'D4_S_point=s2', 'D4_S_pass3=s3', 'D4_S_pass4=s4'])
+
+
+@forward_translator('vfx_actor_unique_worldSpaceLiquid')
+def _w2_world_liquid(slot):
+    """The effects' world-space liquid (graphs/water/vfx.slang)."""
+    return ('water_blend_ps_main', ['WaterWorldLiquid', alpha_test(slot), 'Decal' + facing(slot), 'BlendGraphAlpha'],
+            ['D4_S_pass3=s1', 'D4_S_uvNoiseSampler=s2', 'D4_S_pass4=s3'])
+
+
+#: The blood wave's sets by permutation, read from its pixel programs (its vertex program packs
+#: them by its switches), and its vertex fresnel's TEXCOORD.
+_W2_BLOOD_UV_SETS = {
+    0: (dict(normal=0, noise1=1, mask=6, color=7, shape=8, colorMask=10, shapeAlt=11, dissolve=13), 15),
+    6: (dict(normal=0, noise1=1, mask=6, distortion=7, color=8, shape=9, colorMask=11, shapeAlt=12, dissolve=14), 16),
+    9: (dict(normal=0, noise1=1, noise2=2, mask=7, distortion=8, color=9, shape=10, colorMask=12, shapeAlt=13,
+             dissolve=15), 16),
+}
+
+
+@forward_translator('vfx_actor_unique_bloodWave')
+def _w2_blood_wave(slot):
+    """The blood wave (graphs/water/vfx.slang): the uber's noise and distortion by the maps present."""
+    r = slot['retail'][0]
+    sets = _W2_BLOOD_UV_SETS.get(r['perm'])
+    if sets is None:
+        return None
+    noise = 'VfxNoiseTwo' if 98 in r['textures'] else 'VfxNoiseOne'
+    distortion = 'VfxDistortionMapped' if 105 in r['textures'] else 'VfxDistortionOff'
+    return ('gbuffer_blend_ps_main', ['WaterVfxBloodWave<%s, %s>' % (noise, distortion), alpha_test(slot),
+                                      'Decal' + facing(slot), 'BlendGraphAlpha'],
+            ['D4_VFX_PAIR_%s=%d' % kv for kv in sets[0].items()] + ['D4_VFX_FRESNEL=%d' % sets[1]] +
+            ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_pass3=s3',
+             'D4_S_vfxShapeSampler=s4', 'D4_S_vfxNoiseSampler=s5', 'D4_S_pass4=s6'])
+
+
+@forward_translator('scene_def_gwatr_icicle')
+def _w2_icicle(slot):
+    """The icicle (graphs/water/icicle.slang)."""
+    return ('water_blend_ps_main', ['WaterIcicle', alpha_test(slot), 'Decal' + facing(slot), 'BlendGraphAlpha'],
+            ['D4_S_point=s1', 'D4_S_pass3=s2', 'D4_S_pass4=s3'])
+
+
+# ---- V5 round 4 (fork A) ----
+# The characters' and the effects' soft surfaces (layer 22): the heroes', items' and mounts'
+# `*_gsoft*` on the character template with one alpha in the w lanes
+# (roots/blend/actor_blend_ps.slang), the effects' on the environment's (gbuffer_blend_ps).
+
+#: The character programs' samplers with the depth's after the blue noise's.
+_A_ACTOR_SAMPLERS = ['D4_S_pass4=s3']
+
+
+def _a_actor(graph, blend='ActorBlendSoftEdge'):
+    """A character soft surface: its graph under the actor blend root."""
+    return lambda slot: ('actor_blend_ps_main', [graph, alpha_test(slot), 'Decal' + facing(slot), clip_volume(slot),
+                                                 blend], actor_defines(slot) + _A_ACTOR_SAMPLERS)
+
+
+def _a_color_noise(graph, blend='ActorBlendSoftEdge', rows=(16, 20, 44, 48)):
+    """The colour noise's: the gradient through s3, the noise through s4, the depth through s5;
+    the transforms of 51, 99, 10 and 11 in CBMatTex @p rows (the mounts' 16, 20, 44 and 48)."""
+    return lambda slot: ('actor_blend_ps_main', [graph, alpha_test(slot), 'Decal' + facing(slot), clip_volume(slot),
+                                                 blend],
+                         [d for d in actor_defines(slot) if not d.startswith('D4_MATTEX_')] + [
+                             'D4_S_uvNoiseSampler=s4', 'D4_S_pass4=s5'] + [
+                             'D4_MATTEX_%s=%d' % kv for kv in zip(
+                                 ('CNOISE_NORMAL', 'CNOISE_NOISE', 'CNOISE_DISTORTION', 'EMISSIVE'), rows)])
+
+
+def _a_hero_color_noise(layout, slot, rows=(16, 20, 44, 48)):
+    """The heroes' soft colour noise in @p layout's places: by the druid's dissolve (its noise
+    map through the material's sampler, as read), the rest as the mounts'."""
+    druid = reads(slot, 'cb3', 62)
+    graph = 'HeroSoftColorNoise<%s, %s>' % ('HeroDissolveDruid' if druid else 'HeroDissolveOff', layout)
+    entry, specialize, defines = _a_color_noise(graph, rows=rows)(slot)
+    if druid:
+        defines = [d for d in defines if not d.startswith('D4_S_dissolveNoiseSampler=')] + [
+            'D4_S_dissolveNoiseSampler=s0']
+    return entry, specialize, defines
+
+
+def _a_vfx_soft_anim(slot):
+    """The VFX uber's soft `_vertexAnim`: the G-buffer form's sets by permutation, its dissolve
+    softened over the depth gap (the depth's sampler after the noise's), its alpha blended by."""
+    sets = _VFX_FORM_UV_SETS.get(('vfx_actor_gBuffer_uber_lit_pbr_vertexAnim', slot['retail'][0]['perm']))
+    if sets is None:
+        return None
+    pbr = 'VfxPbrMapped' if 112 in slot['retail'][0]['textures'] else 'VfxPbrConstant'
+    return ('gbuffer_blend_ps_main', ['VfxActorSoftUberAnim<%s, %s, %s, %s>' % (*vfx_actor_policies(slot), pbr),
+                                      alpha_test(slot), 'Decal' + facing(slot), 'BlendGraphAlpha'],
+            vfx_pairs(sets, slot) + _VFX_DITHERED_SAMPLERS + ['D4_S_pass4=s6'])
+
+
+def _a_vfx_soft_tested(form, samplers):
+    """The skinned `_vertexAnim` uber's soft forms (the waterfall, the G-buffer water): the G-buffer
+    form's sets by permutation, its alpha softened and faded, blended by."""
+    def spec(slot):
+        sets = _VFX_ANIM_UV_SETS.get(slot['retail'][0]['perm'])
+        if sets is None:
+            return None
+        noise = 'VfxNoiseTwo' if 98 in slot['retail'][0]['textures'] else 'VfxNoiseOne'
+        return ('gbuffer_blend_ps_main', ['VfxActorSoftUberTested<VfxActorSkinned, %s, VfxDistortionTwoMaps, %s, '
+                                          'VfxNormalPlain>' % (noise, form), alpha_test(slot), 'Decal' + facing(slot),
+                                          'BlendGraphAlpha'],
+                ['D4_VFX_PAIR_%s=%d' % kv for kv in sets.items()] + ['D4_VFX_FRESNEL=%d' % last_texcoord(slot)] + samplers)
+    return spec
+
+
+def _a_with(spec, defines):
+    """@p spec with @p defines added."""
+    entry, specialize, extra = spec
+    return entry, specialize, extra + defines
+
+
+#: Each pixel slot's first shader -> its translator.
+_A_PS = {
+    'vfx_actor_gSoft_uber_lit_pbr_vertexAnim': _a_vfx_soft_anim,
+    # The blue noise's sampler before the shape's (the dithered coverage), the depth's last.
+    'vfx_actor_gbuffer_unique_waterfall': _a_vfx_soft_tested('VfxFormVertexAnimDithered',
+                                                             _VFX_DITHERED_SAMPLERS + ['D4_S_pass4=s6']),
+    'vfx_actor_gBufferWater_uber_lit_pbr_vertexAnim_skinEnabled': _a_vfx_soft_tested(
+        'VfxFormVertexAnim', _VFX_TESTED_SAMPLERS + ['D4_S_pass4=s5']),
+    'item_gsoft': _a_actor('ItemOpaque<ItemLayoutPulse, ItemOpacityAlbedo, ItemShadingStandard>'),
+    'mount_gsoft': _a_actor('MountOpaque<MountOpacityAlbedo>'),
+    'mount_gsoft_colorNoise_emissive': _a_color_noise('MountColorNoise<MountOpacityColorNoiseAlbedo>'),
+    'hero_gsoft_colorNoise_emissive': lambda slot: _a_hero_color_noise('HeroSoftNoiseMountLayout', slot),
+    'hero_gsoft_alphatest_colorNoise_emissive': lambda slot: _a_hero_color_noise('HeroSoftNoiseMountLayout', slot),
+    # The vertex noise's places move the transforms' rows too.
+    'hero_gsoft_colorNoise_emissive_vertAnim_noise_directional': lambda slot: _a_hero_color_noise(
+        'HeroSoftNoiseDirectionalLayout', slot, (36, 8, 24, 28)),
+    # The G-buffer particle's root (every w lane 0) and pairs; the depth's sampler after the noise's.
+    'vfx_particle_gSoft_uber_lit_dithered': lambda slot: (
+        'vfx_particle_gbuffer_ps_main',
+        ['VfxParticleGSoftDithered<%s, VfxParticleSoftFresnel%s>' % (
+            _vfx_particle_gbuffer_switches(slot['retail'][0]['textures']),
+            'On' if slot['retail'][0]['flags'] & 16 else 'Off'),
+         'VfxParticleAlphaTestHalf', facing(slot)],
+        _vfx_particle_gbuffer_pairs(_VFX_GBUFFER_PAIRS, slot['retail'][0]['textures']) + [
+            'D4_S_rampSampler=s0', 'D4_S_exposureSampler=s1', 'D4_S_point=s2', 'D4_S_vfxShapeSampler=s3',
+            'D4_S_vfxNoiseSampler=s4', 'D4_S_pass4=s5']),
+    # The view-space normal's blend root; the damage ramp through s0, the maps through s1.
+    'vfx_actor_unique_bloodCover': lambda slot: (
+        'water_blend_ps_main', ['VfxBloodCover', alpha_test(slot), 'Decal' + facing(slot), 'BlendGraphAlpha'],
+        ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_pass4=s3']),
+    # The distortion through s2 as the opaque lava's, the depth through s3.
+    'procgen_lava_monster_opaque_pbr_rock': lambda slot: _a_with(
+        _a_actor('ProcgenLavaRock', 'ActorBlendSoftFade')(slot), ['D4_S_uvNoiseSampler=s2']),
+    'aaikman_shaderTest': lambda slot: ('water_blend_ps_main', ['EnvShaderTest', alpha_test(slot),
+                                                                'Decal' + facing(slot), 'BlendWhole']),
+}
+
+
+@forward_translator(*_A_PS)
+def _a_ps(slot):
+    return _A_PS[slot['retail'][0]['shader']](slot)
+
+
+def _a_like(shader):
+    """The opaque sibling's vertex translator, asked on this program."""
+    return lambda slot: VERTEX_TRANSLATORS[shader](slot)
+
+
+def _a_red_masked(spec):
+    """@p spec's wind masked by the vertex colour's red too (V1's VertexWindNoiseRedMask)."""
+    entry, specialize, *extra = spec
+    return (entry, [s.replace('VertexWindNoise<', 'VertexWindNoiseRedMask<') for s in specialize], *extra)
+
+
+#: Each vs_forward program of the soft surfaces -> its spec; the shaders' other slots decline.
+_A_VS = {
+    # 171: the skinned `_vertexAnim` uber's wind noise and pairs; 179, the waterfall's, its wind
+    # masked by the vertex red where Use Vertex Red for Vert Anim Mask is on.
+    '5f6b99d7239a1a69': _a_like('vfx_actor_gbuffer_uber_lit_pbr_vertexAnim_skinEnabled'),
+    '6572be89e809b4b2': lambda slot: _a_red_masked(
+        VERTEX_TRANSLATORS['vfx_actor_gbuffer_uber_lit_pbr_vertexAnim_skinEnabled'](slot)),
+    # 289: the heroes' colour noise: the mounts' sets (the raw normal at TEXCOORD11, fourteen
+    # transforms from 12, zeros after), the fade alone on COLOR0.
+    'b74a2c6dab831477': _a_like('mount_opaque_colorNoise_emissive'),
+    # 88: the same sets and one more transform, the noise directional's maps through transforms
+    # 4 and 2, zeros on to TEXCOORD20 (the animation's offset).
+    '376437caaab5b07d': lambda slot: ('object_anim_vs_main', [
+        _env_list(' '.join(map(str, range(15))) + ' - - -', 'ActorRawNormalAt<11>', 12),
+        'VertexNoiseDirectionalAt<4, 2>']),
+    # 379: the blood cover, instanced as the sphere map's: six sets on uv1 from TEXCOORD7.
+    'f9379ac5e54c3e1b': lambda slot: ('instanced_vs_main', ['VfxBloodCoverVertexUvs', normal_frame(slot)]),
+    # 186: the lava rock: the actor sets, the colour raw at TEXCOORD14, pushed along the normal.
+    '69b80f733d7efccc': lambda slot: ('object_anim_vs_main', [
+        'ActorColorAtUvs<%s, 14>' % _actor_uvs(slot).replace('ActorUvs', 'ActorColorUvs'), 'VertexNormalOffset']),
+    # 81: the shader test's bare frame.
+    '3409fb6094ee4b50': lambda slot: ('object_pose_vs_main', [_env_list(''), 'ObjectRestPose<NoVertexAnim>']),
+}
+
+_A_VS_SHADERS = ('vfx_actor_gbuffer_unique_waterfall', 'vfx_actor_gBufferWater_uber_lit_pbr_vertexAnim_skinEnabled',
+                 'hero_gsoft_alphatest_colorNoise_emissive', 'hero_gsoft_colorNoise_emissive',
+                 'hero_gsoft_colorNoise_emissive_vertAnim_noise_directional', 'vfx_actor_unique_bloodCover',
+                 'procgen_lava_monster_opaque_pbr_rock', 'aaikman_shaderTest')
+
+
+@vertex_translator(*_A_VS_SHADERS)
+def _a_vs(slot):
+    fn = _A_VS.get(slot['program'])
+    return fn(slot) if fn else None
+
+
+# ---- V5 round 4 (fork K) ----
+# The sky (layer 2, drawn in the lit stage): its domes, textured cards and clouds under
+# roots/sky/, each writing three targets (the colour less the sky's emission share, the
+# velocity, the share).
+
+#: Each pixel slot's first shader -> its graph under sky_ps_main.
+_K_PS = {
+    'sky': 'SkyAtmosphere',
+    'sky_blizzcon2019': 'SkyGraded',
+    'sky_bg': 'SkyBackground',
+    'sky_bg_fogged': 'SkyBackgroundFogged',
+    'IGC_sla_sky_bg': 'SkyCinematicBackground',
+    'lighting_lookdev_SkyShader_test_01': 'SkyLookdev',
+    'sky_transparent': 'SkyTransparent',
+    'cloud_2d_dynamic_horizon': 'SkyCloudHorizon',
+    'cloud_2d_dynamic_nofade': 'SkyCloudsOvercast',
+    'cloud_2d_blizzcon2019': 'SkyCloudsGraded',
+}
+#: The glowing ones, under sky_glow_ps_main.
+_K_GLOW_PS = {
+    'sky_transparent_glow': 'SkyTransparentGlow',
+    'IGC_moon_sky_transparent_glow': 'SkyMoon',
+}
+
+
+@forward_translator(*_K_PS, *_K_GLOW_PS)
+def _k_ps(slot):
+    shader = slot['retail'][0]['shader']
+    if shader in _K_GLOW_PS:
+        return 'sky_glow_ps_main', [_K_GLOW_PS[shader]]
+    return 'sky_ps_main', [_K_PS[shader]]
+
+
+#: Each vs_forward program of the sky -> its placing and graph; the shaders' other slots decline.
+_K_VS = {
+    '38fe732d73f0587d': ['SkyPlaceRaw', 'SkyCloudWindUvs'],          # 92: the clouds
+    '72b85b631d541e4f': ['SkyPlaceRaw', _env_list('')],              # 198: the domes
+    'a7dc8bf1d49037f8': ['SkyPlaceRaw', 'SkyMoonUvs'],               # 266: the moon
+    'b58524d06c41aa76': ['SkyPlaceRaised', _env_list('u0 -')],      # 286: the horizon's clouds
+    'e5632c2f5eea02bb': ['SkyPlaceRaw', _env_list('0 -')],          # 355: the textured cards
+    'ea4ac43c6bc1359f': ['SkyPlaceScaled', _env_list('')],          # 359: sky_bg
+    'f5a165cfea7a452e': ['SkyPlaceScaled', _env_list('')],          # 374: sky_bg_fogged
+}
+
+
+@vertex_translator(*_K_PS, *_K_GLOW_PS)
+def _k_vs(slot):
+    spec = _K_VS.get(slot['program'])
+    return ('sky_vs_main', list(spec)) if spec else None
+
+
+# ---- V5 round 4 (fork W3) ----
+# The water and soft surfaces forks W and W2 left: each pixel slot's first shader below, and
+# the vertex programs of _W3_VS, which fork W's translator declines.
+
+def _w3_view(graph, samplers, blend='BlendGraphAlpha', extra=()):
+    """A graph building its normal in view space, under fork W's water_blend root."""
+    return lambda slot: ('water_blend_ps_main', [graph, alpha_test(slot), 'Decal' + facing(slot), blend],
+                         ['D4_S_' + s for s in samplers.split()] + list(extra))
+
+
+def _w3_soft(graph, samplers, blend='BlendSoftEdge'):
+    """A graph with its normal in the tangent frame, under the G-buffer blend root."""
+    return lambda slot: ('gbuffer_blend_ps_main', [graph, alpha_test(slot), 'Decal' + facing(slot), blend],
+                         ['D4_S_' + s for s in samplers.split()])
+
+
+#: Each pixel slot's first shader -> its translator.
+_W3_PS = {
+    # The exposure through s1, the blue noise through s2; the heroes' druid ramp through s3.
+    'prop_def_gsoft_glass_wigglyHighlight': _w3_view('EnvSoftGlassWiggly<SoftGlassPropLayout, SoftGlassFormNone>',
+                                                     'exposureSampler=s1 point=s2'),
+    'hero_opaque_gsoft_glass_wigglyHighlight': _w3_view('EnvSoftGlassWiggly<SoftGlassHeroLayout, SoftGlassFormDruid>',
+                                                        'exposureSampler=s1 point=s2 dissolveSampler=s3'),
+    # The blue noise through s1, the refraction copy through s2, the depth through s3.
+    'scene_def_gsoft_ice_parallax_B': _w3_view('WaterIceLayered', 'point=s1 pass3=s2 pass4=s3', 'BlendWhole'),
+    # The page table through s1, the blue noise through s2, the depth through s3, the caches through s4.
+    'scene_def_gsoft_parallax_ice': _w3_view('WaterIceParallax', 'pageSampler=s1 point=s2 pass4=s3 cacheSampler=s4',
+                                             'BlendWhole'),
+    # The page table through s1, the refraction copy through s2, the depth through s3, the caches through s4.
+    'scene_def_gsoft_parallax_ice_soulstone': _w3_view('WaterIceSoulstone',
+                                                       'pageSampler=s1 pass3=s2 pass4=s3 cacheSampler=s4', 'BlendWhole'),
+    # The damage ramp through s0, the maps through s1, the exposure through s2, the noise through
+    # s3, the depth through s4, the gradient through s5.
+    'vfx_actor_unique_ancient_gsoft': _w3_view('VfxActorAncientSoft', 'rampSampler=s0 material=s1 exposureSampler=s2 '
+                                               'vfxNoiseSampler=s3 pass4=s4 gradientSampler=s5'),
+    # The blue noise through s0, the refraction copy through s1, the maps through s2, the depth through s3.
+    'IGC_water': _w3_view('WaterIgcDistorted', 'point=s0 pass3=s1 material=s2 pass4=s3', 'BlendWhole'),
+    # The maps through s0, the exposure through s1, the blue noise through s2; the emissive
+    # colour's transform at CBMatTex 20.
+    'treasure_goblin_socketable': _w3_view('GoblinSocketable', 'exposureSampler=s1 point=s2',
+                                           extra=['D4_MATTEX_EMISSIVE=20']),
+    # The maps through s0, the blue noise through s1, the refraction copy through s2, the
+    # noises through s3, the depth through s4; the emissive colour's transform at CBMatTex 28.
+    'procgen_water_golem': _w3_view('WaterGolem', 'point=s1 pass3=s2 uvNoiseSampler=s3 pass4=s4',
+                                    extra=['D4_MATTEX_EMISSIVE=28']),
+    # The maps through s0, the blue noise through s1, the depth through s2.
+    'scene_def_gsoft_blendheight': _w3_soft('EnvSoftBlendHeight', 'point=s1 pass4=s2'),
+    # The scene's soft basic (fork S1's graph) laid as water: no exposure.
+    'scene_def_gwatr_basic': _w3_soft('EnvSoftWorldDyeHsv', 'point=s1 pass4=s2'),
+    # The maps through s0, the blue noise through s1, the refraction copy and the ripples
+    # through s2, the depth through s3.
+    'scene_def_gwatr_worldUV': _w3_view('WaterWorldUv', 'point=s1 pass3=s2 pass4=s3', 'BlendSoftEdge'),
+    # The maps through s0, the depth through s1.
+    'scene_def_gsoft_parallax': _w3_soft('EnvSoftParallaxDepthColor', 'pass4=s1'),
+    # The maps through s0, the refraction copy and the ripples through s1, the depth through s2.
+    'scene_def_gwatr_rising': _w3_view('WaterRising', 'pass3=s1 pass4=s2'),
+    # Layer 18's waterfall: fork A's layer-22 waterfall (`vfx_actor_gbuffer_unique_waterfall`) as it is.
+    'vfx_actor_gwater_unique_waterfall': _a_vfx_soft_tested('VfxFormVertexAnimDithered',
+                                                            _VFX_DITHERED_SAMPLERS + ['D4_S_pass4=s6']),
+}
+
+
+@forward_translator(*_W3_PS)
+def _w3_ps(slot):
+    return _W3_PS[slot['retail'][0]['shader']](slot)
+
+
+_W3_WS_NOISE = 'VertexWsNoiseAt<WsNoiseObject, VertexWindNoise<WindNoiseRest, 1, 0, 2>>'
+
+#: Each vs_forward program of _W3_VS -> its spec: the IGC blood's value noise
+#: (graphs/vertex/water_noise.slang), on the instance stream or at rest.
+_W3_VS = {
+    # 109: the static water's, its instance's TEXCOORD16 on TEXCOORD7; the normal rows it reads
+    # turn the noise alone, its normal takes view . world. No fade floor.
+    '448a68ce060a1809': _w_spec('instanced_anim_fade_vs_main', _env_list('I16 0 1 2 [1] 3 [2] [3] -'), 'WorldViewFrame',
+                                'VertexWsNoiseAt<WsNoiseInstance, VfxInstanceWindNoise<2, 1, 3>>', 'FadeUnfloored'),
+    # 116: the glob's, the vertex colour in linear; 128: the static blood's.
+    '464699e62eb9dc0e': _w_spec('object_pose_vs_main', _env_list('0 1 [0] 2 [1] [2]', 'RawLinearColor', 8),
+                                'ObjectRestPose<%s>' % _W3_WS_NOISE),
+    '4c4dd7c92fbd4554': _w_spec('object_pose_vs_main', _env_list('0 1 [0] 2 [1] [2]', first=8),
+                                'ObjectRestPose<%s>' % _W3_WS_NOISE),
+    # 327: the ancient's point and uvs raw, four pairs from TEXCOORD11, the alpha's fresnel after.
+    'd3b00d89c03b628e': _w_spec('object_vs_main', 'VfxActorRawListUvs<VfxActorSkinnedSpace, WaterPositionUv01Raw, '
+                                'WaterFresnelAlpha, 11, %d, %d, %d, %d>' % _v1_list_pairs('0 1 2 3')),
+    # 62: the water golem's rise (graphs/vertex/water_golem.slang), its uninverted fresnel at 17.
+    '26783e68880a954f': _w_spec('object_anim_vs_main', 'WaterGolemUvs<VertexGolemNoise, WaterFresnelUninverted>',
+                                'VertexGolemNoise'),
+    # 302: layer 18's waterfall, as fork A's layer-22 one (the wind masked by the vertex red).
+    'c2ae0d44f9306305': lambda slot: _a_red_masked(
+        VERTEX_TRANSLATORS['vfx_actor_gbuffer_uber_lit_pbr_vertexAnim_skinEnabled'](slot)),
+}
+
+
+def _w3_vs(earlier):
+    """The vertex translator of _W3_VS's programs, the shader's earlier one for the rest."""
+    return lambda slot: _W3_VS[slot['program']](slot) if slot['program'] in _W3_VS else earlier(slot)
+
+
+for _w3_shader in ('IGC_actor_water_pbr_blood_static', 'IGC_actor_water_pbr_blood_glob_FBX',
+                   'IGC_actor_gbuff_pbr_blood_static', 'vfx_actor_unique_ancient_gsoft', 'procgen_water_golem',
+                   'vfx_actor_gwater_unique_waterfall'):
+    VERTEX_TRANSLATORS[_w3_shader] = _w3_vs(VERTEX_TRANSLATORS[_w3_shader])
+
+
+# ---- V5 round 4 (fork A2) ----
+# The layer-22 actor and effect surfaces fork A left: the unique uber's membranes, the inferno
+# and the zeal afterimage, the toxified monster, the lava rock's layered dissolve and the
+# item's colour noise.
+
+def _a2_membrane(slot):
+    """The membranes: the G-buffer uber's sets (vfx_uv_defines), the depth's sampler last."""
+    policies = vfx_actor_policies(slot)
+    form = 'VfxMembraneSkinned' if policies[0] == 'VfxActorSkinned' else 'VfxMembraneRigid'
+    return ('water_blend_ps_main', ['VfxActorSoftMembrane<%s, %s, %s, %s>' % (*policies, form), alpha_test(slot),
+                                    'Decal' + facing(slot), 'BlendGraphAlpha'],
+            vfx_uv_defines(slot) + _VFX_DITHERED_SAMPLERS + ['D4_S_pass4=s6'])
+
+
+def _a2_item_color_noise(slot):
+    """The item's colour noise: the unique wings' graph, sets and samplers (it reads no depth),
+    laid over the G-buffer by the graph's own alpha (opacity map by albedo alpha)."""
+    spec = _actor_item_unique_wings(slot)
+    if spec is None:
+        return None
+    return ('actor_blend_ps_main', [spec[1][0], alpha_test(slot), 'Decal' + facing(slot), clip_volume(slot),
+                                    'ActorBlendGraph'], spec[2])
+
+
+def _a2_inferno(slot):
+    """The inferno and the zeal afterimage: the simple hit flash's samplers, the depth's last."""
+    return ('water_blend_ps_main', ['VfxUniqueInferno', alpha_test(slot), 'Decal' + facing(slot), 'BlendGraphAlpha'],
+            ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_point=s3',
+             'D4_S_vfxNoiseSampler=s4', 'D4_S_pass4=s5'])
+
+
+#: Each pixel slot's first shader -> its translator.
+_A2_PS = {
+    'vfx_actor_unique_uber_lit_pbr_pbrTex_membrane': _a2_membrane,
+    'vfx_actor_unique_uber_lit_pbr_pbrTex_skinEnabled_membrane': _a2_membrane,
+    'vfx_actor_unique_inferno': _a2_inferno,
+    'vfx_actor_unique_zeal_afterimage': _a2_inferno,
+    # The character root, the graph's alpha softened by itself; the depth's sampler last.
+    'toxified_monster_opaque_pbr': _a_actor('MonsterToxified', 'ActorBlendGraph'),
+    # The distortion through s2 as the rock's, the depth through s3.
+    'procgen_lava_monster_opaque_pbr_rock_layeredDissolve': lambda slot: _a_with(
+        _a_actor('ProcgenLavaRockLayered', 'ActorBlendSoftFade')(slot), ['D4_S_uvNoiseSampler=s2']),
+    'item_gosft_colorNoise_emissive': _a2_item_color_noise,
+}
+
+
+@forward_translator(*_A2_PS)
+def _a2_ps(slot):
+    return _A2_PS[slot['retail'][0]['shader']](slot)
+
+
+def _a2_uber_uvs(space, root):
+    """The G-buffer uber's sets and its alpha and emissive fresnel, @p space's vertex."""
+    graph = lambda slot: 'VfxActorUvs<%s, VfxFresnelAlphaEmissive, %d>' % (space, _transform_count(slot))
+    if root == 'instanced':
+        return lambda slot: ('instanced_vs_main', [graph(slot), normal_frame(slot)])
+    return lambda slot: ('object_vs_main', [graph(slot)])
+
+
+#: Each vs_forward program of these shaders -> its spec; their other slots decline.
+_A2_VS = {
+    '71891bab30189f8f': _a2_uber_uvs('VfxActorInstance', 'instanced'),       # 196: the membrane
+    '67dcfc21204143b6': _a2_uber_uvs('VfxActorInstance', 'instanced'),       # 183: with distortion
+    'd37f32b8400da7e6': _a2_uber_uvs('VfxActorSkinnedSpace', 'object'),      # 326: skinned
+    '13b1ae4ac922638d': _a2_uber_uvs('VfxActorSkinnedSpace', 'object'),      # 32: skinned, distortion
+    # 249: the inferno's and the zeal's five pairs from TEXCOORD7, the fresnel at TEXCOORD10.
+    '9b612a73e99918d1': lambda slot: ('object_vs_main', [
+        'VfxActorIndexedUvs<VfxActorSkinnedSpace, VfxFresnelInversePower, 7, %d, 0>' % _transform_count(slot)]),
+    # 356: the toxified monster: the actor sets, the colour raw at TEXCOORD15.
+    'e7cbaf6530fea3dd': lambda slot: ('object_vs_main', [
+        'ActorColorAtUvs<%s, 15>' % _actor_uvs(slot).replace('ActorUvs', 'ActorColorUvs')]),
+    # 195: the lava rock's layered dissolve: the dissolve's sets, the colour raw at TEXCOORD15.
+    '70cbefe7920eb39f': lambda slot: ('object_vs_main', ['LavaRockLayeredUvs']),
+}
+
+_A2_VS_SHADERS = ('vfx_actor_unique_uber_lit_pbr_pbrTex_membrane',
+                  'vfx_actor_unique_uber_lit_pbr_pbrTex_skinEnabled_membrane', 'vfx_actor_unique_inferno',
+                  'vfx_actor_unique_zeal_afterimage', 'toxified_monster_opaque_pbr',
+                  'procgen_lava_monster_opaque_pbr_rock_layeredDissolve')
+
+
+@vertex_translator(*_A2_VS_SHADERS)
+def _a2_vs(slot):
+    fn = _A2_VS.get(slot['program'])
+    return fn(slot) if fn else None

@@ -35,6 +35,7 @@ __include "graphs/env/scene/procgen_apparition";
 __include "graphs/env/scene/procgen_firechain";
 __include "graphs/env/scene/remesh";
 __include "graphs/env/scene/remesh_water";
+__include "graphs/env/scene/shader_test";
 __include "graphs/env/scene/shadow";
 __include "graphs/env/scene/shifting_sands";
 __include "graphs/env/scene/snow";

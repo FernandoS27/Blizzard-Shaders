@@ -27,3 +27,12 @@ public struct D4ForwardVelocity
     public float4 color : SV_Target0;
     public float4 velocity : SV_Target1;
 };
+
+/// A sky program (layer 2, the lit stage): its colour less the share scene::skyEmissionShare()
+/// lays apart, the screen velocity, and that share with the program's glow (w 1).
+public struct D4Sky
+{
+    public float4 color : SV_Target0;
+    public float4 velocity : SV_Target1;
+    public float4 emission : SV_Target2;
+};

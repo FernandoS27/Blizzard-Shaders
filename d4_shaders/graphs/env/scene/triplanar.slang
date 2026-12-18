@@ -45,34 +45,43 @@ float triplanarRoughness(float3 p, float3 n, float power)
                      pow(abs(dot(n, float3(0.0, 1.0, 0.0))), power)),
                 sampleMap(roughness, p.yx).x, pow(abs(dot(n, float3(0.0, 0.0, 1.0))), power));
 }
+
+/// EnvTriplanar's surface, whole: the soft forms take it without the dither's coverage, whose
+/// blue noise their programs do not read.
+Surface triplanarSurface(Interpolants i)
+{
+    float3 p = mat(EnvWorldProjectionTiling) * worldPosition(i);
+    float3 n = viewToWorld(i.viewNormal());
+    float power = mat(EnvWorldProjectionMaskPower);
+    float towardsX = saturate(pow(abs(n.x), power));
+
+    float3 projected = lerp(lerp(sampleMap(albedo, p.yz).xyz, sampleMap(albedo, p.xz).xyz,
+                              pow(abs(dot(n, float3(0.0, 1.0, 0.0))), power)),
+                         sampleMap(albedo, p.yx).xyz, pow(abs(dot(n, float3(0.0, 0.0, 1.0))), power));
+
+    float3 nn = env::triplanarNormal(p, n, power, towardsX);
+    float rough = env::triplanarRoughness(p, n, power);
+    float3 color = saturate(saturate(projected) * mat(EnvAlbedoBrightness));
+
+    Surface s;
+    s.albedo = helltideDesaturate(color);
+    s.roughness = roughnessLerp(saturate(rough), mat(EnvRoughnessLerp));
+    s.metal = gbuffer::encodeMetal(0.0);
+    s.ao = 1.0;
+    s.normal = mul((float3x3)scene::view(), nn);
+    s.emission = 0.0;
+    s.coverage = 1.0;
+    s.alpha = 1.0;
+    return s;
+}
 } // namespace diablo4::env
 
 public struct EnvTriplanar : IViewGraph
 {
     public static Surface evaluate(Interpolants i)
     {
-        float3 p = mat(EnvWorldProjectionTiling) * worldPosition(i);
-        float3 n = viewToWorld(i.viewNormal());
-        float power = mat(EnvWorldProjectionMaskPower);
-        float towardsX = saturate(pow(abs(n.x), power));
-
-        float3 projected = lerp(lerp(sampleMap(albedo, p.yz).xyz, sampleMap(albedo, p.xz).xyz,
-                                  pow(abs(dot(n, float3(0.0, 1.0, 0.0))), power)),
-                             sampleMap(albedo, p.yx).xyz, pow(abs(dot(n, float3(0.0, 0.0, 1.0))), power));
-
-        float3 nn = env::triplanarNormal(p, n, power, towardsX);
-        float rough = env::triplanarRoughness(p, n, power);
-        float3 color = saturate(saturate(projected) * mat(EnvAlbedoBrightness));
-
-        Surface s;
-        s.albedo = helltideDesaturate(color);
-        s.roughness = roughnessLerp(saturate(rough), mat(EnvRoughnessLerp));
-        s.metal = gbuffer::encodeMetal(0.0);
-        s.ao = 1.0;
-        s.normal = mul((float3x3)scene::view(), nn);
-        s.emission = 0.0;
+        Surface s = env::triplanarSurface(i);
         s.coverage = ditherVisible(i, ditherThreshold(i.position().xy));
-        s.alpha = 1.0;
         return s;
     }
 };

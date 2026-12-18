@@ -47,11 +47,11 @@ public struct EnvSceneVtex : IViewGraph
     {
         env::VirtualMips m = env::virtualMips(i);
         float3 color = saturate(mat(EnvAlbedoBrightness) *
-                                lerp(env::cacheAlbedo(m.fine.albedo), env::cacheAlbedo(m.coarse.albedo), m.blend));
-        float3 vn = mul((float3x3)scene::view(), env::cacheNormal(lerp(m.fine.normal, m.coarse.normal, m.blend)));
+                                lerp(env::cacheAlbedo(m.fine.albedo()), env::cacheAlbedo(m.coarse.albedo()), m.blend));
+        float3 vn = mul((float3x3)scene::view(), env::cacheNormal(lerp(m.fine.normal(), m.coarse.normal(), m.blend)));
         float3 tanView = viewToTangent(vn, i);
-        float2 roughMetal = lerp(m.fine.roughMetal, m.coarse.roughMetal, m.blend);
-        float2 flagsAo = lerp(m.fine.flagsAo, m.coarse.flagsAo, m.blend);
+        float2 roughMetal = lerp(m.fine.roughMetal(), m.coarse.roughMetal(), m.blend);
+        float2 flagsAo = lerp(m.fine.flagsAo(), m.coarse.flagsAo(), m.blend);
         float threshold = ditherThreshold(i.position().xy);
 
         Surface s;
@@ -89,13 +89,13 @@ public struct EnvBlendDirVtex : IGraph
 
         bool vtexOn = appearance::virtualTexture().w > 0.0;
         env::VirtualMips m = env::virtualMips(i);
-        float3 vtColor = lerp(env::cacheAlbedo(m.fine.albedo), env::cacheAlbedo(m.coarse.albedo), m.blend);
-        float2 e = lerp(m.fine.normal, m.coarse.normal, m.blend) * kCacheNormalRange - 2.0;
+        float3 vtColor = lerp(env::cacheAlbedo(m.fine.albedo()), env::cacheAlbedo(m.coarse.albedo()), m.blend);
+        float2 e = lerp(m.fine.normal(), m.coarse.normal(), m.blend) * kCacheNormalRange - 2.0;
         float r = dot(e, e);
         float2 vxy = e * sqrt(max(1.0 - r * kCacheNormalQuarter, 0.0));
         float3 blended = float3(lerp(n.xy, vxy, blend), blend * ((1.0 - n.z) - r * 0.5) + n.z);
-        float2 roughMetal = lerp(m.fine.roughMetal, m.coarse.roughMetal, m.blend);
-        float vtAo = lerp(m.fine.flagsAo.y, m.coarse.flagsAo.y, m.blend);
+        float2 roughMetal = lerp(m.fine.roughMetal(), m.coarse.roughMetal(), m.blend);
+        float vtAo = lerp(m.fine.flagsAo().y, m.coarse.flagsAo().y, m.blend);
         float rough = sampleMap(roughness, at.albedo).x, metalMap = sampleMap(metal, at.albedo).x;
         float occlusion = sampleMap(ao, at.occlusion(at.albedo)).x;
         float3 color = saturate((vtexOn ? lerp(c, vtColor, blend) : c) * mat(EnvAlbedoBrightness));

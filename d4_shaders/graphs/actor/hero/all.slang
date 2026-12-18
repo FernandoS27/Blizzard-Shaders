@@ -15,6 +15,7 @@ __include "graphs/actor/hero/cloth_dither";
 __include "graphs/actor/hero/cloth_twitch";
 __include "graphs/actor/hero/cloth_vanim";
 __include "graphs/actor/hero/color_noise";
+__include "graphs/actor/hero/color_noise_soft";
 __include "graphs/actor/hero/crystal";
 __include "graphs/actor/hero/dither";
 __include "graphs/actor/hero/flow_gem";

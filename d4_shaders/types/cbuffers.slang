@@ -339,6 +339,10 @@ public float4x4 pigmentProjection() { return float4x4(gOther[66], gOther[67], gO
 /// Rows 102 and 103 [inferred: the navmesh map (texture 211) laid over the world]: a world
 /// point's u and v in it, its x and y by each row's x and y, plus the row's z.
 [ForceInline] public float4 navmeshRow(uint row) { return gStatic[102 + row]; }
+
+/// Row 33 [inferred: the water's ripple height field, pass texture 20]: a world point's uv in
+/// it, ((x, y) - zw) by y about the centre with v flipped; the pixel programs step x across it.
+[ForceInline] public float4 rippleField() { return gStatic[33]; }
 } // namespace diablo4::scene
 
 namespace diablo4

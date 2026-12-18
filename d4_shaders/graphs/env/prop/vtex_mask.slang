@@ -43,15 +43,15 @@ public struct EnvPropVtexMask : IGraph
         float mipBlend = frac(lod);
         env::VirtualTexel fine = env::virtualTexel(vtUv, trunc(lod)), coarse = env::virtualTexel(vtUv, trunc(lod) + 1.0);
 
-        float3 vtColor = lerp(env::cacheAlbedo(fine.albedo), env::cacheAlbedo(coarse.albedo), mipBlend);
+        float3 vtColor = lerp(env::cacheAlbedo(fine.albedo()), env::cacheAlbedo(coarse.albedo()), mipBlend);
         float3 color = saturate(mat(EnvAlbedoBrightness) * (vtexOn ? lerp(c, vtColor, blend) : c));
-        float3 vn = mul((float3x3)scene::view(), env::cacheNormal(lerp(fine.normal, coarse.normal, mipBlend)));
+        float3 vn = mul((float3x3)scene::view(), env::cacheNormal(lerp(fine.normal(), coarse.normal(), mipBlend)));
         float3 tanView = viewToTangent(vn, i);
         float3 n = unpackNormal(sampleMap(normal, uv).xy);
-        float2 roughMetal = lerp(fine.roughMetal, coarse.roughMetal, mipBlend);
+        float2 roughMetal = lerp(fine.roughMetal(), coarse.roughMetal(), mipBlend);
         float aoMap = sampleMap(ao, at.maps.occlusion(uv)).x;
         float rough = sampleMap(roughness, uv).x, metalMap = sampleMap(metal, uv).x;
-        float occlusion = vtexOn ? lerp(aoMap, lerp(fine.flagsAo.y, coarse.flagsAo.y, mipBlend), blend) : aoMap;
+        float occlusion = vtexOn ? lerp(aoMap, lerp(fine.flagsAo().y, coarse.flagsAo().y, mipBlend), blend) : aoMap;
         float threshold = ditherThreshold(i.position().xy);
 
         Surface s;

@@ -16,6 +16,7 @@ __include "types/gbuffer";
 __include "types/material_defaults";
 __include "types/material_switches";
 __include "types/samplers";
+__include "types/sky_constants";
 __include "types/streams";
 __include "types/textures";
 __include "types/transport";

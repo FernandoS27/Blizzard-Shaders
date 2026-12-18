@@ -81,11 +81,11 @@ the measured record are WhiteoutFlakes' `D4_EXACT_SHADERS_PLAN.md`.
 | `cs_frame` | the colour table's build | 1 | 1 | 1 | 0 |
 | `vs_prepass` | `speedtree_vs` (SpeedTree 8's pre-pass: no UV transform) | 1 | 1 | 1 | 0 |
 | `ps_prepass` | `speedtree_prepass` (the leaves' alpha test; it writes depth alone) | 2 | 2 | 2 | 0 |
-| `ps_forward` | `particle_ps`: the particle (uber, polar, unique, flipbook, UI and the old particles), trail, lit and world trail graphs, and the model surfaces' (the blend, transparent, unique, flipbook, translucent and fresnel actors, weapon trails, mesh ropes); `forward_glow_ps` (a glow target beside the colour); `forward_velocity_ps` (a velocity target beside it) | 444 | 418 | 418 | 0 |
-| `vs_forward` | `particle_vs` (the billboard record, plain and polar), `particle_unfogged_vs` (the same with no fog), `trail_vs` (the trail's and rope's, unlit and lit), `actor_blend_vs` (a model's VFX surface), `actor_blend_moved_vs` (its animated and posed forms), `actor_unique_vs` (vertex animation textures), `actor_forward_vs` (instanced, with a normal frame), `nothing_vs` (a position alone); the G-buffer's `object_vs` roots for a few surfaces | 318 | 318 | 318 | 0 |
+| `ps_forward` | `particle_ps`: the particle (uber, polar, unique, flipbook, UI and the old particles), trail, lit and world trail graphs, and the model surfaces' (the blend, transparent, unique, flipbook, translucent and fresnel actors, weapon trails, mesh ropes); `forward_glow_ps` (a glow target beside the colour); `forward_velocity_ps` (a velocity target beside it); `gbuffer_blend_ps`, `water_blend_ps` and `actor_blend_ps` (layers 22 and 18, blended into the G-buffer's four targets); `sky_ps` and `sky_glow_ps` (layer 2, the sky) | 569 | 543 | 543 | 0 |
+| `vs_forward` | `particle_vs` (the billboard record, plain and polar), `particle_unfogged_vs` (the same with no fog), `trail_vs` (the trail's and rope's, unlit and lit), `actor_blend_vs` (a model's VFX surface), `actor_blend_moved_vs` (its animated and posed forms), `actor_unique_vs` (vertex animation textures), `actor_forward_vs` (instanced, with a normal frame), `nothing_vs` (a position alone); the G-buffer's `object_vs` roots for a few surfaces; `soft_instanced_up_vs` (the soft scene's instances), `sky_vs` (the sky, just in front of the far plane) | 390 | 390 | 390 | 0 |
 | `ps_gbuffer_particle` | `particle_gbuffer_ps`: the effects' template over the uber, `particle_pbr` and goop graphs | 40 | 40 | 40 | 0 |
 | `vs_gbuffer_particle` | `particle_gbuffer_vs` (the billboard record) | 12 | 12 | 12 | 0 |
-| **Total** | | **2,029** | **2,003** | **2,003** | **0** |
+| **Total** | | **2,226** | **2,200** | **2,200** | **0** |
 
 The 723 pixel slots are all 505 graph families:
 - 285 environment families: 221 plain and 64 layered;
@@ -101,8 +101,10 @@ All 476 vertex programs are ported, the animated ones included: banners, buoyanc
 flutter rigs, the hatred dissolve, the VFX tendrils, and the rigid- and soft-body vertex animation
 textures.
 
-The `forward` bundles draw after the lights: the particle, trail and rope programs, and the programs
-of the model surfaces on the forward layers. 26 of those pixel programs are not ported: glass,
+The `forward` bundles hold what draws after the lights: the particle, trail and rope programs, and
+the programs of the model surfaces on the forward layers, the sky's (layer 2) among them. They also
+hold the model surfaces of layers 22 and 18, the soft surfaces and the water, which blend into the
+G-buffer after its opaque layers. 26 of the forward pixel programs are not ported: glass,
 eyes, physical translucency, Mephisto's bubbles and veins, and seven whose light the game folds in
 ways the module does not carry yet. 22 lit vertex slots read the shadow maps through comparison
 samplers on colour textures, and build for D3D12 alone (below).
@@ -190,16 +192,16 @@ the slot table the renderer finds a material's programs in.
 | `ps_gbuffer` (723 ported) | 723 | 723 | 723 | 723 |
 | the frame's three (13 ported) | 13 | 13 | 13 | 13 |
 | the pre-pass's two (3 ported) | 3 | 3 | 3 | 3 |
-| `vs_forward` (318 ported) | 318 | 296 | 295 | 296 |
-| `ps_forward` (418 ported) | 418 | 418 | 418 | 418 |
+| `vs_forward` (390 ported) | 390 | 368 | 367 | 368 |
+| `ps_forward` (543 ported) | 543 | 543 | 543 | 543 |
 | `vs_gbuffer_particle` (12 ported) | 12 | 12 | 12 | 12 |
 | `ps_gbuffer_particle` (40 ported) | 40 | 40 | 40 | 40 |
-| **Total** | **2,003** | **1,981** | **1,980** | **1,981** |
+| **Total** | **2,200** | **2,178** | **2,177** | **2,178** |
 
 The engine target leaves out 22 ports, all D3D12-only: the lit particles' vertex slots in
-`vs_forward` (0, 6, 21, 30, 58, 69, 113, 125, 138, 148, 151, 173, 182, 187, 194, 207, 216, 238,
-239, 248, 270 and 286). Their lighting reads textures past the other backends' vertex layouts (t16
-and up; on WebGPU t12 and up, which also leaves out the old unfogged lit particle's slot 170), and
+`vs_forward` (0, 7, 23, 34, 64, 76, 133, 145, 161, 174, 178, 207, 217, 222, 231, 247, 257, 287,
+288, 299, 329 and 347). Their lighting reads textures past the other backends' vertex layouts (t16
+and up; on WebGPU t12 and up, which also leaves out the old unfogged lit particle's slot 204), and
 compares on colour views, where WGSL and MSL need depth views, so the other backends draw a lit
 particle on route A.
 

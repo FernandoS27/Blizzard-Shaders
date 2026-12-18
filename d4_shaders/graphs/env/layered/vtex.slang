@@ -47,7 +47,7 @@ public struct EnvLayered2Vtex : IViewGraph
         float blend = env::layer2Blend(facing2, height2) * mask1B;
 
         // Its normal, from world to tangent space, over layer 1's and the base's.
-        float3 vtexViewN = mul((float3x3)scene::view(), env::cacheNormal(lerp(fine.normal, coarse.normal, mipBlend)));
+        float3 vtexViewN = mul((float3x3)scene::view(), env::cacheNormal(lerp(fine.normal(), coarse.normal(), mipBlend)));
         float3 vtexTanN = viewToTangent(vtexViewN, i);
         float3 layer1N = unpackNormal(sampleMap(env::layer1NormalMap, uv1).xy);
         float strength = mat(EnvNormalBlendOverwriteStrength);
@@ -56,7 +56,7 @@ public struct EnvLayered2Vtex : IViewGraph
         float3 viewNormal = tangentToView(vtexOn ? normalize(float3(mixedXy, mixedZ)) : baseNormal, i);
 
         float3 color1 = sampleMap(env::layer1AlbedoMap, uv1).rgb;
-        float3 vtColor = lerp(env::cacheAlbedo(fine.albedo), env::cacheAlbedo(coarse.albedo), mipBlend);
+        float3 vtColor = lerp(env::cacheAlbedo(fine.albedo()), env::cacheAlbedo(coarse.albedo()), mipBlend);
         float3 color = vtexOn ? lerp(color1, vtColor, blend) : color1;
         float directional = env::directionalAmount(viewToWorld(viewNormal));
         color = saturate(matOn(EnvUseDirectionalColor) ? lerp(color, mat(LayeredDirectionalColor).xyz, directional) : color);
@@ -67,12 +67,12 @@ public struct EnvLayered2Vtex : IViewGraph
         color = helltideDesaturate(color);
 
         float rough1 = sampleMap(env::layer1RoughnessMap, uv1).x;
-        float rough = vtexOn ? lerp(rough1, lerp(fine.roughMetal.x, coarse.roughMetal.x, mipBlend), blend) : rough1;
+        float rough = vtexOn ? lerp(rough1, lerp(fine.roughMetal().x, coarse.roughMetal().x, mipBlend), blend) : rough1;
         float metal1 = matOn(EnvUseMetalnessTexture) ? sampleMap(metal, uv1).x : mat(Metalness);
-        float metalValue = (vtexOn ? lerp(metal1, lerp(fine.roughMetal.y, coarse.roughMetal.y, mipBlend), blend) : metal1) +
+        float metalValue = (vtexOn ? lerp(metal1, lerp(fine.roughMetal().y, coarse.roughMetal().y, mipBlend), blend) : metal1) +
                            (mask.x < mat(LayeredEdgeMetalnessThreshold) ? 0.0 : 1.0);
-        float flags = vtexOn ? blend * ((fine.flagsAo.x - 0.5) + mipBlend * (coarse.flagsAo.x - fine.flagsAo.x)) + 0.5 : 0.5;
-        float ao = vtexOn ? blend * ((fine.flagsAo.y - mask.y) + mipBlend * (coarse.flagsAo.y - fine.flagsAo.y)) + mask.y
+        float flags = vtexOn ? blend * ((fine.flagsAo().x - 0.5) + mipBlend * (coarse.flagsAo().x - fine.flagsAo().x)) + 0.5 : 0.5;
+        float ao = vtexOn ? blend * ((fine.flagsAo().y - mask.y) + mipBlend * (coarse.flagsAo().y - fine.flagsAo().y)) + mask.y
                           : mask.y;
 
         float threshold = ditherThreshold(i.position().xy);

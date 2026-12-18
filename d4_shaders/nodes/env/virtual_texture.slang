@@ -13,19 +13,24 @@ static const float kByteMax = 255.0;
 /// The YCoCg chroma's scale range and its mid-grey (128 / 255).
 static const float kChromaRange = 31.875, kChromaMid = 0.5019608;
 
-/// The virtual texture's caches at one mip: albedo (YCoCg), the world normal,
-/// roughness and metalness, and the G-buffer's flag bits and occlusion.
-struct VirtualTexel
-{
-    float4 albedo;
-    float2 normal, roughMetal, flagsAo;
-}
 
 float4 cacheTexel(Texture2D<float4> cache, float2 at)
 {
     uint width, height, levels;
     cache.GetDimensions(0, width, height, levels);
     return cache.SampleLevel(cacheSampler, at / float2(width, height), 0.0);
+}
+
+/// The virtual texture's caches at one mip, each read only where a program reads it (the game's
+/// declare only those): albedo (YCoCg), the world normal, roughness and metalness, and the
+/// G-buffer's flag bits and occlusion.
+struct VirtualTexel
+{
+    float2 at;
+    float4 albedo() { return cacheTexel(albedoCacheMap, at); }
+    float2 normal() { return cacheTexel(normalCacheMap, at).xy; }
+    float2 roughMetal() { return cacheTexel(roughMetalCacheMap, at).xy; }
+    float2 flagsAo() { return cacheTexel(flagsAoCacheMap, at).xy; }
 }
 
 /// @p uv (0..1 over the terrain) at mip @p mip: the page table places the
@@ -43,10 +48,7 @@ VirtualTexel virtualTexel(float2 uv, float mip)
     float2 cache = (tile * kByteMax * page.xy + border) + float2(within.x, 1.0 - within.y) * (tile - border * 2.0);
 
     VirtualTexel texel;
-    texel.albedo = cacheTexel(albedoCacheMap, cache);
-    texel.normal = cacheTexel(normalCacheMap, cache).xy;
-    texel.roughMetal = cacheTexel(roughMetalCacheMap, cache).xy;
-    texel.flagsAo = cacheTexel(flagsAoCacheMap, cache).xy;
+    texel.at = cache;
     return texel;
 }
 

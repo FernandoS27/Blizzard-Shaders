@@ -12,6 +12,7 @@ __include "graphs/actor/mount/celestial";
 __include "graphs/actor/mount/cloth";
 __include "graphs/actor/mount/cloth_dither";
 __include "graphs/actor/mount/color_noise";
+__include "graphs/actor/mount/color_noise_soft";
 __include "graphs/actor/mount/crystal";
 __include "graphs/actor/mount/gem";
 __include "graphs/actor/mount/glass";

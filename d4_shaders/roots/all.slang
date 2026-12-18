@@ -7,6 +7,10 @@
 #include "prelude.slangh"
 
 __include "roots/actor/actor_ps";
+__include "roots/blend/actor_blend_ps";
+__include "roots/blend/gbuffer_blend_ps";
+__include "roots/blend/soft_instanced_vs";
+__include "roots/blend/water_blend_ps";
 __include "roots/environment/env_basic_ps";
 __include "roots/environment/env_layered_ps";
 __include "roots/environment/instanced_vs";
@@ -19,6 +23,7 @@ __include "roots/frame/sun_ps";
 __include "roots/object/object_pose_vs";
 __include "roots/object/object_vs";
 __include "roots/object/vat_vs";
+__include "roots/sky/all";
 __include "roots/speedtree/speedtree_prepass_ps";
 __include "roots/speedtree/speedtree_ps";
 __include "roots/speedtree/speedtree_vs";

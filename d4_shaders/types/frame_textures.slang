@@ -20,11 +20,15 @@ using namespace diablo4::scene;
 #ifdef D4_VK_BINDINGS
 #define D4_PASS_TEXTURE(type, id) \
     [[vk::binding(D4_VK_T_pass##id, 1)]] type<float4> pass##id : register(D4_T_pass##id);
+#define D4_PASS_TEXTURE_AS(type, id, name) \
+    [[vk::binding(D4_VK_T_pass##id, 1)]] type<float4> name : register(D4_T_pass##id);
 #define D4_PASS_SAMPLER(type, n) \
     [[vk::binding(D4_VK_S_pass##n, 2)]] type passSampler##n : register(D4_S_pass##n);
 #else
 #define D4_PASS_TEXTURE(type, id) \
     type<float4> pass##id : register(D4_T_pass##id);
+#define D4_PASS_TEXTURE_AS(type, id, name) \
+    type<float4> name : register(D4_T_pass##id);
 #define D4_PASS_SAMPLER(type, n) \
     type passSampler##n : register(D4_S_pass##n);
 #endif
@@ -55,6 +59,9 @@ using namespace diablo4::scene;
 #endif
 #ifndef D4_T_pass19
 #define D4_T_pass19 t0
+#endif
+#ifndef D4_T_pass20
+#define D4_T_pass20 t0
 #endif
 #ifndef D4_T_pass22
 #define D4_T_pass22 t0
@@ -100,6 +107,9 @@ using namespace diablo4::scene;
 #endif
 #ifndef D4_T_pass85
 #define D4_T_pass85 t0
+#endif
+#ifndef D4_T_pass131
+#define D4_T_pass131 t0
 #endif
 #ifndef D4_T_pass134
 #define D4_T_pass134 t0
@@ -168,11 +178,19 @@ namespace diablo4::scene
 public float3 probeCoord(float3 dir) { return dir; }
 } // namespace diablo4::scene
 #endif
+/// Slot 9 to layer 18 (the water): the G-buffer's albedo after layer 22, and 131 its
+/// normal decoded to view space, both copied at half size by "PostFX Refraction Copy"
+/// (EffectRT 3 Refraction, 4 Floor Normal) [inferred: their binding to 9 and 131].
+D4_PASS_TEXTURE_AS(Texture2D, 9, refraction)
+D4_PASS_TEXTURE(Texture2D, 131)
 D4_PASS_TEXTURE(Texture2D, 15)
 /// DisplayMap's colour table, a 3D lookup.
 D4_PASS_TEXTURE(Texture3D, 16)
 D4_PASS_TEXTURE(Texture2D, 17)
 D4_PASS_TEXTURE(Texture2D, 19)
+/// The water's ripples [inferred]: a height field seen from above, centred on CBStatic
+/// 33.zw at 33.y per unit, one texel 33.x, which the water differences into a normal.
+D4_PASS_TEXTURE(Texture2D, 20)
 D4_PASS_TEXTURE(Texture2D, 22)
 D4_PASS_TEXTURE(Texture2D, 39)
 D4_PASS_TEXTURE(Texture2D, 40)

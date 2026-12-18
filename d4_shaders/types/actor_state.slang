@@ -172,4 +172,12 @@ public float2 matTexTransform(uint row, float2 uv)
     return float2(mad(gMatTex[row].y, uv.y, gMatTex[row].x * uv.x) + gMatTex[row].w,
                   mad(gMatTex[row + 1].y, uv.y, gMatTex[row + 1].x * uv.x) + gMatTex[row + 1].w);
 }
+
+/// matTexTransform with @p shift added to the offset first: u' = (w + shift.x) + (x u + y v),
+/// as the water golem's foam takes it.
+public float2 matTexTransformShifted(uint row, float2 uv, float2 shift)
+{
+    return float2((gMatTex[row].w + shift.x) + mad(gMatTex[row].y, uv.y, gMatTex[row].x * uv.x),
+                  (gMatTex[row + 1].w + shift.y) + mad(gMatTex[row + 1].y, uv.y, gMatTex[row + 1].x * uv.x));
+}
 } // namespace diablo4
