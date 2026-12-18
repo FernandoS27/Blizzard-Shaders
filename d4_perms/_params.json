@@ -3878,6 +3878,12 @@
    "water translucency"
   ]
  },
+ "IconMatteSkybox": {
+  "scalars": [],
+  "vectors": [
+   "color"
+  ]
+ },
  "Ideation_Hawezar_actor_transparent_softAlpha_pbr": {
   "scalars": [
    "UV Distortion Global Strength",
@@ -39303,6 +39309,14 @@
    "Env Alpha Start Max"
   ],
   "vectors": []
+ },
+ "sky_goldenimage_color": {
+  "scalars": [
+   "Emissive"
+  ],
+  "vectors": [
+   "color"
+  ]
  },
  "sky_transparent": {
   "scalars": [],

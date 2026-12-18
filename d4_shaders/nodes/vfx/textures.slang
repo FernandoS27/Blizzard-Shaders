@@ -212,4 +212,38 @@ public property Texture2D<float4> noiseMaskMap { get { return tex87; } }
 /// about the screen's centre (V5 round 3, fork L4) [inferred].
 public property Texture2D<float4> screenCutMap { get { return tex16; } }
 public property Texture2D<float4> screenWispMap { get { return tex42; } }
+/// The golden ghost hair's maps (V5 round 5, fork T2): the distortion that pushes its UVs; the
+/// vertex program's sway map, whose green is the hair's phase and whose blue masks its alpha
+/// [inferred]; its two alpha noises, and a third that lifts them.
+public property Texture2D<float4> hairDistortionMap { get { return tex10; } }
+public property Texture2D<float4> hairSwayMap { get { return worldDyeMask; } }
+public property Texture2D<float4> hairNoiseMap1 { get { return tex14; } }
+public property Texture2D<float4> hairNoiseMap2 { get { return tex12; } }
+public property Texture2D<float4> hairAlphaNoiseMap { get { return tex108; } }
+/// Mephisto's veins' maps (V5 round 5, fork M) [inferred]: how far along a vein each texel is, which
+/// the scalar frame's wipes reach (and, on the veins' own set, their pulse); the overdrive that
+/// lifts the frames; the body's glow and detail, which darken the emission; the mask, the glow's
+/// green and the tint's blue; and the veins' normal.
+public property Texture2D<float4> veinFrameMap { get { return tex16; } }
+public property Texture2D<float4> veinOverdriveMap { get { return tex99; } }
+public property Texture2D<float4> veinGlowMap { get { return tex100; } }
+public property Texture2D<float4> veinDetailMap { get { return tex42; } }
+public property Texture2D<float4> veinMaskMap { get { return tex13; } }
+public property Texture2D<float4> veinNormalMap { get { return tex49; } }
+/// Mephisto's UDIM veins' maps (V5 round 5, fork M) [inferred]: the height, which offsets the
+/// tiles' and the tertiary veins' UVs along the view and lights the tertiary veins; and the six
+/// tiles uv2's whole u picks among (red the tint's mask, green B the glow's, blue how far along a
+/// vein, alpha A the outer glow's), the first on the albedo's texture.
+public property Texture2D<float4> veinHeightMap { get { return tex209; } }
+public property Texture2D<float4> veinTileMap0 { get { return albedo; } }
+public property Texture2D<float4> veinTileMap1 { get { return tex13; } }
+public property Texture2D<float4> veinTileMap2 { get { return tex15; } }
+public property Texture2D<float4> veinTileMap3 { get { return tex116; } }
+public property Texture2D<float4> veinTileMap4 { get { return tex117; } }
+public property Texture2D<float4> veinTileMap5 { get { return tex118; } }
+/// The burning body's noise, raised to its dissolve's powers (V5 round 5, fork T2).
+public property Texture2D<float4> fireNoiseMap { get { return tex12; } }
+/// The deprecated lit uber's shape mask, which the shape is multiplied by (V5 round 5, fork T2)
+/// [inferred].
+public property Texture2D<float4> shapeMaskMap { get { return tex14; } }
 } // namespace diablo4::vfx

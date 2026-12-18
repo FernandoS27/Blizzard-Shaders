@@ -48,6 +48,7 @@ namespace diablo4::frame
 [ForceInline] public float4 pointLightShape(int row = 199) { return gLights[row + 2]; }
 [ForceInline] public uint pointLightHalves(int row = 199) { return asuint(gLights[row + 3].z); }
 [ForceInline] public float pointLightExponent(int row = 199) { return f16tof32(pointLightHalves(row) >> 16); }
+[ForceInline] public float pointLightProfiledSpecular(int row = 199) { return f16tof32(pointLightHalves(row) & 0xFFFFu); }
 /// CBLights 383..388, a spot light: its position, axis and falloff bias, cone (1 / radius,
 /// -, cos outer, cos inner), size (source radius, soft radius), falloff exponent (387.w's
 /// low half) and colour; the forward pass's spots likewise from their rows.

@@ -8380,13 +8380,13 @@ vertex_translator(*sorted({s for s, _ in _V5V_VS} | {s for s, _ in _V5V_SPECS} |
 # The constant dielectrics whose lights the game's fast math folds (graphs/vfx/actor_transparent_folded.slang,
 # graphs/vfx/actor_blend_lit_folded.slang), and fork A's lit forms whose products it ordered its own way.
 
-#: The lit transparent surfaces lit by the folded lights. `magenta` stays unbuilt: its constant
-#: albedo (1, 0, 1) has the compiler drop green's diffuse, ambient and emission and order green's
-#: specular apart from red's and blue's, so a few pixels differ by 1-16 ulp and a green NaN.
+#: The lit transparent surfaces lit by the folded lights. `magenta`'s (V5 round 5) is per channel:
+#: its constant albedo (1, 0, 1) has the compiler drop green's diffuse, ambient and emission and
+#: order green's specular apart from red's and blue's.
 for _shader, _light in (('IGC_POP_VAT_fire', 'VfxLitOpenRough'), ('IGC_POP_VAT_fire_DOFSupport_Dithering', 'VfxLitOpenRough'),
                         ('X1_SpiritRealm_Tainted', 'VfxLitOpenBlack'), ('X1_SpiritRealm', 'VfxLitOpenBlack'),
                         ('lacuni_trapper_bola_hlsl', 'VfxLitDimmedRough'),
-                        ('bloodTransformation_hlsl', 'VfxLitDimmedDielectric')):
+                        ('bloodTransformation_hlsl', 'VfxLitDimmedDielectric'), ('magenta', 'VfxLitDimmedMagenta')):
     _VFX_LIT_SURFACE_FRONTS[_shader] = _VFX_LIT_SURFACE_FRONTS[_shader][:2] + (_light,) + \
         _VFX_LIT_SURFACE_FRONTS[_shader][3:]
     _VFX_LIT_INEXACT.discard(_shader)
@@ -9734,3 +9734,278 @@ _A2_VS_SHADERS = ('vfx_actor_unique_uber_lit_pbr_pbrTex_membrane',
 def _a2_vs(slot):
     fn = _A2_VS.get(slot['program'])
     return fn(slot) if fn else None
+
+
+# ---- V5 round 5 (integrator) ----
+# The programs round 3 left open (glass, eyes, Mephisto's, translucency, the declined folds) and the
+# backdrop skies that share one vertex program.
+
+
+# ---- V5 round 5 (fork K2) ----
+# The backdrop skies (layer 2): one flat colour each under roots/sky/, on one vertex program
+# that writes the position and last frame's clip alone.
+
+#: Each backdrop's graph (graphs/sky/backdrop.slang), under sky_ps_main or the glowing root.
+_K2_PS = {'IconMatteSkybox': ('sky_ps_main', 'SkyMatte'),
+          'sky_goldenimage_color': ('sky_glow_ps_main', 'SkyGoldenImage')}
+
+
+@forward_translator(*_K2_PS)
+def _k2_ps(slot):
+    entry, graph = _K2_PS[slot['retail'][0]['shader']]
+    return entry, [graph]
+
+
+#: The backdrops' vs_forward program (9); their other slots decline.
+_K2_VS = {'04922656d5cfdf5f': ['SkyPlaceRaw', _env_list('')]}
+
+
+@vertex_translator(*_K2_PS)
+def _k2_vs(slot):
+    spec = _K2_VS.get(slot['program'])
+    return ('sky_vs_main', list(spec)) if spec else None
+
+
+# ---- V5 round 5 (fork T1) ----
+# The physically translucent env surfaces drawn forward on the opaque layer
+# (graphs/vfx/actor_physical_translucent.slang): their G-buffer forms' surfaces lit with the light
+# through them (nodes/vfx/actor_lighting_through.slang), the velocity beside.
+
+#: Their samplers: the material's, the fog's far depth (the exposure's), the blue noise's, the
+#: pass's (fog volumes, split sum, probes' cubes), the shadows' compare, the scene's depth.
+_T1_THROUGH_SAMPLERS = ['material', 'exposureSampler', 'point', 'pass1', 'pass2', 'pass3', 'passShadow', 'pass4']
+
+#: Per shader, its front and its samplers (the dissolve's edge gradient first).
+_T1_THROUGH_FRONTS = {
+    'scene_def_opaque_softBlendDithered_PhysicalTranslucency': ('VfxThroughScene', _T1_THROUGH_SAMPLERS),
+    'prop_def_opaque_softBlendDithered_physicalTranslucency_dissolve':
+        ('VfxThroughPropDissolve', ['gradientSampler'] + _T1_THROUGH_SAMPLERS),
+}
+
+
+@forward_translator(*_T1_THROUGH_FRONTS)
+def _t1_through_ps(slot):
+    front, samplers = _T1_THROUGH_FRONTS[slot['retail'][0]['shader']]
+    graph = 'VfxActorPhysicalTranslucent<%s, %s>' % (front, _vfx_lit_surface_facing(slot))
+    return ('vfx_forward_velocity_ps_main', [graph, alpha_test(slot)],
+            ['D4_S_%s=s%d' % (name, k) for k, name in enumerate(samplers)])
+
+
+# The lit uber's flip-blend lit through (graphs/vfx/actor_blend_lit_flip.slang): its sets by
+# permutation; the lit uber's samplers but the shape's, which the material's reads.
+_T1_FLIP_BLEND = 'vfx_actor_blend_uber_lit_flipBlendVerticalScroll_translucent'
+_T1_FLIP_BLEND_SETS = {
+    3: dict(normal=0, noise1=1, noise2=2, mask=3, distortion=4, color=5, shape=6, colorMask=7, dissolve=8),
+}
+_T1_FLIP_BLEND_SAMPLERS = ['rampSampler', 'material', 'exposureSampler', 'pass1', 'pass2', 'vfxNoiseSampler', 'passShadow',
+                           'pass4']
+
+
+@forward_translator(_T1_FLIP_BLEND)
+def _t1_flip_blend_ps(slot):
+    sets = _T1_FLIP_BLEND_SETS.get(slot['retail'][0]['perm'])
+    if sets is None:
+        return None
+    graph = ('VfxActorBlendLitThrough<VfxActorVertex, VfxShaperFlipBlend<VfxNoiseTwo>, VfxDistortionMapped, '
+             'VfxFormAlphaTest, VfxPbrMaterial, VfxLitFacingNone>')
+    return ('vfx_forward_ps_main', [graph, alpha_test(slot)],
+            vfx_pairs(sets, slot) + ['D4_S_%s=s%d' % (name, k) for k, name in enumerate(_T1_FLIP_BLEND_SAMPLERS)])
+
+
+# The cinematics' paint (graphs/vfx/actor_paint.slang): no maps; the damage ramp's, the exposure's
+# (and the fog's far depth), the pass's, the probes' cubes (pass 3) and the shadows' compare.
+@forward_translator('IGC_vfx_actor_transparent_paint_vertexAnim_lit')
+def _t1_paint_ps(slot):
+    samplers = ['rampSampler', 'exposureSampler', 'pass1', 'pass2', 'pass3', 'passShadow']
+    return ('vfx_forward_ps_main', ['VfxActorPaint', alpha_test(slot)],
+            ['D4_S_%s=s%d' % (name, k) for k, name in enumerate(samplers)])
+
+
+# The monsters drawn forward (graphs/vfx/actor_monster_transparent.slang): the material's, the
+# exposure's (and the fog's far depth), the pass's and the shadows' compare.
+@forward_translator('monster_transparent')
+def _t1_monster_ps(slot):
+    samplers = ['material', 'exposureSampler', 'pass1', 'passShadow']
+    return ('vfx_forward_ps_main', ['VfxMonsterTransparent<%s>' % _vfx_lit_surface_facing(slot), alpha_test(slot)],
+            ['D4_S_%s=s%d' % (name, k) for k, name in enumerate(samplers)])
+
+
+# ---- V5 round 5 (fork M) ----
+# Mephisto's bubbles (graphs/vfx/actor_mephisto_bubble.slang): the skinned lit uber's sets with the
+# normal's, from TEXCOORD8 (the `_vat3_sbd` copies' a TEXCOORD later); the lit uber's samplers.
+_MEPHISTO_BUBBLES = {
+    'vfx_actor_unique_mephisto_bubble': ('VfxBubbleGlowUber', 0),
+    'igc_blb_vfx_actor_unique_mephisto_bubble': ('VfxBubbleGlowCinematic', 0),
+    'igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd': ('VfxBubbleGlowCinematic', 2),
+}
+
+
+@forward_translator(*_MEPHISTO_BUBBLES)
+def _mephisto_bubble_ps(slot):
+    glow, shift = _MEPHISTO_BUBBLES[slot['retail'][0]['shader']]
+    sets = {name: k + shift for name, k in _with_normal(_VFX_BLEND_UV_SETS)[9].items()}
+    return ('vfx_forward_ps_main', ['VfxActorMephistoBubble<%s>' % glow, alpha_test(slot)],
+            vfx_pairs(sets, slot) + _VFX_BLEND_LIT_SAMPLERS)
+
+
+# Mephisto's veins (the same file): their maps' sets among the bubble's, packed from TEXCOORD9.
+_MEPHISTO_VEIN_SETS = dict(noise1=2, noise2=3, veinOverdrive=4, veinGlow=5, distortion=6, veinDetail=7, color=8, shape=9,
+                           veinMask=10, shapeAlt=11, normal=12, veinPulse=13, veinNormal=14, mask=15, colorMask=16,
+                           dissolve=17)
+
+forward_translator('IGC_BLB_FX_vein_actor_unique_mephisto_bubble')(lambda slot: (
+    'vfx_forward_ps_main', ['VfxActorMephistoVein', alpha_test(slot)],
+    vfx_pairs(_MEPHISTO_VEIN_SETS, slot) + _VFX_BLEND_LIT_SAMPLERS))
+
+# The UDIM veins (the same file): their maps' sets from TEXCOORD8, uv2 and the vertex fresnel in the
+# last; texture 209 their height. `_vat` reads its colour through the gradient's sampler where the
+# lit uber has the shape's; `_vat_static` has neither, nor the pulse map.
+TEXTURE_ROLES[209] = 'tex209'
+_MEPHISTO_UDIM_VEINS = {
+    'IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat': (
+        'VfxVeinColorGradient', 'VfxVeinPulsed',
+        dict(normal=2, veinPulse=3, noise1=4, veinHeight=5, noise2=6, veinOverdrive=7, veinGlow=8, mask=9, distortion=10,
+             veinDetail=11),
+        [s.replace('vfxShapeSampler', 'gradientSampler') for s in _VFX_BLEND_LIT_SAMPLERS]),
+    'IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat_static': (
+        'VfxVeinColorMasked', 'VfxVeinSteady',
+        dict(normal=0, noise1=1, veinHeight=2, noise2=3, veinOverdrive=4, veinGlow=5, mask=6, distortion=7, veinDetail=8,
+             color=9, colorMask=10),
+        ['D4_S_%s=s%d' % (name, k) for k, name in enumerate(['rampSampler', 'material', 'exposureSampler', 'pass1', 'pass2',
+                                                              'vfxNoiseSampler', 'passShadow', 'pass4'])]),
+}
+
+
+@forward_translator(*_MEPHISTO_UDIM_VEINS)
+def _mephisto_udim_vein_ps(slot):
+    color, pulse, sets, samplers = _MEPHISTO_UDIM_VEINS[slot['retail'][0]['shader']]
+    return ('vfx_forward_ps_main', ['VfxActorMephistoUdimVein<%s, %s>' % (color, pulse), alpha_test(slot)],
+            vfx_pairs(sets, slot) + samplers)
+
+
+# ---- V5 round 5 (fork T2) ----
+def _t2_lit_surface(slot, graph, root='vfx_forward_ps_main', extra=()):
+    """A lit transparent surface's spec (_vfx_lit_surface_ps's samplers) for its whole @p graph."""
+    frame = _VFX_LIT_SURFACE_SAMPLERS[:1] + (['point'] if 40 in slot['retail'][0]['textures'] else []) + \
+        _VFX_LIT_SURFACE_SAMPLERS[1:]
+    count = sum(1 for r in slot['measured']['resources'] if r[0] == 1)
+    names = (['material'] if count > len(frame) + len(extra) else []) + frame + list(extra)
+    return root, [graph, alpha_test(slot)], ['D4_S_%s=s%d' % (name, k) for k, name in enumerate(names)]
+
+
+# The golden ghost's hair (graphs/vfx/actor_golden_ghost_hair.slang): its pairs from TEXCOORD8 (uv1
+# first, for the sway map); the dissolve's cylinder through the program's one map transform. The
+# colour gradient's ramp sampler at s0, the material's s1, the exposure and the fog volumes' far
+# depth s2, the frame's passes after them.
+forward_translator('akarat_goldenGhost_hair')(lambda slot: (
+    'vfx_forward_ps_main', ['VfxGoldenGhostHair', alpha_test(slot)],
+    ['D4_VFX_PAIR_sway=0', 'D4_VFX_PAIR_dissolveAlt=2', 'D4_VFX_PAIR_noise1=3', 'D4_VFX_PAIR_color=4',
+     'D4_VFX_PAIR_ao=5', 'D4_VFX_PAIR_normal=6', 'D4_VFX_PAIR_distortion=7', 'D4_VFX_PAIR_alphaNoise=8',
+     'D4_VFX_PAIR_noise2=9', 'D4_VFX_PAIR_dissolve=11', 'D4_VFX_PAIR_roughness=12',
+     'D4_MATTEX_GOLDEN_DISSOLVE=%d' % mattex_row(slot),
+     'D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_pass1=s3', 'D4_S_pass2=s4',
+     'D4_S_pass3=s5', 'D4_S_passShadow=s6', 'D4_S_pass4=s7']))
+
+
+# A body burning away (graphs/vfx/actor_fire_pseudo.slang), lit as skin and unfogged: its maps'
+# pairs from TEXCOORD8, its noise's own sampler between the clouds' and the probes'.
+forward_translator('death_damageType_firePseudo_hell')(lambda slot: (
+    'vfx_forward_ps_main',
+    ['VfxActorTransparentUnfogged<VfxLitFrontFirePseudo, %s, VfxLitWrapped>' % _vfx_lit_surface_facing(slot),
+     alpha_test(slot)],
+    ['D4_FWD_PAIR_metal=2', 'D4_FWD_PAIR_ao=3', 'D4_FWD_PAIR_albedo=4', 'D4_FWD_PAIR_normal=5',
+     'D4_FWD_PAIR_emissive=6', 'D4_FWD_PAIR_noise=7', 'D4_FWD_PAIR_roughness=8', 'D4_FWD_PAIR_dissolve=9',
+     'D4_S_material=s0', 'D4_S_point=s1', 'D4_S_pass1=s2', 'D4_S_pass2=s3', 'D4_S_vfxNoiseSampler=s4',
+     'D4_S_pass3=s5', 'D4_S_passShadow=s6']))
+
+
+# The cinematics' transparent actor (graphs/vfx/actor_transparent_profiled.slang): its normal, detail
+# and distortion maps' pairs from TEXCOORD8, read through the probes' sampler; the scene's depth
+# through pass4's, after the shadows'.
+forward_translator('IGC_actor_transparent')(lambda slot: (
+    'vfx_forward_ps_main',
+    ['VfxActorTransparent<VfxLitFrontIgcActor, VfxLitFacingNone, VfxLitDimmedProfiled>', alpha_test(slot)],
+    ['D4_FWD_PAIR_normal=2', 'D4_FWD_PAIR_detail=3', 'D4_FWD_PAIR_distortion=4',
+     'D4_S_exposureSampler=s0', 'D4_S_point=s1', 'D4_S_pass1=s2', 'D4_S_pass2=s3', 'D4_S_pass3=s4',
+     'D4_S_passShadow=s5', 'D4_S_pass4=s6']))
+
+
+# The deprecated two-UV lit uber (graphs/vfx/actor_blend_lit_deprecated.slang): its shape masked by a
+# second map on its own pair, its light dimmed and never discarded.
+forward_translator('DEPRECATED_vfx_actor_transparent_vertexAnimation_twoSided_2UVs')(lambda slot: (
+    'vfx_forward_ps_main',
+    ['VfxActorBlendLitMaskMapped<VfxActorSkinned, VfxNoiseTwo, VfxDistortionMapped, VfxFormAlphaTest, '
+     'VfxPbrConstant, VfxLitFacingNone, VfxBlendLitDeprecated>', alpha_test(slot)],
+    vfx_pairs(dict(noise1=0, noise2=1, distortion=6, color=7, shape=9, shapeAlt=11, shapeMask=12, shapeMaskAlt=13,
+                   normal=14, mask=15, colorMask=16, dissolve=17), slot) +
+    ['D4_S_rampSampler=s0', 'D4_S_material=s1', 'D4_S_exposureSampler=s2', 'D4_S_pass1=s3', 'D4_S_pass2=s4',
+     'D4_S_vfxNoiseSampler=s5', 'D4_S_passShadow=s6', 'D4_S_pass4=s7']))
+
+
+# ---- V5 round 5 (fork G) ----
+# The cinematics' glass (graphs/vfx/actor_glass.slang) under roots/vfx/particle_ps.slang: an env
+# surface lit by nodes/vfx/pixel_lighting_glass.slang, the probes' light refracted through it.
+
+#: Per shader, its glass form.
+_G_GLASS_FORMS = {
+    'igc_glass': 'VfxGlassScene<true>',
+    'igc_fluid_test': 'VfxGlassScene<false>',
+    'igc_glass_actor': 'VfxGlassActor',
+}
+
+#: The glass's samplers: the maps', the fog's far depth (the exposure's), the blue noise's, the
+#: pass's (the split sum, projected textures, fog volumes), the clouds', the probes' cubes, the
+#: shadows' compare.
+_G_GLASS_SAMPLERS = ['material', 'exposureSampler', 'point', 'pass1', 'pass2', 'pass3', 'passShadow']
+
+
+@forward_translator(*_G_GLASS_FORMS)
+def _g_glass_ps(slot):
+    graph = 'VfxActorGlass<%s, %s>' % (_G_GLASS_FORMS[slot['retail'][0]['shader']], _vfx_lit_surface_facing(slot))
+    return ('vfx_forward_ps_main', [graph, alpha_test(slot)],
+            ['D4_S_%s=s%d' % (name, k) for k, name in enumerate(_G_GLASS_SAMPLERS)])
+
+
+# The stained glass: a lit transparent front of its own, under fork E's graph and samplers.
+_VFX_LIT_SURFACE_FRONTS['IGC_def_Transparent_StainedGlass'] = _vfx_lit('VfxLitFrontStainedGlass',
+                                                                       light='VfxLitOccludedUnlit')
+forward_translator('IGC_def_Transparent_StainedGlass')(_vfx_lit_surface_ps)
+
+# The refracting VAT actor (graphs/vfx/actor_vat_refract.slang): no maps, the frame's samplers.
+forward_translator('IGC_actor_gBuffer_vertexAnim_VAT_refract')(lambda slot: (
+    'vfx_forward_ps_main', ['VfxActorVatRefract<%s>' % _vfx_lit_surface_facing(slot), alpha_test(slot)],
+    ['D4_S_%s=s%d' % (name, k) for k, name in enumerate(_VFX_LIT_SURFACE_SAMPLERS)]))
+
+# Its screen-mapped variant, lit at roughness 0: its map's sampler, then the frame's.
+forward_translator('IGC_AQS_1050__actor_gBuffer_vertexAnim_VAT_refract')(lambda slot: (
+    'vfx_forward_ps_main', ['VfxActorVatRefractScreen<%s>' % _vfx_lit_surface_facing(slot), alpha_test(slot)],
+    ['D4_S_%s=s%d' % (name, k) for k, name in enumerate(['material'] + _VFX_LIT_SURFACE_SAMPLERS)]))
+
+
+# ---- V5 round 5 (fork Y) ----
+# The eyes (graphs/vfx/actor_eye.slang): fronts on VfxActorTransparent (the IGC eyelid's on its
+# unfogged sibling, whose light takes its specular level), fork E's samplers. The dilating eye is
+# fork Y2's, below.
+
+#: Per shader: its graph ('%s' its facing) and root.
+_Y_EYES = {
+    'igc_pfv_3110_vani_eye': ('VfxActorTransparent<VfxLitFrontEyeVani, %s, VfxLitOccluded>',
+                              'vfx_forward_velocity_ps_main'),
+    'Hero_Eye_WetPool': ('VfxActorTransparent<VfxLitFrontWetPool, %s, VfxLitDimmedWet>', 'vfx_forward_ps_main'),
+    'IGC_trans_pbr_world_position_opacity_eyelid_movement': (
+        'VfxActorTransparentSpecularUnfogged<VfxLitFrontIgcEyelid, %s, VfxLitOccludedSpecular>', 'vfx_forward_ps_main'),
+}
+
+
+@forward_translator(*_Y_EYES)
+def _y_eye_ps(slot):
+    graph, root = _Y_EYES[slot['retail'][0]['shader']]
+    return _t2_lit_surface(slot, graph % _vfx_lit_surface_facing(slot), root)
+
+
+# ---- V5 round 5 (fork Y2) ----
+# The IGC eye whose pupil breathes (graphs/vfx/actor_eye_dilation.slang): the eyelid's scalar layers
+# on a graph whose light picks the deferred lights' shading model per pixel; fork E's samplers.
+forward_translator('IGC_opaque_subsurface_pbr_eye_dilation')(lambda slot: _t2_lit_surface(
+    slot, 'VfxActorTransparentModelUnfogged<VfxLitFrontIgcEyeDilation, %s, VfxLitModelsOccluded>'
+    % _vfx_lit_surface_facing(slot)))

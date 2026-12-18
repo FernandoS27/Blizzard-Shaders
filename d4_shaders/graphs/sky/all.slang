@@ -6,6 +6,7 @@
 
 #include "prelude.slangh"
 
+__include "graphs/sky/backdrop";
 __include "graphs/sky/clouds";
 __include "graphs/sky/sky";
 __include "graphs/sky/textured";

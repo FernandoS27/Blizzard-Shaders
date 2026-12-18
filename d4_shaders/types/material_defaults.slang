@@ -214,6 +214,9 @@ static const float D4_MAT_AlphaSoftDistance = 0.0;
 #ifndef D4_MAT_AlphaSoftFadeOutDistance
 static const float D4_MAT_AlphaSoftFadeOutDistance = 0.0;
 #endif
+#ifndef D4_MAT_AlphaSoftFloor
+static const float D4_MAT_AlphaSoftFloor = 0.0;
+#endif
 #ifndef D4_MAT_AlphaSoftToHardBlend
 static const float D4_MAT_AlphaSoftToHardBlend = 0.0;
 #endif
@@ -397,6 +400,12 @@ static const float D4_MAT_CelestialStarEmissiveIntensity = 0.0;
 #ifndef D4_MAT_CenterFalloffPower
 static const float D4_MAT_CenterFalloffPower = 0.0;
 #endif
+#ifndef D4_MAT_CenterU
+static const float D4_MAT_CenterU = 0.0;
+#endif
+#ifndef D4_MAT_CenterV
+static const float D4_MAT_CenterV = 0.0;
+#endif
 #ifndef D4_MAT_CharacterDissolve
 static const float D4_MAT_CharacterDissolve = 0.0;
 #endif
@@ -451,6 +460,9 @@ static const float D4_MAT_ChrVfxLayerEmissiveTextureMultiplier = 0.0;
 #ifndef D4_MAT_ChromaticAberrationMul
 static const float D4_MAT_ChromaticAberrationMul = 0.0;
 #endif
+#ifndef D4_MAT_CloudEmissiveMultiplier1
+static const float D4_MAT_CloudEmissiveMultiplier1 = 0.0;
+#endif
 #ifndef D4_MAT_Color
 static const float4 D4_MAT_Color = float4(0.0, 0.0, 0.0, 0.0);
 #endif
@@ -486,6 +498,12 @@ static const float D4_MAT_ColorBlendMode = 0.0;
 #endif
 #ifndef D4_MAT_ColorDissolveInfluence
 static const float D4_MAT_ColorDissolveInfluence = 0.0;
+#endif
+#ifndef D4_MAT_ColorDissolvePowerOffsetMultiplierEdge
+static const float D4_MAT_ColorDissolvePowerOffsetMultiplierEdge = 0.0;
+#endif
+#ifndef D4_MAT_ColorDissolvePowerOffsetMultiplierEdgeBleed
+static const float D4_MAT_ColorDissolvePowerOffsetMultiplierEdgeBleed = 0.0;
 #endif
 #ifndef D4_MAT_ColorEmissiveNoiseType
 static const float D4_MAT_ColorEmissiveNoiseType = 0.0;
@@ -1102,6 +1120,9 @@ static const float D4_MAT_EnvAlphaStartMax = 0.0;
 #ifndef D4_MAT_EnvAlphaStartMin
 static const float D4_MAT_EnvAlphaStartMin = 0.0;
 #endif
+#ifndef D4_MAT_EnvBaseOffset
+static const float D4_MAT_EnvBaseOffset = 0.0;
+#endif
 #ifndef D4_MAT_EnvBlendBias
 static const float D4_MAT_EnvBlendBias = 0.0;
 #endif
@@ -1582,6 +1603,9 @@ static const float D4_MAT_EnvNormalMultiplierMaskEnd = 0.0;
 #ifndef D4_MAT_EnvNormalMultiplierMaskStart
 static const float D4_MAT_EnvNormalMultiplierMaskStart = 0.0;
 #endif
+#ifndef D4_MAT_EnvOffsetStrength
+static const float D4_MAT_EnvOffsetStrength = 0.0;
+#endif
 #ifndef D4_MAT_EnvOffsetU
 static const float D4_MAT_EnvOffsetU = 0.0;
 #endif
@@ -1767,6 +1791,12 @@ static const float D4_MAT_EnvTranslucencyScaleNight = 0.0;
 #endif
 #ifndef D4_MAT_EnvTranslucencyScreenInfluence
 static const float D4_MAT_EnvTranslucencyScreenInfluence = 0.0;
+#endif
+#ifndef D4_MAT_EnvUVDistortionDistance
+static const float D4_MAT_EnvUVDistortionDistance = 0.0;
+#endif
+#ifndef D4_MAT_EnvUVDistortionInfluence
+static const float D4_MAT_EnvUVDistortionInfluence = 0.0;
 #endif
 #ifndef D4_MAT_EnvUseDirectionalColor
 static const float D4_MAT_EnvUseDirectionalColor = 0.0;
@@ -2581,6 +2611,9 @@ static const float4 D4_MAT_HeraldryIconColor01 = float4(0.0, 0.0, 0.0, 0.0);
 #ifndef D4_MAT_HeraldryTrimColor01
 static const float4 D4_MAT_HeraldryTrimColor01 = float4(0.0, 0.0, 0.0, 0.0);
 #endif
+#ifndef D4_MAT_HeroWetnessColor
+static const float4 D4_MAT_HeroWetnessColor = float4(0.0, 0.0, 0.0, 0.0);
+#endif
 #ifndef D4_MAT_HighEVAlpha
 static const float D4_MAT_HighEVAlpha = 0.0;
 #endif
@@ -2653,6 +2686,9 @@ static const float D4_MAT_IGCBloody = 0.0;
 #ifndef D4_MAT_IGCColorLerp
 static const float D4_MAT_IGCColorLerp = 0.0;
 #endif
+#ifndef D4_MAT_IGCColorMultiplierStrength
+static const float D4_MAT_IGCColorMultiplierStrength = 0.0;
+#endif
 #ifndef D4_MAT_IGCColorTint
 static const float4 D4_MAT_IGCColorTint = float4(0.0, 0.0, 0.0, 0.0);
 #endif
@@ -2679,6 +2715,9 @@ static const float D4_MAT_IGCEmissiveSoulStoneAnimMult = 0.0;
 #endif
 #ifndef D4_MAT_IGCEmissiveSoulStoneDissolveAnim
 static const float D4_MAT_IGCEmissiveSoulStoneDissolveAnim = 0.0;
+#endif
+#ifndef D4_MAT_IGCEmissiveVeinAnim
+static const float D4_MAT_IGCEmissiveVeinAnim = 0.0;
 #endif
 #ifndef D4_MAT_IGCFakeSpecStrength
 static const float D4_MAT_IGCFakeSpecStrength = 0.0;
@@ -2739,6 +2778,9 @@ static const float D4_MAT_IGCScalarFrame2 = 0.0;
 #endif
 #ifndef D4_MAT_IGCScalarFrame3
 static const float D4_MAT_IGCScalarFrame3 = 0.0;
+#endif
+#ifndef D4_MAT_IGCScalarFrameEmissive
+static const float D4_MAT_IGCScalarFrameEmissive = 0.0;
 #endif
 #ifndef D4_MAT_IGCScalarFrameNeyrelle
 static const float D4_MAT_IGCScalarFrameNeyrelle = 0.0;
@@ -2859,6 +2901,54 @@ static const float D4_MAT_IGCUVScaleY3 = 0.0;
 #endif
 #ifndef D4_MAT_IGCUsePositionalOffsetNoise
 static const float D4_MAT_IGCUsePositionalOffsetNoise = 0.0;
+#endif
+#ifndef D4_MAT_IgcMephistoBumpoffsetStrTertVein
+static const float D4_MAT_IgcMephistoBumpoffsetStrTertVein = 0.0;
+#endif
+#ifndef D4_MAT_IgcMephistoBumpoffsetStrUdimVein
+static const float D4_MAT_IgcMephistoBumpoffsetStrUdimVein = 0.0;
+#endif
+#ifndef D4_MAT_IgcMephistoNearMaskEmisMask
+static const float D4_MAT_IgcMephistoNearMaskEmisMask = 0.0;
+#endif
+#ifndef D4_MAT_IgcMephistoOuterEmisMult
+static const float D4_MAT_IgcMephistoOuterEmisMult = 0.0;
+#endif
+#ifndef D4_MAT_IgcMephistoTertAlphaMax
+static const float D4_MAT_IgcMephistoTertAlphaMax = 0.0;
+#endif
+#ifndef D4_MAT_IgcMephistoTertAlphaMult
+static const float D4_MAT_IgcMephistoTertAlphaMult = 0.0;
+#endif
+#ifndef D4_MAT_IgcMephistoTertAlphaPow
+static const float D4_MAT_IgcMephistoTertAlphaPow = 0.0;
+#endif
+#ifndef D4_MAT_IgcMephistoTertEmisNoiseMult
+static const float D4_MAT_IgcMephistoTertEmisNoiseMult = 0.0;
+#endif
+#ifndef D4_MAT_IgcMephistoUdimAGamma
+static const float D4_MAT_IgcMephistoUdimAGamma = 0.0;
+#endif
+#ifndef D4_MAT_IgcMephistoUdimAMin
+static const float D4_MAT_IgcMephistoUdimAMin = 0.0;
+#endif
+#ifndef D4_MAT_IgcMephistoUdimBGamma
+static const float D4_MAT_IgcMephistoUdimBGamma = 0.0;
+#endif
+#ifndef D4_MAT_IgcMephistoUdimBMin
+static const float D4_MAT_IgcMephistoUdimBMin = 0.0;
+#endif
+#ifndef D4_MAT_IgcMephistoVeinGlobalNMult
+static const float D4_MAT_IgcMephistoVeinGlobalNMult = 0.0;
+#endif
+#ifndef D4_MAT_IgcMephistoVeinMetalness
+static const float D4_MAT_IgcMephistoVeinMetalness = 0.0;
+#endif
+#ifndef D4_MAT_IgcMephistoVeinRoughness
+static const float D4_MAT_IgcMephistoVeinRoughness = 0.0;
+#endif
+#ifndef D4_MAT_IgcMephistoVeinSpecReflect
+static const float D4_MAT_IgcMephistoVeinSpecReflect = 0.0;
 #endif
 #ifndef D4_MAT_IgcVolumeBrightness
 static const float D4_MAT_IgcVolumeBrightness = 0.0;
@@ -3945,6 +4035,9 @@ static const float D4_MAT_RednessAmountEye = 0.0;
 #endif
 #ifndef D4_MAT_RednessRotationEye
 static const float D4_MAT_RednessRotationEye = 0.0;
+#endif
+#ifndef D4_MAT_ReflectionBrightness
+static const float D4_MAT_ReflectionBrightness = 0.0;
 #endif
 #ifndef D4_MAT_ReflectionHighlightColor
 static const float4 D4_MAT_ReflectionHighlightColor = float4(0.0, 0.0, 0.0, 0.0);
@@ -5145,6 +5238,15 @@ static const float D4_MAT_VerticalAlphaGradient = 0.0;
 #endif
 #ifndef D4_MAT_VerticalWaveMotionMul
 static const float D4_MAT_VerticalWaveMotionMul = 0.0;
+#endif
+#ifndef D4_MAT_ViewspaceUVOffsetU
+static const float D4_MAT_ViewspaceUVOffsetU = 0.0;
+#endif
+#ifndef D4_MAT_ViewspaceUVOffsetV
+static const float D4_MAT_ViewspaceUVOffsetV = 0.0;
+#endif
+#ifndef D4_MAT_ViewspaceUVTiling
+static const float D4_MAT_ViewspaceUVTiling = 0.0;
 #endif
 #ifndef D4_MAT_WaterAlbedoDeepColorOverride
 static const float4 D4_MAT_WaterAlbedoDeepColorOverride = float4(0.0, 0.0, 0.0, 0.0);

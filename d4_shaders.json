@@ -1431,7 +1431,7 @@
  "forward": {
   "vs": {
    "bls_name": "d4_forward.bls",
-   "slots": 390,
+   "slots": 391,
    "roots": {
     "particle": [
      "DEPRECATED_particle_add_depth",
@@ -1563,6 +1563,7 @@
      "IGC_vfx_actor_transparent_paint_vertexAnim_lit",
      "IGC_vfx_flipbookAtlas_mv_6d",
      "IGC_water",
+     "IconMatteSkybox",
      "Ideation_Hawezar_actor_transparent_softAlpha_pbr",
      "Inarius_Tendril_Glow_vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided",
      "MM_3noise_vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided",
@@ -1710,6 +1711,7 @@
      "sky_bg",
      "sky_bg_fogged",
      "sky_blizzcon2019",
+     "sky_goldenimage_color",
      "sky_transparent",
      "sky_transparent_glow",
      "sprint_cat_spectral",
@@ -1843,7 +1845,7 @@
   },
   "ps": {
    "bls_name": "d4_forward.bls",
-   "slots": 569,
+   "slots": 571,
    "roots": {
     "particle": [
      "DEPRECATED_particle_add_uber_fogged",
@@ -2288,6 +2290,7 @@
     "sky": [
      "IGC_moon_sky_transparent_glow",
      "IGC_sla_sky_bg",
+     "IconMatteSkybox",
      "cloud_2d_blizzcon2019",
      "cloud_2d_dynamic_horizon",
      "cloud_2d_dynamic_nofade",
@@ -2296,6 +2299,7 @@
      "sky_bg",
      "sky_bg_fogged",
      "sky_blizzcon2019",
+     "sky_goldenimage_color",
      "sky_transparent",
      "sky_transparent_glow"
     ]

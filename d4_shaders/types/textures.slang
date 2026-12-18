@@ -595,3 +595,11 @@ D4_ROLE(navmeshMap)
 #endif
 /// `actor_transparent_pbr`'s clip mask.
 D4_NEUTRAL_ROLE(101)
+
+// graphs/vfx/actor_mephisto_bubble
+#ifndef D4_T_tex209
+#define D4_T_tex209 t0
+#endif
+/// Texture 209, Mephisto's UDIM veins' height [inferred from its reads: it offsets their tiles'
+/// UVs along the view and lights their tertiary veins].
+D4_NEUTRAL_ROLE(209)
