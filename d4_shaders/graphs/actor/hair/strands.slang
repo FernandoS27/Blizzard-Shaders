@@ -253,7 +253,8 @@ public struct HeroHair2Uv : IHeroHairPolicy
 /// coverage goes through the druid dissolve and the clipping volume before its dither.
 public struct HeroHair<D : IHeroDissolve, L : IHeroHairPolicy, V : IClipVolume> : actor::IHairGraph
 {
-    public static actor::Hair evaluate(Interpolants i)
+    /// The hair before its coverage: whole.
+    public static actor::Hair whole(Interpolants i)
     {
         actor::Pixel px = actor::Pixel(i);
         float4 tangent = i.viewTangent();
@@ -293,6 +294,18 @@ public struct HeroHair<D : IHeroDissolve, L : IHeroHairPolicy, V : IClipVolume> 
         h.surface.viewNormal = mul(frost.normalFromRaw(baseRaw, baseXy, baseZ, px.objectPos), tbn);
         h.surface.emission = actor::emitted(highlight, (emissive + rim.glow) + hit.emission());
         h.surface.visible = true;
+        h.surface.alpha = 1.0;
+        float2 weights = hairStrandWeights(L.Uvs.noiseUv(i), L.Uvs.flowUv(i));
+        h.strand = hairTangentStrand(weights, tangent, bitangent);
+        h.shading = hairShading(hairReflectance());
+        h.shift = actor::hairShift();
+        return h;
+    }
+
+    public static actor::Hair evaluate(Interpolants i)
+    {
+        actor::Hair h = whole(i);
+        actor::Pixel px = actor::Pixel(i);
         float coverage = L.coverage(i);
         if (L.cutout())
             portableClip(coverage - 0.5);
@@ -302,10 +315,6 @@ public struct HeroHair<D : IHeroDissolve, L : IHeroHairPolicy, V : IClipVolume> 
         if (L.cutout())
             portableClip(strands - 1.0);
         h.surface.alpha = strands;
-        float2 weights = hairStrandWeights(L.Uvs.noiseUv(i), L.Uvs.flowUv(i));
-        h.strand = hairTangentStrand(weights, tangent, bitangent);
-        h.shading = hairShading(hairReflectance());
-        h.shift = actor::hairShift();
         return h;
     }
 };

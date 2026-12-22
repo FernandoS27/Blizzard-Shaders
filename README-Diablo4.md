@@ -10,24 +10,28 @@ the install's CASC at check time; no game bytes are stored here.
 
 The install holds 3,637 shaders and 26,895 distinct SM 6.0 programs (their first passes, and the 53
 depth pre-passes). Its G-buffer families, SpeedTree 8's leaf pre-pass and its frame (the deferred
-lights, image-based lighting, the split sum, the colour table and the tone map) come to **1,215
-distinct programs** in **7 bundles**. Each distinct program is one slot. The module ports **all
-1,215 slots**:
+lights, image-based lighting, the split sum, the scene's distortion and motion blur, the colour table
+and the tone map) come to **1,229 distinct programs** in **7 bundles**. Each distinct program is one
+slot. The module ports **all 1,229 slots**:
 - all 505 material graph families, so every in-scope material;
 - the vertex programs they draw with, the animated ones included;
-- SpeedTree 8's depth pre-passes, which its leaves are drawn after;
+- the depth pre-passes of SpeedTree 8's leaves and of the apparitions, which are drawn after them;
 - the whole frame.
 
-The effects add **110 more** in **4 bundles**: the particles, trails, ropes and model surfaces drawn
-after the lights (58), and the particles drawn into the G-buffer (52). The module ports those too, so
-**1,325 slots** in **11 bundles**.
+The effects add **1,165 more** in **4 bundles**: the particles, trails, ropes and model surfaces drawn
+after the lights (1,113), and the particles drawn into the G-buffer (52). The module ports those too, so
+**2,394 slots** in **11 bundles**.
+
+94 of the slots are **later passes**: the game draws every pass of a shader that no ShaderFX asks for,
+so a ghost lays its depth in pass 0 and its colour in pass 1. A slot of one names its pass, and
+`d4_shaders_cfg.py` keys its translator `<shader>/pass<n>`.
 
 Each ported slot
 
 * **declares** what its game program declares: the input and output signatures with their used masks,
   and the texture, sampler and constant-buffer registers; and
 * **behaves** like its game program on WARP, over four seeds of typed random inputs, drawn both as a
-  point per pixel and as quads with gradients: **1,325 slots bit-exact**, **0 order-only**, **0 failing**.
+  point per pixel and as quads with gradients: **2,394 slots bit-exact**, **0 order-only**, **0 failing**.
 
 A slot a backend cannot run is left to WhiteoutFlakes' own approximation of the game's shading, route A.
 
@@ -74,30 +78,32 @@ the measured record are WhiteoutFlakes' `D4_EXACT_SHADERS_PLAN.md`.
 
 | Bundle | Roots | In scope | Ported | Exact | Order-only |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `ps_gbuffer` | `env_basic`, `env_layered`, `speedtree`, `actor_opaque`, `vfx_actor_gbuffer` | 723 | 723 | 723 | 0 |
-| `vs_gbuffer` | `instanced_vs` (scene pieces, from the instance stream), `object_vs` (props and actors, skinned, with vertex animation), `object_pose_vs` (unskinned sub-objects), `vat_vs` (vertex animation textures), `vfx_rope_vs`, `speedtree_vs` | 476 | 476 | 476 | 0 |
-| `ps_frame` | the point, spot, capsule and character lights, the sun with its shadow cascade, the probe's cube and SH ambient, the split sum, the tone map | 9 | 9 | 9 | 0 |
-| `vs_frame` | the full-screen triangle | 3 | 3 | 3 | 0 |
+| `ps_gbuffer` | `env_basic`, `env_layered`, `speedtree`, `actor_opaque`, `vfx_actor_gbuffer` | 725 | 725 | 725 | 0 |
+| `vs_gbuffer` | `instanced_vs` (scene pieces, from the instance stream), `object_vs` (props and actors, skinned, with vertex animation), `object_pose_vs` (unskinned sub-objects), `vat_vs` (vertex animation textures), `vfx_rope_vs`, `speedtree_vs` | 479 | 479 | 479 | 0 |
+| `ps_frame` | the point, spot, capsule and character lights, the sun with its shadow cascade, the probe's cube and SH ambient, the split sum, the scene's distortion and its copy, the motion's dilation and blur, the tone map | 13 | 13 | 13 | 0 |
+| `vs_frame` | the full-screen triangle | 6 | 6 | 6 | 0 |
 | `cs_frame` | the colour table's build | 1 | 1 | 1 | 0 |
-| `vs_prepass` | `speedtree_vs` (SpeedTree 8's pre-pass: no UV transform) | 1 | 1 | 1 | 0 |
-| `ps_prepass` | `speedtree_prepass` (the leaves' alpha test; it writes depth alone) | 2 | 2 | 2 | 0 |
-| `ps_forward` | `particle_ps`: the particle (uber, polar, unique, flipbook, UI and the old particles), trail, lit and world trail graphs, and the model surfaces' (the blend, transparent, unique, flipbook, translucent and fresnel actors, weapon trails, mesh ropes); `forward_glow_ps` (a glow target beside the colour); `forward_velocity_ps` (a velocity target beside it); `gbuffer_blend_ps`, `water_blend_ps` and `actor_blend_ps` (layers 22 and 18, blended into the G-buffer's four targets); `sky_ps` and `sky_glow_ps` (layer 2, the sky) | 571 | 571 | 571 | 0 |
-| `vs_forward` | `particle_vs` (the billboard record, plain and polar), `particle_unfogged_vs` (the same with no fog), `trail_vs` (the trail's and rope's, unlit and lit), `actor_blend_vs` (a model's VFX surface), `actor_blend_moved_vs` (its animated and posed forms), `actor_unique_vs` (vertex animation textures), `actor_forward_vs` (instanced, with a normal frame), `nothing_vs` (a position alone); the G-buffer's `object_vs` roots for a few surfaces; `soft_instanced_up_vs` (the soft scene's instances), `sky_vs` (the sky, just in front of the far plane) | 391 | 391 | 391 | 0 |
+| `vs_prepass` | `speedtree_vs` (SpeedTree 8's pre-pass: no UV transform), and the apparitions' | 2 | 2 | 2 | 0 |
+| `ps_prepass` | `speedtree_prepass` (the leaves' alpha test, and the apparitions' swipe; it writes depth alone) | 3 | 3 | 3 | 0 |
+| `ps_forward` | `particle_ps`: the particle (uber, polar, unique, flipbook, UI and the old particles), trail, lit and world trail graphs, and the model surfaces' (the blend, transparent, unique, flipbook, translucent and fresnel actors, weapon trails, mesh ropes); `forward_glow_ps` (a glow target beside the colour); `forward_velocity_ps` (a velocity target beside it); `gbuffer_blend_ps`, `water_blend_ps` and `actor_blend_ps` (layers 22 and 18, blended into the G-buffer's four targets); `sky_ps` and `sky_glow_ps` (layer 2, the sky); `screen_vector_ps` (layers 4 and 23: how far a pixel moves the finished scene, or smears it); `velocity_ps` (layer 17: a velocity into the G-buffer's first target) | 653 | 653 | 653 | 0 |
+| `vs_forward` | `particle_vs` (the billboard record, plain and polar), `particle_unfogged_vs` (the same with no fog), `trail_vs` (the trail's and rope's, unlit and lit), `actor_blend_vs` (a model's VFX surface), `actor_blend_moved_vs` (its animated and posed forms), `actor_unique_vs` (vertex animation textures), `actor_forward_vs` (instanced, with a normal frame), `nothing_vs` (a position alone); the G-buffer's `object_vs` roots for a few surfaces; `soft_instanced_up_vs` (the soft scene's instances), `sky_vs` (the sky, just in front of the far plane) | 460 | 460 | 460 | 0 |
 | `ps_gbuffer_particle` | `particle_gbuffer_ps`: the effects' template over the uber, `particle_pbr` and goop graphs | 40 | 40 | 40 | 0 |
 | `vs_gbuffer_particle` | `particle_gbuffer_vs` (the billboard record) | 12 | 12 | 12 | 0 |
-| **Total** | | **2,229** | **2,229** | **2,229** | **0** |
+| **Total** | | **2,394** | **2,394** | **2,394** | **0** |
 
-The 723 pixel slots are all 505 graph families:
+The first passes' 723 pixel slots are all 505 graph families (the other two are the apparitions' body
+and the extruded glow's, each its shader's later pass):
 - 285 environment families: 221 plain and 64 layered;
 - 22 SpeedTree families;
 - 165 actor families: hero, item, monster, NPC, mount and in-game cinematics;
 - 33 `vfx_actor_gbuffer` families.
 
 `speed_tree_8_alpha_pbr` and `speed_tree_8_alpha_BelialFade` draw their leaves in two passes: pass 1
-writes depth behind an alpha test, and pass 0 then tests depth EQUAL. The `prepass` bundles hold pass
-1's programs, each slot naming its pass.
+writes depth behind an alpha test, and pass 0 then tests depth EQUAL. `monster_opaque_apparitions` lays
+its depth in pass 1 as well, for its pass 2. The `prepass` bundles hold those passes' programs, each
+slot naming its pass.
 
-All 476 vertex programs are ported, the animated ones included: banners, buoyancy, wind noise, the
+All 479 vertex programs are ported, the animated ones included: banners, buoyancy, wind noise, the
 flutter rigs, the hatred dissolve, the VFX tendrils, and the rigid- and soft-body vertex animation
 textures.
 
@@ -105,7 +111,8 @@ The `forward` bundles hold what draws after the lights: the particle, trail and 
 the programs of the model surfaces on the forward layers, the sky's (layer 2) among them. They also
 hold the model surfaces of layers 22 and 18, the soft surfaces and the water, which blend into the
 G-buffer after its opaque layers. Every program they hold is ported, the glass, the eyes and the
-lights the game's compiler folds on a constant input among them. 22 lit vertex slots read the shadow maps through comparison
+lights the game's compiler folds on a constant input among them. The programs of layers 4 and 23 write
+how far a pixel moves the finished scene, or smears it; four of the frame's then apply it. 22 lit vertex slots read the shadow maps through comparison
 samplers on colour textures, and build for D3D12 alone (below).
 
 The `gbuffer_particle` bundles draw the particles of the G-buffer's layer, lit by the frame's lights.
@@ -187,24 +194,24 @@ the slot table the renderer finds a material's programs in.
 
 | Bundle | D3D12 | Vulkan | WebGPU | Metal |
 | --- | ---: | ---: | ---: | ---: |
-| `vs_gbuffer` (476 ported) | 476 | 476 | 476 | 476 |
-| `ps_gbuffer` (723 ported) | 723 | 723 | 723 | 723 |
-| the frame's three (13 ported) | 13 | 13 | 13 | 13 |
-| the pre-pass's two (3 ported) | 3 | 3 | 3 | 3 |
-| `vs_forward` (391 ported) | 391 | 369 | 368 | 369 |
-| `ps_forward` (571 ported) | 571 | 571 | 571 | 571 |
+| `vs_gbuffer` (479 ported) | 479 | 479 | 479 | 479 |
+| `ps_gbuffer` (725 ported) | 725 | 725 | 725 | 725 |
+| the frame's three (20 ported) | 20 | 20 | 20 | 20 |
+| the pre-pass's two (5 ported) | 5 | 5 | 5 | 5 |
+| `vs_forward` (460 ported) | 460 | 438 | 437 | 438 |
+| `ps_forward` (653 ported) | 653 | 653 | 653 | 653 |
 | `vs_gbuffer_particle` (12 ported) | 12 | 12 | 12 | 12 |
 | `ps_gbuffer_particle` (40 ported) | 40 | 40 | 40 | 40 |
-| **Total** | **2,229** | **2,207** | **2,206** | **2,207** |
+| **Total** | **2,394** | **2,372** | **2,371** | **2,372** |
 
 The engine target leaves out 22 ports, all D3D12-only: the lit particles' vertex slots in
-`vs_forward` (0, 7, 24, 35, 65, 77, 134, 146, 162, 175, 179, 208, 218, 223, 232, 248, 258, 288,
-289, 300, 330 and 348). Their lighting reads textures past the other backends' vertex layouts (t16
-and up; on WebGPU t12 and up, which also leaves out the old unfogged lit particle's slot 205), and
+`vs_forward` (0, 9, 29, 42, 78, 93, 157, 170, 188, 203, 209, 243, 256, 262, 272, 289, 300, 336,
+337, 350, 387 and 409). Their lighting reads textures past the other backends' vertex layouts (t16
+and up; on WebGPU t12 and up, which also leaves out the old unfogged lit particle's slot 238), and
 compares on colour views, where WGSL and MSL need depth views, so the other backends draw a lit
 particle on route A.
 
-On WebGPU, 38 pixel and 15 vertex slots are marked as needing more than 16 locations; they need at
+On WebGPU, 39 pixel and 16 vertex slots are marked as needing more than 16 locations; they need at
 most 20.
 
 Metal compiles its slots to `.metal` on any host, and the `.metallib` link waits for macOS.

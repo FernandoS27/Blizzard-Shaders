@@ -9,6 +9,7 @@
 
 __include "graphs/env/scene/absolute_basic";
 __include "graphs/env/scene/aniso_vertcolor";
+__include "graphs/env/scene/apparition";
 __include "graphs/env/scene/basic";
 __include "graphs/env/scene/basic_translucent";
 __include "graphs/env/scene/basic_vtex";

@@ -144028,6 +144028,515 @@
  {
   "slot": 283,
   "roots": [
+   "actor_opaque"
+  ],
+  "program": "674177234e54882a",
+  "retail": [
+   {
+    "shader": "monster_opaque_apparitions",
+    "perm": 0,
+    "flags": 0,
+    "materials": 25,
+    "textures": [
+     49,
+     81,
+     197,
+     11,
+     159,
+     46,
+     201,
+     1,
+     42,
+     193,
+     63,
+     10,
+     3,
+     151
+    ],
+    "pass": 2
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     4,
+     4,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     5,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     6,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     7,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     10,
+     8,
+     7,
+     4,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     11,
+     9,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     12,
+     10,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     13,
+     11,
+     15,
+     15,
+     0,
+     3,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ],
+    [
+     "SV_Target",
+     1,
+     1,
+     15,
+     0,
+     64,
+     3,
+     0
+    ],
+    [
+     "SV_Target",
+     2,
+     2,
+     15,
+     0,
+     64,
+     3,
+     0
+    ],
+    [
+     "SV_Target",
+     3,
+     3,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     3,
+     3,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     1,
+     0,
+     1,
+     1,
+     14,
+     0
+    ],
+    [
+     1,
+     0,
+     2,
+     2,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     1,
+     1,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     2,
+     2,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     3,
+     3,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     4,
+     4,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     5,
+     5,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     6,
+     6,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     7,
+     7,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     8,
+     8,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     9,
+     9,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     10,
+     10,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     11,
+     11,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     12,
+     12,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     13,
+     13,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     1,
+     34,
+     35,
+     36,
+     52,
+     54,
+     72,
+     73,
+     75,
+     107
+    ],
+    "cb1": [
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     18,
+     36,
+     37
+    ],
+    "cb2": [
+     5,
+     8,
+     9
+    ],
+    "cb3": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     7,
+     58,
+     59,
+     61
+    ],
+    "cb8": [
+     20,
+     21
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      4,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      10,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      11,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      12,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      13,
+      "linear"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ],
+     [
+      "SV_Target",
+      1,
+      ""
+     ],
+     [
+      "SV_Target",
+      2,
+      ""
+     ],
+     [
+      "SV_Target",
+      3,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 284,
+  "roots": [
    "env_layered"
   ],
   "program": "6768d464d676225a",
@@ -144510,7 +145019,7 @@
   }
  },
  {
-  "slot": 284,
+  "slot": 285,
   "roots": [
    "actor_opaque"
   ],
@@ -145014,7 +145523,7 @@
   }
  },
  {
-  "slot": 285,
+  "slot": 286,
   "roots": [
    "actor_opaque"
   ],
@@ -145619,7 +146128,7 @@
   }
  },
  {
-  "slot": 286,
+  "slot": 287,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -146237,7 +146746,7 @@
   }
  },
  {
-  "slot": 287,
+  "slot": 288,
   "roots": [
    "actor_opaque"
   ],
@@ -146944,7 +147453,7 @@
   }
  },
  {
-  "slot": 288,
+  "slot": 289,
   "roots": [
    "env_basic"
   ],
@@ -147399,7 +147908,7 @@
   }
  },
  {
-  "slot": 289,
+  "slot": 290,
   "roots": [
    "env_layered"
   ],
@@ -147793,7 +148302,7 @@
   }
  },
  {
-  "slot": 290,
+  "slot": 291,
   "roots": [
    "env_layered"
   ],
@@ -148205,7 +148714,7 @@
   }
  },
  {
-  "slot": 291,
+  "slot": 292,
   "roots": [
    "env_basic"
   ],
@@ -148662,7 +149171,7 @@
   }
  },
  {
-  "slot": 292,
+  "slot": 293,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -148981,7 +149490,7 @@
   }
  },
  {
-  "slot": 293,
+  "slot": 294,
   "roots": [
    "env_basic"
   ],
@@ -149439,7 +149948,7 @@
   }
  },
  {
-  "slot": 294,
+  "slot": 295,
   "roots": [
    "env_basic"
   ],
@@ -149678,7 +150187,7 @@
   }
  },
  {
-  "slot": 295,
+  "slot": 296,
   "roots": [
    "actor_opaque"
   ],
@@ -150346,7 +150855,7 @@
   }
  },
  {
-  "slot": 296,
+  "slot": 297,
   "roots": [
    "speedtree"
   ],
@@ -150799,7 +151308,7 @@
   }
  },
  {
-  "slot": 297,
+  "slot": 298,
   "roots": [
    "env_layered"
   ],
@@ -151170,7 +151679,7 @@
   }
  },
  {
-  "slot": 298,
+  "slot": 299,
   "roots": [
    "env_basic"
   ],
@@ -151590,7 +152099,7 @@
   }
  },
  {
-  "slot": 299,
+  "slot": 300,
   "roots": [
    "env_basic"
   ],
@@ -152008,7 +152517,7 @@
   }
  },
  {
-  "slot": 300,
+  "slot": 301,
   "roots": [
    "env_basic"
   ],
@@ -152368,7 +152877,7 @@
   }
  },
  {
-  "slot": 301,
+  "slot": 302,
   "roots": [
    "env_layered"
   ],
@@ -152796,7 +153305,7 @@
   }
  },
  {
-  "slot": 302,
+  "slot": 303,
   "roots": [
    "actor_opaque"
   ],
@@ -153442,7 +153951,7 @@
   }
  },
  {
-  "slot": 303,
+  "slot": 304,
   "roots": [
    "actor_opaque"
   ],
@@ -154026,7 +154535,7 @@
   }
  },
  {
-  "slot": 304,
+  "slot": 305,
   "roots": [
    "env_basic"
   ],
@@ -154417,7 +154926,7 @@
   }
  },
  {
-  "slot": 305,
+  "slot": 306,
   "roots": [
    "actor_opaque"
   ],
@@ -154989,7 +155498,7 @@
   }
  },
  {
-  "slot": 306,
+  "slot": 307,
   "roots": [
    "actor_opaque"
   ],
@@ -155563,7 +156072,7 @@
   }
  },
  {
-  "slot": 307,
+  "slot": 308,
   "roots": [
    "actor_opaque"
   ],
@@ -156234,7 +156743,7 @@
   }
  },
  {
-  "slot": 308,
+  "slot": 309,
   "roots": [
    "actor_opaque"
   ],
@@ -156933,7 +157442,7 @@
   }
  },
  {
-  "slot": 309,
+  "slot": 310,
   "roots": [
    "env_basic"
   ],
@@ -157301,7 +157810,7 @@
   }
  },
  {
-  "slot": 310,
+  "slot": 311,
   "roots": [
    "actor_opaque"
   ],
@@ -157834,7 +158343,7 @@
   }
  },
  {
-  "slot": 311,
+  "slot": 312,
   "roots": [
    "env_layered"
   ],
@@ -158331,7 +158840,7 @@
   }
  },
  {
-  "slot": 312,
+  "slot": 313,
   "roots": [
    "env_basic"
   ],
@@ -158731,7 +159240,7 @@
   }
  },
  {
-  "slot": 313,
+  "slot": 314,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -159249,7 +159758,7 @@
   }
  },
  {
-  "slot": 314,
+  "slot": 315,
   "roots": [
    "env_basic"
   ],
@@ -159593,7 +160102,7 @@
   }
  },
  {
-  "slot": 315,
+  "slot": 316,
   "roots": [
    "actor_opaque"
   ],
@@ -160283,7 +160792,7 @@
   }
  },
  {
-  "slot": 316,
+  "slot": 317,
   "roots": [
    "actor_opaque"
   ],
@@ -160953,7 +161462,7 @@
   }
  },
  {
-  "slot": 317,
+  "slot": 318,
   "roots": [
    "actor_opaque"
   ],
@@ -161615,7 +162124,7 @@
   }
  },
  {
-  "slot": 318,
+  "slot": 319,
   "roots": [
    "env_layered"
   ],
@@ -162062,7 +162571,7 @@
   }
  },
  {
-  "slot": 319,
+  "slot": 320,
   "roots": [
    "env_basic"
   ],
@@ -162490,7 +162999,7 @@
   }
  },
  {
-  "slot": 320,
+  "slot": 321,
   "roots": [
    "env_basic"
   ],
@@ -162978,7 +163487,7 @@
   }
  },
  {
-  "slot": 321,
+  "slot": 322,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -163564,7 +164073,7 @@
   }
  },
  {
-  "slot": 322,
+  "slot": 323,
   "roots": [
    "actor_opaque"
   ],
@@ -164250,7 +164759,7 @@
   }
  },
  {
-  "slot": 323,
+  "slot": 324,
   "roots": [
    "env_basic"
   ],
@@ -164488,7 +164997,7 @@
   }
  },
  {
-  "slot": 324,
+  "slot": 325,
   "roots": [
    "actor_opaque"
   ],
@@ -165125,7 +165634,7 @@
   }
  },
  {
-  "slot": 325,
+  "slot": 326,
   "roots": [
    "env_layered"
   ],
@@ -165662,7 +166171,7 @@
   }
  },
  {
-  "slot": 326,
+  "slot": 327,
   "roots": [
    "actor_opaque"
   ],
@@ -166277,7 +166786,7 @@
   }
  },
  {
-  "slot": 327,
+  "slot": 328,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -166843,7 +167352,7 @@
   }
  },
  {
-  "slot": 328,
+  "slot": 329,
   "roots": [
    "env_basic"
   ],
@@ -167339,7 +167848,7 @@
   }
  },
  {
-  "slot": 329,
+  "slot": 330,
   "roots": [
    "env_layered"
   ],
@@ -167776,7 +168285,7 @@
   }
  },
  {
-  "slot": 330,
+  "slot": 331,
   "roots": [
    "env_basic"
   ],
@@ -168203,7 +168712,7 @@
   }
  },
  {
-  "slot": 331,
+  "slot": 332,
   "roots": [
    "actor_opaque"
   ],
@@ -168950,7 +169459,7 @@
   }
  },
  {
-  "slot": 332,
+  "slot": 333,
   "roots": [
    "actor_opaque"
   ],
@@ -169576,7 +170085,7 @@
   }
  },
  {
-  "slot": 333,
+  "slot": 334,
   "roots": [
    "env_basic"
   ],
@@ -169959,7 +170468,7 @@
   }
  },
  {
-  "slot": 334,
+  "slot": 335,
   "roots": [
    "env_basic"
   ],
@@ -170455,7 +170964,7 @@
   }
  },
  {
-  "slot": 335,
+  "slot": 336,
   "roots": [
    "env_basic"
   ],
@@ -170871,7 +171380,7 @@
   }
  },
  {
-  "slot": 336,
+  "slot": 337,
   "roots": [
    "actor_opaque"
   ],
@@ -171522,7 +172031,7 @@
   }
  },
  {
-  "slot": 337,
+  "slot": 338,
   "roots": [
    "actor_opaque"
   ],
@@ -172131,7 +172640,7 @@
   }
  },
  {
-  "slot": 338,
+  "slot": 339,
   "roots": [
    "env_basic"
   ],
@@ -172325,7 +172834,7 @@
   }
  },
  {
-  "slot": 339,
+  "slot": 340,
   "roots": [
    "env_basic"
   ],
@@ -172726,7 +173235,7 @@
   }
  },
  {
-  "slot": 340,
+  "slot": 341,
   "roots": [
    "env_basic"
   ],
@@ -173040,7 +173549,7 @@
   }
  },
  {
-  "slot": 341,
+  "slot": 342,
   "roots": [
    "env_basic"
   ],
@@ -173448,7 +173957,7 @@
   }
  },
  {
-  "slot": 342,
+  "slot": 343,
   "roots": [
    "actor_opaque"
   ],
@@ -174060,7 +174569,7 @@
   }
  },
  {
-  "slot": 343,
+  "slot": 344,
   "roots": [
    "env_basic"
   ],
@@ -174482,7 +174991,7 @@
   }
  },
  {
-  "slot": 344,
+  "slot": 345,
   "roots": [
    "actor_opaque"
   ],
@@ -175035,7 +175544,7 @@
   }
  },
  {
-  "slot": 345,
+  "slot": 346,
   "roots": [
    "env_basic"
   ],
@@ -175431,7 +175940,7 @@
   }
  },
  {
-  "slot": 346,
+  "slot": 347,
   "roots": [
    "env_basic"
   ],
@@ -175887,7 +176396,7 @@
   }
  },
  {
-  "slot": 347,
+  "slot": 348,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -176281,7 +176790,7 @@
   }
  },
  {
-  "slot": 348,
+  "slot": 349,
   "roots": [
    "env_layered"
   ],
@@ -176614,7 +177123,7 @@
   }
  },
  {
-  "slot": 349,
+  "slot": 350,
   "roots": [
    "env_layered"
   ],
@@ -177054,7 +177563,7 @@
   }
  },
  {
-  "slot": 350,
+  "slot": 351,
   "roots": [
    "env_basic"
   ],
@@ -177422,7 +177931,7 @@
   }
  },
  {
-  "slot": 351,
+  "slot": 352,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -177727,7 +178236,7 @@
   }
  },
  {
-  "slot": 352,
+  "slot": 353,
   "roots": [
    "env_basic"
   ],
@@ -178108,7 +178617,7 @@
   }
  },
  {
-  "slot": 353,
+  "slot": 354,
   "roots": [
    "env_basic"
   ],
@@ -178570,7 +179079,7 @@
   }
  },
  {
-  "slot": 354,
+  "slot": 355,
   "roots": [
    "actor_opaque"
   ],
@@ -179218,7 +179727,7 @@
   }
  },
  {
-  "slot": 355,
+  "slot": 356,
   "roots": [
    "actor_opaque"
   ],
@@ -179926,7 +180435,7 @@
   }
  },
  {
-  "slot": 356,
+  "slot": 357,
   "roots": [
    "env_basic"
   ],
@@ -180415,7 +180924,7 @@
   }
  },
  {
-  "slot": 357,
+  "slot": 358,
   "roots": [
    "env_layered"
   ],
@@ -180778,7 +181287,7 @@
   }
  },
  {
-  "slot": 358,
+  "slot": 359,
   "roots": [
    "actor_opaque"
   ],
@@ -181340,7 +181849,7 @@
   }
  },
  {
-  "slot": 359,
+  "slot": 360,
   "roots": [
    "env_basic"
   ],
@@ -181642,7 +182151,7 @@
   }
  },
  {
-  "slot": 360,
+  "slot": 361,
   "roots": [
    "env_basic"
   ],
@@ -182109,7 +182618,7 @@
   }
  },
  {
-  "slot": 361,
+  "slot": 362,
   "roots": [
    "env_basic"
   ],
@@ -182561,7 +183070,7 @@
   }
  },
  {
-  "slot": 362,
+  "slot": 363,
   "roots": [
    "actor_opaque"
   ],
@@ -183079,7 +183588,7 @@
   }
  },
  {
-  "slot": 363,
+  "slot": 364,
   "roots": [
    "env_basic"
   ],
@@ -183435,7 +183944,7 @@
   }
  },
  {
-  "slot": 364,
+  "slot": 365,
   "roots": [
    "env_basic"
   ],
@@ -183859,7 +184368,7 @@
   }
  },
  {
-  "slot": 365,
+  "slot": 366,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -184365,7 +184874,7 @@
   }
  },
  {
-  "slot": 366,
+  "slot": 367,
   "roots": [
    "env_layered"
   ],
@@ -184885,7 +185394,7 @@
   }
  },
  {
-  "slot": 367,
+  "slot": 368,
   "roots": [
    "actor_opaque"
   ],
@@ -185490,7 +185999,7 @@
   }
  },
  {
-  "slot": 368,
+  "slot": 369,
   "roots": [
    "speedtree"
   ],
@@ -185865,7 +186374,7 @@
   }
  },
  {
-  "slot": 369,
+  "slot": 370,
   "roots": [
    "env_basic"
   ],
@@ -186259,7 +186768,7 @@
   }
  },
  {
-  "slot": 370,
+  "slot": 371,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -186648,7 +187157,7 @@
   }
  },
  {
-  "slot": 371,
+  "slot": 372,
   "roots": [
    "env_basic"
   ],
@@ -187006,7 +187515,7 @@
   }
  },
  {
-  "slot": 372,
+  "slot": 373,
   "roots": [
    "env_layered"
   ],
@@ -187452,7 +187961,7 @@
   }
  },
  {
-  "slot": 373,
+  "slot": 374,
   "roots": [
    "env_basic"
   ],
@@ -187948,7 +188457,7 @@
   }
  },
  {
-  "slot": 374,
+  "slot": 375,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -188551,7 +189060,7 @@
   }
  },
  {
-  "slot": 375,
+  "slot": 376,
   "roots": [
    "env_basic"
   ],
@@ -188964,7 +189473,7 @@
   }
  },
  {
-  "slot": 376,
+  "slot": 377,
   "roots": [
    "actor_opaque"
   ],
@@ -189692,7 +190201,7 @@
   }
  },
  {
-  "slot": 377,
+  "slot": 378,
   "roots": [
    "env_basic"
   ],
@@ -190156,7 +190665,7 @@
   }
  },
  {
-  "slot": 378,
+  "slot": 379,
   "roots": [
    "env_layered"
   ],
@@ -190583,7 +191092,7 @@
   }
  },
  {
-  "slot": 379,
+  "slot": 380,
   "roots": [
    "env_basic"
   ],
@@ -191022,7 +191531,7 @@
   }
  },
  {
-  "slot": 380,
+  "slot": 381,
   "roots": [
    "env_basic"
   ],
@@ -191402,7 +191911,7 @@
   }
  },
  {
-  "slot": 381,
+  "slot": 382,
   "roots": [
    "speedtree"
   ],
@@ -191774,7 +192283,7 @@
   }
  },
  {
-  "slot": 382,
+  "slot": 383,
   "roots": [
    "actor_opaque"
   ],
@@ -192520,7 +193029,7 @@
   }
  },
  {
-  "slot": 383,
+  "slot": 384,
   "roots": [
    "actor_opaque"
   ],
@@ -193130,7 +193639,7 @@
   }
  },
  {
-  "slot": 384,
+  "slot": 385,
   "roots": [
    "actor_opaque"
   ],
@@ -193819,7 +194328,7 @@
   }
  },
  {
-  "slot": 385,
+  "slot": 386,
   "roots": [
    "env_basic"
   ],
@@ -194271,7 +194780,7 @@
   }
  },
  {
-  "slot": 386,
+  "slot": 387,
   "roots": [
    "actor_opaque"
   ],
@@ -194783,7 +195292,7 @@
   }
  },
  {
-  "slot": 387,
+  "slot": 388,
   "roots": [
    "actor_opaque"
   ],
@@ -195401,7 +195910,7 @@
   }
  },
  {
-  "slot": 388,
+  "slot": 389,
   "roots": [
    "env_basic"
   ],
@@ -195826,7 +196335,7 @@
   }
  },
  {
-  "slot": 389,
+  "slot": 390,
   "roots": [
    "actor_opaque"
   ],
@@ -196404,7 +196913,7 @@
   }
  },
  {
-  "slot": 390,
+  "slot": 391,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -197000,7 +197509,7 @@
   }
  },
  {
-  "slot": 391,
+  "slot": 392,
   "roots": [
    "actor_opaque"
   ],
@@ -197565,7 +198074,7 @@
   }
  },
  {
-  "slot": 392,
+  "slot": 393,
   "roots": [
    "env_basic"
   ],
@@ -198079,7 +198588,7 @@
   }
  },
  {
-  "slot": 393,
+  "slot": 394,
   "roots": [
    "env_basic"
   ],
@@ -198468,7 +198977,7 @@
   }
  },
  {
-  "slot": 394,
+  "slot": 395,
   "roots": [
    "env_basic"
   ],
@@ -198909,7 +199418,7 @@
   }
  },
  {
-  "slot": 395,
+  "slot": 396,
   "roots": [
    "speedtree"
   ],
@@ -199284,7 +199793,7 @@
   }
  },
  {
-  "slot": 396,
+  "slot": 397,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -199839,7 +200348,7 @@
   }
  },
  {
-  "slot": 397,
+  "slot": 398,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -200413,7 +200922,7 @@
   }
  },
  {
-  "slot": 398,
+  "slot": 399,
   "roots": [
    "actor_opaque"
   ],
@@ -201049,7 +201558,7 @@
   }
  },
  {
-  "slot": 399,
+  "slot": 400,
   "roots": [
    "env_basic"
   ],
@@ -201243,7 +201752,7 @@
   }
  },
  {
-  "slot": 400,
+  "slot": 401,
   "roots": [
    "actor_opaque"
   ],
@@ -201895,7 +202404,7 @@
   }
  },
  {
-  "slot": 401,
+  "slot": 402,
   "roots": [
    "env_basic"
   ],
@@ -202314,7 +202823,7 @@
   }
  },
  {
-  "slot": 402,
+  "slot": 403,
   "roots": [
    "env_basic"
   ],
@@ -202732,7 +203241,7 @@
   }
  },
  {
-  "slot": 403,
+  "slot": 404,
   "roots": [
    "env_basic"
   ],
@@ -203115,7 +203624,7 @@
   }
  },
  {
-  "slot": 404,
+  "slot": 405,
   "roots": [
    "actor_opaque"
   ],
@@ -203729,7 +204238,7 @@
   }
  },
  {
-  "slot": 405,
+  "slot": 406,
   "roots": [
    "actor_opaque"
   ],
@@ -204392,7 +204901,7 @@
   }
  },
  {
-  "slot": 406,
+  "slot": 407,
   "roots": [
    "env_basic"
   ],
@@ -204826,7 +205335,7 @@
   }
  },
  {
-  "slot": 407,
+  "slot": 408,
   "roots": [
    "speedtree"
   ],
@@ -205221,7 +205730,7 @@
   }
  },
  {
-  "slot": 408,
+  "slot": 409,
   "roots": [
    "actor_opaque"
   ],
@@ -205831,7 +206340,7 @@
   }
  },
  {
-  "slot": 409,
+  "slot": 410,
   "roots": [
    "actor_opaque"
   ],
@@ -206602,7 +207111,7 @@
   }
  },
  {
-  "slot": 410,
+  "slot": 411,
   "roots": [
    "env_basic"
   ],
@@ -206985,7 +207494,7 @@
   }
  },
  {
-  "slot": 411,
+  "slot": 412,
   "roots": [
    "actor_opaque"
   ],
@@ -207663,7 +208172,7 @@
   }
  },
  {
-  "slot": 412,
+  "slot": 413,
   "roots": [
    "env_basic"
   ],
@@ -208107,7 +208616,7 @@
   }
  },
  {
-  "slot": 413,
+  "slot": 414,
   "roots": [
    "env_basic"
   ],
@@ -208409,7 +208918,7 @@
   }
  },
  {
-  "slot": 414,
+  "slot": 415,
   "roots": [
    "env_basic"
   ],
@@ -208766,7 +209275,7 @@
   }
  },
  {
-  "slot": 415,
+  "slot": 416,
   "roots": [
    "env_basic"
   ],
@@ -209226,7 +209735,7 @@
   }
  },
  {
-  "slot": 416,
+  "slot": 417,
   "roots": [
    "actor_opaque"
   ],
@@ -209915,7 +210424,7 @@
   }
  },
  {
-  "slot": 417,
+  "slot": 418,
   "roots": [
    "env_layered"
   ],
@@ -210427,7 +210936,7 @@
   }
  },
  {
-  "slot": 418,
+  "slot": 419,
   "roots": [
    "env_basic"
   ],
@@ -210856,7 +211365,7 @@
   }
  },
  {
-  "slot": 419,
+  "slot": 420,
   "roots": [
    "env_basic"
   ],
@@ -211247,7 +211756,7 @@
   }
  },
  {
-  "slot": 420,
+  "slot": 421,
   "roots": [
    "actor_opaque"
   ],
@@ -212014,7 +212523,7 @@
   }
  },
  {
-  "slot": 421,
+  "slot": 422,
   "roots": [
    "actor_opaque"
   ],
@@ -212665,7 +213174,7 @@
   }
  },
  {
-  "slot": 422,
+  "slot": 423,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -213239,7 +213748,7 @@
   }
  },
  {
-  "slot": 423,
+  "slot": 424,
   "roots": [
    "actor_opaque"
   ],
@@ -213961,7 +214470,7 @@
   }
  },
  {
-  "slot": 424,
+  "slot": 425,
   "roots": [
    "env_basic"
   ],
@@ -214388,7 +214897,7 @@
   }
  },
  {
-  "slot": 425,
+  "slot": 426,
   "roots": [
    "env_basic"
   ],
@@ -214823,7 +215332,7 @@
   }
  },
  {
-  "slot": 426,
+  "slot": 427,
   "roots": [
    "actor_opaque"
   ],
@@ -215397,7 +215906,7 @@
   }
  },
  {
-  "slot": 427,
+  "slot": 428,
   "roots": [
    "actor_opaque"
   ],
@@ -215853,7 +216362,7 @@
   }
  },
  {
-  "slot": 428,
+  "slot": 429,
   "roots": [
    "env_basic"
   ],
@@ -216063,7 +216572,7 @@
   }
  },
  {
-  "slot": 429,
+  "slot": 430,
   "roots": [
    "actor_opaque"
   ],
@@ -216668,7 +217177,7 @@
   }
  },
  {
-  "slot": 430,
+  "slot": 431,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -217177,7 +217686,7 @@
   }
  },
  {
-  "slot": 431,
+  "slot": 432,
   "roots": [
    "actor_opaque"
   ],
@@ -217926,7 +218435,7 @@
   }
  },
  {
-  "slot": 432,
+  "slot": 433,
   "roots": [
    "env_basic"
   ],
@@ -218266,7 +218775,7 @@
   }
  },
  {
-  "slot": 433,
+  "slot": 434,
   "roots": [
    "env_basic"
   ],
@@ -218707,7 +219216,7 @@
   }
  },
  {
-  "slot": 434,
+  "slot": 435,
   "roots": [
    "actor_opaque"
   ],
@@ -219466,7 +219975,7 @@
   }
  },
  {
-  "slot": 435,
+  "slot": 436,
   "roots": [
    "env_basic"
   ],
@@ -219808,7 +220317,7 @@
   }
  },
  {
-  "slot": 436,
+  "slot": 437,
   "roots": [
    "actor_opaque"
   ],
@@ -220554,7 +221063,7 @@
   }
  },
  {
-  "slot": 437,
+  "slot": 438,
   "roots": [
    "env_layered"
   ],
@@ -221103,7 +221612,7 @@
   }
  },
  {
-  "slot": 438,
+  "slot": 439,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -221523,7 +222032,7 @@
   }
  },
  {
-  "slot": 439,
+  "slot": 440,
   "roots": [
    "actor_opaque"
   ],
@@ -222175,7 +222684,7 @@
   }
  },
  {
-  "slot": 440,
+  "slot": 441,
   "roots": [
    "actor_opaque"
   ],
@@ -222771,7 +223280,7 @@
   }
  },
  {
-  "slot": 441,
+  "slot": 442,
   "roots": [
    "actor_opaque"
   ],
@@ -223427,7 +223936,7 @@
   }
  },
  {
-  "slot": 442,
+  "slot": 443,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -224021,7 +224530,7 @@
   }
  },
  {
-  "slot": 443,
+  "slot": 444,
   "roots": [
    "env_basic"
   ],
@@ -224412,7 +224921,7 @@
   }
  },
  {
-  "slot": 444,
+  "slot": 445,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -225040,7 +225549,7 @@
   }
  },
  {
-  "slot": 445,
+  "slot": 446,
   "roots": [
    "env_basic"
   ],
@@ -225440,7 +225949,7 @@
   }
  },
  {
-  "slot": 446,
+  "slot": 447,
   "roots": [
    "env_layered"
   ],
@@ -225818,7 +226327,7 @@
   }
  },
  {
-  "slot": 447,
+  "slot": 448,
   "roots": [
    "actor_opaque"
   ],
@@ -226496,7 +227005,7 @@
   }
  },
  {
-  "slot": 448,
+  "slot": 449,
   "roots": [
    "actor_opaque"
   ],
@@ -227138,7 +227647,7 @@
   }
  },
  {
-  "slot": 449,
+  "slot": 450,
   "roots": [
    "env_basic"
   ],
@@ -227495,7 +228004,7 @@
   }
  },
  {
-  "slot": 450,
+  "slot": 451,
   "roots": [
    "actor_opaque"
   ],
@@ -228087,7 +228596,7 @@
   }
  },
  {
-  "slot": 451,
+  "slot": 452,
   "roots": [
    "env_layered"
   ],
@@ -228494,7 +229003,7 @@
   }
  },
  {
-  "slot": 452,
+  "slot": 453,
   "roots": [
    "env_layered"
   ],
@@ -228914,7 +229423,7 @@
   }
  },
  {
-  "slot": 453,
+  "slot": 454,
   "roots": [
    "env_layered"
   ],
@@ -229307,7 +229816,7 @@
   }
  },
  {
-  "slot": 454,
+  "slot": 455,
   "roots": [
    "actor_opaque"
   ],
@@ -229888,7 +230397,7 @@
   }
  },
  {
-  "slot": 455,
+  "slot": 456,
   "roots": [
    "env_basic"
   ],
@@ -230349,7 +230858,7 @@
   }
  },
  {
-  "slot": 456,
+  "slot": 457,
   "roots": [
    "env_basic"
   ],
@@ -230769,7 +231278,7 @@
   }
  },
  {
-  "slot": 457,
+  "slot": 458,
   "roots": [
    "env_basic"
   ],
@@ -231250,7 +231759,7 @@
   }
  },
  {
-  "slot": 458,
+  "slot": 459,
   "roots": [
    "env_basic"
   ],
@@ -231674,7 +232183,7 @@
   }
  },
  {
-  "slot": 459,
+  "slot": 460,
   "roots": [
    "env_layered"
   ],
@@ -232193,7 +232702,7 @@
   }
  },
  {
-  "slot": 460,
+  "slot": 461,
   "roots": [
    "env_basic"
   ],
@@ -232567,7 +233076,7 @@
   }
  },
  {
-  "slot": 461,
+  "slot": 462,
   "roots": [
    "actor_opaque"
   ],
@@ -233256,7 +233765,7 @@
   }
  },
  {
-  "slot": 462,
+  "slot": 463,
   "roots": [
    "actor_opaque"
   ],
@@ -233860,7 +234369,7 @@
   }
  },
  {
-  "slot": 463,
+  "slot": 464,
   "roots": [
    "env_basic"
   ],
@@ -234249,7 +234758,7 @@
   }
  },
  {
-  "slot": 464,
+  "slot": 465,
   "roots": [
    "env_basic"
   ],
@@ -234694,7 +235203,7 @@
   }
  },
  {
-  "slot": 465,
+  "slot": 466,
   "roots": [
    "env_basic"
   ],
@@ -235035,7 +235544,7 @@
   }
  },
  {
-  "slot": 466,
+  "slot": 467,
   "roots": [
    "speedtree"
   ],
@@ -235357,7 +235866,7 @@
   }
  },
  {
-  "slot": 467,
+  "slot": 468,
   "roots": [
    "actor_opaque"
   ],
@@ -235943,7 +236452,7 @@
   }
  },
  {
-  "slot": 468,
+  "slot": 469,
   "roots": [
    "actor_opaque"
   ],
@@ -236511,7 +237020,7 @@
   }
  },
  {
-  "slot": 469,
+  "slot": 470,
   "roots": [
    "env_basic"
   ],
@@ -236789,7 +237298,7 @@
   }
  },
  {
-  "slot": 470,
+  "slot": 471,
   "roots": [
    "actor_opaque"
   ],
@@ -237392,7 +237901,7 @@
   }
  },
  {
-  "slot": 471,
+  "slot": 472,
   "roots": [
    "speedtree"
   ],
@@ -237766,7 +238275,7 @@
   }
  },
  {
-  "slot": 472,
+  "slot": 473,
   "roots": [
    "env_layered"
   ],
@@ -238116,7 +238625,7 @@
   }
  },
  {
-  "slot": 473,
+  "slot": 474,
   "roots": [
    "actor_opaque"
   ],
@@ -238458,7 +238967,7 @@
   }
  },
  {
-  "slot": 474,
+  "slot": 475,
   "roots": [
    "actor_opaque"
   ],
@@ -239254,7 +239763,7 @@
   }
  },
  {
-  "slot": 475,
+  "slot": 476,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -239832,7 +240341,7 @@
   }
  },
  {
-  "slot": 476,
+  "slot": 477,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -240150,7 +240659,7 @@
   }
  },
  {
-  "slot": 477,
+  "slot": 478,
   "roots": [
    "env_basic"
   ],
@@ -240554,7 +241063,7 @@
   }
  },
  {
-  "slot": 478,
+  "slot": 479,
   "roots": [
    "actor_opaque"
   ],
@@ -241106,7 +241615,7 @@
   }
  },
  {
-  "slot": 479,
+  "slot": 480,
   "roots": [
    "actor_opaque"
   ],
@@ -241712,7 +242221,7 @@
   }
  },
  {
-  "slot": 480,
+  "slot": 481,
   "roots": [
    "actor_opaque"
   ],
@@ -242257,7 +242766,7 @@
   }
  },
  {
-  "slot": 481,
+  "slot": 482,
   "roots": [
    "env_layered"
   ],
@@ -242755,7 +243264,7 @@
   }
  },
  {
-  "slot": 482,
+  "slot": 483,
   "roots": [
    "actor_opaque"
   ],
@@ -243503,7 +244012,7 @@
   }
  },
  {
-  "slot": 483,
+  "slot": 484,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -244096,7 +244605,7 @@
   }
  },
  {
-  "slot": 484,
+  "slot": 485,
   "roots": [
    "env_basic"
   ],
@@ -244598,7 +245107,7 @@
   }
  },
  {
-  "slot": 485,
+  "slot": 486,
   "roots": [
    "actor_opaque"
   ],
@@ -245326,7 +245835,7 @@
   }
  },
  {
-  "slot": 486,
+  "slot": 487,
   "roots": [
    "env_basic"
   ],
@@ -245754,7 +246263,7 @@
   }
  },
  {
-  "slot": 487,
+  "slot": 488,
   "roots": [
    "actor_opaque"
   ],
@@ -246454,7 +246963,7 @@
   }
  },
  {
-  "slot": 488,
+  "slot": 489,
   "roots": [
    "env_basic"
   ],
@@ -246819,7 +247328,7 @@
   }
  },
  {
-  "slot": 489,
+  "slot": 490,
   "roots": [
    "env_layered"
   ],
@@ -247312,7 +247821,7 @@
   }
  },
  {
-  "slot": 490,
+  "slot": 491,
   "roots": [
    "env_layered"
   ],
@@ -247705,7 +248214,7 @@
   }
  },
  {
-  "slot": 491,
+  "slot": 492,
   "roots": [
    "env_basic"
   ],
@@ -248115,7 +248624,7 @@
   }
  },
  {
-  "slot": 492,
+  "slot": 493,
   "roots": [
    "env_layered"
   ],
@@ -248577,7 +249086,7 @@
   }
  },
  {
-  "slot": 493,
+  "slot": 494,
   "roots": [
    "actor_opaque"
   ],
@@ -249262,7 +249771,7 @@
   }
  },
  {
-  "slot": 494,
+  "slot": 495,
   "roots": [
    "env_basic"
   ],
@@ -249559,7 +250068,7 @@
   }
  },
  {
-  "slot": 495,
+  "slot": 496,
   "roots": [
    "actor_opaque"
   ],
@@ -250102,7 +250611,7 @@
   }
  },
  {
-  "slot": 496,
+  "slot": 497,
   "roots": [
    "actor_opaque"
   ],
@@ -250586,7 +251095,7 @@
   }
  },
  {
-  "slot": 497,
+  "slot": 498,
   "roots": [
    "env_basic"
   ],
@@ -250821,7 +251330,7 @@
   }
  },
  {
-  "slot": 498,
+  "slot": 499,
   "roots": [
    "env_basic"
   ],
@@ -251258,7 +251767,7 @@
   }
  },
  {
-  "slot": 499,
+  "slot": 500,
   "roots": [
    "env_basic"
   ],
@@ -251615,7 +252124,7 @@
   }
  },
  {
-  "slot": 500,
+  "slot": 501,
   "roots": [
    "env_basic"
   ],
@@ -252017,7 +252526,7 @@
   }
  },
  {
-  "slot": 501,
+  "slot": 502,
   "roots": [
    "env_basic"
   ],
@@ -252485,7 +252994,7 @@
   }
  },
  {
-  "slot": 502,
+  "slot": 503,
   "roots": [
    "env_layered"
   ],
@@ -252916,7 +253425,7 @@
   }
  },
  {
-  "slot": 503,
+  "slot": 504,
   "roots": [
    "speedtree"
   ],
@@ -253242,7 +253751,7 @@
   }
  },
  {
-  "slot": 504,
+  "slot": 505,
   "roots": [
    "env_basic"
   ],
@@ -253679,7 +254188,7 @@
   }
  },
  {
-  "slot": 505,
+  "slot": 506,
   "roots": [
    "env_basic"
   ],
@@ -254249,7 +254758,7 @@
   }
  },
  {
-  "slot": 506,
+  "slot": 507,
   "roots": [
    "actor_opaque"
   ],
@@ -254950,7 +255459,7 @@
   }
  },
  {
-  "slot": 507,
+  "slot": 508,
   "roots": [
    "env_basic"
   ],
@@ -255348,7 +255857,7 @@
   }
  },
  {
-  "slot": 508,
+  "slot": 509,
   "roots": [
    "env_layered"
   ],
@@ -255764,7 +256273,7 @@
   }
  },
  {
-  "slot": 509,
+  "slot": 510,
   "roots": [
    "actor_opaque"
   ],
@@ -256397,7 +256906,7 @@
   }
  },
  {
-  "slot": 510,
+  "slot": 511,
   "roots": [
    "actor_opaque"
   ],
@@ -256896,7 +257405,7 @@
   }
  },
  {
-  "slot": 511,
+  "slot": 512,
   "roots": [
    "env_basic"
   ],
@@ -257134,7 +257643,7 @@
   }
  },
  {
-  "slot": 512,
+  "slot": 513,
   "roots": [
    "actor_opaque"
   ],
@@ -257668,7 +258177,7 @@
   }
  },
  {
-  "slot": 513,
+  "slot": 514,
   "roots": [
    "speedtree"
   ],
@@ -258038,7 +258547,7 @@
   }
  },
  {
-  "slot": 514,
+  "slot": 515,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -258631,7 +259140,7 @@
   }
  },
  {
-  "slot": 515,
+  "slot": 516,
   "roots": [
    "env_basic"
   ],
@@ -259016,7 +259525,7 @@
   }
  },
  {
-  "slot": 516,
+  "slot": 517,
   "roots": [
    "actor_opaque"
   ],
@@ -259672,7 +260181,7 @@
   }
  },
  {
-  "slot": 517,
+  "slot": 518,
   "roots": [
    "actor_opaque"
   ],
@@ -260237,7 +260746,7 @@
   }
  },
  {
-  "slot": 518,
+  "slot": 519,
   "roots": [
    "env_basic"
   ],
@@ -260613,7 +261122,7 @@
   }
  },
  {
-  "slot": 519,
+  "slot": 520,
   "roots": [
    "actor_opaque"
   ],
@@ -261318,7 +261827,7 @@
   }
  },
  {
-  "slot": 520,
+  "slot": 521,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -261802,7 +262311,7 @@
   }
  },
  {
-  "slot": 521,
+  "slot": 522,
   "roots": [
    "env_layered"
   ],
@@ -262182,7 +262691,7 @@
   }
  },
  {
-  "slot": 522,
+  "slot": 523,
   "roots": [
    "env_basic"
   ],
@@ -262596,7 +263105,7 @@
   }
  },
  {
-  "slot": 523,
+  "slot": 524,
   "roots": [
    "env_basic"
   ],
@@ -263002,7 +263511,7 @@
   }
  },
  {
-  "slot": 524,
+  "slot": 525,
   "roots": [
    "actor_opaque"
   ],
@@ -263696,7 +264205,7 @@
   }
  },
  {
-  "slot": 525,
+  "slot": 526,
   "roots": [
    "env_basic"
   ],
@@ -264125,7 +264634,7 @@
   }
  },
  {
-  "slot": 526,
+  "slot": 527,
   "roots": [
    "env_basic"
   ],
@@ -264524,7 +265033,7 @@
   }
  },
  {
-  "slot": 527,
+  "slot": 528,
   "roots": [
    "actor_opaque"
   ],
@@ -265176,7 +265685,7 @@
   }
  },
  {
-  "slot": 528,
+  "slot": 529,
   "roots": [
    "actor_opaque"
   ],
@@ -265766,7 +266275,7 @@
   }
  },
  {
-  "slot": 529,
+  "slot": 530,
   "roots": [
    "actor_opaque"
   ],
@@ -266373,7 +266882,7 @@
   }
  },
  {
-  "slot": 530,
+  "slot": 531,
   "roots": [
    "env_basic"
   ],
@@ -266955,7 +267464,7 @@
   }
  },
  {
-  "slot": 531,
+  "slot": 532,
   "roots": [
    "actor_opaque"
   ],
@@ -267454,7 +267963,7 @@
   }
  },
  {
-  "slot": 532,
+  "slot": 533,
   "roots": [
    "env_basic"
   ],
@@ -267872,7 +268381,7 @@
   }
  },
  {
-  "slot": 533,
+  "slot": 534,
   "roots": [
    "env_basic"
   ],
@@ -268328,7 +268837,7 @@
   }
  },
  {
-  "slot": 534,
+  "slot": 535,
   "roots": [
    "env_basic"
   ],
@@ -268735,7 +269244,7 @@
   }
  },
  {
-  "slot": 535,
+  "slot": 536,
   "roots": [
    "env_basic"
   ],
@@ -269149,7 +269658,7 @@
   }
  },
  {
-  "slot": 536,
+  "slot": 537,
   "roots": [
    "actor_opaque"
   ],
@@ -269747,7 +270256,7 @@
   }
  },
  {
-  "slot": 537,
+  "slot": 538,
   "roots": [
    "actor_opaque"
   ],
@@ -270391,7 +270900,7 @@
   }
  },
  {
-  "slot": 538,
+  "slot": 539,
   "roots": [
    "speedtree"
   ],
@@ -270765,7 +271274,7 @@
   }
  },
  {
-  "slot": 539,
+  "slot": 540,
   "roots": [
    "env_basic"
   ],
@@ -271216,7 +271725,7 @@
   }
  },
  {
-  "slot": 540,
+  "slot": 541,
   "roots": [
    "env_basic"
   ],
@@ -271664,7 +272173,7 @@
   }
  },
  {
-  "slot": 541,
+  "slot": 542,
   "roots": [
    "env_layered"
   ],
@@ -272088,7 +272597,7 @@
   }
  },
  {
-  "slot": 542,
+  "slot": 543,
   "roots": [
    "env_basic"
   ],
@@ -272578,7 +273087,7 @@
   }
  },
  {
-  "slot": 543,
+  "slot": 544,
   "roots": [
    "env_basic"
   ],
@@ -272982,7 +273491,7 @@
   }
  },
  {
-  "slot": 544,
+  "slot": 545,
   "roots": [
    "actor_opaque"
   ],
@@ -273542,7 +274051,7 @@
   }
  },
  {
-  "slot": 545,
+  "slot": 546,
   "roots": [
    "env_basic"
   ],
@@ -273982,7 +274491,7 @@
   }
  },
  {
-  "slot": 546,
+  "slot": 547,
   "roots": [
    "env_basic"
   ],
@@ -274396,7 +274905,7 @@
   }
  },
  {
-  "slot": 547,
+  "slot": 548,
   "roots": [
    "actor_opaque"
   ],
@@ -274933,7 +275442,7 @@
   }
  },
  {
-  "slot": 548,
+  "slot": 549,
   "roots": [
    "actor_opaque"
   ],
@@ -275652,7 +276161,7 @@
   }
  },
  {
-  "slot": 549,
+  "slot": 550,
   "roots": [
    "actor_opaque"
   ],
@@ -276330,7 +276839,7 @@
   }
  },
  {
-  "slot": 550,
+  "slot": 551,
   "roots": [
    "env_basic"
   ],
@@ -276820,7 +277329,7 @@
   }
  },
  {
-  "slot": 551,
+  "slot": 552,
   "roots": [
    "actor_opaque"
   ],
@@ -277543,7 +278052,7 @@
   }
  },
  {
-  "slot": 552,
+  "slot": 553,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -278074,7 +278583,7 @@
   }
  },
  {
-  "slot": 553,
+  "slot": 554,
   "roots": [
    "actor_opaque"
   ],
@@ -278786,7 +279295,7 @@
   }
  },
  {
-  "slot": 554,
+  "slot": 555,
   "roots": [
    "actor_opaque"
   ],
@@ -279258,7 +279767,7 @@
   }
  },
  {
-  "slot": 555,
+  "slot": 556,
   "roots": [
    "env_layered"
   ],
@@ -279714,7 +280223,7 @@
   }
  },
  {
-  "slot": 556,
+  "slot": 557,
   "roots": [
    "env_basic"
   ],
@@ -280131,7 +280640,7 @@
   }
  },
  {
-  "slot": 557,
+  "slot": 558,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -280691,7 +281200,7 @@
   }
  },
  {
-  "slot": 558,
+  "slot": 559,
   "roots": [
    "actor_opaque"
   ],
@@ -281328,7 +281837,7 @@
   }
  },
  {
-  "slot": 559,
+  "slot": 560,
   "roots": [
    "env_basic"
   ],
@@ -281832,7 +282341,7 @@
   }
  },
  {
-  "slot": 560,
+  "slot": 561,
   "roots": [
    "env_basic"
   ],
@@ -282272,7 +282781,7 @@
   }
  },
  {
-  "slot": 561,
+  "slot": 562,
   "roots": [
    "env_layered"
   ],
@@ -282703,7 +283212,7 @@
   }
  },
  {
-  "slot": 562,
+  "slot": 563,
   "roots": [
    "actor_opaque"
   ],
@@ -283394,7 +283903,7 @@
   }
  },
  {
-  "slot": 563,
+  "slot": 564,
   "roots": [
    "env_basic"
   ],
@@ -283778,7 +284287,7 @@
   }
  },
  {
-  "slot": 564,
+  "slot": 565,
   "roots": [
    "env_basic"
   ],
@@ -284234,7 +284743,7 @@
   }
  },
  {
-  "slot": 565,
+  "slot": 566,
   "roots": [
    "env_basic"
   ],
@@ -284573,7 +285082,7 @@
   }
  },
  {
-  "slot": 566,
+  "slot": 567,
   "roots": [
    "env_layered"
   ],
@@ -285003,7 +285512,7 @@
   }
  },
  {
-  "slot": 567,
+  "slot": 568,
   "roots": [
    "env_layered"
   ],
@@ -285453,7 +285962,7 @@
   }
  },
  {
-  "slot": 568,
+  "slot": 569,
   "roots": [
    "env_basic"
   ],
@@ -285730,7 +286239,7 @@
   }
  },
  {
-  "slot": 569,
+  "slot": 570,
   "roots": [
    "actor_opaque"
   ],
@@ -286473,7 +286982,7 @@
   }
  },
  {
-  "slot": 570,
+  "slot": 571,
   "roots": [
    "actor_opaque"
   ],
@@ -286991,7 +287500,7 @@
   }
  },
  {
-  "slot": 571,
+  "slot": 572,
   "roots": [
    "env_basic"
   ],
@@ -287356,7 +287865,7 @@
   }
  },
  {
-  "slot": 572,
+  "slot": 573,
   "roots": [
    "actor_opaque"
   ],
@@ -288151,7 +288660,7 @@
   }
  },
  {
-  "slot": 573,
+  "slot": 574,
   "roots": [
    "env_basic"
   ],
@@ -288584,7 +289093,7 @@
   }
  },
  {
-  "slot": 574,
+  "slot": 575,
   "roots": [
    "actor_opaque"
   ],
@@ -289052,7 +289561,7 @@
   }
  },
  {
-  "slot": 575,
+  "slot": 576,
   "roots": [
    "speedtree"
   ],
@@ -289434,7 +289943,7 @@
   }
  },
  {
-  "slot": 576,
+  "slot": 577,
   "roots": [
    "actor_opaque"
   ],
@@ -290104,7 +290613,7 @@
   }
  },
  {
-  "slot": 577,
+  "slot": 578,
   "roots": [
    "env_basic"
   ],
@@ -290500,7 +291009,7 @@
   }
  },
  {
-  "slot": 578,
+  "slot": 579,
   "roots": [
    "actor_opaque"
   ],
@@ -291017,7 +291526,7 @@
   }
  },
  {
-  "slot": 579,
+  "slot": 580,
   "roots": [
    "env_basic"
   ],
@@ -291415,7 +291924,7 @@
   }
  },
  {
-  "slot": 580,
+  "slot": 581,
   "roots": [
    "actor_opaque"
   ],
@@ -292174,7 +292683,7 @@
   }
  },
  {
-  "slot": 581,
+  "slot": 582,
   "roots": [
    "env_layered"
   ],
@@ -292523,7 +293032,7 @@
   }
  },
  {
-  "slot": 582,
+  "slot": 583,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -293056,7 +293565,7 @@
   }
  },
  {
-  "slot": 583,
+  "slot": 584,
   "roots": [
    "env_layered"
   ],
@@ -293443,7 +293952,7 @@
   }
  },
  {
-  "slot": 584,
+  "slot": 585,
   "roots": [
    "env_basic"
   ],
@@ -293872,7 +294381,7 @@
   }
  },
  {
-  "slot": 585,
+  "slot": 586,
   "roots": [
    "actor_opaque"
   ],
@@ -294493,7 +295002,7 @@
   }
  },
  {
-  "slot": 586,
+  "slot": 587,
   "roots": [
    "actor_opaque"
   ],
@@ -295127,7 +295636,7 @@
   }
  },
  {
-  "slot": 587,
+  "slot": 588,
   "roots": [
    "speedtree"
   ],
@@ -295474,7 +295983,7 @@
   }
  },
  {
-  "slot": 588,
+  "slot": 589,
   "roots": [
    "env_basic"
   ],
@@ -295815,7 +296324,7 @@
   }
  },
  {
-  "slot": 589,
+  "slot": 590,
   "roots": [
    "env_basic"
   ],
@@ -296149,7 +296658,7 @@
   }
  },
  {
-  "slot": 590,
+  "slot": 591,
   "roots": [
    "actor_opaque"
   ],
@@ -296917,7 +297426,7 @@
   }
  },
  {
-  "slot": 591,
+  "slot": 592,
   "roots": [
    "env_layered"
   ],
@@ -297364,7 +297873,7 @@
   }
  },
  {
-  "slot": 592,
+  "slot": 593,
   "roots": [
    "actor_opaque"
   ],
@@ -298013,7 +298522,7 @@
   }
  },
  {
-  "slot": 593,
+  "slot": 594,
   "roots": [
    "actor_opaque"
   ],
@@ -298732,7 +299241,7 @@
   }
  },
  {
-  "slot": 594,
+  "slot": 595,
   "roots": [
    "env_layered"
   ],
@@ -299200,7 +299709,7 @@
   }
  },
  {
-  "slot": 595,
+  "slot": 596,
   "roots": [
    "env_basic"
   ],
@@ -299586,7 +300095,7 @@
   }
  },
  {
-  "slot": 596,
+  "slot": 597,
   "roots": [
    "actor_opaque"
   ],
@@ -300380,7 +300889,7 @@
   }
  },
  {
-  "slot": 597,
+  "slot": 598,
   "roots": [
    "env_layered"
   ],
@@ -300761,7 +301270,7 @@
   }
  },
  {
-  "slot": 598,
+  "slot": 599,
   "roots": [
    "env_layered"
   ],
@@ -301156,7 +301665,7 @@
   }
  },
  {
-  "slot": 599,
+  "slot": 600,
   "roots": [
    "actor_opaque"
   ],
@@ -301713,7 +302222,7 @@
   }
  },
  {
-  "slot": 600,
+  "slot": 601,
   "roots": [
    "env_basic"
   ],
@@ -302098,7 +302607,7 @@
   }
  },
  {
-  "slot": 601,
+  "slot": 602,
   "roots": [
    "env_basic"
   ],
@@ -302528,7 +303037,7 @@
   }
  },
  {
-  "slot": 602,
+  "slot": 603,
   "roots": [
    "speedtree"
   ],
@@ -302912,7 +303421,7 @@
   }
  },
  {
-  "slot": 603,
+  "slot": 604,
   "roots": [
    "env_basic"
   ],
@@ -303326,7 +303835,7 @@
   }
  },
  {
-  "slot": 604,
+  "slot": 605,
   "roots": [
    "actor_opaque"
   ],
@@ -303861,7 +304370,7 @@
   }
  },
  {
-  "slot": 605,
+  "slot": 606,
   "roots": [
    "env_basic"
   ],
@@ -304206,7 +304715,7 @@
   }
  },
  {
-  "slot": 606,
+  "slot": 607,
   "roots": [
    "env_basic"
   ],
@@ -304634,7 +305143,7 @@
   }
  },
  {
-  "slot": 607,
+  "slot": 608,
   "roots": [
    "env_basic"
   ],
@@ -305091,7 +305600,7 @@
   }
  },
  {
-  "slot": 608,
+  "slot": 609,
   "roots": [
    "env_basic"
   ],
@@ -305547,7 +306056,7 @@
   }
  },
  {
-  "slot": 609,
+  "slot": 610,
   "roots": [
    "env_basic"
   ],
@@ -306022,7 +306531,7 @@
   }
  },
  {
-  "slot": 610,
+  "slot": 611,
   "roots": [
    "actor_opaque"
   ],
@@ -306654,7 +307163,7 @@
   }
  },
  {
-  "slot": 611,
+  "slot": 612,
   "roots": [
    "env_layered"
   ],
@@ -307127,7 +307636,7 @@
   }
  },
  {
-  "slot": 612,
+  "slot": 613,
   "roots": [
    "env_basic"
   ],
@@ -307513,7 +308022,7 @@
   }
  },
  {
-  "slot": 613,
+  "slot": 614,
   "roots": [
    "actor_opaque"
   ],
@@ -308200,7 +308709,7 @@
   }
  },
  {
-  "slot": 614,
+  "slot": 615,
   "roots": [
    "env_basic"
   ],
@@ -308652,7 +309161,7 @@
   }
  },
  {
-  "slot": 615,
+  "slot": 616,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -309112,7 +309621,7 @@
   }
  },
  {
-  "slot": 616,
+  "slot": 617,
   "roots": [
    "env_basic"
   ],
@@ -309533,7 +310042,7 @@
   }
  },
  {
-  "slot": 617,
+  "slot": 618,
   "roots": [
    "env_basic"
   ],
@@ -309936,7 +310445,7 @@
   }
  },
  {
-  "slot": 618,
+  "slot": 619,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -310535,7 +311044,7 @@
   }
  },
  {
-  "slot": 619,
+  "slot": 620,
   "roots": [
    "env_basic"
   ],
@@ -310894,7 +311403,7 @@
   }
  },
  {
-  "slot": 620,
+  "slot": 621,
   "roots": [
    "actor_opaque"
   ],
@@ -311462,7 +311971,7 @@
   }
  },
  {
-  "slot": 621,
+  "slot": 622,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -312091,7 +312600,7 @@
   }
  },
  {
-  "slot": 622,
+  "slot": 623,
   "roots": [
    "actor_opaque"
   ],
@@ -312676,7 +313185,7 @@
   }
  },
  {
-  "slot": 623,
+  "slot": 624,
   "roots": [
    "env_basic"
   ],
@@ -313176,7 +313685,7 @@
   }
  },
  {
-  "slot": 624,
+  "slot": 625,
   "roots": [
    "actor_opaque"
   ],
@@ -313716,7 +314225,7 @@
   }
  },
  {
-  "slot": 625,
+  "slot": 626,
   "roots": [
    "env_basic"
   ],
@@ -313910,7 +314419,469 @@
   }
  },
  {
-  "slot": 626,
+  "slot": 627,
+  "roots": [
+   "env_basic"
+  ],
+  "program": "dbf8299ad3eddd74",
+  "retail": [
+   {
+    "shader": "prop_def_gbuff_basic_vertanim_noise_extrudedGlow",
+    "perm": 0,
+    "flags": 0,
+    "materials": 8,
+    "textures": [
+     81,
+     62,
+     212,
+     86,
+     40,
+     19,
+     89,
+     1,
+     63,
+     151,
+     3
+    ],
+    "pass": 1
+   },
+   {
+    "shader": "scene_def_gbuff_basic_vertanim_noise_extrudedGlow",
+    "perm": 0,
+    "flags": 0,
+    "materials": 3,
+    "textures": [
+     81,
+     62,
+     212,
+     86,
+     40,
+     19,
+     89,
+     1,
+     63,
+     151,
+     3
+    ],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     3,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     1,
+     8,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     4,
+     4,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     5,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     7,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     10,
+     8,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     11,
+     9,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ],
+    [
+     "SV_Target",
+     1,
+     1,
+     15,
+     0,
+     64,
+     3,
+     0
+    ],
+    [
+     "SV_Target",
+     2,
+     2,
+     15,
+     0,
+     64,
+     3,
+     0
+    ],
+    [
+     "SV_Target",
+     3,
+     3,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     1,
+     0,
+     1,
+     1,
+     14,
+     0
+    ],
+    [
+     1,
+     0,
+     2,
+     2,
+     14,
+     0
+    ],
+    [
+     1,
+     0,
+     3,
+     3,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     1,
+     1,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     2,
+     2,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     3,
+     3,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     4,
+     4,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     5,
+     5,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     6,
+     6,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     7,
+     7,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     8,
+     8,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     9,
+     9,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     10,
+     10,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     1,
+     10,
+     52,
+     54,
+     55,
+     72,
+     73,
+     75,
+     107
+    ],
+    "cb1": [
+     10,
+     11,
+     15,
+     16,
+     17,
+     18,
+     19,
+     36,
+     37,
+     71
+    ],
+    "cb8": [
+     0,
+     1
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      4,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      10,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      11,
+      "linear"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ],
+     [
+      "SV_Target",
+      1,
+      ""
+     ],
+     [
+      "SV_Target",
+      2,
+      ""
+     ],
+     [
+      "SV_Target",
+      3,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 628,
   "roots": [
    "actor_opaque"
   ],
@@ -314572,7 +315543,7 @@
   }
  },
  {
-  "slot": 627,
+  "slot": 629,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -315150,7 +316121,7 @@
   }
  },
  {
-  "slot": 628,
+  "slot": 630,
   "roots": [
    "actor_opaque"
   ],
@@ -315802,7 +316773,7 @@
   }
  },
  {
-  "slot": 629,
+  "slot": 631,
   "roots": [
    "env_basic"
   ],
@@ -316223,7 +317194,7 @@
   }
  },
  {
-  "slot": 630,
+  "slot": 632,
   "roots": [
    "actor_opaque"
   ],
@@ -316674,7 +317645,7 @@
   }
  },
  {
-  "slot": 631,
+  "slot": 633,
   "roots": [
    "env_layered"
   ],
@@ -317036,7 +318007,7 @@
   }
  },
  {
-  "slot": 632,
+  "slot": 634,
   "roots": [
    "actor_opaque"
   ],
@@ -317560,7 +318531,7 @@
   }
  },
  {
-  "slot": 633,
+  "slot": 635,
   "roots": [
    "actor_opaque"
   ],
@@ -318076,7 +319047,7 @@
   }
  },
  {
-  "slot": 634,
+  "slot": 636,
   "roots": [
    "env_basic"
   ],
@@ -318321,7 +319292,7 @@
   }
  },
  {
-  "slot": 635,
+  "slot": 637,
   "roots": [
    "env_basic"
   ],
@@ -318803,7 +319774,7 @@
   }
  },
  {
-  "slot": 636,
+  "slot": 638,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -319273,7 +320244,7 @@
   }
  },
  {
-  "slot": 637,
+  "slot": 639,
   "roots": [
    "env_layered"
   ],
@@ -319720,7 +320691,7 @@
   }
  },
  {
-  "slot": 638,
+  "slot": 640,
   "roots": [
    "env_basic"
   ],
@@ -320070,7 +321041,7 @@
   }
  },
  {
-  "slot": 639,
+  "slot": 641,
   "roots": [
    "actor_opaque"
   ],
@@ -320730,7 +321701,7 @@
   }
  },
  {
-  "slot": 640,
+  "slot": 642,
   "roots": [
    "env_layered"
   ],
@@ -321106,7 +322077,7 @@
   }
  },
  {
-  "slot": 641,
+  "slot": 643,
   "roots": [
    "env_basic"
   ],
@@ -321441,7 +322412,7 @@
   }
  },
  {
-  "slot": 642,
+  "slot": 644,
   "roots": [
    "env_basic"
   ],
@@ -321798,7 +322769,7 @@
   }
  },
  {
-  "slot": 643,
+  "slot": 645,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -322317,7 +323288,7 @@
   }
  },
  {
-  "slot": 644,
+  "slot": 646,
   "roots": [
    "actor_opaque"
   ],
@@ -322833,7 +323804,7 @@
   }
  },
  {
-  "slot": 645,
+  "slot": 647,
   "roots": [
    "actor_opaque"
   ],
@@ -323393,7 +324364,7 @@
   }
  },
  {
-  "slot": 646,
+  "slot": 648,
   "roots": [
    "env_basic"
   ],
@@ -323727,7 +324698,7 @@
   }
  },
  {
-  "slot": 647,
+  "slot": 649,
   "roots": [
    "env_basic"
   ],
@@ -324076,7 +325047,7 @@
   }
  },
  {
-  "slot": 648,
+  "slot": 650,
   "roots": [
    "env_basic"
   ],
@@ -324457,7 +325428,7 @@
   }
  },
  {
-  "slot": 649,
+  "slot": 651,
   "roots": [
    "env_basic"
   ],
@@ -324816,7 +325787,7 @@
   }
  },
  {
-  "slot": 650,
+  "slot": 652,
   "roots": [
    "env_basic"
   ],
@@ -325251,7 +326222,7 @@
   }
  },
  {
-  "slot": 651,
+  "slot": 653,
   "roots": [
    "env_layered"
   ],
@@ -325660,7 +326631,7 @@
   }
  },
  {
-  "slot": 652,
+  "slot": 654,
   "roots": [
    "actor_opaque"
   ],
@@ -326331,7 +327302,7 @@
   }
  },
  {
-  "slot": 653,
+  "slot": 655,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -326906,7 +327877,7 @@
   }
  },
  {
-  "slot": 654,
+  "slot": 656,
   "roots": [
    "actor_opaque"
   ],
@@ -327449,7 +328420,7 @@
   }
  },
  {
-  "slot": 655,
+  "slot": 657,
   "roots": [
    "env_basic"
   ],
@@ -327694,7 +328665,7 @@
   }
  },
  {
-  "slot": 656,
+  "slot": 658,
   "roots": [
    "env_basic"
   ],
@@ -328101,7 +329072,7 @@
   }
  },
  {
-  "slot": 657,
+  "slot": 659,
   "roots": [
    "env_basic"
   ],
@@ -328464,7 +329435,7 @@
   }
  },
  {
-  "slot": 658,
+  "slot": 660,
   "roots": [
    "env_layered"
   ],
@@ -328884,7 +329855,7 @@
   }
  },
  {
-  "slot": 659,
+  "slot": 661,
   "roots": [
    "actor_opaque"
   ],
@@ -329556,7 +330527,7 @@
   }
  },
  {
-  "slot": 660,
+  "slot": 662,
   "roots": [
    "actor_opaque"
   ],
@@ -330364,7 +331335,7 @@
   }
  },
  {
-  "slot": 661,
+  "slot": 663,
   "roots": [
    "actor_opaque"
   ],
@@ -330997,7 +331968,7 @@
   }
  },
  {
-  "slot": 662,
+  "slot": 664,
   "roots": [
    "actor_opaque"
   ],
@@ -331502,7 +332473,7 @@
   }
  },
  {
-  "slot": 663,
+  "slot": 665,
   "roots": [
    "env_basic"
   ],
@@ -331898,7 +332869,7 @@
   }
  },
  {
-  "slot": 664,
+  "slot": 666,
   "roots": [
    "env_basic"
   ],
@@ -332323,7 +333294,7 @@
   }
  },
  {
-  "slot": 665,
+  "slot": 667,
   "roots": [
    "actor_opaque"
   ],
@@ -332994,7 +333965,7 @@
   }
  },
  {
-  "slot": 666,
+  "slot": 668,
   "roots": [
    "env_basic"
   ],
@@ -333188,7 +334159,7 @@
   }
  },
  {
-  "slot": 667,
+  "slot": 669,
   "roots": [
    "env_basic"
   ],
@@ -333401,7 +334372,7 @@
   }
  },
  {
-  "slot": 668,
+  "slot": 670,
   "roots": [
    "env_basic"
   ],
@@ -333653,7 +334624,7 @@
   }
  },
  {
-  "slot": 669,
+  "slot": 671,
   "roots": [
    "actor_opaque"
   ],
@@ -334207,7 +335178,7 @@
   }
  },
  {
-  "slot": 670,
+  "slot": 672,
   "roots": [
    "actor_opaque"
   ],
@@ -334974,7 +335945,7 @@
   }
  },
  {
-  "slot": 671,
+  "slot": 673,
   "roots": [
    "actor_opaque"
   ],
@@ -335629,7 +336600,7 @@
   }
  },
  {
-  "slot": 672,
+  "slot": 674,
   "roots": [
    "env_layered"
   ],
@@ -336012,7 +336983,7 @@
   }
  },
  {
-  "slot": 673,
+  "slot": 675,
   "roots": [
    "env_basic"
   ],
@@ -336385,7 +337356,7 @@
   }
  },
  {
-  "slot": 674,
+  "slot": 676,
   "roots": [
    "actor_opaque"
   ],
@@ -337092,7 +338063,7 @@
   }
  },
  {
-  "slot": 675,
+  "slot": 677,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -337516,7 +338487,7 @@
   }
  },
  {
-  "slot": 676,
+  "slot": 678,
   "roots": [
    "actor_opaque"
   ],
@@ -338089,7 +339060,7 @@
   }
  },
  {
-  "slot": 677,
+  "slot": 679,
   "roots": [
    "actor_opaque"
   ],
@@ -338602,7 +339573,7 @@
   }
  },
  {
-  "slot": 678,
+  "slot": 680,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -339187,7 +340158,7 @@
   }
  },
  {
-  "slot": 679,
+  "slot": 681,
   "roots": [
    "speedtree"
   ],
@@ -339560,7 +340531,7 @@
   }
  },
  {
-  "slot": 680,
+  "slot": 682,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -340055,7 +341026,7 @@
   }
  },
  {
-  "slot": 681,
+  "slot": 683,
   "roots": [
    "env_basic"
   ],
@@ -340469,7 +341440,7 @@
   }
  },
  {
-  "slot": 682,
+  "slot": 684,
   "roots": [
    "actor_opaque"
   ],
@@ -341017,7 +341988,7 @@
   }
  },
  {
-  "slot": 683,
+  "slot": 685,
   "roots": [
    "env_layered"
   ],
@@ -341382,7 +342353,7 @@
   }
  },
  {
-  "slot": 684,
+  "slot": 686,
   "roots": [
    "env_basic"
   ],
@@ -341794,7 +342765,7 @@
   }
  },
  {
-  "slot": 685,
+  "slot": 687,
   "roots": [
    "env_basic"
   ],
@@ -342153,7 +343124,7 @@
   }
  },
  {
-  "slot": 686,
+  "slot": 688,
   "roots": [
    "env_basic"
   ],
@@ -342569,7 +343540,7 @@
   }
  },
  {
-  "slot": 687,
+  "slot": 689,
   "roots": [
    "actor_opaque"
   ],
@@ -343120,7 +344091,7 @@
   }
  },
  {
-  "slot": 688,
+  "slot": 690,
   "roots": [
    "env_layered"
   ],
@@ -343504,7 +344475,7 @@
   }
  },
  {
-  "slot": 689,
+  "slot": 691,
   "roots": [
    "env_layered"
   ],
@@ -343959,7 +344930,7 @@
   }
  },
  {
-  "slot": 690,
+  "slot": 692,
   "roots": [
    "actor_opaque"
   ],
@@ -344683,7 +345654,7 @@
   }
  },
  {
-  "slot": 691,
+  "slot": 693,
   "roots": [
    "actor_opaque"
   ],
@@ -345351,7 +346322,7 @@
   }
  },
  {
-  "slot": 692,
+  "slot": 694,
   "roots": [
    "actor_opaque"
   ],
@@ -345782,7 +346753,7 @@
   }
  },
  {
-  "slot": 693,
+  "slot": 695,
   "roots": [
    "actor_opaque"
   ],
@@ -346333,7 +347304,7 @@
   }
  },
  {
-  "slot": 694,
+  "slot": 696,
   "roots": [
    "actor_opaque"
   ],
@@ -346971,7 +347942,7 @@
   }
  },
  {
-  "slot": 695,
+  "slot": 697,
   "roots": [
    "env_basic"
   ],
@@ -347391,7 +348362,7 @@
   }
  },
  {
-  "slot": 696,
+  "slot": 698,
   "roots": [
    "env_basic"
   ],
@@ -347886,7 +348857,7 @@
   }
  },
  {
-  "slot": 697,
+  "slot": 699,
   "roots": [
    "actor_opaque"
   ],
@@ -348491,7 +349462,7 @@
   }
  },
  {
-  "slot": 698,
+  "slot": 700,
   "roots": [
    "env_basic"
   ],
@@ -348958,7 +349929,7 @@
   }
  },
  {
-  "slot": 699,
+  "slot": 701,
   "roots": [
    "actor_opaque"
   ],
@@ -349673,7 +350644,7 @@
   }
  },
  {
-  "slot": 700,
+  "slot": 702,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -350257,7 +351228,7 @@
   }
  },
  {
-  "slot": 701,
+  "slot": 703,
   "roots": [
    "vfx_actor_gbuffer"
   ],
@@ -350753,7 +351724,7 @@
   }
  },
  {
-  "slot": 702,
+  "slot": 704,
   "roots": [
    "env_basic"
   ],
@@ -351148,7 +352119,7 @@
   }
  },
  {
-  "slot": 703,
+  "slot": 705,
   "roots": [
    "speedtree"
   ],
@@ -351550,7 +352521,7 @@
   }
  },
  {
-  "slot": 704,
+  "slot": 706,
   "roots": [
    "actor_opaque"
   ],
@@ -352195,7 +353166,7 @@
   }
  },
  {
-  "slot": 705,
+  "slot": 707,
   "roots": [
    "env_basic"
   ],
@@ -352687,7 +353658,7 @@
   }
  },
  {
-  "slot": 706,
+  "slot": 708,
   "roots": [
    "actor_opaque"
   ],
@@ -353463,7 +354434,7 @@
   }
  },
  {
-  "slot": 707,
+  "slot": 709,
   "roots": [
    "env_basic"
   ],
@@ -353865,7 +354836,7 @@
   }
  },
  {
-  "slot": 708,
+  "slot": 710,
   "roots": [
    "env_basic"
   ],
@@ -354175,7 +355146,7 @@
   }
  },
  {
-  "slot": 709,
+  "slot": 711,
   "roots": [
    "actor_opaque"
   ],
@@ -354920,7 +355891,7 @@
   }
  },
  {
-  "slot": 710,
+  "slot": 712,
   "roots": [
    "env_layered"
   ],
@@ -355270,7 +356241,7 @@
   }
  },
  {
-  "slot": 711,
+  "slot": 713,
   "roots": [
    "env_basic"
   ],
@@ -355759,7 +356730,7 @@
   }
  },
  {
-  "slot": 712,
+  "slot": 714,
   "roots": [
    "env_basic"
   ],
@@ -356141,7 +357112,7 @@
   }
  },
  {
-  "slot": 713,
+  "slot": 715,
   "roots": [
    "actor_opaque"
   ],
@@ -356755,7 +357726,7 @@
   }
  },
  {
-  "slot": 714,
+  "slot": 716,
   "roots": [
    "actor_opaque"
   ],
@@ -357316,7 +358287,7 @@
   }
  },
  {
-  "slot": 715,
+  "slot": 717,
   "roots": [
    "actor_opaque"
   ],
@@ -358015,7 +358986,7 @@
   }
  },
  {
-  "slot": 716,
+  "slot": 718,
   "roots": [
    "env_basic"
   ],
@@ -358470,7 +359441,7 @@
   }
  },
  {
-  "slot": 717,
+  "slot": 719,
   "roots": [
    "actor_opaque"
   ],
@@ -359203,7 +360174,7 @@
   }
  },
  {
-  "slot": 718,
+  "slot": 720,
   "roots": [
    "actor_opaque"
   ],
@@ -359779,7 +360750,7 @@
   }
  },
  {
-  "slot": 719,
+  "slot": 721,
   "roots": [
    "actor_opaque"
   ],
@@ -360314,7 +361285,7 @@
   }
  },
  {
-  "slot": 720,
+  "slot": 722,
   "roots": [
    "actor_opaque"
   ],
@@ -360910,7 +361881,7 @@
   }
  },
  {
-  "slot": 721,
+  "slot": 723,
   "roots": [
    "env_basic"
   ],
@@ -361305,7 +362276,7 @@
   }
  },
  {
-  "slot": 722,
+  "slot": 724,
   "roots": [
    "env_basic"
   ],

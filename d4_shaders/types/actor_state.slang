@@ -141,6 +141,10 @@ public float pvpTint() { return gCommon[74].x; }
 /// sways.
 [ForceInline] public float ghostSway() { return gActor[59].x; }
 
+/// Row 59's x [inferred: a count to seven] (`mount_ghost`'s colour pass): how brightly a ghost
+/// mount glows.
+[ForceInline] public float ghostGlowSteps() { return gActor[59].x; }
+
 /// Rows 63..67: the heraldry's five layers [inferred: each a layer's placement].
 [ForceInline] public float4 heraldry(uint layer) { return gActor[63 + layer]; }
 

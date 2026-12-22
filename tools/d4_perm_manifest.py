@@ -6,9 +6,11 @@ bundle (stage x domain). Every in-scope permutation of every shader that
 ``d4_shaders.json`` places in a root of that bundle belongs to exactly one
 slot. Slots are ordered by their program id.
 
-A shader whose pass 0 draws only where a depth pre-pass did has that pass 1
-in the census's ``prepasses``: its programs are the ``prepass`` domain's, and
-their rows name the pass.
+The game draws every pass of a shader that belongs to no ShaderFX, each in its
+own layer. Those after pass 0 are the census's ``later`` rows, and
+``d4_shaders.json`` places each by its own name, ``<shader>/pass<n>``: one in
+the depth pre-pass's layer in the ``prepass`` domain, one in the G-buffer's in
+``gbuffer``, any other in ``forward``.
 
 A particle shader on the G-buffer's layer is the ``gbuffer_particle`` domain's:
 its vertex is the record the CPU builds, as a forward particle's is, so its
@@ -39,25 +41,30 @@ REPO = Path(__file__).resolve().parent.parent
 OUT = REPO / 'd4_perms'
 CONFIG = REPO / 'd4_shaders.json'
 GBUFFER = ('actor', 'environment', 'layered')
-#: The G-buffer's render layer; a shader on any other draws forward.
+#: The G-buffer's render layer, and the depth pre-pass's; any other draws forward.
 GBUFFER_LAYER = 14
+PREPASS_LAYER = 20
 STAGES = ('vs', 'ps', 'cs')
 
 
 def in_scope(domain: str, shader: dict, perm: dict) -> bool:
-    """A forward permutation is in scope when a material draws it; any other when a
-    G-buffer family's material does, or when it is the frame's."""
-    if domain == 'forward':
+    """A forward or pre-pass permutation is in scope when a material draws it; any other
+    when a G-buffer family's material does, or when it is the frame's."""
+    if domain in ('forward', 'prepass'):
         return any(perm['materials'].values())
     return shader['frame'] or any(f in GBUFFER for f in perm['materials'])
 
 
 def materials_of(domain: str, perm: dict) -> int:
-    return sum(n for f, n in perm['materials'].items() if domain == 'forward' or f in GBUFFER)
+    return sum(n for f, n in perm['materials'].items() if domain in ('forward', 'prepass') or f in GBUFFER)
 
 
 def domain_of(shader: dict) -> str:
     return 'frame' if shader['frame'] else 'gbuffer'
+
+
+def later_domain(row: dict) -> str:
+    return {PREPASS_LAYER: 'prepass', GBUFFER_LAYER: 'gbuffer'}.get(row['layer'], 'forward')
 
 
 DOMAINS = ('gbuffer', 'frame', 'prepass', 'forward', 'gbuffer_particle')
@@ -72,12 +79,13 @@ def passes_of(census: dict):
         yield domain_of(s), 0, s
         if not s['frame']:
             yield ('forward' if s['layer'] != GBUFFER_LAYER else 'gbuffer_particle'), 0, s
-    for s in census.get('prepasses', []):
-        yield 'prepass', 1, s
+    for s in census['later']:
+        yield later_domain(s), s['pass'], s
 
 
 def params_key(shader: str, pass_: int) -> str:
-    """A shader's key in _params.json: its name, then /pass<n> past pass 0."""
+    """A pass's name in d4_shaders.json and _params.json: the shader's, then /pass<n>
+    past pass 0."""
     return shader if not pass_ else '%s/pass%d' % (shader, pass_)
 
 
@@ -127,7 +135,7 @@ def build(census: dict, rows: dict, cfg: dict) -> dict:
                 continue
             for k, stage in enumerate(STAGES):
                 h = p['programs'][k]
-                root = placed.get((domain, stage, s['name']))
+                root = placed.get((domain, stage, params_key(s['name'], pass_)))
                 if not h or root is None:
                     continue
                 row = {'shader': s['name'], 'perm': q, 'flags': p['flags'],
@@ -148,7 +156,9 @@ def build(census: dict, rows: dict, cfg: dict) -> dict:
                 'slot': len(slots),
                 'roots': sorted({r for r, _ in members}),
                 'program': h,
-                'retail': sorted((row for _, row in members), key=lambda r: (r['shader'], r['perm'])),
+                # The first row names the slot's parameters and translator: a pass 0 where there is one.
+                'retail': sorted((row for _, row in members),
+                                 key=lambda r: (r.get('pass', 0), r['shader'], r['perm'])),
                 'measured': {
                     'transport': g['osg'] if bid.startswith('vs') else g['isg'],
                     'streams' if bid.startswith('vs') else 'outputs': g['isg'] if bid.startswith('vs') else g['osg'],
@@ -193,7 +203,7 @@ def check(census: dict, manifest: dict, cfg: dict) -> list:
     problems = []
     if cfg.get('build') != census['build']:
         problems.append('d4_shaders.json is for build %s, the census for %s' % (cfg.get('build'), census['build']))
-    names = {(d, s['name']): s for d, _, s in passes_of(census)}
+    names = {(d, params_key(s['name'], p)) for d, p, s in passes_of(census)}
     deferred = {(stage, n) for scope in cfg.get('_deferred', {}).values()
                 for stage, roots in scope.items() for shaders in roots.values() for n in shaders}
     seen = collections.Counter()
@@ -212,17 +222,18 @@ def check(census: dict, manifest: dict, cfg: dict) -> list:
     # Every in-scope program of every pass is placed or deferred. The forward and the
     # G-buffer particle domains are placed root by root (D4_VFX_PLAN.md in Flakes), so
     # they are exempt; a G-buffer shader placed among the particles is placed.
-    for domain, _, s in passes_of(census):
+    for domain, pass_, s in passes_of(census):
         if domain in PLACED_BY_ROOT:
             continue
+        name = params_key(s['name'], pass_)
         for p in s['perms']:
             if not in_scope(domain, s, p):
                 continue
             for k, stage in enumerate(STAGES):
-                if (p['programs'][k] and (domain, stage, s['name']) not in seen
-                        and (domain != 'gbuffer' or ('gbuffer_particle', stage, s['name']) not in seen)
-                        and (stage, s['name']) not in deferred):
-                    problems.append('%s %s %s: in scope, placed nowhere' % (domain, stage, s['name']))
+                if (p['programs'][k] and (domain, stage, name) not in seen
+                        and (domain != 'gbuffer' or ('gbuffer_particle', stage, name) not in seen)
+                        and (stage, name) not in deferred):
+                    problems.append('%s %s %s: in scope, placed nowhere' % (domain, stage, name))
                     break
     for bid, slots in manifest.items():
         for s in slots:

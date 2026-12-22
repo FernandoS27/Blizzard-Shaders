@@ -926,6 +926,32 @@
   "scalars": [],
   "vectors": []
  },
+ "IGC_AQS_1050__actor_gBuffer_vertexAnim_VAT_refract/pass1": {
+  "scalars": [
+   "emissive multiplier",
+   "Fresnel Power",
+   "Metalness",
+   "Roughness",
+   "IGC_Lerp_Min",
+   "IGC_Lerp_Max",
+   "IGC_Specular_Intensity",
+   "Alpha Mul",
+   "Vert Color Mult B",
+   "Vert Color Mult R",
+   "Vert Color Mult G",
+   "Roughness_Max",
+   "Vert Anim VAT Playback Speed",
+   "Vert Anim VAT Use Looping Playback",
+   "Vert Anim VAT Use Auto Playback",
+   "Vert Anim VAT Start Frame",
+   "Vert Anim VAT Embedded Data Rounding",
+   "Vert Anim VAT End Frame"
+  ],
+  "vectors": [
+   "Translucency Min",
+   "Translucency Max"
+  ]
+ },
  "IGC_BLB_1180_FX_igc_character_gbuff_lit_pbr_neyrelle_arm_closeup": {
   "scalars": [
    "UV Distortion Global Strength",
@@ -2528,6 +2554,14 @@
   ],
   "vectors": []
  },
+ "IGC_emissive_eyeControl/pass1": {
+  "scalars": [
+   "Emissive"
+  ],
+  "vectors": [
+   "emissive color"
+  ]
+ },
  "IGC_emissive_eyeControl_basic": {
   "scalars": [
    "emissive multiplier",
@@ -2538,6 +2572,14 @@
    "IGC Roughness Contrast"
   ],
   "vectors": []
+ },
+ "IGC_emissive_eyeControl_basic/pass1": {
+  "scalars": [
+   "Emissive"
+  ],
+  "vectors": [
+   "emissive color"
+  ]
  },
  "IGC_environmentVFX_particle_blend_lit_noShadow_noDoF": {
   "scalars": [
@@ -3715,6 +3757,15 @@
    "IGC_Blood_Color_1"
   ]
  },
+ "IGC_vfx_Actor_SightlessEye_post_distortion": {
+  "scalars": [
+   "UV Distortion Global Strength",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "IGC Post Distortion Global Strength"
+  ],
+  "vectors": []
+ },
  "IGC_vfx_actor_transparent_paint_vertexAnim_lit": {
   "scalars": [
    "Color Intensity",
@@ -3795,6 +3846,37 @@
    "IGC ToD Night Color Global Tint"
   ]
  },
+ "IGC_vfx_particle_SightlessEye_post_distortion": {
+  "scalars": [
+   "Alpha Dissolve Power Max",
+   "Alpha Brightness Global",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "PolarUVs Noise U Scroll Speed",
+   "PolarUVS Noise V Scroll Speed",
+   "PolarUVS Noise2 V Scroll Speed",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "UV Distortion Dissolve Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Layer 1 - U Scale",
+   "Layer 1 - V Scale",
+   "Layer 2 - U Scale",
+   "Layer 2 - V Scale",
+   "PolarUVS Noise2 U Scroll Speed",
+   "deathScreen Layer 2 scale",
+   "IGC Post Distortion Global Strength",
+   "Alpha 2 Soft Distance",
+   "Use Alpha 2 Soft Distance",
+   "Alpha Dissolve Harshness",
+   "Alpha 1 Inverse"
+  ],
+  "vectors": []
+ },
  "IGC_vfx_particle_blend_uber_lit_fakeReflection_noDOF_noAA": {
   "scalars": [
    "Color Intensity",
@@ -3861,6 +3943,25 @@
    "Color Global Tint",
    "Particle Translucency Color"
   ]
+ },
+ "IGC_vfx_particle_post_distortion": {
+  "scalars": [
+   "UV Distortion Global Strength",
+   "flow speed",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "UV Distortion 2 V Strength",
+   "UV Distortion 2 U Strength",
+   "Alpha Shape-Noise Multiplier",
+   "Alpha Soft Distance",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "IGC Post Distortion Global Strength",
+   "Noise 1 Inverse",
+   "Noise 2 Inverse"
+  ],
+  "vectors": []
  },
  "IGC_water": {
   "scalars": [
@@ -4239,6 +4340,18 @@
   "scalars": [],
   "vectors": []
  },
+ "PostFX Distortion Copy": {
+  "scalars": [],
+  "vectors": []
+ },
+ "PostFX Motion Blur Dilate": {
+  "scalars": [],
+  "vectors": []
+ },
+ "PostFX Object Motion Blur": {
+  "scalars": [],
+  "vectors": []
+ },
  "PostFX ToneMap DisplayMap": {
   "scalars": [],
   "vectors": []
@@ -4525,8 +4638,81 @@
   ],
   "vectors": []
  },
+ "X1_SpiritRealm/pass1": {
+  "scalars": [
+   "Alpha Dissolve Power Max",
+   "Alpha Dissolve",
+   "Color Hitflash Enabled",
+   "UV Distortion Dissolve Strength",
+   "Wetness Bias",
+   "Fresnel Double Sided",
+   "Ghost Soft Alpha",
+   "Alpha 2 Soft Distance",
+   "Use Alpha 2 Soft Distance",
+   "Alpha Dissolve Harshness",
+   "Use Hit Flash Proximity Mask",
+   "Hit Flash Proximity Distance",
+   "Death Darken Multiplier",
+   "Death Darken Duration",
+   "Cylindrical UV Projection Direction",
+   "Invert Cylindrical UVs",
+   "Hit Flash NormalMap Influence",
+   "Invert Soft Alpha 2",
+   "Chr Highlight Fresnel Power",
+   "Chr Highlight Fresnel Emissive Mul",
+   "Spirit Alpha Min",
+   "Recolor Hue Range Chr",
+   "Recolor Replace Hue Chr",
+   "Recolor Saturation Offset Chr",
+   "Recolor Value Offset Chr",
+   "Recolor Main Hue Chr",
+   "Recolor Roughness Offset Chr",
+   "Enable Recolor Chr",
+   "Hit Flash Fresnel Slope",
+   "Hit Flash Fresnel Power"
+  ],
+  "vectors": []
+ },
  "X1_SpiritRealm_Tainted": {
   "scalars": [],
+  "vectors": []
+ },
+ "X1_SpiritRealm_Tainted/pass1": {
+  "scalars": [
+   "emissive multiplier",
+   "Alpha Dissolve Power Max",
+   "Alpha Dissolve",
+   "Color Hitflash Enabled",
+   "UV Distortion Dissolve Strength",
+   "Wetness Bias",
+   "Fresnel Double Sided",
+   "Ghost Soft Alpha",
+   "Alpha 2 Soft Distance",
+   "Use Alpha 2 Soft Distance",
+   "Alpha Dissolve Harshness",
+   "Use Vertex Color",
+   "Use Hit Flash Proximity Mask",
+   "Hit Flash Proximity Distance",
+   "Death Darken Multiplier",
+   "Death Darken Duration",
+   "Cylindrical UV Projection Direction",
+   "Invert Cylindrical UVs",
+   "Hit Flash NormalMap Influence",
+   "Invert Soft Alpha 2",
+   "Chr Highlight Fresnel Power",
+   "Chr Highlight Fresnel Emissive Mul",
+   "Spirit Alpha Min",
+   "Recolor Hue Range Chr",
+   "Recolor Replace Hue Chr",
+   "Recolor Saturation Offset Chr",
+   "Recolor Value Offset Chr",
+   "Recolor Main Hue Chr",
+   "Recolor Roughness Offset Chr",
+   "Enable Recolor Chr",
+   "Vertex Color Influence",
+   "Hit Flash Fresnel Slope",
+   "Hit Flash Fresnel Power"
+  ],
   "vectors": []
  },
  "_auto_test": {
@@ -5129,6 +5315,87 @@
    "layered_directional_vector_2"
   ]
  },
+ "actor_distortionSphere_uber": {
+  "scalars": [
+   "UV Distortion Global Strength",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "Alpha Shape-Noise Multiplier",
+   "Alpha Brightness",
+   "Post Distortion Global Strength",
+   "Alpha Soft Distance",
+   "Post Distortion Fresnel Power",
+   "Post Distortion Fresnel Slope",
+   "Post Distortion Overdrive",
+   "PostDist Fresnel Inverse",
+   "Fresnel Double Sided",
+   "Invert Soft Alpha",
+   "Alpha Soft Fade Out Distance",
+   "Use Alpha Soft Fade Out Distance"
+  ],
+  "vectors": []
+ },
+ "actor_distortionSphere_uber/pass1": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "Fresnel Power",
+   "Fresnel Slope",
+   "Color Gradient V",
+   "Fresnel Inverse",
+   "Alpha Brightness Global",
+   "Alpha Noise Multiplier",
+   "Alpha Shape-Noise Multiplier",
+   "Color Dissolve Influence",
+   "Alpha Dissolve",
+   "Alpha Soft Distance",
+   "UV Distortion Dissolve Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "HSV_HueShift",
+   "Fresnel Double Sided",
+   "Invert Soft Alpha",
+   "Exposure Compensation Enabled",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Alpha 2 Soft Distance",
+   "Use Alpha 2 Soft Distance",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Use Vertex Alpha",
+   "Use Vertex Color",
+   "Recolor for Helltide Water",
+   "Invert Soft Alpha 2",
+   "Inherit Armor Dye Color non static",
+   "Druid Human Form Alpha",
+   "VFX Dye Gradient",
+   "VFX Dye Color Saturation",
+   "VFX Dye Color Intensity",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Color Mask Amount on Gradient V",
+   "Alpha Soft Fade Out Distance",
+   "Use Alpha Soft Fade Out Distance",
+   "Enable Damage Remap"
+  ],
+  "vectors": [
+   "Color Global Tint"
+  ]
+ },
  "actor_fireball_sphereExplosion": {
   "scalars": [
    "Color Intensity",
@@ -5353,6 +5620,290 @@
    "LocalDirection_xyz"
   ]
  },
+ "actor_postDist_liquidReflection": {
+  "scalars": [
+   "distortion multiplier",
+   "UV Distortion Global Strength",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "UV Distortion 2 V Strength",
+   "UV Distortion 2 U Strength",
+   "Alpha Brightness",
+   "Alpha Soft Distance",
+   "Vertex Normal Offset Intensity - Vertex Animation",
+   "Vertex Normal Clamp Min to 0 - Vertex Anim",
+   "World X Offset - Vertex Anim",
+   "World Y Offset - Vertex Anim",
+   "World Z Offset - Vertex Anim",
+   "zSwitch UVsets Noise 3",
+   "zSwitch UVsets Noise 4",
+   "zSwitch UVsets Mask 1",
+   "zSwitch Actor Offset Space",
+   "Invert Soft Alpha",
+   "Vertex Normal Distortion Multiplier",
+   "Alpha Soft Fade Out Distance",
+   "Use Alpha Soft Fade Out Distance"
+  ],
+  "vectors": []
+ },
+ "actor_postDist_liquidReflection/pass1": {
+  "scalars": [
+   "Color Intensity",
+   "emissive multiplier",
+   "Fresnel Power",
+   "Fresnel Slope",
+   "Fresnel Inverse",
+   "Alpha Brightness Global",
+   "Alpha Shape-Noise Multiplier",
+   "normal 1 power",
+   "Alpha Soft Distance",
+   "Vertex Normal Offset Intensity - Vertex Animation",
+   "Vertex Normal Clamp Min to 0 - Vertex Anim",
+   "World X Offset - Vertex Anim",
+   "World Y Offset - Vertex Anim",
+   "World Z Offset - Vertex Anim",
+   "zSwitch UVsets Noise 3",
+   "zSwitch UVsets Noise 4",
+   "zSwitch UVsets Mask 1",
+   "HSV_HueShift",
+   "zSwitch Actor Offset Space",
+   "Fresnel Double Sided",
+   "Invert Soft Alpha",
+   "Exposure Compensation Enabled",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Use Vertex Alpha",
+   "Use Vertex Color",
+   "Recolor for Helltide Water",
+   "Inherit Armor Dye Color non static",
+   "Druid Human Form Alpha",
+   "VFX Dye Gradient",
+   "VFX Dye Color Saturation",
+   "VFX Dye Color Intensity",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Alpha Soft Fade Out Distance",
+   "Use Alpha Soft Fade Out Distance",
+   "Enable Damage Remap"
+  ],
+  "vectors": [
+   "Color Global Tint"
+  ]
+ },
+ "actor_postDist_liquidReflection_B": {
+  "scalars": [
+   "distortion multiplier",
+   "UV Distortion Global Strength",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "Alpha Brightness",
+   "Alpha Soft Distance",
+   "Vertex Normal Offset Intensity - Vertex Animation",
+   "Vertex Normal Clamp Min to 0 - Vertex Anim",
+   "World X Offset - Vertex Anim",
+   "World Y Offset - Vertex Anim",
+   "World Z Offset - Vertex Anim",
+   "zSwitch UVsets Noise 3",
+   "zSwitch UVsets Noise 4",
+   "zSwitch UVsets Mask 1",
+   "zSwitch Actor Offset Space",
+   "Invert Soft Alpha",
+   "Vertex Normal Distortion Multiplier",
+   "Alpha Soft Fade Out Distance",
+   "Use Alpha Soft Fade Out Distance"
+  ],
+  "vectors": []
+ },
+ "actor_postDist_liquidReflection_B/pass1": {
+  "scalars": [
+   "Color Intensity",
+   "emissive multiplier",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Soft Distance",
+   "fake reflection normal strength",
+   "fake reflection strength",
+   "Vertex Normal Offset Intensity - Vertex Animation",
+   "Vertex Normal Clamp Min to 0 - Vertex Anim",
+   "World X Offset - Vertex Anim",
+   "World Y Offset - Vertex Anim",
+   "World Z Offset - Vertex Anim",
+   "zSwitch UVsets Noise 3",
+   "zSwitch UVsets Noise 4",
+   "zSwitch UVsets Mask 1",
+   "Alpha Multipler",
+   "Normal Intensity",
+   "zSwitch Actor Offset Space",
+   "Invert Soft Alpha",
+   "Exposure Compensation Enabled",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Alpha Test Threshold",
+   "Use Vertex Alpha",
+   "Recolor for Helltide Water",
+   "Druid Human Form Alpha",
+   "Remote Player Alpha Fade Value",
+   "Alpha Soft Fade Out Distance",
+   "Use Alpha Soft Fade Out Distance"
+  ],
+  "vectors": [
+   "Color Global Tint",
+   "Particle Translucency Color",
+   "Reflection Color Tint",
+   "Fake Reflection Translucency Color"
+  ]
+ },
+ "actor_postDist_liquidReflection_vertAnim": {
+  "scalars": [
+   "distortion multiplier",
+   "vertAnim_min",
+   "vertAnim_scale"
+  ],
+  "vectors": []
+ },
+ "actor_postDist_liquidReflection_vertAnim/pass1": {
+  "scalars": [
+   "Color Intensity",
+   "emissive multiplier",
+   "Fresnel Power",
+   "Fresnel Slope",
+   "Fresnel Inverse",
+   "Alpha Brightness Global",
+   "Alpha Soft Distance",
+   "vertAnim_min",
+   "vertAnim_scale",
+   "Noise 1 - Alpha lerp to white",
+   "HSV_HueShift",
+   "Fresnel Double Sided",
+   "Invert Soft Alpha",
+   "Exposure Compensation Enabled",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Use Vertex Alpha",
+   "Use Vertex Color",
+   "Recolor for Helltide Water",
+   "Inherit Armor Dye Color non static",
+   "Druid Human Form Alpha",
+   "VFX Dye Gradient",
+   "VFX Dye Color Saturation",
+   "VFX Dye Color Intensity",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Alpha Soft Fade Out Distance",
+   "Use Alpha Soft Fade Out Distance",
+   "Enable Damage Remap"
+  ],
+  "vectors": [
+   "Color Global Tint"
+  ]
+ },
+ "actor_postDistortion_color": {
+  "scalars": [
+   "Alpha Dissolve Power Max",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "UV Distortion 2 V Strength",
+   "UV Distortion 2 U Strength",
+   "Alpha Brightness",
+   "Alpha Dissolve",
+   "Alpha Soft Distance",
+   "UV Distortion Dissolve Strength",
+   "Invert Soft Alpha",
+   "Alpha 2 Soft Distance",
+   "Use Alpha 2 Soft Distance",
+   "Alpha Dissolve Harshness",
+   "Invert Soft Alpha 2",
+   "Alpha Soft Fade Out Distance",
+   "Use Alpha Soft Fade Out Distance"
+  ],
+  "vectors": []
+ },
+ "actor_postDistortion_color/pass1": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "Metalness",
+   "Roughness",
+   "Alpha Noise Multiplier",
+   "Alpha Shape-Noise Multiplier",
+   "Alpha Dissolve",
+   "UV Distortion Dissolve Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "HSV_HueShift",
+   "Exposure Compensation Enabled",
+   "Alpha 2 Soft Distance",
+   "Use Alpha 2 Soft Distance",
+   "Color Saturation",
+   "Alpha Dissolve Harshness",
+   "Use Vertex Color",
+   "Recolor for Helltide Water",
+   "Invert Soft Alpha 2",
+   "Inherit Armor Dye Color non static",
+   "Noise 1 Inverse",
+   "Noise 2 Inverse",
+   "VFX Dye Gradient",
+   "VFX Dye Color Saturation",
+   "VFX Dye Color Intensity",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Enable Damage Remap"
+  ],
+  "vectors": [
+   "Color Global Tint"
+  ]
+ },
+ "actor_simpleMaskedDistortion": {
+  "scalars": [
+   "UV Distortion 1 UV strength",
+   "UV Distortion Noise Strength",
+   "Alpha Soft Distance"
+  ],
+  "vectors": []
+ },
  "actor_transparent_fogDUN": {
   "scalars": [
    "Alpha Brightness Global"
@@ -5534,6 +6085,45 @@
    "Invert X-Axis Bias"
   ],
   "vectors": []
+ },
+ "akarat_goldenGhost/pass1": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "UV Distortion Global Strength",
+   "Fresnel Power",
+   "Alpha Brightness Global",
+   "Alpha Dissolve",
+   "Env Pom Height",
+   "Noise 1 - Alpha lerp to white",
+   "Fresnel Power Emissive",
+   "Fresnel Add Emissive",
+   "Noise U Scroll Speed",
+   "Noise V Scroll Speed",
+   "Alpha 2 Soft Distance",
+   "Use Alpha 2 Soft Distance",
+   "Alpha Dissolve Harshness",
+   "Env AO Influence",
+   "Cylindrical UV Projection Direction",
+   "Invert Cylindrical UVs",
+   "Cloud Emissive Multiplier 1",
+   "Nebula Emissive Intensity",
+   "Sparkle Speed",
+   "Nebula Power",
+   "Object-Space Gradient X",
+   "Object-Space Gradient Y",
+   "Object-Space Gradient Z",
+   "Object-Space Gradient Power",
+   "Object-Space Gradient Scalar",
+   "Invert Soft Alpha 2",
+   "Alpha Dissolve UV Source",
+   "Alpha Dissolve X-Axis Bias Amount",
+   "Invert X-Axis Bias"
+  ],
+  "vectors": [
+   "Env Fresnel Color",
+   "color3"
+  ]
  },
  "akarat_goldenGhost_hair": {
   "scalars": [
@@ -6633,6 +7223,55 @@
   ],
   "vectors": []
  },
+ "death_damageType_firePseudo_hell/pass1": {
+  "scalars": [],
+  "vectors": []
+ },
+ "distortionSphere_lit": {
+  "scalars": [
+   "distortion multiplier",
+   "UV Distortion Global Strength",
+   "Fresnel Distortion Power",
+   "Fresnel Inverse"
+  ],
+  "vectors": []
+ },
+ "distortionSphere_lit/pass1": {
+  "scalars": [
+   "Color Intensity",
+   "emissive multiplier",
+   "color pass alpha multiplier",
+   "Fresnel Color Power",
+   "Emissive",
+   "HSV_HueShift",
+   "Exposure Compensation Enabled",
+   "Color Saturation",
+   "Use Vertex Color",
+   "Inherit Armor Dye Color non static",
+   "VFX Dye Gradient",
+   "VFX Dye Color Saturation",
+   "VFX Dye Color Intensity",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Enable Damage Remap"
+  ],
+  "vectors": [
+   "Color Global Tint"
+  ]
+ },
  "duriel_body_intro": {
   "scalars": [
    "Color Intensity",
@@ -7178,6 +7817,13 @@
   "scalars": [],
   "vectors": []
  },
+ "global_keyhole/pass1": {
+  "scalars": [
+   "Keyhole Fresnel Power",
+   "Keyhole Brightness"
+  ],
+  "vectors": []
+ },
  "goatman_corrupted": {
   "scalars": [
    "emissive multiplier",
@@ -7188,6 +7834,12 @@
    "hitflash mult power",
    "color lerp",
    "emissive color lerp"
+  ],
+  "vectors": []
+ },
+ "goatman_corrupted/pass1": {
+  "scalars": [
+   "hitflash add power"
   ],
   "vectors": []
  },
@@ -7378,6 +8030,44 @@
    "Hair Mid Color",
    "Blood Color",
    "Hair Emissive Color"
+  ]
+ },
+ "hero_armorHair_store_high/pass1": {
+  "scalars": [
+   "Alpha Brightness Global",
+   "Color Hitflash Enabled",
+   "Hair Scattering",
+   "Hair Roughness",
+   "Hair Noise Scale",
+   "Hair Highlight Shift",
+   "Wetness Bias",
+   "AO Multiplier",
+   "Hair Specular Reflectance",
+   "Use Hit Flash Proximity Mask",
+   "Hit Flash Proximity Distance",
+   "Override Druid Form",
+   "Bloodiness Bias",
+   "Hair Emissive Multiplier",
+   "Hair Emissive Color Lerp",
+   "Hair Emissive Texture Multiplier",
+   "Hair Emissive Color Source",
+   "Hit Flash NormalMap Influence",
+   "Hair Roughness Source",
+   "Hair Edge Masking Amount",
+   "Chr Highlight Fresnel Power",
+   "Chr Highlight Fresnel Emissive Mul",
+   "Hit Flash Fresnel Slope",
+   "Hit Flash Fresnel Power",
+   "Albedo is Mask",
+   "Color Alpha Spill"
+  ],
+  "vectors": [
+   "Hair Root Color",
+   "Hair Tip Color",
+   "Hair Mid Color",
+   "Blood Color",
+   "Hair Emissive Color",
+   "Spill Color"
   ]
  },
  "hero_armorHair_vfxLayer_dithered_vertAnim_noise_directional": {
@@ -7772,6 +8462,38 @@
    "Hair Highlight Shift",
    "Wetness Bias",
    "Dithered Alpha Noise Range Scale",
+   "AO Multiplier",
+   "Hair Specular Reflectance",
+   "Use Hit Flash Proximity Mask",
+   "Hit Flash Proximity Distance",
+   "Override Druid Form",
+   "Bloodiness Bias",
+   "Hair Emissive Multiplier",
+   "Hair Emissive Color Lerp",
+   "Hair Emissive Texture Multiplier",
+   "Hair Emissive Color Source",
+   "Hit Flash NormalMap Influence",
+   "Hair Roughness Source",
+   "Hair Edge Masking Amount",
+   "Chr Highlight Fresnel Power",
+   "Chr Highlight Fresnel Emissive Mul",
+   "Hit Flash Fresnel Slope",
+   "Hit Flash Fresnel Power"
+  ],
+  "vectors": [
+   "Blood Color",
+   "Hair Emissive Color"
+  ]
+ },
+ "hero_hair_high/pass1": {
+  "scalars": [
+   "Alpha Brightness Global",
+   "Color Hitflash Enabled",
+   "Hair Scattering",
+   "Hair Roughness",
+   "Hair Noise Scale",
+   "Hair Highlight Shift",
+   "Wetness Bias",
    "AO Multiplier",
    "Hair Specular Reflectance",
    "Use Hit Flash Proximity Mask",
@@ -12362,6 +13084,38 @@
   ],
   "vectors": []
  },
+ "item_ghost/pass1": {
+  "scalars": [
+   "Alpha Dissolve",
+   "Color Hitflash Enabled",
+   "World Z Offset - Vertex Anim",
+   "Wetness Bias",
+   "Fresnel Double Sided",
+   "PvP Glow Intensity",
+   "Ghost Soft Alpha",
+   "Ghost Alpha Fresnel Power",
+   "Ghost Emissive Fresnel Power",
+   "Ghost Emissive Intensity",
+   "Enable Vertex Animation",
+   "Use Hit Flash Proximity Mask",
+   "Hit Flash Proximity Distance",
+   "Ghost Alpha Scalar",
+   "Hit Flash NormalMap Influence",
+   "PvP Emissive Tint Factor",
+   "Recolor Hue Range Chr",
+   "Recolor Replace Hue Chr",
+   "Recolor Saturation Offset Chr",
+   "Recolor Value Offset Chr",
+   "Recolor Main Hue Chr",
+   "Recolor Roughness Offset Chr",
+   "Enable Recolor Chr",
+   "Hit Flash Fresnel Slope",
+   "Hit Flash Fresnel Power"
+  ],
+  "vectors": [
+   "Ghost_Color"
+  ]
+ },
  "item_gosft_colorNoise_emissive": {
   "scalars": [
    "emissive multiplier",
@@ -14425,6 +15179,46 @@
   ],
   "vectors": []
  },
+ "monster_ghost/pass1": {
+  "scalars": [
+   "emissive multiplier",
+   "emissive color lerp",
+   "Alpha Dissolve",
+   "Color Hitflash Enabled",
+   "World Z Offset - Vertex Anim",
+   "Fresnel Power Emissive",
+   "Fresnel Slope Emissive",
+   "Fresnel Inverse Emissive",
+   "Emissive Color Source",
+   "Fresnel Double Sided",
+   "Emissive Texture Multiplier",
+   "Ghost Soft Alpha",
+   "Ghost Alpha Fresnel Power",
+   "Ghost Emissive Fresnel Power",
+   "Ghost Emissive Intensity",
+   "Enable Vertex Animation",
+   "Use Hit Flash Proximity Mask",
+   "Hit Flash Proximity Distance",
+   "Ghost Alpha Scalar",
+   "Hit Flash NormalMap Influence",
+   "Emissive Color Texture UV",
+   "Chr Highlight Fresnel Power",
+   "Chr Highlight Fresnel Emissive Mul",
+   "Recolor Hue Range Chr",
+   "Recolor Replace Hue Chr",
+   "Recolor Saturation Offset Chr",
+   "Recolor Value Offset Chr",
+   "Recolor Main Hue Chr",
+   "Recolor Roughness Offset Chr",
+   "Enable Recolor Chr",
+   "Hit Flash Fresnel Slope",
+   "Hit Flash Fresnel Power"
+  ],
+  "vectors": [
+   "emissive color",
+   "Ghost_Color"
+  ]
+ },
  "monster_ghost2": {
   "scalars": [
    "Alpha Dissolve Power Max",
@@ -14445,6 +15239,51 @@
    "ramp_color_low"
   ]
  },
+ "monster_ghost2/pass1": {
+  "scalars": [
+   "emissive multiplier",
+   "Alpha Dissolve Power Max",
+   "emissive color lerp",
+   "Alpha Dissolve",
+   "Color Hitflash Enabled",
+   "World Z Offset - Vertex Anim",
+   "Fresnel Power Emissive",
+   "Fresnel Slope Emissive",
+   "Fresnel Inverse Emissive",
+   "Emissive Color Source",
+   "Fresnel Double Sided",
+   "Emissive Texture Multiplier",
+   "Ghost Soft Alpha",
+   "Ghost Emissive Fresnel Power",
+   "Ghost Emissive Intensity",
+   "Alpha Dissolve Harshness",
+   "Enable Vertex Animation",
+   "Use Hit Flash Proximity Mask",
+   "Hit Flash Proximity Distance",
+   "Ghost Alpha Scalar",
+   "ramp_color_mid_pos",
+   "Ghost Color Fresnel Power",
+   "Hit Flash NormalMap Influence",
+   "Emissive Color Texture UV",
+   "Chr Highlight Fresnel Power",
+   "Chr Highlight Fresnel Emissive Mul",
+   "Recolor Hue Range Chr",
+   "Recolor Replace Hue Chr",
+   "Recolor Saturation Offset Chr",
+   "Recolor Value Offset Chr",
+   "Recolor Main Hue Chr",
+   "Recolor Roughness Offset Chr",
+   "Enable Recolor Chr",
+   "Hit Flash Fresnel Slope",
+   "Hit Flash Fresnel Power"
+  ],
+  "vectors": [
+   "emissive color",
+   "Ghost_Color",
+   "ramp_color_hi",
+   "ramp_color_low"
+  ]
+ },
  "monster_ghost_hollowSwipe": {
   "scalars": [
    "Alpha Dissolve Power Max",
@@ -14460,6 +15299,59 @@
    "Ghost Color Fresnel Power"
   ],
   "vectors": [
+   "Ghost_Color",
+   "ramp_color_hi",
+   "ramp_color_low"
+  ]
+ },
+ "monster_ghost_hollowSwipe/pass1": {
+  "scalars": [
+   "emissive multiplier",
+   "Alpha Dissolve Power Max",
+   "emissive color lerp",
+   "Alpha Dissolve",
+   "Color Hitflash Enabled",
+   "World Z Offset - Vertex Anim",
+   "Fresnel Power Emissive",
+   "Fresnel Slope Emissive",
+   "Fresnel Inverse Emissive",
+   "Emissive Color Source",
+   "Fresnel Double Sided",
+   "Emissive Texture Multiplier",
+   "Ghost Soft Alpha",
+   "Ghost Emissive Fresnel Power",
+   "Ghost Emissive Intensity",
+   "Alpha Dissolve Harshness",
+   "Enable Vertex Animation",
+   "Use Hit Flash Proximity Mask",
+   "Hit Flash Proximity Distance",
+   "Ghost Alpha Scalar",
+   "Hollow Mask",
+   "UV Distortion Hollow Mask",
+   "UV Distortion Hollow Layer",
+   "UV Distortion Global U Strength Hollow",
+   "UV Distortion Global V Strength Hollow",
+   "UV Distortion Global Strength Hollow",
+   "Hollow Mask Swipe Falloff Min",
+   "Hollow Mask Swipe Falloff Max",
+   "ramp_color_mid_pos",
+   "Ghost Color Fresnel Power",
+   "Hit Flash NormalMap Influence",
+   "Emissive Color Texture UV",
+   "Chr Highlight Fresnel Power",
+   "Chr Highlight Fresnel Emissive Mul",
+   "Recolor Hue Range Chr",
+   "Recolor Replace Hue Chr",
+   "Recolor Saturation Offset Chr",
+   "Recolor Value Offset Chr",
+   "Recolor Main Hue Chr",
+   "Recolor Roughness Offset Chr",
+   "Enable Recolor Chr",
+   "Hit Flash Fresnel Slope",
+   "Hit Flash Fresnel Power"
+  ],
+  "vectors": [
+   "emissive color",
    "Ghost_Color",
    "ramp_color_hi",
    "ramp_color_low"
@@ -14884,6 +15776,79 @@
    "Translucency Color Hero",
    "Blood Color"
   ]
+ },
+ "monster_opaque_apparitions": {
+  "scalars": [
+   "Ghost Motion Blur Intensity"
+  ],
+  "vectors": []
+ },
+ "monster_opaque_apparitions/pass1": {
+  "scalars": [
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max"
+  ],
+  "vectors": []
+ },
+ "monster_opaque_apparitions/pass2": {
+  "scalars": [
+   "emissive multiplier",
+   "color lerp",
+   "emissive color lerp",
+   "Color Hitflash Enabled",
+   "Fresnel Power Emissive",
+   "Fresnel Slope Emissive",
+   "Fresnel Inverse Emissive",
+   "Wetness Bias",
+   "AO Multiplier",
+   "Emissive Color Source",
+   "Fresnel Double Sided",
+   "Emissive Min",
+   "Emissive Texture Multiplier",
+   "Ghost Emissive Fresnel Power",
+   "Use Vertex Color",
+   "Use Hit Flash Proximity Mask",
+   "Hit Flash Proximity Distance",
+   "Death Darken Multiplier",
+   "Death Darken Duration",
+   "Skin Emissive",
+   "Cylindrical UV Projection Direction",
+   "Invert Cylindrical UVs",
+   "Hit Flash NormalMap Influence",
+   "Emissive Color Texture UV",
+   "Chr Highlight Fresnel Power",
+   "Chr Highlight Fresnel Emissive Mul",
+   "Recolor Hue Range Chr",
+   "Recolor Replace Hue Chr",
+   "Recolor Saturation Offset Chr",
+   "Recolor Value Offset Chr",
+   "Recolor Main Hue Chr",
+   "Recolor Roughness Offset Chr",
+   "Enable Recolor Chr",
+   "Vertex Color Influence",
+   "Hit Flash Fresnel Slope",
+   "Hit Flash Fresnel Power"
+  ],
+  "vectors": [
+   "color",
+   "emissive color"
+  ]
+ },
+ "monster_opaque_apparitions_addon": {
+  "scalars": [
+   "Ghost Motion Blur Intensity"
+  ],
+  "vectors": []
+ },
+ "monster_opaque_apparitions_addon/pass1": {
+  "scalars": [
+   "emissive multiplier",
+   "Alpha Soft Distance",
+   "Ghost Emissive Fresnel Power",
+   "Cylindrical UV Projection Direction",
+   "Invert Cylindrical UVs"
+  ],
+  "vectors": []
  },
  "monster_opaque_bandages": {
   "scalars": [
@@ -15928,6 +16893,30 @@
   ],
   "vectors": []
  },
+ "mount_ghost/pass1": {
+  "scalars": [
+   "Alpha Dissolve",
+   "World Z Offset - Vertex Anim",
+   "Fresnel Double Sided",
+   "Ghost Alpha Fresnel Power",
+   "Ghost Emissive Fresnel Power",
+   "Ghost Emissive Intensity",
+   "Enable Vertex Animation",
+   "Ghost Alpha Scalar",
+   "Chr Highlight Fresnel Power",
+   "Chr Highlight Fresnel Emissive Mul",
+   "Recolor Hue Range Chr",
+   "Recolor Replace Hue Chr",
+   "Recolor Saturation Offset Chr",
+   "Recolor Value Offset Chr",
+   "Recolor Main Hue Chr",
+   "Recolor Roughness Offset Chr",
+   "Enable Recolor Chr"
+  ],
+  "vectors": [
+   "Ghost_Color"
+  ]
+ },
  "mount_ghost_armor": {
   "scalars": [
    "UV Distortion 1 U Strength",
@@ -15940,6 +16929,33 @@
    "Chr Highlight Fresnel Emissive Mul"
   ],
   "vectors": []
+ },
+ "mount_ghost_armor/pass1": {
+  "scalars": [
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "World Z Offset - Vertex Anim",
+   "Vertex Offset Strength",
+   "Stealth Noise Size",
+   "Cylindrical UV Projection Direction",
+   "Invert Cylindrical UVs",
+   "Ghost Height Variation",
+   "Ghost Color Scaler",
+   "Ghost Spike",
+   "Chr Highlight Fresnel Power",
+   "Chr Highlight Fresnel Emissive Mul",
+   "Recolor Hue Range Chr",
+   "Recolor Replace Hue Chr",
+   "Recolor Saturation Offset Chr",
+   "Recolor Value Offset Chr",
+   "Recolor Main Hue Chr",
+   "Recolor Roughness Offset Chr",
+   "Enable Recolor Chr"
+  ],
+  "vectors": [
+   "Ghost_Color",
+   "Ghost_Color_2"
+  ]
  },
  "mount_gsoft": {
   "scalars": [
@@ -17666,6 +18682,15 @@
    "emissive color"
   ]
  },
+ "mount_opaque_pbr_glass/pass1": {
+  "scalars": [
+   "Intensity Internal Glow",
+   "Fade Internal  Glow"
+  ],
+  "vectors": [
+   "Color Internal Glow"
+  ]
+ },
  "mount_opaque_pbr_hollow": {
   "scalars": [
    "emissive multiplier",
@@ -18376,6 +19401,18 @@
   ],
   "vectors": []
  },
+ "npc_mirage/pass2": {
+  "scalars": [
+   "Env Dir X",
+   "Env Dir Y",
+   "Env Dir Z",
+   "Exposure Compensation Enabled",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Stealth Inner Intensity"
+  ],
+  "vectors": []
+ },
  "npc_opaque": {
   "scalars": [
    "Fresnel Power",
@@ -18652,6 +19689,38 @@
  "npc_transparent": {
   "scalars": [
    "Alpha Brightness Global"
+  ],
+  "vectors": []
+ },
+ "particle_actor_shockWave": {
+  "scalars": [
+   "UV Distortion Global Strength",
+   "Fresnel Distortion Power"
+  ],
+  "vectors": []
+ },
+ "particle_actor_shockWave/pass1": {
+  "scalars": [
+   "color pass alpha multiplier",
+   "Fresnel Color Power"
+  ],
+  "vectors": []
+ },
+ "particle_actor_shockWave_am2x_doubleSided": {
+  "scalars": [
+   "alpha multiplier",
+   "UV Distortion Global Strength",
+   "Fresnel Distortion Power",
+   "UV Distortion 1 UV Multiplier"
+  ],
+  "vectors": []
+ },
+ "particle_actor_shockWave_am2x_doubleSided/pass1": {
+  "scalars": [
+   "Color Intensity",
+   "color pass alpha multiplier",
+   "Fresnel Color Power",
+   "Fresnel Inverse"
   ],
   "vectors": []
  },
@@ -19492,6 +20561,96 @@
    "Translucency Color Hero",
    "Ruler Veil Secondary Color",
    "Ruler Veil Primary Color"
+  ]
+ },
+ "pet_spiritborn_ruler_dissolve/pass1": {
+  "scalars": [
+   "Color Intensity",
+   "emissive multiplier",
+   "Alpha Dissolve Power Max",
+   "UV Distortion Global Strength",
+   "Fresnel Power",
+   "Fresnel Slope",
+   "Color Gradient V",
+   "Fresnel Inverse",
+   "Alpha Brightness Global",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "Alpha Dissolve",
+   "Alpha Soft Distance",
+   "Color Hitflash Enabled",
+   "zSwitch Actor Fresnel Alpha Method",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "UV Distortion Dissolve Strength",
+   "zSwitch UVsets UV Dissolve",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Fresnel Power Emissive",
+   "Fresnel Slope Emissive",
+   "Fresnel Inverse Emissive",
+   "zSwitch Actor Fresnel Emissive Method",
+   "Fresnel Add Emissive",
+   "HSV_HueShift",
+   "Normal Intensity",
+   "Height Cutoff",
+   "Fresnel Double Sided",
+   "Invert Soft Alpha",
+   "emissive multiplier 2",
+   "Exposure Compensation Enabled",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Use Vertex Alpha",
+   "Use Vertex Color",
+   "Use Hit Flash Proximity Mask",
+   "Hit Flash Proximity Distance",
+   "Cylindrical UV Projection Direction",
+   "Invert Cylindrical UVs",
+   "Hit Flash NormalMap Influence",
+   "Recolor for Helltide Water",
+   "Mask Power",
+   "Inherit Armor Dye Color non static",
+   "Noise 1 UV Select",
+   "Noise 2 UV Select",
+   "Ruler Ethereal to Physical",
+   "Invert Ruler Transition",
+   "Ruler Transition Mask Softness",
+   "Ruler Transition Noise Contribution",
+   "Druid Human Form Alpha",
+   "Fresnel Emissive Blend Mode",
+   "Ruler Transition Dissolve Axis",
+   "VFX Dye Gradient",
+   "VFX Dye Color Saturation",
+   "VFX Dye Color Intensity",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Alpha Soft Fade Out Distance",
+   "Use Alpha Soft Fade Out Distance",
+   "Dissolve Mask - UV Offset X",
+   "Dissolve Mask - UV Offset Y",
+   "Enable Damage Remap",
+   "Hit Flash Fresnel Slope",
+   "Hit Flash Fresnel Power"
+  ],
+  "vectors": [
+   "Color Global Tint"
   ]
  },
  "procgen_apparitions_monster_opaque_pbr": {
@@ -22834,6 +23993,69 @@
    "Extruded Glow Color"
   ]
  },
+ "prop_def_gbuff_basic_vertanim_noise_extrudedGlow/pass1": {
+  "scalars": [
+   "emissive multiplier",
+   "Fresnel Power",
+   "Fresnel Slope",
+   "Fresnel Inverse",
+   "color lerp",
+   "emissive color lerp",
+   "Env Soft Alpha Power",
+   "Vertex Normal Offset Intensity - Vertex Animation",
+   "Noise Multiply Contrast Factor - Vertex Animation",
+   "Vertex Normal Clamp Min to 0 - Vertex Anim",
+   "World X Offset - Vertex Anim",
+   "World Y Offset - Vertex Anim",
+   "World Z Offset - Vertex Anim",
+   "Wind Direction Offset (Meters) - Vertex Anim",
+   "Env Soft Alpha Distance",
+   "zSwitch UVsets Noise 3",
+   "zSwitch UVsets Noise 4",
+   "zSwitch UVsets Mask 1",
+   "Vertex Animation pulse rate",
+   "Vertex Animation pulse amplitude",
+   "local offset x",
+   "local offset y",
+   "local offset z",
+   "Env Roughness Lerp",
+   "Env Albedo Brightness",
+   "Emissive Multiplier - Night",
+   "Speed 1",
+   "Power",
+   "zSwitch Actor Offset Space",
+   "Emissive Multiplier - Day",
+   "Fresnel Double Sided",
+   "Emissive Min",
+   "Env Wetness Override",
+   "Env Wetness Modifier",
+   "Env Do Helltide Mods",
+   "Env Vertex Offset Multiplier",
+   "Sharpen Middle Value",
+   "Sharpen Width",
+   "Use Sharpen",
+   "Vertex Animation pulse distance offset multiplier",
+   "Use Vertex Color - G",
+   "Use Vertex Color - B",
+   "Env Wetness Min Roughness",
+   "Puddle Masked AO Intensity",
+   "Puddle Masked AO Width Edge",
+   "Recolor Main Hue Env",
+   "Recolor Hue Range Env",
+   "Recolor Replace Hue Env",
+   "Recolor Saturation Offset Env",
+   "Recolor Value Offset Env",
+   "Recolor Roughness Offset Env",
+   "Enable Recolor Env",
+   "VertAnim Distance Mask",
+   "Use Double Sided Normals",
+   "Vertex Move Direction"
+  ],
+  "vectors": [
+   "color",
+   "emissive color"
+  ]
+ },
  "prop_def_gbuff_basic_vertanim_noise_ws_radial_dissolve": {
   "scalars": [
    "emissive multiplier",
@@ -26026,6 +27248,13 @@
    "color tint",
    "Translucency Tint Color"
   ]
+ },
+ "prop_def_gbuff_legendaryFish/pass1": {
+  "scalars": [
+   "Fresnel Double Sided",
+   "Enable Glittering"
+  ],
+  "vectors": []
  },
  "prop_def_gbuff_multimat": {
   "scalars": [
@@ -30659,6 +31888,69 @@
   ],
   "vectors": [
    "Extruded Glow Color"
+  ]
+ },
+ "scene_def_gbuff_basic_vertanim_noise_extrudedGlow/pass1": {
+  "scalars": [
+   "emissive multiplier",
+   "Fresnel Power",
+   "Fresnel Slope",
+   "Fresnel Inverse",
+   "color lerp",
+   "emissive color lerp",
+   "Env Soft Alpha Power",
+   "Vertex Normal Offset Intensity - Vertex Animation",
+   "Noise Multiply Contrast Factor - Vertex Animation",
+   "Vertex Normal Clamp Min to 0 - Vertex Anim",
+   "World X Offset - Vertex Anim",
+   "World Y Offset - Vertex Anim",
+   "World Z Offset - Vertex Anim",
+   "Wind Direction Offset (Meters) - Vertex Anim",
+   "Env Soft Alpha Distance",
+   "zSwitch UVsets Noise 3",
+   "zSwitch UVsets Noise 4",
+   "zSwitch UVsets Mask 1",
+   "Vertex Animation pulse rate",
+   "Vertex Animation pulse amplitude",
+   "local offset x",
+   "local offset y",
+   "local offset z",
+   "Env Roughness Lerp",
+   "Env Albedo Brightness",
+   "Emissive Multiplier - Night",
+   "Speed 1",
+   "Power",
+   "zSwitch Actor Offset Space",
+   "Emissive Multiplier - Day",
+   "Fresnel Double Sided",
+   "Emissive Min",
+   "Env Wetness Override",
+   "Env Wetness Modifier",
+   "Env Do Helltide Mods",
+   "Env Vertex Offset Multiplier",
+   "Sharpen Middle Value",
+   "Sharpen Width",
+   "Use Sharpen",
+   "Vertex Animation pulse distance offset multiplier",
+   "Use Vertex Color - G",
+   "Use Vertex Color - B",
+   "Env Wetness Min Roughness",
+   "Puddle Masked AO Intensity",
+   "Puddle Masked AO Width Edge",
+   "Recolor Main Hue Env",
+   "Recolor Hue Range Env",
+   "Recolor Replace Hue Env",
+   "Recolor Saturation Offset Env",
+   "Recolor Value Offset Env",
+   "Recolor Roughness Offset Env",
+   "Enable Recolor Env",
+   "VertAnim Distance Mask",
+   "Use Double Sided Normals",
+   "Vertex Move Direction"
+  ],
+  "vectors": [
+   "color",
+   "emissive color"
   ]
  },
  "scene_def_gbuff_basic_vertanim_noise_ws_radial_dissolve": {
@@ -39042,6 +40334,32 @@
   ],
   "vectors": []
  },
+ "scene_fwd_emis_ghost/pass1": {
+  "scalars": [
+   "Alpha Dissolve",
+   "World Z Offset - Vertex Anim",
+   "Env Albedo Brightness",
+   "Fresnel Double Sided",
+   "Ghost Soft Alpha",
+   "Ghost Alpha Fresnel Power",
+   "Ghost Emissive Fresnel Power",
+   "Ghost Emissive Intensity",
+   "Enable Vertex Animation",
+   "Env Do Helltide Mods",
+   "Ghost Alpha Scalar",
+   "Recolor Main Hue Env",
+   "Recolor Hue Range Env",
+   "Recolor Replace Hue Env",
+   "Recolor Saturation Offset Env",
+   "Recolor Value Offset Env",
+   "Recolor Roughness Offset Env",
+   "Enable Recolor Env",
+   "Use Double Sided Normals"
+  ],
+  "vectors": [
+   "Ghost_Color"
+  ]
+ },
  "scene_fwd_trans_basic": {
   "scalars": [
    "Env Emissive Multiplier",
@@ -40121,6 +41439,107 @@
   ],
   "vectors": []
  },
+ "sprint_cat_spectral/pass1": {
+  "scalars": [
+   "Color Intensity",
+   "emissive multiplier",
+   "Alpha Dissolve Power Max",
+   "UV Distortion Global Strength",
+   "Fresnel Power",
+   "Fresnel Slope",
+   "Color Gradient V",
+   "Fresnel Inverse",
+   "Alpha Brightness Global",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "UV Distortion 2 V Strength",
+   "UV Distortion 2 U Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "Alpha Dissolve",
+   "Alpha Soft Distance",
+   "Vertex Normal Offset Intensity - Vertex Animation",
+   "Noise Multiply Contrast Factor - Vertex Animation",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "Vertex Normal Clamp Min to 0 - Vertex Anim",
+   "zSwitch UVsets UV Distortion 1",
+   "zSwitch UVsets UV Distortion 2",
+   "UV Distortion Dissolve Strength",
+   "World X Offset - Vertex Anim",
+   "World Y Offset - Vertex Anim",
+   "World Z Offset - Vertex Anim",
+   "Wind Direction Offset (Meters) - Vertex Anim",
+   "zSwitch UVsets UV Dissolve",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Fresnel Power Emissive",
+   "Fresnel Inverse Emissive",
+   "Fresnel Add Emissive",
+   "zSwitch UVsets Noise 3",
+   "zSwitch UVsets Noise 4",
+   "zSwitch UVsets Mask 1",
+   "HSV_HueShift",
+   "zSwitch UVsets Alpha 1",
+   "Normal Intensity",
+   "zSwitch Actor Offset Space",
+   "UV Distortion Emissive Map Strength",
+   "Fresnel Double Sided",
+   "Invert Soft Alpha",
+   "Exposure Compensation Enabled",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Use Vertex Alpha",
+   "Use Vertex Color",
+   "Cylindrical UV Projection Direction",
+   "Invert Cylindrical UVs",
+   "Iridescent Fresnel Power",
+   "Emissive Alpha Contribution",
+   "Recolor for Helltide Water",
+   "Gradient Noise Strength",
+   "Gradient Shift Strength",
+   "Inherit Armor Dye Color non static",
+   "Emissive UV Select",
+   "Noise 1 UV Select",
+   "Noise 2 UV Select",
+   "Emissive Alpha Contribution Slope",
+   "Druid Human Form Alpha",
+   "Custom Gradient Iridescent UV Type",
+   "VFX Dye Gradient",
+   "VFX Dye Color Saturation",
+   "VFX Dye Color Intensity",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Color Mask Amount on Gradient V",
+   "Alpha Soft Fade Out Distance",
+   "Use Alpha Soft Fade Out Distance",
+   "Dissolve Mask - UV Offset X",
+   "Dissolve Mask - UV Offset Y",
+   "Enable Damage Remap",
+   "Vertex Move Direction"
+  ],
+  "vectors": [
+   "Color Global Tint"
+  ]
+ },
  "store_vfx_actor_blend_uber_unlit_01": {
   "scalars": [
    "Color Intensity",
@@ -40346,6 +41765,12 @@
    "_Gradient Color Bottom 1",
    "__Gradient Color Mid 1"
   ]
+ },
+ "trail_blend_postD": {
+  "scalars": [
+   "UV Distortion Global Strength"
+  ],
+  "vectors": []
  },
  "treasure_goblin_crafting": {
   "scalars": [
@@ -40949,6 +42374,10 @@
   "vectors": [
    "Color Global Tint"
   ]
+ },
+ "v15 PostFX Distortion": {
+  "scalars": [],
+  "vectors": []
  },
  "vfxSchool_simpleFire_additive_hellgate_blizzcon2019": {
   "scalars": [
@@ -41746,6 +43175,100 @@
    "HSV_HueShift",
    "zSwitch UVsets Alpha 1",
    "UV Distortion Normal 1 Strength",
+   "Normal Intensity",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Fresnel Double Sided",
+   "Invert Soft Alpha",
+   "Exposure Compensation Enabled",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Alpha 2 Soft Distance",
+   "Use Alpha 2 Soft Distance",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Use Vertex Alpha",
+   "Use Vertex Color",
+   "Shape Mask Color Gradient Influence",
+   "Recolor for Helltide Water",
+   "Invert Soft Alpha 2",
+   "Inherit Armor Dye Color non static",
+   "Druid Human Form Alpha",
+   "Fresnel Emissive Blend Mode",
+   "VFX Dye Gradient",
+   "VFX Dye Color Saturation",
+   "VFX Dye Color Intensity",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Color Mask Amount on Gradient V",
+   "Alpha Soft Fade Out Distance",
+   "Use Alpha Soft Fade Out Distance",
+   "Noise Uber Blend Mode",
+   "Enable Damage Remap"
+  ],
+  "vectors": [
+   "Color Global Tint"
+  ]
+ },
+ "vfx_actor_blend_uber_lit_pbr_postDist": {
+  "scalars": [
+   "alpha multiplier",
+   "Fresnel Distortion Power",
+   "Post Distortion Fresnel Inverse",
+   "Screen Distortion Global Strength",
+   "Screen Distortion 1 Strength",
+   "Fresnel Double Sided"
+  ],
+  "vectors": []
+ },
+ "vfx_actor_blend_uber_lit_pbr_postDist/pass1": {
+  "scalars": [
+   "Color Intensity",
+   "emissive multiplier",
+   "Alpha Dissolve Power Max",
+   "UV Distortion Global Strength",
+   "Fresnel Power",
+   "Fresnel Slope",
+   "Color Gradient V",
+   "Fresnel Inverse",
+   "Alpha Brightness Global",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "Alpha Dissolve",
+   "Alpha Soft Distance",
+   "UV Distortion Color Strength",
+   "zSwitch Actor Fresnel Alpha Method",
+   "zSwitch Actor Color Method",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "UV Distortion Dissolve Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Fresnel Power Emissive",
+   "Fresnel Slope Emissive",
+   "Fresnel Inverse Emissive",
+   "zSwitch Actor Fresnel Emissive Method",
+   "Fresnel Add Emissive",
+   "HSV_HueShift",
+   "zSwitch UVsets Alpha 1",
    "Normal Intensity",
    "Noise 1 - Alpha Multiply",
    "Noise 2 - Alpha Multiply",
@@ -44443,6 +45966,98 @@
    "Color Global Tint"
   ]
  },
+ "vfx_actor_blend_uber_unlit_vertexAnim_twoSidedCylinder/pass1": {
+  "scalars": [
+   "Color Intensity",
+   "emissive multiplier",
+   "Alpha Dissolve Power Max",
+   "UV Distortion Global Strength",
+   "Fresnel Power",
+   "Fresnel Slope",
+   "Color Gradient V",
+   "Fresnel Inverse",
+   "Alpha Brightness Global",
+   "Roughness",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "MultiMat_Metallic_00",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "Alpha Dissolve",
+   "Alpha Soft Distance",
+   "UV Distortion Color Strength",
+   "zSwitch Actor Fresnel Alpha Method",
+   "zSwitch Actor Color Method",
+   "Vertex Normal Offset Intensity - Vertex Animation",
+   "Noise Multiply Contrast Factor - Vertex Animation",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "Vertex Normal Clamp Min to 0 - Vertex Anim",
+   "UV Distortion Dissolve Strength",
+   "World X Offset - Vertex Anim",
+   "World Y Offset - Vertex Anim",
+   "World Z Offset - Vertex Anim",
+   "Wind Direction Offset (Meters) - Vertex Anim",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "zSwitch UVsets Noise 3",
+   "zSwitch UVsets Noise 4",
+   "zSwitch UVsets Mask 1",
+   "HSV_HueShift",
+   "zSwitch UVsets Alpha 1",
+   "UV Distortion Normal 1 Strength",
+   "Normal Intensity",
+   "zSwitch Actor Offset Space",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Fresnel Double Sided",
+   "Invert Soft Alpha",
+   "Exposure Compensation Enabled",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Alpha 2 Soft Distance",
+   "Use Alpha 2 Soft Distance",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Use Vertex Alpha",
+   "Use Vertex Color",
+   "Shape Mask Color Gradient Influence",
+   "Recolor for Helltide Water",
+   "Invert Soft Alpha 2",
+   "Inherit Armor Dye Color non static",
+   "Druid Human Form Alpha",
+   "VFX Dye Gradient",
+   "VFX Dye Color Saturation",
+   "VFX Dye Color Intensity",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Color Mask Amount on Gradient V",
+   "Alpha Soft Fade Out Distance",
+   "Use Alpha Soft Fade Out Distance",
+   "Noise Uber Blend Mode",
+   "Enable Damage Remap",
+   "Vertex Move Direction"
+  ],
+  "vectors": [
+   "Color Global Tint"
+  ]
+ },
  "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF": {
   "scalars": [
    "Color Intensity",
@@ -44706,6 +46321,101 @@
   ],
   "vectors": [
    "color",
+   "Color Global Tint"
+  ]
+ },
+ "vfx_actor_blend_unique_sorc_ice_armor": {
+  "scalars": [
+   "alpha multiplier",
+   "Fresnel Distortion Power",
+   "Post Distortion Fresnel Inverse",
+   "Screen Distortion Global Strength",
+   "Screen Distortion 1 Strength",
+   "Fresnel Double Sided"
+  ],
+  "vectors": []
+ },
+ "vfx_actor_blend_unique_sorc_ice_armor/pass1": {
+  "scalars": [
+   "Color Intensity",
+   "emissive multiplier",
+   "Alpha Dissolve Power Max",
+   "UV Distortion Global Strength",
+   "Fresnel Power",
+   "Fresnel Slope",
+   "Color Gradient V",
+   "Fresnel Inverse",
+   "Alpha Brightness Global",
+   "Roughness",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "Alpha Dissolve",
+   "Alpha Soft Distance",
+   "UV Distortion Color Strength",
+   "zSwitch Actor Fresnel Alpha Method",
+   "zSwitch Actor Color Method",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "UV Distortion Dissolve Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Fresnel Power Emissive",
+   "Fresnel Slope Emissive",
+   "Fresnel Inverse Emissive",
+   "zSwitch Actor Fresnel Emissive Method",
+   "Fresnel Add Emissive",
+   "HSV_HueShift",
+   "zSwitch UVsets Alpha 1",
+   "Normal Intensity",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Fresnel Double Sided",
+   "Invert Soft Alpha",
+   "Exposure Compensation Enabled",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Alpha 2 Soft Distance",
+   "Use Alpha 2 Soft Distance",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Use Vertex Alpha",
+   "Use Vertex Color",
+   "Shape Mask Color Gradient Influence",
+   "Recolor for Helltide Water",
+   "Invert Soft Alpha 2",
+   "Inherit Armor Dye Color non static",
+   "Druid Human Form Alpha",
+   "Fresnel Emissive Blend Mode",
+   "VFX Dye Gradient",
+   "VFX Dye Color Saturation",
+   "VFX Dye Color Intensity",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Color Mask Amount on Gradient V",
+   "Alpha Soft Fade Out Distance",
+   "Use Alpha Soft Fade Out Distance",
+   "Noise Uber Blend Mode",
+   "Enable Damage Remap"
+  ],
+  "vectors": [
    "Color Global Tint"
   ]
  },
@@ -45119,6 +46829,154 @@
   "vectors": [
    "Color Global Tint"
   ]
+ },
+ "vfx_actor_blur": {
+  "scalars": [
+   "Fresnel Power",
+   "Fresnel Slope",
+   "Fresnel Inverse",
+   "motionBlur intensity",
+   "zSwitch Actor Fresnel Alpha Method",
+   "Fresnel Double Sided"
+  ],
+  "vectors": []
+ },
+ "vfx_actor_distortionSphere": {
+  "scalars": [
+   "distortion multiplier",
+   "UV Distortion Global Strength",
+   "Fresnel Distortion Power",
+   "Post Distortion Fresnel Inverse",
+   "Fresnel Double Sided"
+  ],
+  "vectors": []
+ },
+ "vfx_actor_distortionSphere/pass1": {
+  "scalars": [
+   "Color Intensity",
+   "emissive multiplier",
+   "Fresnel Color Power",
+   "Fresnel Inverse",
+   "Alpha Brightness Global",
+   "Alpha Soft Distance",
+   "HSV_HueShift",
+   "Fresnel Double Sided",
+   "Invert Soft Alpha",
+   "Exposure Compensation Enabled",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Use Vertex Alpha",
+   "Use Vertex Color",
+   "Recolor for Helltide Water",
+   "Inherit Armor Dye Color non static",
+   "Druid Human Form Alpha",
+   "VFX Dye Gradient",
+   "VFX Dye Color Saturation",
+   "VFX Dye Color Intensity",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Alpha Soft Fade Out Distance",
+   "Use Alpha Soft Fade Out Distance",
+   "Enable Damage Remap"
+  ],
+  "vectors": [
+   "Color Global Tint"
+  ]
+ },
+ "vfx_actor_distortionSphere_hitflash": {
+  "scalars": [
+   "distortion multiplier",
+   "UV Distortion Global Strength",
+   "Fresnel Distortion Power",
+   "Post Distortion Fresnel Inverse",
+   "Fresnel Double Sided"
+  ],
+  "vectors": []
+ },
+ "vfx_actor_distortionSphere_hitflash/pass1": {
+  "scalars": [
+   "Color Intensity",
+   "emissive multiplier",
+   "Fresnel Color Power",
+   "Fresnel Inverse",
+   "Alpha Brightness Global",
+   "Alpha Soft Distance",
+   "Color Hitflash Enabled",
+   "HSV_HueShift",
+   "Fresnel Double Sided",
+   "Invert Soft Alpha",
+   "Exposure Compensation Enabled",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Use Vertex Alpha",
+   "Use Vertex Color",
+   "Enable Hitflash",
+   "Hit Flash NormalMap Influence",
+   "Recolor for Helltide Water",
+   "Inherit Armor Dye Color non static",
+   "Druid Human Form Alpha",
+   "VFX Dye Gradient",
+   "VFX Dye Color Saturation",
+   "VFX Dye Color Intensity",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Alpha Soft Fade Out Distance",
+   "Use Alpha Soft Fade Out Distance",
+   "Enable Damage Remap",
+   "Hit Flash Fresnel Slope",
+   "Hit Flash Fresnel Power"
+  ],
+  "vectors": [
+   "Color Global Tint"
+  ]
+ },
+ "vfx_actor_distortionSphere_singlePass": {
+  "scalars": [
+   "distortion multiplier",
+   "UV Distortion Global Strength",
+   "Fresnel Distortion Power",
+   "Fresnel Inverse"
+  ],
+  "vectors": []
+ },
+ "vfx_actor_distortion_singlePass_masked": {
+  "scalars": [
+   "distortion multiplier",
+   "UV Distortion Global Strength",
+   "Alpha Brightness Global",
+   "Alpha Soft Distance"
+  ],
+  "vectors": []
  },
  "vfx_actor_env_godray": {
   "scalars": [
@@ -47635,6 +49493,17 @@
   "vectors": [
    "Color Global Tint"
   ]
+ },
+ "vfx_actor_post_motionBlur_uvDist": {
+  "scalars": [
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "UV Distortion 2 V Strength",
+   "UV Distortion 2 U Strength",
+   "Alpha Soft Distance",
+   "Motion Blur Velocity Scale"
+  ],
+  "vectors": []
  },
  "vfx_actor_tornado_projectile": {
   "scalars": [
@@ -50295,6 +52164,107 @@
   ],
   "vectors": []
  },
+ "vfx_actor_unique_spiritborn_ruler/pass1": {
+  "scalars": [
+   "Color Intensity",
+   "emissive multiplier",
+   "Alpha Dissolve Power Max",
+   "UV Distortion Global Strength",
+   "Fresnel Power",
+   "Fresnel Slope",
+   "Color Gradient V",
+   "Fresnel Inverse",
+   "Alpha Brightness Global",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "UV Distortion 2 V Strength",
+   "UV Distortion 2 U Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "Alpha Dissolve",
+   "Alpha Soft Distance",
+   "Vertex Normal Offset Intensity - Vertex Animation",
+   "Noise Multiply Contrast Factor - Vertex Animation",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "Vertex Normal Clamp Min to 0 - Vertex Anim",
+   "zSwitch UVsets UV Distortion 1",
+   "zSwitch UVsets UV Distortion 2",
+   "UV Distortion Dissolve Strength",
+   "World X Offset - Vertex Anim",
+   "World Y Offset - Vertex Anim",
+   "World Z Offset - Vertex Anim",
+   "Wind Direction Offset (Meters) - Vertex Anim",
+   "zSwitch UVsets UV Dissolve",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Fresnel Power Emissive",
+   "Fresnel Inverse Emissive",
+   "Fresnel Add Emissive",
+   "zSwitch UVsets Noise 3",
+   "zSwitch UVsets Noise 4",
+   "zSwitch UVsets Mask 1",
+   "HSV_HueShift",
+   "zSwitch UVsets Alpha 1",
+   "Normal Intensity",
+   "zSwitch Actor Offset Space",
+   "UV Distortion Emissive Map Strength",
+   "Fresnel Double Sided",
+   "Invert Soft Alpha",
+   "Exposure Compensation Enabled",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Use Vertex Alpha",
+   "Use Vertex Color",
+   "Cylindrical UV Projection Direction",
+   "Invert Cylindrical UVs",
+   "Iridescent Fresnel Power",
+   "Emissive Alpha Contribution",
+   "Recolor for Helltide Water",
+   "Gradient Noise Strength",
+   "Gradient Shift Strength",
+   "Inherit Armor Dye Color non static",
+   "Emissive UV Select",
+   "Noise 1 UV Select",
+   "Noise 2 UV Select",
+   "Emissive Alpha Contribution Slope",
+   "Druid Human Form Alpha",
+   "Custom Gradient Iridescent UV Type",
+   "VFX Dye Gradient",
+   "VFX Dye Color Saturation",
+   "VFX Dye Color Intensity",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Color Mask Amount on Gradient V",
+   "Alpha Soft Fade Out Distance",
+   "Use Alpha Soft Fade Out Distance",
+   "Dissolve Mask - UV Offset X",
+   "Dissolve Mask - UV Offset Y",
+   "Enable Damage Remap",
+   "Vertex Move Direction"
+  ],
+  "vectors": [
+   "Color Global Tint"
+  ]
+ },
  "vfx_actor_unique_townPortal": {
   "scalars": [
    "Color Intensity",
@@ -50922,6 +52892,46 @@
    "Hit Flash Fresnel Power"
   ],
   "vectors": [
+   "Color Global Tint"
+  ]
+ },
+ "vfx_actor_unique_zeal_afterimage/pass2": {
+  "scalars": [
+   "Color Intensity",
+   "emissive multiplier",
+   "Alpha Brightness Global",
+   "HSV_HueShift",
+   "Exposure Compensation Enabled",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Use Vertex Color",
+   "Intensity Internal Glow",
+   "Inherit Armor Dye Color non static",
+   "Druid Human Form Alpha",
+   "VFX Dye Gradient",
+   "VFX Dye Color Saturation",
+   "VFX Dye Color Intensity",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Vertex Offset Multiplier",
+   "Glow Emissive Mul",
+   "Enable Damage Remap"
+  ],
+  "vectors": [
+   "color - glow color",
    "Color Global Tint"
   ]
  },
@@ -51569,6 +53579,16 @@
   "vectors": [
    "Color Global Tint"
   ]
+ },
+ "vfx_andariel_stormBlur": {
+  "scalars": [
+   "offset",
+   "motionBlur intensity",
+   "Sphere Mask Radius",
+   "Sphere Mask Softness",
+   "Sphere Mask Invert"
+  ],
+  "vectors": []
  },
  "vfx_andariel_stormDamage": {
   "scalars": [
@@ -55564,6 +57584,100 @@
    "Particle Translucency Color"
   ]
  },
+ "vfx_particle_post_blur": {
+  "scalars": [
+   "motionBlur intensity"
+  ],
+  "vectors": []
+ },
+ "vfx_particle_post_distortion": {
+  "scalars": [
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "UV Distortion 2 V Strength",
+   "UV Distortion 2 U Strength",
+   "Alpha Shape-Noise Multiplier",
+   "Alpha Soft Distance",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Noise 1 Inverse",
+   "Noise 2 Inverse"
+  ],
+  "vectors": []
+ },
+ "vfx_particle_post_distortion_fullScreen": {
+  "scalars": [
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "UV Distortion 2 V Strength",
+   "UV Distortion 2 U Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Noise 1 Inverse",
+   "Noise 2 Inverse"
+  ],
+  "vectors": []
+ },
+ "vfx_particle_post_distortion_polar": {
+  "scalars": [
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "UV Distortion 2 V Strength",
+   "UV Distortion 2 U Strength",
+   "Alpha Shape-Noise Multiplier",
+   "Alpha Soft Distance",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Noise 1 U Tiling",
+   "Noise 1 V Tiling",
+   "Noise 1 Inverse",
+   "Noise 2 Inverse"
+  ],
+  "vectors": []
+ },
+ "vfx_particle_post_motionBlur": {
+  "scalars": [
+   "Alpha Soft Distance",
+   "Motion Blur Velocity Scale"
+  ],
+  "vectors": []
+ },
+ "vfx_particle_post_motionBlur_uvDist": {
+  "scalars": [
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "UV Distortion 2 V Strength",
+   "UV Distortion 2 U Strength",
+   "Alpha Soft Distance",
+   "Motion Blur Velocity Scale"
+  ],
+  "vectors": []
+ },
+ "vfx_particle_post_motionBlur_uvDist_fullscreen": {
+  "scalars": [
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "UV Distortion 2 V Strength",
+   "UV Distortion 2 U Strength",
+   "Motion Blur Velocity Scale"
+  ],
+  "vectors": []
+ },
+ "vfx_particle_post_motionBlur_uvDist_twoSided": {
+  "scalars": [
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "UV Distortion 2 V Strength",
+   "UV Distortion 2 U Strength",
+   "Alpha Soft Distance",
+   "Motion Blur Velocity Scale"
+  ],
+  "vectors": []
+ },
  "vfx_particle_transparent_lit_noShadows_environment": {
   "scalars": [
    "Color Intensity",
@@ -56885,6 +58999,28 @@
   ],
   "vectors": []
  },
+ "vfx_ropeOrTrail_motionblur": {
+  "scalars": [
+   "alpha multiplier",
+   "motionBlur intensity"
+  ],
+  "vectors": []
+ },
+ "vfx_ropeOrTrail_postDistortion": {
+  "scalars": [
+   "distortion multiplier",
+   "UV Distortion Global Strength",
+   "Fresnel Power",
+   "Fresnel Slope",
+   "Fresnel Inverse",
+   "Alpha Brightness Global",
+   "zSwitch RopeOrTrail Fresnel Method",
+   "Per Meter UV - UV Distortion 1",
+   "Per Meter UV - Alpha1",
+   "Fresnel Double Sided"
+  ],
+  "vectors": []
+ },
  "vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex": {
   "scalars": [
    "Color Intensity",
@@ -57109,6 +59245,90 @@
    "Use Alpha Soft Fade Out Distance"
   ],
   "vectors": []
+ },
+ "werewolf_stealth_cleankThisShaderUp": {
+  "scalars": [
+   "UV Distortion Global Strength",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "Alpha Shape-Noise Multiplier",
+   "Alpha Brightness",
+   "Post Distortion Global Strength",
+   "Alpha Soft Distance",
+   "Post Distortion Fresnel Power",
+   "Post Distortion Fresnel Slope",
+   "Post Distortion Overdrive",
+   "PostDist Fresnel Inverse",
+   "Fresnel Double Sided",
+   "Invert Soft Alpha",
+   "Alpha Soft Fade Out Distance",
+   "Use Alpha Soft Fade Out Distance"
+  ],
+  "vectors": []
+ },
+ "werewolf_stealth_cleankThisShaderUp/pass1": {
+  "scalars": [
+   "Color Intensity",
+   "emissive multiplier",
+   "Alpha Dissolve Power Max",
+   "Fresnel Power",
+   "Fresnel Slope",
+   "Color Gradient V",
+   "Fresnel Inverse",
+   "Alpha Brightness Global",
+   "Alpha Noise Multiplier",
+   "Alpha Shape-Noise Multiplier",
+   "Color Dissolve Influence",
+   "Alpha Dissolve",
+   "Alpha Soft Distance",
+   "zSwitch Actor Fresnel Alpha Method",
+   "UV Distortion Dissolve Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "HSV_HueShift",
+   "Normal Intensity",
+   "Fresnel Double Sided",
+   "Invert Soft Alpha",
+   "Exposure Compensation Enabled",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Alpha 2 Soft Distance",
+   "Use Alpha 2 Soft Distance",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Use Vertex Alpha",
+   "Use Vertex Color",
+   "Recolor for Helltide Water",
+   "Invert Soft Alpha 2",
+   "Inherit Armor Dye Color non static",
+   "Druid Human Form Alpha",
+   "VFX Dye Gradient",
+   "VFX Dye Color Saturation",
+   "VFX Dye Color Intensity",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Color Mask Amount on Gradient V",
+   "Alpha Soft Fade Out Distance",
+   "Use Alpha Soft Fade Out Distance",
+   "Enable Damage Remap"
+  ],
+  "vectors": [
+   "Color Global Tint"
+  ]
  },
  "witch_fireball_proj_sphere_deletewhenyoucan": {
   "scalars": [

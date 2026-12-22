@@ -7,6 +7,8 @@
 
 #include "prelude.slangh"
 
+__include "graphs/actor/monster/apparition";
+__include "graphs/actor/monster/apparition_depth";
 __include "graphs/actor/monster/bandages";
 __include "graphs/actor/monster/blood_mask";
 __include "graphs/actor/monster/brambles";
@@ -15,6 +17,7 @@ __include "graphs/actor/monster/emissive_uv1";
 __include "graphs/actor/monster/feathers";
 __include "graphs/actor/monster/frozen_swipe";
 __include "graphs/actor/monster/ghost";
+__include "graphs/actor/monster/ghost_color";
 __include "graphs/actor/monster/hatred";
 __include "graphs/actor/monster/hollow_noise";
 __include "graphs/actor/monster/hollow_seed";

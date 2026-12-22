@@ -246,4 +246,55 @@ public property Texture2D<float4> fireNoiseMap { get { return tex12; } }
 /// The deprecated lit uber's shape mask, which the shape is multiplied by (V5 round 5, fork T2)
 /// [inferred].
 public property Texture2D<float4> shapeMaskMap { get { return tex14; } }
+/// The screen particles' maps (V6, fork P): where the cinematics' flow pushes the distortion maps,
+/// and the motion blurs' shape.
+public property Texture2D<float4> flowMaskMap { get { return tex107; } }
+public property Texture2D<float4> blurShapeMap { get { return tex108; } }
+/// The screen trails' maps (V6, fork P): the old trail's vector and its shape; and what covers the
+/// blurring strip, its profile on the strip's own UV and the mask that scrolls over it.
+public property Texture2D<float4> trailWarpMap { get { return tex10; } }
+public property Texture2D<float4> trailWarpShapeMap { get { return tex108; } }
+public property Texture2D<float4> trailBlurProfileMap { get { return tex14; } }
+public property Texture2D<float4> trailBlurMaskMap { get { return tex16; } }
+/// The push the distortion spheres and passes bend the scene by, read as a sphere map, and the
+/// `_singlePass` sphere's alpha mask (V6, fork A).
+public property Texture2D<float4> distortionSphereMap { get { return tex10; } }
+public property Texture2D<float4> distortionSphereMask { get { return tex19; } }
+/// The masked distortion's push, read at its own UV (V6, fork A).
+public property Texture2D<float4> screenPushMap { get { return tex10; } }
+/// The sightless eye's alpha, and the clip map whose alpha cuts it (V6, fork A) [inferred].
+public property Texture2D<float4> eyeAlphaMap { get { return tex19; } }
+public property Texture2D<float4> eyeClipMap { get { return tex108; } }
+/// The apparitions' noise, which drifts over the screen (V6, fork A).
+public property Texture2D<float4> apparitionNoiseMap { get { return tex159; } }
+/// The legendary fish's glitter: its mask, which also picks its colour, and its twinkle (later
+/// passes, fork S) [inferred].
+public property Texture2D<float4> glitterMaskMap { get { return tex46; } }
+public property Texture2D<float4> glitterMap { get { return tex42; } }
+/// The mount's inner glow, wrapped around its bounds (later passes, fork S) [inferred].
+public property Texture2D<float4> innerGlowMap { get { return worldDye; } }
+/// The cinematics' eye glow masks (later passes, fork S) [inferred].
+public property Texture2D<float4> eyeGlowMask1 { get { return tex201; } }
+public property Texture2D<float4> eyeGlowMask2 { get { return tex202; } }
+public property Texture2D<float4> eyeGlowMask3 { get { return tex203; } }
+/// The lit spheres' picture of a mirror ball (later passes, fork S) [inferred].
+public property Texture2D<float4> mirrorBallMap { get { return albedo; } }
+/// The spirit realm's maps (later passes, fork U) [inferred]: the noise that throws its normal and
+/// its smoke, the tone that steps its colour along the gradient, the smoke that lets the gradient
+/// over the taint, and the taint's own mask.
+public property Texture2D<float4> spiritDistortionMap { get { return tex99; } }
+public property Texture2D<float4> spiritToneMap { get { return tex45; } }
+public property Texture2D<float4> spiritSmokeMap { get { return tex100; } }
+public property Texture2D<float4> spiritTaintMap { get { return tex198; } }
+/// The ice armor's second emissive mask (later passes, fork U) [inferred].
+public property Texture2D<float4> iceGlowMask { get { return tex201; } }
+/// The keyhole's noises around its bounds (later passes, fork G) [inferred]: the slow one at half
+/// the tiling, and the one that falls through it.
+public property Texture2D<float4> keyholeSlowNoiseMap { get { return tex159; } }
+public property Texture2D<float4> keyholeNoiseMap { get { return tex160; } }
+/// The golden ghost's colour's sparkles (red their light, green their phase) and what pushes its
+/// emissive mask (later passes, fork G) [inferred].
+public property Texture2D<float4> veilSparkleMap1 { get { return tex99; } }
+public property Texture2D<float4> veilSparkleMap2 { get { return tex98; } }
+public property Texture2D<float4> veilDistortionMap { get { return tex10; } }
 } // namespace diablo4::vfx

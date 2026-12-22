@@ -172,14 +172,23 @@ float3 diffuseDimmed(float3 P, float3 N, pixellight::Shadows s, float epsilon, f
     return front;
 }
 
-/// shadeDielectric without emission, its lights dimmed (diffuseDimmed), under shadows @p s and
-/// the actor's falloff.
-float3 shadeDimmed(float3 P, float3 N, float3 albedo, pixellight::Shadows s)
+/// The light on a white dielectric, its lights dimmed (diffuseDimmed), under shadows @p s and the
+/// actor's falloff.
+float3 lightDimmed(float3 P, float3 N, pixellight::Shadows s)
 {
     float epsilon = actor::effectSoftFalloff() > 0.0 ? vertexlight::kSoftFalloffEpsilon : vertexlight::kFalloffEpsilon;
     float3 front = diffuseDimmed(P, N, s, epsilon, vertexlight::dimming(P));
     float3 ambient = vertexlight::shAmbient(N) * kDielectricAmbient * scene::diffuseScale() * scene::ambientScale();
-    return (ambient + scene::diffuseScale() * front) * albedo;
+    return ambient + scene::diffuseScale() * front;
+}
+
+/// shadeDielectric without emission, under lightDimmed's light.
+float3 shadeDimmed(float3 P, float3 N, float3 albedo, pixellight::Shadows s) { return lightDimmed(P, N, s) * albedo; }
+
+/// shadeDimmed with the pixel's @p emission on its albedo: the ghosts' light.
+float3 shadeDimmedGlowing(float3 P, float3 N, float3 albedo, float3 emission, pixellight::Shadows s)
+{
+    return (lightDimmed(P, N, s) + scene::emissionScale() * emission) * albedo;
 }
 
 /// As shadeTranslucent, of a pixel with no metal (shadeDielectric's light) whose local lights are

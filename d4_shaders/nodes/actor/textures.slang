@@ -343,4 +343,19 @@ public property Texture2D<float4> skinArtMap { get { return tex230; } }
 
 /// The ghosts' fade, one texel read at (0, 0) [inferred] (V5 round 3, fork C).
 public property Texture2D<float4> ghostFadeMap { get { return tex159; } }
+
+/// In the ghosts' colour pass the fade is slot 160's, slot 159 the dissolve's threshold, each one
+/// texel read at (0, 0) [inferred].
+public property Texture2D<float4> ghostColorFadeMap { get { return tex160; } }
+public property Texture2D<float4> ghostDissolveMap { get { return tex159; } }
+
+/// The cloud around `mount_ghost_armor`'s bounds: its noise, and the layer falling through it.
+public property Texture2D<float4> ghostCloudMap { get { return tex99; } }
+public property Texture2D<float4> ghostCloudFallMap { get { return tex100; } }
+
+/// The noises wrapped around `npc_mirage`'s bounds (later passes, fork U) [inferred]: the one that
+/// warps, the one that falls and cuts the sweep's edge, and the smoke that thins the body.
+public property Texture2D<float4> mirageWarpMap { get { return tex16; } }
+public property Texture2D<float4> mirageNoiseMap { get { return tex42; } }
+public property Texture2D<float4> mirageSmokeMap { get { return tex44; } }
 } // namespace diablo4::actor

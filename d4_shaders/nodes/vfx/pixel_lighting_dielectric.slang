@@ -134,11 +134,11 @@ pixellight::LightTerms frameLights(pixellight::Pixel px, pixellight::Shadows s, 
 }
 
 /// roughlight::shade at the pixel's roughness: on pixellight::pixel's pixel of Metalness 0 in
-/// @p albedo, the lights (falloffs kept finite by @p epsilon), the reflections, the SH ambient
-/// and @p emission; before the fog.
-public float3 shade(pixellight::Pixel px, float3 albedo, float3 emission, SamplerState cubeSampler, float epsilon)
+/// @p albedo, the lights under shadows @p s (falloffs kept finite by @p epsilon), the
+/// reflections, the SH ambient and @p emission; before the fog.
+float3 shadeUnder(pixellight::Pixel px, pixellight::Shadows s, float3 albedo, float3 emission, SamplerState cubeSampler,
+                  float epsilon)
 {
-    pixellight::Shadows s = pixellight::shadows(px);
     pixellight::LightTerms l = frameLights(px, s, epsilon);
     float2 fadeWithDepth = scene::probeDepthFade();
     float depthFade = saturate(fadeWithDepth.x * px.P.z + fadeWithDepth.y);
@@ -156,5 +156,11 @@ public float3 shade(pixellight::Pixel px, float3 albedo, float3 emission, Sample
     float3 ambient = albedo * roughlight::kRestOverPi * vertexlight::shAmbient(px.N) * scene::diffuseScale() *
                      scene::ambientScale();
     return ((((l.diffuse + l.specular) + local) + (global - local) * depthFade) + ambient) + emission * scene::emissionScale();
+}
+
+/// shadeUnder the frame's filtered shadows.
+public float3 shade(pixellight::Pixel px, float3 albedo, float3 emission, SamplerState cubeSampler, float epsilon)
+{
+    return shadeUnder(px, pixellight::shadows(px), albedo, emission, cubeSampler, epsilon);
 }
 } // namespace diablo4::dielectriclight

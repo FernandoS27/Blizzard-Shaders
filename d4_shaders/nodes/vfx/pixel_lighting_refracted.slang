@@ -68,7 +68,7 @@ float3 transmitted(float3 light, float translucency)
 public float3 shade(pixellight::Pixel px, float3 emission, float translucency, SamplerState cubeSampler)
 {
     pixellight::Shadows s = pixellight::shadows(px);
-    pixellight::LightTerms l = pixellight::lights(px, s);
+    pixellight::LightTerms l = pixellight::lights(px, s, pixellight::actorEpsilon());
     float2 fadeWithDepth = scene::probeDepthFade();
     float depthFade = saturate(fadeWithDepth.x * px.P.z + fadeWithDepth.y);
     float3 R = -reflect(px.V, px.N);

@@ -12,6 +12,7 @@ __include "graphs/env/emissive/ambient_sun";
 __include "graphs/env/emissive/breathing";
 __include "graphs/env/emissive/coin_glow";
 __include "graphs/env/emissive/emissive";
+__include "graphs/env/emissive/extruded_glow";
 __include "graphs/env/emissive/flicker";
 __include "graphs/env/emissive/flicker_dissolve";
 __include "graphs/env/emissive/fresnel";

@@ -27,6 +27,7 @@ __include "graphs/env/prop/all";
 __include "graphs/env/scene/all";
 __include "graphs/env/soft/all";
 __include "graphs/env/soft_basic/all";
+__include "graphs/screen/all";
 __include "graphs/sky/all";
 __include "graphs/speedtree/all";
 __include "graphs/vfx/all";

@@ -46,4 +46,21 @@ public HollowLayer hollow(float2 uv0, float2 distortionUv, uint layerRow, uint a
     hollow.offset = (distortion * mat(UVDistortionBaseLayerHollow)) * hollowSwipe(saturate(bias + sampleMap(actor::hollowMaskMap, uv0).x));
     return hollow;
 }
+
+/// hollow over base maps that stay put (no offset), its distortion map read through
+/// @p distortionSampler.
+public HollowLayer hollowOver(float2 uv0, float2 distortionUv, SamplerState distortionSampler, uint layerRow, uint albedoRow)
+{
+    float2 thrown = toSigned(sampleMapWith(actor::distortionMap, distortionSampler, distortionUv).xy) *
+                    float2(mat(UVDistortionGlobalUStrengthHollow), mat(UVDistortionGlobalVStrengthHollow)) *
+                    mat(UVDistortionGlobalStrengthHollow);
+    float2 maskUv = mad(float2(mat(UVDistortionHollowMask)), thrown, uv0);
+    HollowLayer hollow;
+    hollow.uv = matTexTransform(layerRow, mad(thrown, float2(mat(UVDistortionHollowLayer)), uv0));
+    hollow.albedo = sampleMap(actor::hollowAlbedoMap, matTexTransform(albedoRow, hollow.uv));
+    hollow.amount = hollowSwipe(saturate(toSigned(mat(HollowMask)) + sampleMap(actor::hollowMaskMap, maskUv).x)) *
+                    hollow.albedo.w;
+    hollow.offset = float2(0.0, 0.0);
+    return hollow;
+}
 } // namespace diablo4::actor

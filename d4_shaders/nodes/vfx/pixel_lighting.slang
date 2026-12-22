@@ -390,13 +390,13 @@ LightTerms capsuleLight(Pixel px, float epsilon)
 }
 
 /// The frame's lights on the pixel under shadows @p s: the sun, the directional lights in their
-/// regions, the point and spot lights (spheres first, then the shadowed ones) and the capsule.
-LightTerms lights(Pixel px, Shadows s)
+/// regions, the point and spot lights (spheres first, then the shadowed ones) and the capsule,
+/// the falloffs kept finite by @p epsilon.
+LightTerms lights(Pixel px, Shadows s, float epsilon)
 {
     float3 P = px.P;
     frame::ForwardLightCounts count = frame::forwardLightCounts();
     float cloud = clouds(P);
-    float epsilon = actor::effectSoftFalloff() > 0.0 ? vertexlight::kSoftFalloffEpsilon : vertexlight::kFalloffEpsilon;
     LightTerms o;
     o.diffuse = 0.0;
     o.specular = 0.0;
@@ -553,13 +553,19 @@ float3 ambient(Pixel px)
     return px.diffuseColor * px.f0Rest * vertexlight::shAmbient(px.N) * scene::diffuseScale() * scene::ambientScale();
 }
 
-/// The pixel lit: the lights, the reflections, the ambient and @p emission (scaled by the
-/// frame's), and where @p translucent the light through it tinted by @p translucency; before the
-/// fog.
-float3 shadeWith(Pixel px, float3 emission, SamplerState cubeSampler, bool translucent, float3 translucency)
+/// What keeps a local light's falloff finite: the actor's choice.
+[ForceInline] float actorEpsilon()
+{
+    return actor::effectSoftFalloff() > 0.0 ? vertexlight::kSoftFalloffEpsilon : vertexlight::kFalloffEpsilon;
+}
+
+/// The pixel lit: the lights (falloffs kept finite by @p epsilon), the reflections, the ambient
+/// and @p emission (scaled by the frame's), and where @p translucent the light through it tinted
+/// by @p translucency; before the fog.
+float3 shadeWith(Pixel px, float3 emission, SamplerState cubeSampler, bool translucent, float3 translucency, float epsilon)
 {
     Shadows s = shadows(px);
-    LightTerms l = lights(px, s);
+    LightTerms l = lights(px, s, epsilon);
     // The global probe's cube, and over it the local probes', which give way to it with depth.
     float2 fadeWithDepth = scene::probeDepthFade();
     float depthFade = saturate(fadeWithDepth.x * px.P.z + fadeWithDepth.y);
@@ -583,12 +589,18 @@ float3 shadeWith(Pixel px, float3 emission, SamplerState cubeSampler, bool trans
 
 public float3 shade(Pixel px, float3 emission, SamplerState cubeSampler)
 {
-    return shadeWith(px, emission, cubeSampler, false, 0.0);
+    return shadeWith(px, emission, cubeSampler, false, 0.0, actorEpsilon());
 }
 
 /// The pixel lit as shade's, with the light through it tinted by @p translucency.
 public float3 shadeTranslucent(Pixel px, float3 emission, float3 translucency, SamplerState cubeSampler)
 {
-    return shadeWith(px, emission, cubeSampler, true, translucency);
+    return shadeWith(px, emission, cubeSampler, true, translucency, actorEpsilon());
+}
+
+/// shadeTranslucent with every local light's falloff the soft one, whatever the actor says.
+public float3 shadeSoftTranslucent(Pixel px, float3 emission, float3 translucency, SamplerState cubeSampler)
+{
+    return shadeWith(px, emission, cubeSampler, true, translucency, vertexlight::kSoftFalloffEpsilon);
 }
 } // namespace diablo4::pixellight

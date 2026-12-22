@@ -4,6 +4,156 @@
   "roots": [
    "frame"
   ],
+  "program": "220433d5ad7f113b",
+  "retail": [
+   {
+    "shader": "PostFX Distortion Copy",
+    "perm": 0,
+    "flags": 0,
+    "materials": 0,
+    "textures": []
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     2,
+     3,
+     12,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     12,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     3,
+     12,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     3,
+     3,
+     12,
+     3,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "SV_VertexID",
+     0,
+     0,
+     1,
+     1,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb1": [
+     0,
+     1
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      3,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 1,
+  "roots": [
+   "frame"
+  ],
   "program": "4139022327fa2274",
   "retail": [
    {
@@ -106,7 +256,7 @@
   }
  },
  {
-  "slot": 1,
+  "slot": 2,
   "roots": [
    "frame"
   ],
@@ -284,7 +434,113 @@
   }
  },
  {
-  "slot": 2,
+  "slot": 3,
+  "roots": [
+   "frame"
+  ],
+  "program": "895b94f70483fdc6",
+  "retail": [
+   {
+    "shader": "v15 PostFX Distortion",
+    "perm": 0,
+    "flags": 0,
+    "materials": 0,
+    "textures": []
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     3,
+     12,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     1,
+     12,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     2,
+     3,
+     12,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "SV_VertexID",
+     0,
+     0,
+     1,
+     1,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [],
+   "rows": {},
+   "order": {
+    "in": [
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 4,
   "roots": [
    "frame"
   ],
@@ -412,6 +668,104 @@
      [
       "TEXCOORD",
       3,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 5,
+  "roots": [
+   "frame"
+  ],
+  "program": "d6fa1086dea75177",
+  "retail": [
+   {
+    "shader": "PostFX Motion Blur Dilate",
+    "perm": 0,
+    "flags": 0,
+    "materials": 0,
+    "textures": []
+   },
+   {
+    "shader": "PostFX Object Motion Blur",
+    "perm": 0,
+    "flags": 0,
+    "materials": 0,
+    "textures": []
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     2,
+     3,
+     12,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "SV_VertexID",
+     0,
+     0,
+     1,
+     1,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [],
+   "rows": {},
+   "order": {
+    "in": [
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      0,
       "linear"
      ]
     ]

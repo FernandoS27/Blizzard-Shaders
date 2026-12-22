@@ -114,7 +114,8 @@ struct HeroArmorHairUvs
 /// dye texture's ramp, the roughness by the dye's offset; no death darkening.
 public struct HeroArmorHair<D : IHeroDissolve, V : IClipVolume, L : IArmorHairLayout> : actor::IHairGraph
 {
-    public static actor::Hair evaluate(Interpolants i)
+    /// The hair before its coverage: whole.
+    public static actor::Hair whole(Interpolants i)
     {
         HeroArmorHairUvs uv = HeroArmorHairUvs(i);
         actor::Pixel px = actor::Pixel(i);
@@ -162,12 +163,23 @@ public struct HeroArmorHair<D : IHeroDissolve, V : IClipVolume, L : IArmorHairLa
         h.surface.viewNormal = mul(frost.normalFromRaw(baseRaw, baseXy, baseZ, px.objectPos), tbn);
         h.surface.emission = actor::emitted(highlight, (emissive + rim.glow) + hit.emission());
         h.surface.visible = true;
-        float a = V.apply(D.alpha(albedoMap.w * i.color0().x, actor::boundsAngle(px.objectPos), i), i);
-        float edge = L.edge(abs(dot(px.viewDir, px.geomNormal)));
-        h.surface.alpha = hairDither((a * edge) * mat(AlphaBrightnessGlobal), i.position().xy);
+        h.surface.alpha = 1.0;
         h.strand = L.strand(normalize(h.surface.viewNormal), tangent, bitangent, i);
         h.shading = hairShading(hairReflectance());
         h.shift = actor::hairShift();
+        return h;
+    }
+
+    /// The albedo's alpha times the vertex colour's red.
+    public static float coverage(Interpolants i) { return sampleMap(albedo, L.albedoUv(i)).w * i.color0().x; }
+
+    public static actor::Hair evaluate(Interpolants i)
+    {
+        actor::Hair h = whole(i);
+        actor::Pixel px = actor::Pixel(i);
+        float a = V.apply(D.alpha(coverage(i), actor::boundsAngle(px.objectPos), i), i);
+        float edge = L.edge(abs(dot(px.viewDir, px.geomNormal)));
+        h.surface.alpha = hairDither((a * edge) * mat(AlphaBrightnessGlobal), i.position().xy);
         return h;
     }
 };

@@ -227,6 +227,19 @@ public static const int kForwardDimmingSpotRow = 607;
 [ForceInline] public float vignettePower() { return gOther[2].w; }
 [ForceInline] public float3 vignetteColor() { return gOther[3].xyz; }
 
+// The distortion's copy and the object motion blur (distortion_ps, motion_blur_ps).
+
+/// CBCommon 0..1: what the copy adds to its triangle's four uvs, two a row.
+[ForceInline] public float2 screenUvOffset(uint uv)
+{
+    float4 pair = gCommon[uv / 2];
+    return uv % 2 == 0 ? pair.xy : pair.zw;
+}
+/// CBCommon 0: one step along the axis the dilate spreads (xy).
+[ForceInline] public float2 dilateAxis() { return gCommon[0].xy; }
+/// CBCommon 0's x: the part of a second a surface's motion smears over.
+[ForceInline] public float shutter() { return gCommon[0].x; }
+
 // The colour table (build_clut).
 
 /// CBOther 0's z: how far the grade goes from one look to the other.
