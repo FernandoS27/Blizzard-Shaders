@@ -341,4 +341,13 @@ public enum PortalRingBlend
     Multiply = 2, ///< the colour by the gradient, lerped from white
     Subtract = 3,
 }
+
+/// GroundedNormalUVMode, GroundedAOUVMode: a grounded weapon trail's map on its own set as it is,
+/// or sunk by the colour map's height; any other value reads the colour map's set, sunk.
+public enum GroundedUvMode
+{
+    Own = 0,
+    ColorSunk = 1,
+    OwnSunk = 2,
+}
 } // namespace diablo4

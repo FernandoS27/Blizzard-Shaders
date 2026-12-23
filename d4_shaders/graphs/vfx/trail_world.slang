@@ -31,13 +31,6 @@ public float2 trailGround(float3 P)
 {
     return float2(vertex::applyRow(scene::inverseViewRow(0), P), vertex::applyRow(scene::inverseViewRow(1), P));
 }
-
-/// The navmesh map's UV at world point @p ground (CBStatic 102..103).
-public float2 navmeshUv(float2 ground)
-{
-    float4 u = scene::navmeshRow(0), v = scene::navmeshRow(1);
-    return float2(u.y * ground.y + u.x * ground.x + u.z, v.y * ground.y + v.x * ground.x + v.z);
-}
 } // namespace diablo4::vfx
 
 /// The interpolant after the pairs: the object's world x and y (xy) and its x axis's x and y
@@ -131,7 +124,7 @@ public struct VfxTrailWorldForward<N : IVfxNoise, D : IVfxRopeDistortion, C : IV
         float white1 = towardOne(noise1, mat(Noise1AlphaLerpToWhite));
         float white2 = towardOne(noise2, mat(Noise2AlphaLerpToWhite));
         float alpha = saturate((saturate(C.alphaShape(shape, N.shape(white1, white2))) * dissolve) * mat(AlphaBrightnessGlobal));
-        float navmesh = navmeshMap.Sample(passSampler1, vfx::navmeshUv(ground)).x;
+        float navmesh = navmeshMap.Sample(passSampler1, scene::navmeshUv(ground)).x;
         alpha = matOn(OnlyDisplayOnNavmeshSurfaces) ? navmesh * alpha : alpha;
         float exposure = viewExposure();
         alpha = forward::thresholded(saturate((alpha * i.color0().w) * forward::exposureAlpha(exposure)));

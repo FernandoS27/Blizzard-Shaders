@@ -52,6 +52,13 @@ cbuffer D4PoseCB : register(b2)
     float4 gTemporalBones[384];
 }
 
+// A decal reads no pose either: its record takes its place.
+[[vk::binding(D4_VK_CB_BASE + 2, 0)]]
+cbuffer D4DecalCB : register(b2)
+{
+    float4 gDecal[20];
+}
+
 // The frame's lights read no pose: their own rows take its place.
 [[vk::binding(D4_VK_CB_BASE + 2, 0)]]
 cbuffer D4LightsCB : register(b2)
@@ -123,6 +130,12 @@ cbuffer CBWind9 : register(b10)
 cbuffer CBLights : register(b7)
 {
     float4 gLights[747];
+}
+
+/// b11, 20 rows: an effect decal's record (CBDecalInstance).
+cbuffer CBDecalInstance : register(b11)
+{
+    float4 gDecal[20];
 }
 
 #endif
@@ -250,6 +263,8 @@ public float4x4 pigmentProjection() { return float4x4(gOther[66], gOther[67], gO
 
 /// Rows 46 and 47: a pixel's position on the screen [inferred: -1..1].
 [ForceInline] public float2 screenFromPixel(float2 pixel) { return (gStatic[47].xy * pixel - gStatic[46].yw) / gStatic[46].xz; }
+/// Row 47's xy alone [inferred: one over the target's size]: a pixel's place on the target, 0..1.
+[ForceInline] public float2 targetFromPixel(float2 pixel) { return gStatic[47].xy * pixel; }
 
 /// Row 48 [inferred]: where the effects take the eye to be; its z is also the height the
 /// scene's gems rise from.
@@ -339,6 +354,12 @@ public float4x4 pigmentProjection() { return float4x4(gOther[66], gOther[67], gO
 /// Rows 102 and 103 [inferred: the navmesh map (texture 211) laid over the world]: a world
 /// point's u and v in it, its x and y by each row's x and y, plus the row's z.
 [ForceInline] public float4 navmeshRow(uint row) { return gStatic[102 + row]; }
+/// The navmesh map's UV at world point @p ground.
+public float2 navmeshUv(float2 ground)
+{
+    float4 u = navmeshRow(0), v = navmeshRow(1);
+    return float2(u.y * ground.y + u.x * ground.x + u.z, v.y * ground.y + v.x * ground.x + v.z);
+}
 
 /// Row 33 [inferred: the water's ripple height field, pass texture 20]: a world point's uv in
 /// it, ((x, y) - zw) by y about the centre with v flipped; the pixel programs step x across it.
@@ -476,6 +497,74 @@ public float4 objectPosition() { return gCommon[78]; }
 [ForceInline] public float flipbookFrameCount() { return gCommon[72].z; }
 [ForceInline] public float flipbookLoops() { return gCommon[72].w; }
 } // namespace diablo4::draw
+
+namespace diablo4::heightfield
+{
+/// A height field's draw (`vs_graph_terrain`), as `height_field_water_1_layer_pbr_fwd` reads it
+/// [inferred]. CBOther 1's x: the level of detail the patch is drawn at, its grid 2^level times
+/// finer than its cells; row 2: its neighbours', past its low and high y and its low and high x.
+[ForceInline] public uint level() { return uint(gOther[1].x); }
+[ForceInline] public uint4 neighbourLevels() { return uint4(gOther[2]); }
+
+/// CBOther 26: the patch's size in cells (xy), how many texels of its own maps a cell takes (z),
+/// and the size its world UV is taken by (w).
+[ForceInline] public float2 cells() { return gOther[26].xy; }
+[ForceInline] public float detailCells() { return gOther[26].z; }
+[ForceInline] public float worldTileSize() { return gOther[26].w; }
+
+/// CBOther 27 and 28: the patch's tile in the atlases it shares with others, along u, each its
+/// offset and its size: the height map's (27.xy), the flow map's (28.xy) and the foam's (28.zw).
+[ForceInline] public float2 heightTile() { return gOther[27].xy; }
+[ForceInline] public float2 flowTile() { return gOther[28].xy; }
+[ForceInline] public float2 foamTile() { return gOther[28].zw; }
+
+/// CBCommon 68 and 69: a cell's size in the object, with the height's scale (z), and the patch's
+/// corner in cells, with the height's offset (z).
+[ForceInline] public float3 cellSize() { return gCommon[68].xyz; }
+[ForceInline] public float3 origin() { return gCommon[69].xyz; }
+} // namespace diablo4::heightfield
+
+namespace diablo4::decal
+{
+/// An effect decal's record (the game fills it at 0x1407EBA50). Rows 0..3: the world into its
+/// box, -1..1 along each axis, for a row vector.
+public float4x4 boxFromWorld() { return float4x4(gDecal[0], gDecal[1], gDecal[2], gDecal[3]); }
+
+/// Row 4: the particle's colour, decoded, and its alpha. Row 5: its auxiliary colour, decoded,
+/// and how far it has dissolved.
+[ForceInline] public float3 color() { return gDecal[4].xyz; }
+[ForceInline] public float alpha() { return gDecal[4].w; }
+[ForceInline] public float3 auxColor() { return gDecal[5].xyz; }
+[ForceInline] public float dissolveAmount() { return gDecal[5].w; }
+
+/// Row 6: the emissive glow (x), the swipe or the distortion's strength (y) and the colour
+/// gradient's V (z), as a particle's values.
+[ForceInline] public float glow() { return gDecal[6].x; }
+[ForceInline] public float strength() { return gDecal[6].y; }
+[ForceInline] public float gradientV() { return gDecal[6].z; }
+/// ... and the particle's own seed [inferred] (w).
+[ForceInline] public float seed() { return gDecal[6].w; }
+
+/// From row 7, six floats a UV set: the texture's animated transform, u's row and v's. Where
+/// @p across, a point of the decal, reads in set @p set.
+[ForceInline] float uvTerm(int index) { return gDecal[7 + index / 4][index % 4]; }
+public float2 uv(int set, float2 across)
+{
+    int at = set * 6;
+    float2x2 turn = float2x2(uvTerm(at), uvTerm(at + 1), uvTerm(at + 3), uvTerm(at + 4));
+    return mul(turn, across) + float2(uvTerm(at + 2), uvTerm(at + 5));
+}
+/// ... its two parts apart, for a map the game sums in another order.
+public float2 uvTurned(int set, float2 across)
+{
+    int at = set * 6;
+    return mul(float2x2(uvTerm(at), uvTerm(at + 1), uvTerm(at + 3), uvTerm(at + 4)), across);
+}
+public float2 uvShift(int set) { return float2(uvTerm(set * 6 + 2), uvTerm(set * 6 + 5)); }
+
+/// Row 19: the flipbook's frame and the next.
+[ForceInline] public float2 flipbookFrames() { return gDecal[19].xy; }
+} // namespace diablo4::decal
 
 namespace diablo4::env
 {

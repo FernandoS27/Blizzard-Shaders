@@ -40,16 +40,23 @@ public float byteLow5(float value) { return round(value * kLow5Levels) * kByteSt
 /// RT2.y: @p metal in the top three bits over @p lowBits (0..1) in the low five.
 public float encodeMetalOver(float metal, float lowBits) { return byteTop3(metal) + byteLow5(lowBits); }
 
-/// RT0: the screen velocity since last frame, jitter removed, in UV units
-/// (y down). Each axis is scaled into 0..1 by a power of two, 2^-15..1, and
-/// the two exponents share z.
-public float4 encodeVelocity(float3 viewPosition, float3 prevClip)
+/// The surface's move in NDC (y up) since last frame, each frame's jitter taken
+/// off: it stands at @p viewPosition now, and stood at @p prevClip (x, y and w) then.
+public float2 screenMotion(float3 viewPosition, float3 prevClip)
 {
     float4 clipPos = mul(scene::projection(), float4(viewPosition, 1.0));
     float2 ndc = clipPos.xy / clipPos.w;
     float2 prevNdc = prevClip.xy / prevClip.z;
     float4 jitter = scene::jitter();
-    float2 delta = ndc - jitter.xy - prevNdc + jitter.zw;
+    return ndc - jitter.xy - prevNdc + jitter.zw;
+}
+
+/// RT0: the screen velocity since last frame (screenMotion), in UV units
+/// (y down). Each axis is scaled into 0..1 by a power of two, 2^-15..1, and
+/// the two exponents share z.
+public float4 encodeVelocity(float3 viewPosition, float3 prevClip)
+{
+    float2 delta = screenMotion(viewPosition, prevClip);
     float2 e = min(max(ceil(log2(abs(delta * float2(0.5, -0.5)))), -15.0), 0.0);  // formula
     float2 enc = delta * float2(0.25, -0.25) * (1.0 / exp2(e)) + 0.5;  // formula
     return float4(enc, ((e.x + 15.0) * 16.0 + (e.y + 15.0)) * kByteStep, 0.0);  // formula

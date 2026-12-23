@@ -7600,6 +7600,305 @@
   "roots": [
    "surface"
   ],
+  "program": "05aa11a0e0230190",
+  "retail": [
+   {
+    "shader": "npc_mirage",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "BLENDINDICES",
+     0,
+     7,
+     15,
+     15,
+     0,
+     1,
+     0
+    ],
+    [
+     "BLENDWEIGHT",
+     0,
+     8,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     9,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     3,
+     3,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     5,
+     5,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     1,
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     6,
+     7,
+     8,
+     10,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb3": [
+     58
+    ],
+    "cb5": [
+     "dyn"
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "BLENDINDICES",
+      0,
+      ""
+     ],
+     [
+      "BLENDWEIGHT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 16,
+  "roots": [
+   "surface"
+  ],
   "program": "05e0ecafab3ffd9c",
   "retail": [
    {
@@ -8025,7 +8324,7 @@
   }
  },
  {
-  "slot": 16,
+  "slot": 17,
   "roots": [
    "particle"
   ],
@@ -8564,7 +8863,7 @@
   }
  },
  {
-  "slot": 17,
+  "slot": 18,
   "roots": [
    "surface"
   ],
@@ -9181,7 +9480,7 @@
   }
  },
  {
-  "slot": 18,
+  "slot": 19,
   "roots": [
    "particle"
   ],
@@ -9728,7 +10027,7 @@
   }
  },
  {
-  "slot": 19,
+  "slot": 20,
   "roots": [
    "surface"
   ],
@@ -10290,7 +10589,7 @@
   }
  },
  {
-  "slot": 20,
+  "slot": 21,
   "roots": [
    "particle"
   ],
@@ -10830,7 +11129,7 @@
   }
  },
  {
-  "slot": 21,
+  "slot": 22,
   "roots": [
    "surface"
   ],
@@ -11320,7 +11619,7 @@
   }
  },
  {
-  "slot": 22,
+  "slot": 23,
   "roots": [
    "surface"
   ],
@@ -11697,7 +11996,7 @@
   }
  },
  {
-  "slot": 23,
+  "slot": 24,
   "roots": [
    "surface"
   ],
@@ -12320,7 +12619,7 @@
   }
  },
  {
-  "slot": 24,
+  "slot": 25,
   "roots": [
    "surface"
   ],
@@ -12634,7 +12933,7 @@
   }
  },
  {
-  "slot": 25,
+  "slot": 26,
   "roots": [
    "surface"
   ],
@@ -13276,7 +13575,7 @@
   }
  },
  {
-  "slot": 26,
+  "slot": 27,
   "roots": [
    "surface"
   ],
@@ -13971,7 +14270,7 @@
   }
  },
  {
-  "slot": 27,
+  "slot": 28,
   "roots": [
    "surface"
   ],
@@ -14470,7 +14769,7 @@
   }
  },
  {
-  "slot": 28,
+  "slot": 29,
   "roots": [
    "surface"
   ],
@@ -15070,7 +15369,7 @@
   }
  },
  {
-  "slot": 29,
+  "slot": 30,
   "roots": [
    "particle"
   ],
@@ -15963,7 +16262,7 @@
   }
  },
  {
-  "slot": 30,
+  "slot": 31,
   "roots": [
    "surface"
   ],
@@ -16382,7 +16681,7 @@
   }
  },
  {
-  "slot": 31,
+  "slot": 32,
   "roots": [
    "surface"
   ],
@@ -16996,7 +17295,7 @@
   }
  },
  {
-  "slot": 32,
+  "slot": 33,
   "roots": [
    "surface"
   ],
@@ -17416,7 +17715,339 @@
   }
  },
  {
-  "slot": 33,
+  "slot": 34,
+  "roots": [
+   "surface"
+  ],
+  "program": "0e8668f3a4305c82",
+  "retail": [
+   {
+    "shader": "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd_udim",
+    "perm": 0,
+    "flags": 0,
+    "materials": 2,
+    "textures": [
+     149,
+     150
+    ],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     4,
+     3,
+     12,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     6,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     3,
+     7,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     8,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     9,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     1,
+     1,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     6,
+     7,
+     8,
+     10,
+     11,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     5,
+     8,
+     10
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      2,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      3,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 35,
   "roots": [
    "surface"
   ],
@@ -17869,7 +18500,7 @@
   }
  },
  {
-  "slot": 34,
+  "slot": 36,
   "roots": [
    "surface"
   ],
@@ -18143,7 +18774,7 @@
   }
  },
  {
-  "slot": 35,
+  "slot": 37,
   "roots": [
    "surface"
   ],
@@ -18491,7 +19122,7 @@
   }
  },
  {
-  "slot": 36,
+  "slot": 38,
   "roots": [
    "surface"
   ],
@@ -18964,7 +19595,7 @@
   }
  },
  {
-  "slot": 37,
+  "slot": 39,
   "roots": [
    "surface"
   ],
@@ -19436,7 +20067,7 @@
   }
  },
  {
-  "slot": 38,
+  "slot": 40,
   "roots": [
    "surface"
   ],
@@ -19843,7 +20474,7 @@
   }
  },
  {
-  "slot": 39,
+  "slot": 41,
   "roots": [
    "surface"
   ],
@@ -20220,7 +20851,7 @@
   }
  },
  {
-  "slot": 40,
+  "slot": 42,
   "roots": [
    "surface"
   ],
@@ -20751,7 +21382,7 @@
   }
  },
  {
-  "slot": 41,
+  "slot": 43,
   "roots": [
    "surface"
   ],
@@ -21358,7 +21989,7 @@
   }
  },
  {
-  "slot": 42,
+  "slot": 44,
   "roots": [
    "particle"
   ],
@@ -22299,7 +22930,7 @@
   }
  },
  {
-  "slot": 43,
+  "slot": 45,
   "roots": [
    "particle"
   ],
@@ -22918,7 +23549,7 @@
   }
  },
  {
-  "slot": 44,
+  "slot": 46,
   "roots": [
    "surface"
   ],
@@ -23531,7 +24162,7 @@
   }
  },
  {
-  "slot": 45,
+  "slot": 47,
   "roots": [
    "surface"
   ],
@@ -23839,7 +24470,7 @@
   }
  },
  {
-  "slot": 46,
+  "slot": 48,
   "roots": [
    "surface"
   ],
@@ -24380,7 +25011,7 @@
   }
  },
  {
-  "slot": 47,
+  "slot": 49,
   "roots": [
    "trail"
   ],
@@ -24872,7 +25503,7 @@
   }
  },
  {
-  "slot": 48,
+  "slot": 50,
   "roots": [
    "particle"
   ],
@@ -25503,7 +26134,7 @@
   }
  },
  {
-  "slot": 49,
+  "slot": 51,
   "roots": [
    "surface"
   ],
@@ -26104,7 +26735,7 @@
   }
  },
  {
-  "slot": 50,
+  "slot": 52,
   "roots": [
    "surface"
   ],
@@ -26721,7 +27352,7 @@
   }
  },
  {
-  "slot": 51,
+  "slot": 53,
   "roots": [
    "surface"
   ],
@@ -27178,7 +27809,342 @@
   }
  },
  {
-  "slot": 52,
+  "slot": 54,
+  "roots": [
+   "surface"
+  ],
+  "program": "18cfcd943c6dbc99",
+  "retail": [
+   {
+    "shader": "IGC_actor_gBuffer_vertexAnim_VAT_refract",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [
+     149,
+     97
+    ],
+    "pass": 2
+   },
+   {
+    "shader": "IGC_AQS_1050__actor_gBuffer_vertexAnim_VAT_refract",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [
+     149,
+     97
+    ],
+    "pass": 3
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     2,
+     3,
+     12,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     3,
+     7,
+     8,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "BLENDINDICES",
+     0,
+     7,
+     15,
+     0,
+     0,
+     1,
+     0
+    ],
+    [
+     "BLENDWEIGHT",
+     0,
+     8,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     9,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     1,
+     0,
+     1,
+     1,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     1,
+     1,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     2,
+     3,
+     4,
+     10,
+     11,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     5,
+     8
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "BLENDINDICES",
+      0,
+      ""
+     ],
+     [
+      "BLENDWEIGHT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 55,
   "roots": [
    "surface"
   ],
@@ -27548,7 +28514,7 @@
   }
  },
  {
-  "slot": 53,
+  "slot": 56,
   "roots": [
    "trail"
   ],
@@ -27966,7 +28932,7 @@
   }
  },
  {
-  "slot": 54,
+  "slot": 57,
   "roots": [
    "surface"
   ],
@@ -28183,7 +29149,7 @@
   }
  },
  {
-  "slot": 55,
+  "slot": 58,
   "roots": [
    "particle"
   ],
@@ -28721,7 +29687,7 @@
   }
  },
  {
-  "slot": 56,
+  "slot": 59,
   "roots": [
    "surface"
   ],
@@ -29071,7 +30037,7 @@
   }
  },
  {
-  "slot": 57,
+  "slot": 60,
   "roots": [
    "particle"
   ],
@@ -29571,7 +30537,7 @@
   }
  },
  {
-  "slot": 58,
+  "slot": 61,
   "roots": [
    "surface"
   ],
@@ -30062,7 +31028,7 @@
   }
  },
  {
-  "slot": 59,
+  "slot": 62,
   "roots": [
    "surface"
   ],
@@ -30532,7 +31498,7 @@
   }
  },
  {
-  "slot": 60,
+  "slot": 63,
   "roots": [
    "surface"
   ],
@@ -30908,7 +31874,7 @@
   }
  },
  {
-  "slot": 61,
+  "slot": 64,
   "roots": [
    "surface"
   ],
@@ -31521,7 +32487,7 @@
   }
  },
  {
-  "slot": 62,
+  "slot": 65,
   "roots": [
    "particle"
   ],
@@ -32021,7 +32987,7 @@
   }
  },
  {
-  "slot": 63,
+  "slot": 66,
   "roots": [
    "surface"
   ],
@@ -32628,7 +33594,7 @@
   }
  },
  {
-  "slot": 64,
+  "slot": 67,
   "roots": [
    "surface"
   ],
@@ -33235,7 +34201,299 @@
   }
  },
  {
-  "slot": 65,
+  "slot": 68,
+  "roots": [
+   "surface"
+  ],
+  "program": "1edfdb588de3098d",
+  "retail": [
+   {
+    "shader": "vfx_actor_unique_mephisto_bubble",
+    "perm": 3,
+    "flags": 48,
+    "materials": 1,
+    "textures": [],
+    "pass": 2
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     1,
+     8,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     4,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     7,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     6,
+     7,
+     8,
+     56,
+     57,
+     58,
+     59,
+     70
+    ],
+    "cb8": [
+     0,
+     1,
+     4,
+     5,
+     8,
+     9
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 69,
   "roots": [
    "surface"
   ],
@@ -33640,7 +34898,7 @@
   }
  },
  {
-  "slot": 66,
+  "slot": 70,
   "roots": [
    "surface"
   ],
@@ -34198,7 +35456,587 @@
   }
  },
  {
-  "slot": 67,
+  "slot": 71,
+  "roots": [
+   "surface"
+  ],
+  "program": "1fa218f6ab1f680e",
+  "retail": [
+   {
+    "shader": "IGC_actor_gbuff_pbr_blood_mblur_VAT",
+    "perm": 0,
+    "flags": 0,
+    "materials": 2,
+    "textures": [
+     11
+    ],
+    "pass": 1
+   },
+   {
+    "shader": "IGC_vfx_actor_transparent_paint_vertexAnim_lit",
+    "perm": 0,
+    "flags": 0,
+    "materials": 3,
+    "textures": [
+     11
+    ],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     7,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     10,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     6
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 72,
+  "roots": [
+   "surface"
+  ],
+  "program": "1fa6079635b76565",
+  "retail": [
+   {
+    "shader": "vfx_actor_blend_unique_unlit_spiritRealm_chromaticAberration_postDist_TEST",
+    "perm": 0,
+    "flags": 0,
+    "materials": 4,
+    "textures": [],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     3,
+     1,
+     8,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     1,
+     14,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     4,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "BLENDINDICES",
+     0,
+     7,
+     15,
+     15,
+     0,
+     1,
+     0
+    ],
+    [
+     "BLENDWEIGHT",
+     0,
+     8,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     9,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     3,
+     3,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     5,
+     5,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     56,
+     57,
+     58,
+     59,
+     70
+    ],
+    "cb3": [
+     0
+    ],
+    "cb5": [
+     "dyn"
+    ],
+    "cb8": [
+     0,
+     1,
+     4,
+     5,
+     8,
+     9,
+     12,
+     13
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "BLENDINDICES",
+      0,
+      ""
+     ],
+     [
+      "BLENDWEIGHT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      3,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 73,
   "roots": [
    "surface"
   ],
@@ -34740,7 +36578,7 @@
   }
  },
  {
-  "slot": 68,
+  "slot": 74,
   "roots": [
    "surface"
   ],
@@ -35309,7 +37147,7 @@
   }
  },
  {
-  "slot": 69,
+  "slot": 75,
   "roots": [
    "particle"
   ],
@@ -35892,7 +37730,7 @@
   }
  },
  {
-  "slot": 70,
+  "slot": 76,
   "roots": [
    "surface"
   ],
@@ -36169,7 +38007,7 @@
   }
  },
  {
-  "slot": 71,
+  "slot": 77,
   "roots": [
    "surface"
   ],
@@ -36577,7 +38415,7 @@
   }
  },
  {
-  "slot": 72,
+  "slot": 78,
   "roots": [
    "surface"
   ],
@@ -36999,7 +38837,7 @@
   }
  },
  {
-  "slot": 73,
+  "slot": 79,
   "roots": [
    "surface"
   ],
@@ -37524,7 +39362,7 @@
   }
  },
  {
-  "slot": 74,
+  "slot": 80,
   "roots": [
    "trail"
   ],
@@ -38036,7 +39874,7 @@
   }
  },
  {
-  "slot": 75,
+  "slot": 81,
   "roots": [
    "surface"
   ],
@@ -38635,7 +40473,7 @@
   }
  },
  {
-  "slot": 76,
+  "slot": 82,
   "roots": [
    "surface"
   ],
@@ -39211,7 +41049,7 @@
   }
  },
  {
-  "slot": 77,
+  "slot": 83,
   "roots": [
    "particle"
   ],
@@ -39725,7 +41563,7 @@
   }
  },
  {
-  "slot": 78,
+  "slot": 84,
   "roots": [
    "particle"
   ],
@@ -40626,7 +42464,7 @@
   }
  },
  {
-  "slot": 79,
+  "slot": 85,
   "roots": [
    "surface"
   ],
@@ -40952,7 +42790,7 @@
   }
  },
  {
-  "slot": 80,
+  "slot": 86,
   "roots": [
    "particle"
   ],
@@ -41407,7 +43245,7 @@
   }
  },
  {
-  "slot": 81,
+  "slot": 87,
   "roots": [
    "surface"
   ],
@@ -41762,7 +43600,7 @@
   }
  },
  {
-  "slot": 82,
+  "slot": 88,
   "roots": [
    "surface"
   ],
@@ -42199,7 +44037,7 @@
   }
  },
  {
-  "slot": 83,
+  "slot": 89,
   "roots": [
    "surface"
   ],
@@ -42553,7 +44391,7 @@
   }
  },
  {
-  "slot": 84,
+  "slot": 90,
   "roots": [
    "surface"
   ],
@@ -43084,7 +44922,7 @@
   }
  },
  {
-  "slot": 85,
+  "slot": 91,
   "roots": [
    "surface"
   ],
@@ -43592,7 +45430,7 @@
   }
  },
  {
-  "slot": 86,
+  "slot": 92,
   "roots": [
    "surface"
   ],
@@ -43911,7 +45749,7 @@
   }
  },
  {
-  "slot": 87,
+  "slot": 93,
   "roots": [
    "surface"
   ],
@@ -44402,7 +46240,7 @@
   }
  },
  {
-  "slot": 88,
+  "slot": 94,
   "roots": [
    "surface"
   ],
@@ -44860,7 +46698,7 @@
   }
  },
  {
-  "slot": 89,
+  "slot": 95,
   "roots": [
    "particle"
   ],
@@ -45435,7 +47273,7 @@
   }
  },
  {
-  "slot": 90,
+  "slot": 96,
   "roots": [
    "surface"
   ],
@@ -46143,7 +47981,7 @@
   }
  },
  {
-  "slot": 91,
+  "slot": 97,
   "roots": [
    "surface"
   ],
@@ -46402,7 +48240,7 @@
   }
  },
  {
-  "slot": 92,
+  "slot": 98,
   "roots": [
    "surface"
   ],
@@ -46905,7 +48743,7 @@
   }
  },
  {
-  "slot": 93,
+  "slot": 99,
   "roots": [
    "particle"
   ],
@@ -47815,7 +49653,415 @@
   }
  },
  {
-  "slot": 94,
+  "slot": 100,
+  "roots": [
+   "surface"
+  ],
+  "program": "2d5fb1c3822a3214",
+  "retail": [
+   {
+    "shader": "vfx_actor_weaponTrail_colorSingle_med",
+    "perm": 0,
+    "flags": 0,
+    "materials": 18,
+    "textures": [],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     1,
+     8,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     5,
+     7,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     6,
+     8,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     9,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     10,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     10,
+     11,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     11,
+     12,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     13,
+     13,
+     7,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     14,
+     14,
+     7,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     15,
+     15,
+     7,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     16,
+     16,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     17,
+     17,
+     15,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     18,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     34,
+     35,
+     36,
+     37,
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb2": [
+     0,
+     10
+    ],
+    "cb8": [
+     0,
+     1,
+     4,
+     5
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      5,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      9,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      13,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      16,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      17,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 101,
   "roots": [
    "surface"
   ],
@@ -48371,7 +50617,7 @@
   }
  },
  {
-  "slot": 95,
+  "slot": 102,
   "roots": [
    "surface"
   ],
@@ -49000,7 +51246,7 @@
   }
  },
  {
-  "slot": 96,
+  "slot": 103,
   "roots": [
    "surface"
   ],
@@ -49557,7 +51803,7 @@
   }
  },
  {
-  "slot": 97,
+  "slot": 104,
   "roots": [
    "surface"
   ],
@@ -50184,7 +52430,7 @@
   }
  },
  {
-  "slot": 98,
+  "slot": 105,
   "roots": [
    "trail"
   ],
@@ -50666,7 +52912,261 @@
   }
  },
  {
-  "slot": 99,
+  "slot": 106,
+  "roots": [
+   "surface"
+  ],
+  "program": "3296aec04f8f5c11",
+  "retail": [
+   {
+    "shader": "IGC_actor_blood_mbVAT",
+    "perm": 0,
+    "flags": 0,
+    "materials": 3,
+    "textures": [
+     11
+    ],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     1,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     7,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     10,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     6
+    ],
+    "cb8": [
+     0,
+     1
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 107,
   "roots": [
    "surface"
   ],
@@ -51098,7 +53598,7 @@
   }
  },
  {
-  "slot": 100,
+  "slot": 108,
   "roots": [
    "surface"
   ],
@@ -51374,7 +53874,7 @@
   }
  },
  {
-  "slot": 101,
+  "slot": 109,
   "roots": [
    "surface"
   ],
@@ -52034,7 +54534,7 @@
   }
  },
  {
-  "slot": 102,
+  "slot": 110,
   "roots": [
    "particle"
   ],
@@ -52549,7 +55049,7 @@
   }
  },
  {
-  "slot": 103,
+  "slot": 111,
   "roots": [
    "surface"
   ],
@@ -52883,7 +55383,7 @@
   }
  },
  {
-  "slot": 104,
+  "slot": 112,
   "roots": [
    "surface"
   ],
@@ -53484,7 +55984,7 @@
   }
  },
  {
-  "slot": 105,
+  "slot": 113,
   "roots": [
    "surface"
   ],
@@ -54049,7 +56549,7 @@
   }
  },
  {
-  "slot": 106,
+  "slot": 114,
   "roots": [
    "surface"
   ],
@@ -54287,7 +56787,7 @@
   }
  },
  {
-  "slot": 107,
+  "slot": 115,
   "roots": [
    "surface"
   ],
@@ -54649,7 +57149,7 @@
   }
  },
  {
-  "slot": 108,
+  "slot": 116,
   "roots": [
    "surface"
   ],
@@ -55261,7 +57761,7 @@
   }
  },
  {
-  "slot": 109,
+  "slot": 117,
   "roots": [
    "trail"
   ],
@@ -55743,7 +58243,7 @@
   }
  },
  {
-  "slot": 110,
+  "slot": 118,
   "roots": [
    "surface"
   ],
@@ -56156,7 +58656,7 @@
   }
  },
  {
-  "slot": 111,
+  "slot": 119,
   "roots": [
    "trail"
   ],
@@ -56656,7 +59156,7 @@
   }
  },
  {
-  "slot": 112,
+  "slot": 120,
   "roots": [
    "surface"
   ],
@@ -56981,7 +59481,7 @@
   }
  },
  {
-  "slot": 113,
+  "slot": 121,
   "roots": [
    "surface"
   ],
@@ -57451,7 +59951,7 @@
   }
  },
  {
-  "slot": 114,
+  "slot": 122,
   "roots": [
    "surface"
   ],
@@ -58073,7 +60573,7 @@
   }
  },
  {
-  "slot": 115,
+  "slot": 123,
   "roots": [
    "surface"
   ],
@@ -58693,7 +61193,7 @@
   }
  },
  {
-  "slot": 116,
+  "slot": 124,
   "roots": [
    "surface"
   ],
@@ -59257,7 +61757,7 @@
   }
  },
  {
-  "slot": 117,
+  "slot": 125,
   "roots": [
    "surface"
   ],
@@ -59670,7 +62170,7 @@
   }
  },
  {
-  "slot": 118,
+  "slot": 126,
   "roots": [
    "trail"
   ],
@@ -60105,7 +62605,7 @@
   }
  },
  {
-  "slot": 119,
+  "slot": 127,
   "roots": [
    "surface"
   ],
@@ -60497,7 +62997,7 @@
   }
  },
  {
-  "slot": 120,
+  "slot": 128,
   "roots": [
    "surface"
   ],
@@ -61248,7 +63748,7 @@
   }
  },
  {
-  "slot": 121,
+  "slot": 129,
   "roots": [
    "surface"
   ],
@@ -61845,7 +64345,7 @@
   }
  },
  {
-  "slot": 122,
+  "slot": 130,
   "roots": [
    "surface"
   ],
@@ -62399,7 +64899,7 @@
   }
  },
  {
-  "slot": 123,
+  "slot": 131,
   "roots": [
    "surface"
   ],
@@ -62727,7 +65227,7 @@
   }
  },
  {
-  "slot": 124,
+  "slot": 132,
   "roots": [
    "trail"
   ],
@@ -63239,7 +65739,7 @@
   }
  },
  {
-  "slot": 125,
+  "slot": 133,
   "roots": [
    "surface"
   ],
@@ -63798,7 +66298,7 @@
   }
  },
  {
-  "slot": 126,
+  "slot": 134,
   "roots": [
    "surface"
   ],
@@ -64318,7 +66818,7 @@
   }
  },
  {
-  "slot": 127,
+  "slot": 135,
   "roots": [
    "surface"
   ],
@@ -64654,7 +67154,7 @@
   }
  },
  {
-  "slot": 128,
+  "slot": 136,
   "roots": [
    "surface"
   ],
@@ -65253,7 +67753,7 @@
   }
  },
  {
-  "slot": 129,
+  "slot": 137,
   "roots": [
    "surface"
   ],
@@ -65808,7 +68308,7 @@
   }
  },
  {
-  "slot": 130,
+  "slot": 138,
   "roots": [
    "surface"
   ],
@@ -66258,7 +68758,7 @@
   }
  },
  {
-  "slot": 131,
+  "slot": 139,
   "roots": [
    "surface"
   ],
@@ -66769,7 +69269,7 @@
   }
  },
  {
-  "slot": 132,
+  "slot": 140,
   "roots": [
    "surface"
   ],
@@ -67446,7 +69946,7 @@
   }
  },
  {
-  "slot": 133,
+  "slot": 141,
   "roots": [
    "surface"
   ],
@@ -68086,7 +70586,7 @@
   }
  },
  {
-  "slot": 134,
+  "slot": 142,
   "roots": [
    "trail"
   ],
@@ -68541,7 +71041,7 @@
   }
  },
  {
-  "slot": 135,
+  "slot": 143,
   "roots": [
    "surface"
   ],
@@ -69248,7 +71748,7 @@
   }
  },
  {
-  "slot": 136,
+  "slot": 144,
   "roots": [
    "surface"
   ],
@@ -69957,7 +72457,7 @@
   }
  },
  {
-  "slot": 137,
+  "slot": 145,
   "roots": [
    "surface"
   ],
@@ -70396,7 +72896,7 @@
   }
  },
  {
-  "slot": 138,
+  "slot": 146,
   "roots": [
    "surface"
   ],
@@ -70850,7 +73350,7 @@
   }
  },
  {
-  "slot": 139,
+  "slot": 147,
   "roots": [
    "particle"
   ],
@@ -71529,7 +74029,7 @@
   }
  },
  {
-  "slot": 140,
+  "slot": 148,
   "roots": [
    "particle"
   ],
@@ -72152,7 +74652,7 @@
   }
  },
  {
-  "slot": 141,
+  "slot": 149,
   "roots": [
    "particle"
   ],
@@ -72690,7 +75190,7 @@
   }
  },
  {
-  "slot": 142,
+  "slot": 150,
   "roots": [
    "surface"
   ],
@@ -73346,7 +75846,7 @@
   }
  },
  {
-  "slot": 143,
+  "slot": 151,
   "roots": [
    "surface"
   ],
@@ -73728,7 +76228,7 @@
   }
  },
  {
-  "slot": 144,
+  "slot": 152,
   "roots": [
    "surface"
   ],
@@ -74196,7 +76696,7 @@
   }
  },
  {
-  "slot": 145,
+  "slot": 153,
   "roots": [
    "surface"
   ],
@@ -74742,7 +77242,7 @@
   }
  },
  {
-  "slot": 146,
+  "slot": 154,
   "roots": [
    "surface"
   ],
@@ -75323,7 +77823,7 @@
   }
  },
  {
-  "slot": 147,
+  "slot": 155,
   "roots": [
    "surface"
   ],
@@ -75751,7 +78251,7 @@
   }
  },
  {
-  "slot": 148,
+  "slot": 156,
   "roots": [
    "surface"
   ],
@@ -76288,7 +78788,7 @@
   }
  },
  {
-  "slot": 149,
+  "slot": 157,
   "roots": [
    "trail"
   ],
@@ -76790,7 +79290,7 @@
   }
  },
  {
-  "slot": 150,
+  "slot": 158,
   "roots": [
    "surface"
   ],
@@ -77196,7 +79696,7 @@
   }
  },
  {
-  "slot": 151,
+  "slot": 159,
   "roots": [
    "surface"
   ],
@@ -77603,7 +80103,7 @@
   }
  },
  {
-  "slot": 152,
+  "slot": 160,
   "roots": [
    "surface"
   ],
@@ -78206,7 +80706,7 @@
   }
  },
  {
-  "slot": 153,
+  "slot": 161,
   "roots": [
    "surface"
   ],
@@ -78845,7 +81345,7 @@
   }
  },
  {
-  "slot": 154,
+  "slot": 162,
   "roots": [
    "surface"
   ],
@@ -79228,7 +81728,7 @@
   }
  },
  {
-  "slot": 155,
+  "slot": 163,
   "roots": [
    "surface"
   ],
@@ -79692,7 +82192,386 @@
   }
  },
  {
-  "slot": 156,
+  "slot": 164,
+  "roots": [
+   "surface"
+  ],
+  "program": "4ede4f9aa644158c",
+  "retail": [
+   {
+    "shader": "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd_udim",
+    "perm": 3,
+    "flags": 48,
+    "materials": 2,
+    "textures": [
+     149,
+     150
+    ],
+    "pass": 2
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     1,
+     8,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     3,
+     3,
+     12,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     4,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     10,
+     5,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     6,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     3,
+     7,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     8,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     9,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     1,
+     1,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     6,
+     7,
+     8,
+     12,
+     13,
+     14,
+     56,
+     57,
+     58,
+     59,
+     70
+    ],
+    "cb2": [
+     5,
+     8
+    ],
+    "cb8": [
+     0,
+     1,
+     4,
+     5,
+     8,
+     9
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      2,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      3,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      10,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 165,
   "roots": [
    "surface"
   ],
@@ -80060,7 +82939,7 @@
   }
  },
  {
-  "slot": 157,
+  "slot": 166,
   "roots": [
    "particle"
   ],
@@ -80975,7 +83854,7 @@
   }
  },
  {
-  "slot": 158,
+  "slot": 167,
   "roots": [
    "particle"
   ],
@@ -81490,7 +84369,7 @@
   }
  },
  {
-  "slot": 159,
+  "slot": 168,
   "roots": [
    "surface"
   ],
@@ -82048,7 +84927,7 @@
   }
  },
  {
-  "slot": 160,
+  "slot": 169,
   "roots": [
    "particle"
   ],
@@ -82563,7 +85442,7 @@
   }
  },
  {
-  "slot": 161,
+  "slot": 170,
   "roots": [
    "surface"
   ],
@@ -83273,7 +86152,7 @@
   }
  },
  {
-  "slot": 162,
+  "slot": 171,
   "roots": [
    "trail"
   ],
@@ -83785,7 +86664,7 @@
   }
  },
  {
-  "slot": 163,
+  "slot": 172,
   "roots": [
    "surface"
   ],
@@ -84302,7 +87181,7 @@
   }
  },
  {
-  "slot": 164,
+  "slot": 173,
   "roots": [
    "surface"
   ],
@@ -85028,7 +87907,7 @@
   }
  },
  {
-  "slot": 165,
+  "slot": 174,
   "roots": [
    "particle"
   ],
@@ -85541,7 +88420,7 @@
   }
  },
  {
-  "slot": 166,
+  "slot": 175,
   "roots": [
    "surface"
   ],
@@ -86028,7 +88907,7 @@
   }
  },
  {
-  "slot": 167,
+  "slot": 176,
   "roots": [
    "surface"
   ],
@@ -86622,7 +89501,7 @@
   }
  },
  {
-  "slot": 168,
+  "slot": 177,
   "roots": [
    "surface"
   ],
@@ -87202,7 +90081,7 @@
   }
  },
  {
-  "slot": 169,
+  "slot": 178,
   "roots": [
    "surface"
   ],
@@ -87554,7 +90433,7 @@
   }
  },
  {
-  "slot": 170,
+  "slot": 179,
   "roots": [
    "particle"
   ],
@@ -88520,7 +91399,7 @@
   }
  },
  {
-  "slot": 171,
+  "slot": 180,
   "roots": [
    "surface"
   ],
@@ -89187,7 +92066,339 @@
   }
  },
  {
-  "slot": 172,
+  "slot": 181,
+  "roots": [
+   "surface"
+  ],
+  "program": "53c98439e6b4d3f1",
+  "retail": [
+   {
+    "shader": "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd_udim",
+    "perm": 1,
+    "flags": 16,
+    "materials": 3,
+    "textures": [
+     149,
+     150
+    ],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     4,
+     3,
+     12,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     6,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     3,
+     7,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     8,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     9,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     1,
+     1,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     6,
+     7,
+     8,
+     10,
+     11,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     5,
+     8,
+     10
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      2,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      3,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 182,
   "roots": [
    "surface"
   ],
@@ -89621,7 +92832,7 @@
   }
  },
  {
-  "slot": 173,
+  "slot": 183,
   "roots": [
    "trail"
   ],
@@ -90096,7 +93307,7 @@
   }
  },
  {
-  "slot": 174,
+  "slot": 184,
   "roots": [
    "particle"
   ],
@@ -90718,7 +93929,7 @@
   }
  },
  {
-  "slot": 175,
+  "slot": 185,
   "roots": [
    "trail"
   ],
@@ -91230,7 +94441,319 @@
   }
  },
  {
-  "slot": 176,
+  "slot": 186,
+  "roots": [
+   "surface"
+  ],
+  "program": "552ae21c272fa3c0",
+  "retail": [
+   {
+    "shader": "mount_opaque_pbr_glass",
+    "perm": 0,
+    "flags": 0,
+    "materials": 5,
+    "textures": [],
+    "pass": 2
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     4,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "BLENDINDICES",
+     0,
+     7,
+     15,
+     15,
+     0,
+     1,
+     0
+    ],
+    [
+     "BLENDWEIGHT",
+     0,
+     8,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     9,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     5,
+     5,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     6,
+     7,
+     8,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     10
+    ],
+    "cb5": [
+     "dyn"
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "BLENDINDICES",
+      0,
+      ""
+     ],
+     [
+      "BLENDWEIGHT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 187,
   "roots": [
    "surface"
   ],
@@ -91971,7 +95494,7 @@
   }
  },
  {
-  "slot": 177,
+  "slot": 188,
   "roots": [
    "surface"
   ],
@@ -92471,7 +95994,7 @@
   }
  },
  {
-  "slot": 178,
+  "slot": 189,
   "roots": [
    "surface"
   ],
@@ -92892,7 +96415,7 @@
   }
  },
  {
-  "slot": 179,
+  "slot": 190,
   "roots": [
    "surface"
   ],
@@ -93330,7 +96853,7 @@
   }
  },
  {
-  "slot": 180,
+  "slot": 191,
   "roots": [
    "surface"
   ],
@@ -93802,7 +97325,7 @@
   }
  },
  {
-  "slot": 181,
+  "slot": 192,
   "roots": [
    "surface"
   ],
@@ -93814,6 +97337,30 @@
     "flags": 0,
     "materials": 1,
     "textures": []
+   },
+   {
+    "shader": "vfx_actor_unique_treasureGoblin_portal",
+    "perm": 0,
+    "flags": 0,
+    "materials": 10,
+    "textures": [],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_actor_unique_treasureGoblin_portal_noZBuffer",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [],
+    "pass": 1
+   },
+   {
+    "shader": "mount_ghost_armor",
+    "perm": 0,
+    "flags": 0,
+    "materials": 4,
+    "textures": [],
+    "pass": 2
    }
   ],
   "measured": {
@@ -94039,7 +97586,7 @@
   }
  },
  {
-  "slot": 182,
+  "slot": 193,
   "roots": [
    "surface"
   ],
@@ -94505,7 +98052,7 @@
   }
  },
  {
-  "slot": 183,
+  "slot": 194,
   "roots": [
    "particle"
   ],
@@ -95058,7 +98605,7 @@
   }
  },
  {
-  "slot": 184,
+  "slot": 195,
   "roots": [
    "surface"
   ],
@@ -95650,7 +99197,7 @@
   }
  },
  {
-  "slot": 185,
+  "slot": 196,
   "roots": [
    "surface"
   ],
@@ -96031,7 +99578,7 @@
   }
  },
  {
-  "slot": 186,
+  "slot": 197,
   "roots": [
    "surface"
   ],
@@ -96597,7 +100144,7 @@
   }
  },
  {
-  "slot": 187,
+  "slot": 198,
   "roots": [
    "surface"
   ],
@@ -97013,7 +100560,7 @@
   }
  },
  {
-  "slot": 188,
+  "slot": 199,
   "roots": [
    "particle"
   ],
@@ -97962,7 +101509,7 @@
   }
  },
  {
-  "slot": 189,
+  "slot": 200,
   "roots": [
    "surface"
   ],
@@ -98459,7 +102006,7 @@
   }
  },
  {
-  "slot": 190,
+  "slot": 201,
   "roots": [
    "surface"
   ],
@@ -99152,7 +102699,7 @@
   }
  },
  {
-  "slot": 191,
+  "slot": 202,
   "roots": [
    "surface"
   ],
@@ -99632,7 +103179,7 @@
   }
  },
  {
-  "slot": 192,
+  "slot": 203,
   "roots": [
    "surface"
   ],
@@ -99967,7 +103514,7 @@
   }
  },
  {
-  "slot": 193,
+  "slot": 204,
   "roots": [
    "surface"
   ],
@@ -100518,7 +104065,7 @@
   }
  },
  {
-  "slot": 194,
+  "slot": 205,
   "roots": [
    "surface"
   ],
@@ -100939,7 +104486,7 @@
   }
  },
  {
-  "slot": 195,
+  "slot": 206,
   "roots": [
    "surface"
   ],
@@ -101266,7 +104813,7 @@
   }
  },
  {
-  "slot": 196,
+  "slot": 207,
   "roots": [
    "surface"
   ],
@@ -101627,7 +105174,7 @@
   }
  },
  {
-  "slot": 197,
+  "slot": 208,
   "roots": [
    "surface"
   ],
@@ -102298,7 +105845,7 @@
   }
  },
  {
-  "slot": 198,
+  "slot": 209,
   "roots": [
    "surface"
   ],
@@ -102671,7 +106218,7 @@
   }
  },
  {
-  "slot": 199,
+  "slot": 210,
   "roots": [
    "surface"
   ],
@@ -103291,7 +106838,7 @@
   }
  },
  {
-  "slot": 200,
+  "slot": 211,
   "roots": [
    "surface"
   ],
@@ -103558,7 +107105,7 @@
   }
  },
  {
-  "slot": 201,
+  "slot": 212,
   "roots": [
    "trail"
   ],
@@ -103570,6 +107117,22 @@
     "flags": 0,
     "materials": 13,
     "textures": []
+   },
+   {
+    "shader": "vfx_ropeOrTrail_blend_uber_lit_pbr_motionBlur",
+    "perm": 0,
+    "flags": 0,
+    "materials": 81,
+    "textures": [],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_ropeOrTrail_blend_uber_unlit_pbr_motionBlur",
+    "perm": 0,
+    "flags": 0,
+    "materials": 25,
+    "textures": [],
+    "pass": 1
    }
   ],
   "measured": {
@@ -103840,7 +107403,324 @@
   }
  },
  {
-  "slot": 202,
+  "slot": 213,
+  "roots": [
+   "surface"
+  ],
+  "program": "61702ef23760057a",
+  "retail": [
+   {
+    "shader": "pet_opaque_motionBlur",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_actor_gBuffer_unique_detailNormal_motionBlur_skinEnabled",
+    "perm": 0,
+    "flags": 0,
+    "materials": 11,
+    "textures": [],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_actor_gbuffer_simple_lit_pbr_motionBlur_skinEnabled",
+    "perm": 0,
+    "flags": 0,
+    "materials": 22,
+    "textures": [],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_actor_unique_inferno",
+    "perm": 0,
+    "flags": 0,
+    "materials": 2,
+    "textures": [],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_actor_unique_zeal_afterimage",
+    "perm": 0,
+    "flags": 0,
+    "materials": 2,
+    "textures": [],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     4,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "BLENDINDICES",
+     0,
+     7,
+     15,
+     15,
+     0,
+     1,
+     0
+    ],
+    [
+     "BLENDWEIGHT",
+     0,
+     8,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     9,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     5,
+     5,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     6,
+     6,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75,
+     80,
+     81,
+     83
+    ],
+    "cb1": [
+     48,
+     49,
+     50,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb5": [
+     "dyn"
+    ],
+    "cb6": [
+     "dyn"
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "BLENDINDICES",
+      0,
+      ""
+     ],
+     [
+      "BLENDWEIGHT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      4,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 214,
   "roots": [
    "particle"
   ],
@@ -104378,7 +108258,7 @@
   }
  },
  {
-  "slot": 203,
+  "slot": 215,
   "roots": [
    "particle"
   ],
@@ -105271,7 +109151,7 @@
   }
  },
  {
-  "slot": 204,
+  "slot": 216,
   "roots": [
    "surface"
   ],
@@ -105679,7 +109559,7 @@
   }
  },
  {
-  "slot": 205,
+  "slot": 217,
   "roots": [
    "surface"
   ],
@@ -106147,7 +110027,7 @@
   }
  },
  {
-  "slot": 206,
+  "slot": 218,
   "roots": [
    "surface"
   ],
@@ -106464,7 +110344,7 @@
   }
  },
  {
-  "slot": 207,
+  "slot": 219,
   "roots": [
    "surface"
   ],
@@ -107061,7 +110941,7 @@
   }
  },
  {
-  "slot": 208,
+  "slot": 220,
   "roots": [
    "surface"
   ],
@@ -107335,7 +111215,7 @@
   }
  },
  {
-  "slot": 209,
+  "slot": 221,
   "roots": [
    "particle"
   ],
@@ -108250,7 +112130,7 @@
   }
  },
  {
-  "slot": 210,
+  "slot": 222,
   "roots": [
    "surface"
   ],
@@ -108885,7 +112765,7 @@
   }
  },
  {
-  "slot": 211,
+  "slot": 223,
   "roots": [
    "surface"
   ],
@@ -109638,7 +113518,356 @@
   }
  },
  {
-  "slot": 212,
+  "slot": 224,
+  "roots": [
+   "surface"
+  ],
+  "program": "666fec3d5b7f70aa",
+  "retail": [
+   {
+    "shader": "IGC_BLB_FX_vein_actor_unique_mephisto_bubble",
+    "perm": 9,
+    "flags": 48,
+    "materials": 1,
+    "textures": [],
+    "pass": 2
+   },
+   {
+    "shader": "igc_blb_vfx_actor_unique_mephisto_bubble",
+    "perm": 9,
+    "flags": 48,
+    "materials": 1,
+    "textures": [],
+    "pass": 2
+   },
+   {
+    "shader": "igc_mbv_vfx_actor_unique_mephisto_bubble",
+    "perm": 9,
+    "flags": 48,
+    "materials": 1,
+    "textures": [],
+    "pass": 2
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     1,
+     8,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     4,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "BLENDINDICES",
+     0,
+     7,
+     15,
+     15,
+     0,
+     1,
+     0
+    ],
+    [
+     "BLENDWEIGHT",
+     0,
+     8,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     9,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     5,
+     5,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     6,
+     7,
+     8,
+     56,
+     57,
+     58,
+     59,
+     70
+    ],
+    "cb5": [
+     "dyn"
+    ],
+    "cb8": [
+     0,
+     1,
+     4,
+     5,
+     8,
+     9
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "BLENDINDICES",
+      0,
+      ""
+     ],
+     [
+      "BLENDWEIGHT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 225,
   "roots": [
    "surface"
   ],
@@ -110226,7 +114455,7 @@
   }
  },
  {
-  "slot": 213,
+  "slot": 226,
   "roots": [
    "surface"
   ],
@@ -110816,7 +115045,7 @@
   }
  },
  {
-  "slot": 214,
+  "slot": 227,
   "roots": [
    "surface"
   ],
@@ -111425,7 +115654,7 @@
   }
  },
  {
-  "slot": 215,
+  "slot": 228,
   "roots": [
    "surface"
   ],
@@ -112045,7 +116274,7 @@
   }
  },
  {
-  "slot": 216,
+  "slot": 229,
   "roots": [
    "surface"
   ],
@@ -112346,7 +116575,7 @@
   }
  },
  {
-  "slot": 217,
+  "slot": 230,
   "roots": [
    "trail"
   ],
@@ -112798,7 +117027,7 @@
   }
  },
  {
-  "slot": 218,
+  "slot": 231,
   "roots": [
    "surface"
   ],
@@ -113265,7 +117494,587 @@
   }
  },
  {
-  "slot": 219,
+  "slot": 232,
+  "roots": [
+   "surface"
+  ],
+  "program": "6b26d23a2ea2c516",
+  "retail": [
+   {
+    "shader": "height_field_water_1_layer_pbr_fwd",
+    "perm": 0,
+    "flags": 0,
+    "materials": 2,
+    "textures": [
+     140
+    ],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     4,
+     3,
+     12,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     5,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     3,
+     0,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     4,
+     4,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     2,
+     3,
+     6,
+     7,
+     8,
+     56,
+     57,
+     58,
+     59,
+     68,
+     69
+    ],
+    "cb4": [
+     1,
+     2,
+     26,
+     27
+    ],
+    "cb8": [
+     0,
+     1,
+     4,
+     5,
+     8,
+     9
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 233,
+  "roots": [
+   "surface"
+  ],
+  "program": "6ba9709c7460d46d",
+  "retail": [
+   {
+    "shader": "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [
+     149,
+     150
+    ],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     4,
+     3,
+     12,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "BLENDINDICES",
+     0,
+     7,
+     15,
+     15,
+     0,
+     1,
+     0
+    ],
+    [
+     "BLENDWEIGHT",
+     0,
+     8,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     9,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     5,
+     5,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     1,
+     1,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     6,
+     7,
+     8,
+     10,
+     11,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     5,
+     8,
+     10
+    ],
+    "cb5": [
+     "dyn"
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "BLENDINDICES",
+      0,
+      ""
+     ],
+     [
+      "BLENDWEIGHT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 234,
   "roots": [
    "particle"
   ],
@@ -113787,7 +118596,7 @@
   }
  },
  {
-  "slot": 220,
+  "slot": 235,
   "roots": [
    "surface"
   ],
@@ -114394,7 +119203,292 @@
   }
  },
  {
-  "slot": 221,
+  "slot": 236,
+  "roots": [
+   "surface"
+  ],
+  "program": "6e63c9cf66af84ac",
+  "retail": [
+   {
+    "shader": "IGC_BLB_FX_neyrelle_sleeve_vertAnim_vat_soft_body_gbuff_dissolve_doublesided",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [
+     149
+    ],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     1,
+     3,
+     12,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "BLENDINDICES",
+     0,
+     7,
+     15,
+     15,
+     0,
+     1,
+     0
+    ],
+    [
+     "BLENDWEIGHT",
+     0,
+     8,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     9,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     5,
+     5,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     10,
+     11,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     5,
+     8
+    ],
+    "cb5": [
+     "dyn"
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "BLENDINDICES",
+      0,
+      ""
+     ],
+     [
+      "BLENDWEIGHT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 237,
   "roots": [
    "surface"
   ],
@@ -114997,7 +120091,7 @@
   }
  },
  {
-  "slot": 222,
+  "slot": 238,
   "roots": [
    "surface"
   ],
@@ -115458,7 +120552,7 @@
   }
  },
  {
-  "slot": 223,
+  "slot": 239,
   "roots": [
    "particle"
   ],
@@ -116097,7 +121191,7 @@
   }
  },
  {
-  "slot": 224,
+  "slot": 240,
   "roots": [
    "surface"
   ],
@@ -116594,7 +121688,7 @@
   }
  },
  {
-  "slot": 225,
+  "slot": 241,
   "roots": [
    "particle"
   ],
@@ -117170,7 +122264,7 @@
   }
  },
  {
-  "slot": 226,
+  "slot": 242,
   "roots": [
    "surface"
   ],
@@ -117727,7 +122821,7 @@
   }
  },
  {
-  "slot": 227,
+  "slot": 243,
   "roots": [
    "surface"
   ],
@@ -118002,7 +123096,7 @@
   }
  },
  {
-  "slot": 228,
+  "slot": 244,
   "roots": [
    "surface"
   ],
@@ -118485,7 +123579,7 @@
   }
  },
  {
-  "slot": 229,
+  "slot": 245,
   "roots": [
    "surface"
   ],
@@ -118904,7 +123998,7 @@
   }
  },
  {
-  "slot": 230,
+  "slot": 246,
   "roots": [
    "surface"
   ],
@@ -119496,7 +124590,7 @@
   }
  },
  {
-  "slot": 231,
+  "slot": 247,
   "roots": [
    "particle"
   ],
@@ -120048,7 +125142,7 @@
   }
  },
  {
-  "slot": 232,
+  "slot": 248,
   "roots": [
    "surface"
   ],
@@ -120293,7 +125387,7 @@
   }
  },
  {
-  "slot": 233,
+  "slot": 249,
   "roots": [
    "particle"
   ],
@@ -120778,7 +125872,7 @@
   }
  },
  {
-  "slot": 234,
+  "slot": 250,
   "roots": [
    "surface"
   ],
@@ -121095,7 +126189,7 @@
   }
  },
  {
-  "slot": 235,
+  "slot": 251,
   "roots": [
    "surface"
   ],
@@ -121630,7 +126724,336 @@
   }
  },
  {
-  "slot": 236,
+  "slot": 252,
+  "roots": [
+   "surface"
+  ],
+  "program": "76a246db3c93de52",
+  "retail": [
+   {
+    "shader": "IGC_BLD1140_actor_blood_mbVAT3",
+    "perm": 0,
+    "flags": 0,
+    "materials": 4,
+    "textures": [
+     149,
+     97
+    ],
+    "pass": 1
+   },
+   {
+    "shader": "IGC_actor_blood_mbVAT3",
+    "perm": 0,
+    "flags": 0,
+    "materials": 10,
+    "textures": [
+     149,
+     97
+    ],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     1,
+     3,
+     12,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "BLENDINDICES",
+     0,
+     7,
+     15,
+     0,
+     0,
+     1,
+     0
+    ],
+    [
+     "BLENDWEIGHT",
+     0,
+     8,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     9,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     1,
+     0,
+     1,
+     1,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     1,
+     1,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     10,
+     11,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     5,
+     8
+    ],
+    "cb8": [
+     0,
+     1
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "BLENDINDICES",
+      0,
+      ""
+     ],
+     [
+      "BLENDWEIGHT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 253,
   "roots": [
    "surface"
   ],
@@ -122106,7 +127529,7 @@
   }
  },
  {
-  "slot": 237,
+  "slot": 254,
   "roots": [
    "surface"
   ],
@@ -122441,7 +127864,7 @@
   }
  },
  {
-  "slot": 238,
+  "slot": 255,
   "roots": [
    "particle"
   ],
@@ -123220,7 +128643,7 @@
   }
  },
  {
-  "slot": 239,
+  "slot": 256,
   "roots": [
    "particle"
   ],
@@ -123720,7 +129143,7 @@
   }
  },
  {
-  "slot": 240,
+  "slot": 257,
   "roots": [
    "surface"
   ],
@@ -124045,7 +129468,7 @@
   }
  },
  {
-  "slot": 241,
+  "slot": 258,
   "roots": [
    "surface"
   ],
@@ -124364,7 +129787,7 @@
   }
  },
  {
-  "slot": 242,
+  "slot": 259,
   "roots": [
    "surface"
   ],
@@ -124634,7 +130057,7 @@
   }
  },
  {
-  "slot": 243,
+  "slot": 260,
   "roots": [
    "particle"
   ],
@@ -125766,7 +131189,7 @@
   }
  },
  {
-  "slot": 244,
+  "slot": 261,
   "roots": [
    "trail"
   ],
@@ -126224,7 +131647,7 @@
   }
  },
  {
-  "slot": 245,
+  "slot": 262,
   "roots": [
    "particle"
   ],
@@ -126821,7 +132244,7 @@
   }
  },
  {
-  "slot": 246,
+  "slot": 263,
   "roots": [
    "particle"
   ],
@@ -127276,7 +132699,7 @@
   }
  },
  {
-  "slot": 247,
+  "slot": 264,
   "roots": [
    "surface"
   ],
@@ -127766,7 +133189,7 @@
   }
  },
  {
-  "slot": 248,
+  "slot": 265,
   "roots": [
    "surface"
   ],
@@ -128177,7 +133600,7 @@
   }
  },
  {
-  "slot": 249,
+  "slot": 266,
   "roots": [
    "surface"
   ],
@@ -128589,7 +134012,7 @@
   }
  },
  {
-  "slot": 250,
+  "slot": 267,
   "roots": [
    "surface"
   ],
@@ -129038,7 +134461,7 @@
   }
  },
  {
-  "slot": 251,
+  "slot": 268,
   "roots": [
    "surface"
   ],
@@ -129329,7 +134752,7 @@
   }
  },
  {
-  "slot": 252,
+  "slot": 269,
   "roots": [
    "surface"
   ],
@@ -129775,7 +135198,7 @@
   }
  },
  {
-  "slot": 253,
+  "slot": 270,
   "roots": [
    "surface"
   ],
@@ -130107,7 +135530,7 @@
   }
  },
  {
-  "slot": 254,
+  "slot": 271,
   "roots": [
    "surface"
   ],
@@ -130557,7 +135980,7 @@
   }
  },
  {
-  "slot": 255,
+  "slot": 272,
   "roots": [
    "surface"
   ],
@@ -131005,7 +136428,7 @@
   }
  },
  {
-  "slot": 256,
+  "slot": 273,
   "roots": [
    "particle"
   ],
@@ -131875,7 +137298,7 @@
   }
  },
  {
-  "slot": 257,
+  "slot": 274,
   "roots": [
    "surface"
   ],
@@ -132399,7 +137822,7 @@
   }
  },
  {
-  "slot": 258,
+  "slot": 275,
   "roots": [
    "surface"
   ],
@@ -132719,7 +138142,7 @@
   }
  },
  {
-  "slot": 259,
+  "slot": 276,
   "roots": [
    "surface"
   ],
@@ -133269,7 +138692,7 @@
   }
  },
  {
-  "slot": 260,
+  "slot": 277,
   "roots": [
    "surface"
   ],
@@ -133823,7 +139246,7 @@
   }
  },
  {
-  "slot": 261,
+  "slot": 278,
   "roots": [
    "surface"
   ],
@@ -134445,7 +139868,7 @@
   }
  },
  {
-  "slot": 262,
+  "slot": 279,
   "roots": [
    "particle"
   ],
@@ -135325,7 +140748,7 @@
   }
  },
  {
-  "slot": 263,
+  "slot": 280,
   "roots": [
    "surface"
   ],
@@ -135639,7 +141062,289 @@
   }
  },
  {
-  "slot": 264,
+  "slot": 281,
+  "roots": [
+   "surface"
+  ],
+  "program": "88b45b8d20543f15",
+  "retail": [
+   {
+    "shader": "scene_def_gbuff_layered_2_directional_blend_vertAnim_wobble_distanceRender_distortion",
+    "perm": 0,
+    "flags": 0,
+    "materials": 4,
+    "textures": [],
+    "pass": 2
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "BLENDINDICES",
+     0,
+     7,
+     15,
+     15,
+     0,
+     1,
+     0
+    ],
+    [
+     "BLENDWEIGHT",
+     0,
+     8,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     9,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     3,
+     3,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     5,
+     5,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     1,
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     10,
+     11,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb3": [
+     58
+    ],
+    "cb5": [
+     "dyn"
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "BLENDINDICES",
+      0,
+      ""
+     ],
+     [
+      "BLENDWEIGHT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 282,
   "roots": [
    "surface"
   ],
@@ -136364,7 +142069,7 @@
   }
  },
  {
-  "slot": 265,
+  "slot": 283,
   "roots": [
    "surface"
   ],
@@ -136813,7 +142518,7 @@
   }
  },
  {
-  "slot": 266,
+  "slot": 284,
   "roots": [
    "surface"
   ],
@@ -137278,7 +142983,7 @@
   }
  },
  {
-  "slot": 267,
+  "slot": 285,
   "roots": [
    "surface"
   ],
@@ -137555,7 +143260,7 @@
   }
  },
  {
-  "slot": 268,
+  "slot": 286,
   "roots": [
    "trail"
   ],
@@ -138064,7 +143769,7 @@
   }
  },
  {
-  "slot": 269,
+  "slot": 287,
   "roots": [
    "surface"
   ],
@@ -138691,7 +144396,7 @@
   }
  },
  {
-  "slot": 270,
+  "slot": 288,
   "roots": [
    "surface"
   ],
@@ -139174,7 +144879,7 @@
   }
  },
  {
-  "slot": 271,
+  "slot": 289,
   "roots": [
    "particle"
   ],
@@ -139679,7 +145384,7 @@
   }
  },
  {
-  "slot": 272,
+  "slot": 290,
   "roots": [
    "particle"
   ],
@@ -140562,7 +146267,7 @@
   }
  },
  {
-  "slot": 273,
+  "slot": 291,
   "roots": [
    "surface"
   ],
@@ -141051,7 +146756,606 @@
   }
  },
  {
-  "slot": 274,
+  "slot": 292,
+  "roots": [
+   "surface"
+  ],
+  "program": "9066ec6469db27ac",
+  "retail": [
+   {
+    "shader": "vfx_actor_weaponTrail",
+    "perm": 0,
+    "flags": 0,
+    "materials": 254,
+    "textures": [],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_actor_weaponTrail_blur",
+    "perm": 0,
+    "flags": 0,
+    "materials": 3,
+    "textures": [],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_actor_weaponTrail_unlit",
+    "perm": 0,
+    "flags": 0,
+    "materials": 39,
+    "textures": [],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     7,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     6,
+     7,
+     8,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     10
+    ],
+    "cb8": [
+     0,
+     1,
+     4,
+     5
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 293,
+  "roots": [
+   "surface"
+  ],
+  "program": "9114724c23896c4b",
+  "retail": [
+   {
+    "shader": "IGC_actor_blood_gBuffer_vertexAnim_lit_VAT3",
+    "perm": 0,
+    "flags": 0,
+    "materials": 8,
+    "textures": [
+     149,
+     97
+    ],
+    "pass": 1
+   },
+   {
+    "shader": "IGC_actor_gBuffer_vertexAnim_VAT_refract",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [
+     149,
+     97
+    ],
+    "pass": 1
+   },
+   {
+    "shader": "IGC_AQS_1050__actor_gBuffer_vertexAnim_VAT_refract",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [
+     149,
+     97
+    ],
+    "pass": 2
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     1,
+     3,
+     12,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "BLENDINDICES",
+     0,
+     7,
+     15,
+     0,
+     0,
+     1,
+     0
+    ],
+    [
+     "BLENDWEIGHT",
+     0,
+     8,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     9,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     1,
+     0,
+     1,
+     1,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     1,
+     1,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     10,
+     11,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     5,
+     8
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "BLENDINDICES",
+      0,
+      ""
+     ],
+     [
+      "BLENDWEIGHT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 294,
   "roots": [
    "surface"
   ],
@@ -141614,7 +147918,397 @@
   }
  },
  {
-  "slot": 275,
+  "slot": 295,
+  "roots": [
+   "surface"
+  ],
+  "program": "929dbfd33eb3946f",
+  "retail": [
+   {
+    "shader": "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd",
+    "perm": 9,
+    "flags": 48,
+    "materials": 1,
+    "textures": [
+     149,
+     150
+    ],
+    "pass": 2
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     1,
+     8,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     3,
+     3,
+     12,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     4,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     10,
+     5,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "BLENDINDICES",
+     0,
+     7,
+     15,
+     15,
+     0,
+     1,
+     0
+    ],
+    [
+     "BLENDWEIGHT",
+     0,
+     8,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     9,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     5,
+     5,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     1,
+     1,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     6,
+     7,
+     8,
+     12,
+     13,
+     14,
+     56,
+     57,
+     58,
+     59,
+     70
+    ],
+    "cb2": [
+     5,
+     8
+    ],
+    "cb5": [
+     "dyn"
+    ],
+    "cb8": [
+     0,
+     1,
+     4,
+     5,
+     8,
+     9
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "BLENDINDICES",
+      0,
+      ""
+     ],
+     [
+      "BLENDWEIGHT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      10,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 296,
   "roots": [
    "surface"
   ],
@@ -142063,7 +148757,7 @@
   }
  },
  {
-  "slot": 276,
+  "slot": 297,
   "roots": [
    "surface"
   ],
@@ -142468,7 +149162,7 @@
   }
  },
  {
-  "slot": 277,
+  "slot": 298,
   "roots": [
    "surface"
   ],
@@ -142529,7 +149223,7 @@
   }
  },
  {
-  "slot": 278,
+  "slot": 299,
   "roots": [
    "particle"
   ],
@@ -143084,7 +149778,7 @@
   }
  },
  {
-  "slot": 279,
+  "slot": 300,
   "roots": [
    "surface"
   ],
@@ -143452,7 +150146,7 @@
   }
  },
  {
-  "slot": 280,
+  "slot": 301,
   "roots": [
    "surface"
   ],
@@ -144072,7 +150766,7 @@
   }
  },
  {
-  "slot": 281,
+  "slot": 302,
   "roots": [
    "surface"
   ],
@@ -144540,7 +151234,7 @@
   }
  },
  {
-  "slot": 282,
+  "slot": 303,
   "roots": [
    "surface"
   ],
@@ -145174,7 +151868,7 @@
   }
  },
  {
-  "slot": 283,
+  "slot": 304,
   "roots": [
    "surface"
   ],
@@ -145713,7 +152407,7 @@
   }
  },
  {
-  "slot": 284,
+  "slot": 305,
   "roots": [
    "surface"
   ],
@@ -146163,7 +152857,7 @@
   }
  },
  {
-  "slot": 285,
+  "slot": 306,
   "roots": [
    "surface"
   ],
@@ -146704,7 +153398,7 @@
   }
  },
  {
-  "slot": 286,
+  "slot": 307,
   "roots": [
    "surface"
   ],
@@ -147026,7 +153720,7 @@
   }
  },
  {
-  "slot": 287,
+  "slot": 308,
   "roots": [
    "surface"
   ],
@@ -147385,7 +154079,7 @@
   }
  },
  {
-  "slot": 288,
+  "slot": 309,
   "roots": [
    "surface"
   ],
@@ -147821,7 +154515,386 @@
   }
  },
  {
-  "slot": 289,
+  "slot": 310,
+  "roots": [
+   "surface"
+  ],
+  "program": "9b189b925f002572",
+  "retail": [
+   {
+    "shader": "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd_udim",
+    "perm": 7,
+    "flags": 112,
+    "materials": 3,
+    "textures": [
+     149,
+     150
+    ],
+    "pass": 2
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     1,
+     8,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     3,
+     3,
+     12,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     4,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     10,
+     5,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     6,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     3,
+     7,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     8,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     9,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     1,
+     1,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     6,
+     7,
+     8,
+     12,
+     13,
+     14,
+     56,
+     57,
+     58,
+     59,
+     70
+    ],
+    "cb2": [
+     5,
+     8
+    ],
+    "cb8": [
+     0,
+     1,
+     4,
+     5,
+     8,
+     9
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      2,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      3,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      10,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 311,
   "roots": [
    "particle"
   ],
@@ -148841,7 +155914,7 @@
   }
  },
  {
-  "slot": 290,
+  "slot": 312,
   "roots": [
    "trail"
   ],
@@ -149357,7 +156430,7 @@
   }
  },
  {
-  "slot": 291,
+  "slot": 313,
   "roots": [
    "surface"
   ],
@@ -149839,7 +156912,7 @@
   }
  },
  {
-  "slot": 292,
+  "slot": 314,
   "roots": [
    "trail"
   ],
@@ -150300,7 +157373,7 @@
   }
  },
  {
-  "slot": 293,
+  "slot": 315,
   "roots": [
    "surface"
   ],
@@ -150819,7 +157892,7 @@
   }
  },
  {
-  "slot": 294,
+  "slot": 316,
   "roots": [
    "surface"
   ],
@@ -151261,7 +158334,7 @@
   }
  },
  {
-  "slot": 295,
+  "slot": 317,
   "roots": [
    "surface"
   ],
@@ -151840,7 +158913,7 @@
   }
  },
  {
-  "slot": 296,
+  "slot": 318,
   "roots": [
    "surface"
   ],
@@ -152144,7 +159217,7 @@
   }
  },
  {
-  "slot": 297,
+  "slot": 319,
   "roots": [
    "surface"
   ],
@@ -152493,7 +159566,7 @@
   }
  },
  {
-  "slot": 298,
+  "slot": 320,
   "roots": [
    "surface"
   ],
@@ -152856,7 +159929,7 @@
   }
  },
  {
-  "slot": 299,
+  "slot": 321,
   "roots": [
    "surface"
   ],
@@ -153276,7 +160349,392 @@
   }
  },
  {
-  "slot": 300,
+  "slot": 322,
+  "roots": [
+   "surface"
+  ],
+  "program": "a10889580dc45e6e",
+  "retail": [
+   {
+    "shader": "procgen_water_golem",
+    "perm": 0,
+    "flags": 0,
+    "materials": 2,
+    "textures": [
+     100,
+     99
+    ],
+    "pass": 2
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     3,
+     3,
+     12,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     3,
+     12,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     10,
+     4,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     11,
+     5,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "BLENDINDICES",
+     0,
+     7,
+     15,
+     15,
+     0,
+     1,
+     0
+    ],
+    [
+     "BLENDWEIGHT",
+     0,
+     8,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     9,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     5,
+     5,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     1,
+     1,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     10,
+     11,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     8,
+     9
+    ],
+    "cb5": [
+     "dyn"
+    ],
+    "cb8": [
+     0,
+     1,
+     4,
+     5,
+     8,
+     9
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "BLENDINDICES",
+      0,
+      ""
+     ],
+     [
+      "BLENDWEIGHT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      10,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      11,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 323,
   "roots": [
    "particle"
   ],
@@ -154161,7 +161619,7 @@
   }
  },
  {
-  "slot": 301,
+  "slot": 324,
   "roots": [
    "surface"
   ],
@@ -154610,7 +162068,7 @@
   }
  },
  {
-  "slot": 302,
+  "slot": 325,
   "roots": [
    "surface"
   ],
@@ -155234,7 +162692,7 @@
   }
  },
  {
-  "slot": 303,
+  "slot": 326,
   "roots": [
    "surface"
   ],
@@ -155638,7 +163096,7 @@
   }
  },
  {
-  "slot": 304,
+  "slot": 327,
   "roots": [
    "surface"
   ],
@@ -156099,7 +163557,7 @@
   }
  },
  {
-  "slot": 305,
+  "slot": 328,
   "roots": [
    "surface"
   ],
@@ -156602,7 +164060,316 @@
   }
  },
  {
-  "slot": 306,
+  "slot": 329,
+  "roots": [
+   "surface"
+  ],
+  "program": "a25942a008a2f5ad",
+  "retail": [
+   {
+    "shader": "scene_def_gbuff_layered_2_directional_blend_vertAnim_wobble_distanceRender_distortion",
+    "perm": 0,
+    "flags": 0,
+    "materials": 4,
+    "textures": [],
+    "pass": 3
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "BLENDINDICES",
+     0,
+     7,
+     15,
+     15,
+     0,
+     1,
+     0
+    ],
+    [
+     "BLENDWEIGHT",
+     0,
+     8,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     9,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     3,
+     3,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     5,
+     5,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     1,
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     10,
+     11,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb3": [
+     58
+    ],
+    "cb5": [
+     "dyn"
+    ],
+    "cb8": [
+     0,
+     1
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "BLENDINDICES",
+      0,
+      ""
+     ],
+     [
+      "BLENDWEIGHT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 330,
   "roots": [
    "particle"
   ],
@@ -157162,7 +164929,7 @@
   }
  },
  {
-  "slot": 307,
+  "slot": 331,
   "roots": [
    "surface"
   ],
@@ -157882,7 +165649,7 @@
   }
  },
  {
-  "slot": 308,
+  "slot": 332,
   "roots": [
    "surface"
   ],
@@ -158300,7 +166067,7 @@
   }
  },
  {
-  "slot": 309,
+  "slot": 333,
   "roots": [
    "surface"
   ],
@@ -158903,7 +166670,347 @@
   }
  },
  {
-  "slot": 310,
+  "slot": 334,
+  "roots": [
+   "surface"
+  ],
+  "program": "a4d0c77a83baf4c4",
+  "retail": [
+   {
+    "shader": "vfx_actor_unique_ancient_gsoft",
+    "perm": 0,
+    "flags": 0,
+    "materials": 4,
+    "textures": [],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     1,
+     8,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     4,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "BLENDINDICES",
+     0,
+     7,
+     15,
+     15,
+     0,
+     1,
+     0
+    ],
+    [
+     "BLENDWEIGHT",
+     0,
+     8,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     9,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     5,
+     5,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     6,
+     7,
+     8,
+     56,
+     57,
+     58,
+     59,
+     70
+    ],
+    "cb2": [
+     10
+    ],
+    "cb5": [
+     "dyn"
+    ],
+    "cb8": [
+     0,
+     1
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "BLENDINDICES",
+      0,
+      ""
+     ],
+     [
+      "BLENDWEIGHT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 335,
   "roots": [
    "surface"
   ],
@@ -159394,7 +167501,7 @@
   }
  },
  {
-  "slot": 311,
+  "slot": 336,
   "roots": [
    "surface"
   ],
@@ -160010,7 +168117,7 @@
   }
  },
  {
-  "slot": 312,
+  "slot": 337,
   "roots": [
    "surface"
   ],
@@ -160256,7 +168363,7 @@
   }
  },
  {
-  "slot": 313,
+  "slot": 338,
   "roots": [
    "surface"
   ],
@@ -160838,7 +168945,7 @@
   }
  },
  {
-  "slot": 314,
+  "slot": 339,
   "roots": [
    "particle"
   ],
@@ -161397,7 +169504,7 @@
   }
  },
  {
-  "slot": 315,
+  "slot": 340,
   "roots": [
    "surface"
   ],
@@ -161727,7 +169834,336 @@
   }
  },
  {
-  "slot": 316,
+  "slot": 341,
+  "roots": [
+   "surface"
+  ],
+  "program": "a8d0004f96bbefc1",
+  "retail": [
+   {
+    "shader": "IGC_BLB_FX_vein_actor_unique_mephisto_bubble",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [],
+    "pass": 1
+   },
+   {
+    "shader": "igc_blb_vfx_actor_unique_mephisto_bubble",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [],
+    "pass": 1
+   },
+   {
+    "shader": "igc_mbv_vfx_actor_unique_mephisto_bubble",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [],
+    "pass": 1
+   },
+   {
+    "shader": "X1_SpiritRealm",
+    "perm": 0,
+    "flags": 0,
+    "materials": 17,
+    "textures": [],
+    "pass": 2
+   },
+   {
+    "shader": "X1_SpiritRealm_Tainted",
+    "perm": 0,
+    "flags": 0,
+    "materials": 25,
+    "textures": [],
+    "pass": 2
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "BLENDINDICES",
+     0,
+     7,
+     15,
+     15,
+     0,
+     1,
+     0
+    ],
+    [
+     "BLENDWEIGHT",
+     0,
+     8,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     9,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     5,
+     5,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     6,
+     7,
+     8,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     10
+    ],
+    "cb5": [
+     "dyn"
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "BLENDINDICES",
+      0,
+      ""
+     ],
+     [
+      "BLENDWEIGHT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 342,
   "roots": [
    "surface"
   ],
@@ -162084,7 +170520,7 @@
   }
  },
  {
-  "slot": 317,
+  "slot": 343,
   "roots": [
    "surface"
   ],
@@ -162497,7 +170933,7 @@
   }
  },
  {
-  "slot": 318,
+  "slot": 344,
   "roots": [
    "surface"
   ],
@@ -163070,7 +171506,7 @@
   }
  },
  {
-  "slot": 319,
+  "slot": 345,
   "roots": [
    "trail"
   ],
@@ -163385,7 +171821,7 @@
   }
  },
  {
-  "slot": 320,
+  "slot": 346,
   "roots": [
    "surface"
   ],
@@ -163904,7 +172340,7 @@
   }
  },
  {
-  "slot": 321,
+  "slot": 347,
   "roots": [
    "surface"
   ],
@@ -164439,7 +172875,7 @@
   }
  },
  {
-  "slot": 322,
+  "slot": 348,
   "roots": [
    "surface"
   ],
@@ -164936,7 +173372,7 @@
   }
  },
  {
-  "slot": 323,
+  "slot": 349,
   "roots": [
    "surface"
   ],
@@ -165397,7 +173833,7 @@
   }
  },
  {
-  "slot": 324,
+  "slot": 350,
   "roots": [
    "surface"
   ],
@@ -166101,7 +174537,7 @@
   }
  },
  {
-  "slot": 325,
+  "slot": 351,
   "roots": [
    "trail"
   ],
@@ -166579,7 +175015,7 @@
   }
  },
  {
-  "slot": 326,
+  "slot": 352,
   "roots": [
    "surface"
   ],
@@ -166956,7 +175392,7 @@
   }
  },
  {
-  "slot": 327,
+  "slot": 353,
   "roots": [
    "surface"
   ],
@@ -167387,7 +175823,7 @@
   }
  },
  {
-  "slot": 328,
+  "slot": 354,
   "roots": [
    "surface"
   ],
@@ -168007,7 +176443,814 @@
   }
  },
  {
-  "slot": 329,
+  "slot": 355,
+  "roots": [
+   "surface"
+  ],
+  "program": "aff1c67c47b1711b",
+  "retail": [
+   {
+    "shader": "vfx_actor_weaponTrail_fresnel_vertexAnim",
+    "perm": 0,
+    "flags": 0,
+    "materials": 22,
+    "textures": [],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_actor_weaponTrail_vertexAnim",
+    "perm": 0,
+    "flags": 0,
+    "materials": 123,
+    "textures": [],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     5,
+     7,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     6,
+     8,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     9,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     10,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     10,
+     11,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     11,
+     12,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     13,
+     13,
+     7,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     14,
+     14,
+     7,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     15,
+     15,
+     7,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     16,
+     16,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     17,
+     17,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     18,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     34,
+     35,
+     36,
+     37,
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb2": [
+     10
+    ],
+    "cb8": [
+     0,
+     1,
+     4,
+     5
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      5,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      9,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      13,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      16,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      17,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 356,
+  "roots": [
+   "surface"
+  ],
+  "program": "b06039c2ff8202b9",
+  "retail": [
+   {
+    "shader": "monster_ghost2",
+    "perm": 0,
+    "flags": 0,
+    "materials": 324,
+    "textures": [
+     108,
+     98
+    ],
+    "pass": 2
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     4,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     4,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     10,
+     5,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "BLENDINDICES",
+     0,
+     7,
+     15,
+     15,
+     0,
+     1,
+     0
+    ],
+    [
+     "BLENDWEIGHT",
+     0,
+     8,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     9,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     3,
+     3,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     5,
+     5,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     6,
+     6,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     1,
+     0,
+     1,
+     1,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     1,
+     1,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     1,
+     72,
+     73,
+     74,
+     75,
+     80,
+     81,
+     83
+    ],
+    "cb1": [
+     10,
+     48,
+     49,
+     50,
+     52,
+     53,
+     54,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     8,
+     9
+    ],
+    "cb3": [
+     58
+    ],
+    "cb5": [
+     "dyn"
+    ],
+    "cb6": [
+     "dyn"
+    ],
+    "cb8": [
+     0,
+     1,
+     4,
+     5
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "BLENDINDICES",
+      0,
+      ""
+     ],
+     [
+      "BLENDWEIGHT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      4,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      10,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 357,
   "roots": [
    "surface"
   ],
@@ -168582,7 +177825,7 @@
   }
  },
  {
-  "slot": 330,
+  "slot": 358,
   "roots": [
    "surface"
   ],
@@ -169190,7 +178433,7 @@
   }
  },
  {
-  "slot": 331,
+  "slot": 359,
   "roots": [
    "surface"
   ],
@@ -169901,7 +179144,7 @@
   }
  },
  {
-  "slot": 332,
+  "slot": 360,
   "roots": [
    "surface"
   ],
@@ -170519,7 +179762,7 @@
   }
  },
  {
-  "slot": 333,
+  "slot": 361,
   "roots": [
    "surface"
   ],
@@ -171082,7 +180325,7 @@
   }
  },
  {
-  "slot": 334,
+  "slot": 362,
   "roots": [
    "surface"
   ],
@@ -171603,7 +180846,7 @@
   }
  },
  {
-  "slot": 335,
+  "slot": 363,
   "roots": [
    "surface"
   ],
@@ -171894,7 +181137,7 @@
   }
  },
  {
-  "slot": 336,
+  "slot": 364,
   "roots": [
    "particle"
   ],
@@ -172749,7 +181992,7 @@
   }
  },
  {
-  "slot": 337,
+  "slot": 365,
   "roots": [
    "particle"
   ],
@@ -173644,7 +182887,7 @@
   }
  },
  {
-  "slot": 338,
+  "slot": 366,
   "roots": [
    "surface"
   ],
@@ -174220,7 +183463,7 @@
   }
  },
  {
-  "slot": 339,
+  "slot": 367,
   "roots": [
    "surface"
   ],
@@ -174773,7 +184016,7 @@
   }
  },
  {
-  "slot": 340,
+  "slot": 368,
   "roots": [
    "surface"
   ],
@@ -175380,7 +184623,301 @@
   }
  },
  {
-  "slot": 341,
+  "slot": 369,
+  "roots": [
+   "surface"
+  ],
+  "program": "b92ca5a1ca50d46f",
+  "retail": [
+   {
+    "shader": "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat",
+    "perm": 0,
+    "flags": 0,
+    "materials": 5,
+    "textures": [],
+    "pass": 1
+   },
+   {
+    "shader": "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat_static",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     6,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     3,
+     7,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     8,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     9,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     6,
+     7,
+     8,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     10
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      2,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      3,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 370,
   "roots": [
    "surface"
   ],
@@ -175872,7 +185409,7 @@
   }
  },
  {
-  "slot": 342,
+  "slot": 371,
   "roots": [
    "surface"
   ],
@@ -176435,7 +185972,7 @@
   }
  },
  {
-  "slot": 343,
+  "slot": 372,
   "roots": [
    "surface"
   ],
@@ -177014,7 +186551,7 @@
   }
  },
  {
-  "slot": 344,
+  "slot": 373,
   "roots": [
    "surface"
   ],
@@ -177534,7 +187071,7 @@
   }
  },
  {
-  "slot": 345,
+  "slot": 374,
   "roots": [
    "surface"
   ],
@@ -178174,7 +187711,7 @@
   }
  },
  {
-  "slot": 346,
+  "slot": 375,
   "roots": [
    "surface"
   ],
@@ -178547,7 +188084,7 @@
   }
  },
  {
-  "slot": 347,
+  "slot": 376,
   "roots": [
    "surface"
   ],
@@ -179066,7 +188603,7 @@
   }
  },
  {
-  "slot": 348,
+  "slot": 377,
   "roots": [
    "surface"
   ],
@@ -179803,7 +189340,7 @@
   }
  },
  {
-  "slot": 349,
+  "slot": 378,
   "roots": [
    "surface"
   ],
@@ -180273,7 +189810,7 @@
   }
  },
  {
-  "slot": 350,
+  "slot": 379,
   "roots": [
    "particle"
   ],
@@ -181282,7 +190819,7 @@
   }
  },
  {
-  "slot": 351,
+  "slot": 380,
   "roots": [
    "particle"
   ],
@@ -181858,7 +191395,7 @@
   }
  },
  {
-  "slot": 352,
+  "slot": 381,
   "roots": [
    "trail"
   ],
@@ -182353,7 +191890,283 @@
   }
  },
  {
-  "slot": 353,
+  "slot": 382,
+  "roots": [
+   "surface"
+  ],
+  "program": "c15d16f026ad36dc",
+  "retail": [
+   {
+    "shader": "deathScreen_blur",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_actor_unique_deathScreen_combined",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     7,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     6,
+     7,
+     8,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     10
+    ],
+    "cb8": [
+     0,
+     1
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 383,
   "roots": [
    "surface"
   ],
@@ -182971,7 +192784,7 @@
   }
  },
  {
-  "slot": 354,
+  "slot": 384,
   "roots": [
    "surface"
   ],
@@ -183255,7 +193068,7 @@
   }
  },
  {
-  "slot": 355,
+  "slot": 385,
   "roots": [
    "surface"
   ],
@@ -183793,7 +193606,7 @@
   }
  },
  {
-  "slot": 356,
+  "slot": 386,
   "roots": [
    "particle"
   ],
@@ -184403,7 +194216,7 @@
   }
  },
  {
-  "slot": 357,
+  "slot": 387,
   "roots": [
    "surface"
   ],
@@ -184792,7 +194605,7 @@
   }
  },
  {
-  "slot": 358,
+  "slot": 388,
   "roots": [
    "surface"
   ],
@@ -185196,7 +195009,7 @@
   }
  },
  {
-  "slot": 359,
+  "slot": 389,
   "roots": [
    "surface"
   ],
@@ -185710,7 +195523,7 @@
   }
  },
  {
-  "slot": 360,
+  "slot": 390,
   "roots": [
    "particle"
   ],
@@ -186240,7 +196053,7 @@
   }
  },
  {
-  "slot": 361,
+  "slot": 391,
   "roots": [
    "surface"
   ],
@@ -186627,7 +196440,337 @@
   }
  },
  {
-  "slot": 362,
+  "slot": 392,
+  "roots": [
+   "surface"
+  ],
+  "program": "c6980a06e9c276c3",
+  "retail": [
+   {
+    "shader": "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat",
+    "perm": 3,
+    "flags": 48,
+    "materials": 5,
+    "textures": [],
+    "pass": 2
+   },
+   {
+    "shader": "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat_static",
+    "perm": 3,
+    "flags": 48,
+    "materials": 1,
+    "textures": [],
+    "pass": 2
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     1,
+     8,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     4,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     6,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     3,
+     7,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     8,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     9,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     6,
+     7,
+     8,
+     56,
+     57,
+     58,
+     59,
+     70
+    ],
+    "cb8": [
+     0,
+     1,
+     4,
+     5,
+     8,
+     9
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      2,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      3,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 393,
   "roots": [
    "surface"
   ],
@@ -187032,7 +197175,7 @@
   }
  },
  {
-  "slot": 363,
+  "slot": 394,
   "roots": [
    "surface"
   ],
@@ -187292,7 +197435,7 @@
   }
  },
  {
-  "slot": 364,
+  "slot": 395,
   "roots": [
    "surface"
   ],
@@ -187764,7 +197907,7 @@
   }
  },
  {
-  "slot": 365,
+  "slot": 396,
   "roots": [
    "surface"
   ],
@@ -188180,7 +198323,7 @@
   }
  },
  {
-  "slot": 366,
+  "slot": 397,
   "roots": [
    "surface"
   ],
@@ -188497,7 +198640,7 @@
   }
  },
  {
-  "slot": 367,
+  "slot": 398,
   "roots": [
    "surface"
   ],
@@ -188768,7 +198911,7 @@
   }
  },
  {
-  "slot": 368,
+  "slot": 399,
   "roots": [
    "surface"
   ],
@@ -189202,7 +199345,7 @@
   }
  },
  {
-  "slot": 369,
+  "slot": 400,
   "roots": [
    "surface"
   ],
@@ -189693,7 +199836,7 @@
   }
  },
  {
-  "slot": 370,
+  "slot": 401,
   "roots": [
    "particle"
   ],
@@ -190300,7 +200443,7 @@
   }
  },
  {
-  "slot": 371,
+  "slot": 402,
   "roots": [
    "surface"
   ],
@@ -191051,7 +201194,7 @@
   }
  },
  {
-  "slot": 372,
+  "slot": 403,
   "roots": [
    "particle"
   ],
@@ -191595,7 +201738,7 @@
   }
  },
  {
-  "slot": 373,
+  "slot": 404,
   "roots": [
    "surface"
   ],
@@ -192092,7 +202235,7 @@
   }
  },
  {
-  "slot": 374,
+  "slot": 405,
   "roots": [
    "surface"
   ],
@@ -192605,7 +202748,7 @@
   }
  },
  {
-  "slot": 375,
+  "slot": 406,
   "roots": [
    "surface"
   ],
@@ -193023,7 +203166,348 @@
   }
  },
  {
-  "slot": 376,
+  "slot": 407,
+  "roots": [
+   "surface"
+  ],
+  "program": "cd2e9e837f0dd32d",
+  "retail": [
+   {
+    "shader": "IGC_BLB_vfx_actor_unique_hellPortal_topper",
+    "perm": 0,
+    "flags": 0,
+    "materials": 3,
+    "textures": [],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_actor_uber_portal",
+    "perm": 0,
+    "flags": 0,
+    "materials": 59,
+    "textures": [],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_actor_uber_portal_noDOF",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_actor_unique_hellPortal",
+    "perm": 0,
+    "flags": 0,
+    "materials": 27,
+    "textures": [],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_actor_unique_townPortal",
+    "perm": 0,
+    "flags": 0,
+    "materials": 10,
+    "textures": [],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "BLENDINDICES",
+     0,
+     7,
+     15,
+     15,
+     0,
+     1,
+     0
+    ],
+    [
+     "BLENDWEIGHT",
+     0,
+     8,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     9,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     5,
+     5,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     6,
+     7,
+     8,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     10
+    ],
+    "cb5": [
+     "dyn"
+    ],
+    "cb8": [
+     0,
+     1
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "BLENDINDICES",
+      0,
+      ""
+     ],
+     [
+      "BLENDWEIGHT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 408,
   "roots": [
    "surface"
   ],
@@ -193312,7 +203796,7 @@
   }
  },
  {
-  "slot": 377,
+  "slot": 409,
   "roots": [
    "surface"
   ],
@@ -193778,7 +204262,7 @@
   }
  },
  {
-  "slot": 378,
+  "slot": 410,
   "roots": [
    "surface"
   ],
@@ -194165,7 +204649,7 @@
   }
  },
  {
-  "slot": 379,
+  "slot": 411,
   "roots": [
    "surface"
   ],
@@ -194720,7 +205204,7 @@
   }
  },
  {
-  "slot": 380,
+  "slot": 412,
   "roots": [
    "surface"
   ],
@@ -195052,7 +205536,7 @@
   }
  },
  {
-  "slot": 381,
+  "slot": 413,
   "roots": [
    "surface"
   ],
@@ -195305,7 +205789,7 @@
   }
  },
  {
-  "slot": 382,
+  "slot": 414,
   "roots": [
    "surface"
   ],
@@ -195721,7 +206205,7 @@
   }
  },
  {
-  "slot": 383,
+  "slot": 415,
   "roots": [
    "trail"
   ],
@@ -196122,7 +206606,7 @@
   }
  },
  {
-  "slot": 384,
+  "slot": 416,
   "roots": [
    "surface"
   ],
@@ -196636,7 +207120,7 @@
   }
  },
  {
-  "slot": 385,
+  "slot": 417,
   "roots": [
    "surface"
   ],
@@ -197097,7 +207581,7 @@
   }
  },
  {
-  "slot": 386,
+  "slot": 418,
   "roots": [
    "surface"
   ],
@@ -197586,7 +208070,7 @@
   }
  },
  {
-  "slot": 387,
+  "slot": 419,
   "roots": [
    "particle"
   ],
@@ -198537,7 +209021,7 @@
   }
  },
  {
-  "slot": 388,
+  "slot": 420,
   "roots": [
    "particle"
   ],
@@ -199074,7 +209558,7 @@
   }
  },
  {
-  "slot": 389,
+  "slot": 421,
   "roots": [
    "particle"
   ],
@@ -199612,7 +210096,7 @@
   }
  },
  {
-  "slot": 390,
+  "slot": 422,
   "roots": [
    "surface"
   ],
@@ -199951,7 +210435,7 @@
   }
  },
  {
-  "slot": 391,
+  "slot": 423,
   "roots": [
    "surface"
   ],
@@ -200352,7 +210836,7 @@
   }
  },
  {
-  "slot": 392,
+  "slot": 424,
   "roots": [
    "surface"
   ],
@@ -200861,7 +211345,7 @@
   }
  },
  {
-  "slot": 393,
+  "slot": 425,
   "roots": [
    "surface"
   ],
@@ -201486,7 +211970,7 @@
   }
  },
  {
-  "slot": 394,
+  "slot": 426,
   "roots": [
    "surface"
   ],
@@ -201840,7 +212324,7 @@
   }
  },
  {
-  "slot": 395,
+  "slot": 427,
   "roots": [
    "surface"
   ],
@@ -202293,7 +212777,7 @@
   }
  },
  {
-  "slot": 396,
+  "slot": 428,
   "roots": [
    "surface"
   ],
@@ -202645,7 +213129,7 @@
   }
  },
  {
-  "slot": 397,
+  "slot": 429,
   "roots": [
    "surface"
   ],
@@ -203250,7 +213734,7 @@
   }
  },
  {
-  "slot": 398,
+  "slot": 430,
   "roots": [
    "surface"
   ],
@@ -203754,7 +214238,7 @@
   }
  },
  {
-  "slot": 399,
+  "slot": 431,
   "roots": [
    "surface"
   ],
@@ -204244,7 +214728,7 @@
   }
  },
  {
-  "slot": 400,
+  "slot": 432,
   "roots": [
    "surface"
   ],
@@ -204718,7 +215202,7 @@
   }
  },
  {
-  "slot": 401,
+  "slot": 433,
   "roots": [
    "particle"
   ],
@@ -205310,7 +215794,7 @@
   }
  },
  {
-  "slot": 402,
+  "slot": 434,
   "roots": [
    "surface"
   ],
@@ -205646,7 +216130,7 @@
   }
  },
  {
-  "slot": 403,
+  "slot": 435,
   "roots": [
    "surface"
   ],
@@ -206209,7 +216693,7 @@
   }
  },
  {
-  "slot": 404,
+  "slot": 436,
   "roots": [
    "surface"
   ],
@@ -206820,7 +217304,7 @@
   }
  },
  {
-  "slot": 405,
+  "slot": 437,
   "roots": [
    "surface"
   ],
@@ -207319,7 +217803,7 @@
   }
  },
  {
-  "slot": 406,
+  "slot": 438,
   "roots": [
    "surface"
   ],
@@ -207654,7 +218138,7 @@
   }
  },
  {
-  "slot": 407,
+  "slot": 439,
   "roots": [
    "surface"
   ],
@@ -208194,7 +218678,7 @@
   }
  },
  {
-  "slot": 408,
+  "slot": 440,
   "roots": [
    "particle"
   ],
@@ -208805,7 +219289,314 @@
   }
  },
  {
-  "slot": 409,
+  "slot": 441,
+  "roots": [
+   "surface"
+  ],
+  "program": "e18914888b38af0d",
+  "retail": [
+   {
+    "shader": "procgen_water_golem",
+    "perm": 0,
+    "flags": 0,
+    "materials": 2,
+    "textures": [],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     1,
+     8,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "BLENDINDICES",
+     0,
+     7,
+     15,
+     15,
+     0,
+     1,
+     0
+    ],
+    [
+     "BLENDWEIGHT",
+     0,
+     8,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     9,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     5,
+     5,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     34,
+     35,
+     36,
+     48,
+     72,
+     73,
+     74,
+     75,
+     89
+    ],
+    "cb1": [
+     2,
+     3,
+     4,
+     10,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb5": [
+     "dyn"
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "BLENDINDICES",
+      0,
+      ""
+     ],
+     [
+      "BLENDWEIGHT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 442,
   "roots": [
    "particle"
   ],
@@ -209675,7 +220466,7 @@
   }
  },
  {
-  "slot": 410,
+  "slot": 443,
   "roots": [
    "surface"
   ],
@@ -210190,7 +220981,7 @@
   }
  },
  {
-  "slot": 411,
+  "slot": 444,
   "roots": [
    "surface"
   ],
@@ -210834,7 +221625,7 @@
   }
  },
  {
-  "slot": 412,
+  "slot": 445,
   "roots": [
    "surface"
   ],
@@ -211144,7 +221935,7 @@
   }
  },
  {
-  "slot": 413,
+  "slot": 446,
   "roots": [
    "surface"
   ],
@@ -211515,7 +222306,7 @@
   }
  },
  {
-  "slot": 414,
+  "slot": 447,
   "roots": [
    "surface"
   ],
@@ -212042,7 +222833,7 @@
   }
  },
  {
-  "slot": 415,
+  "slot": 448,
   "roots": [
    "surface"
   ],
@@ -212422,7 +223213,7 @@
   }
  },
  {
-  "slot": 416,
+  "slot": 449,
   "roots": [
    "surface"
   ],
@@ -213069,7 +223860,7 @@
   }
  },
  {
-  "slot": 417,
+  "slot": 450,
   "roots": [
    "surface"
   ],
@@ -213421,7 +224212,7 @@
   }
  },
  {
-  "slot": 418,
+  "slot": 451,
   "roots": [
    "surface"
   ],
@@ -213678,7 +224469,7 @@
   }
  },
  {
-  "slot": 419,
+  "slot": 452,
   "roots": [
    "surface"
   ],
@@ -214179,7 +224970,263 @@
   }
  },
  {
-  "slot": 420,
+  "slot": 453,
+  "roots": [
+   "surface"
+  ],
+  "program": "e7e6070a06feee70",
+  "retail": [
+   {
+    "shader": "vfx_actor_unique_mephisto_bubble",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     7,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     6,
+     7,
+     8,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     10
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 454,
   "roots": [
    "surface"
   ],
@@ -214691,7 +225738,7 @@
   }
  },
  {
-  "slot": 421,
+  "slot": 455,
   "roots": [
    "surface"
   ],
@@ -215028,7 +226075,305 @@
   }
  },
  {
-  "slot": 422,
+  "slot": 456,
+  "roots": [
+   "surface"
+  ],
+  "program": "e9f509692bafafa4",
+  "retail": [
+   {
+    "shader": "environmentVFX_actor_transparent_lit_fakeDoF_noShadows_noDoF_translucent_mmos",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     4,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     5,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     7,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     6,
+     7,
+     8,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     10
+    ],
+    "cb8": [
+     0,
+     1
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 457,
   "roots": [
    "surface"
   ],
@@ -215260,7 +226605,7 @@
   }
  },
  {
-  "slot": 423,
+  "slot": 458,
   "roots": [
    "surface"
   ],
@@ -215595,7 +226940,7 @@
   }
  },
  {
-  "slot": 424,
+  "slot": 459,
   "roots": [
    "trail"
   ],
@@ -216108,7 +227453,7 @@
   }
  },
  {
-  "slot": 425,
+  "slot": 460,
   "roots": [
    "surface"
   ],
@@ -216586,7 +227931,7 @@
   }
  },
  {
-  "slot": 426,
+  "slot": 461,
   "roots": [
    "surface"
   ],
@@ -217244,7 +228589,7 @@
   }
  },
  {
-  "slot": 427,
+  "slot": 462,
   "roots": [
    "surface"
   ],
@@ -217834,7 +229179,7 @@
   }
  },
  {
-  "slot": 428,
+  "slot": 463,
   "roots": [
    "surface"
   ],
@@ -218578,7 +229923,7 @@
   }
  },
  {
-  "slot": 429,
+  "slot": 464,
   "roots": [
    "surface"
   ],
@@ -218900,7 +230245,7 @@
   }
  },
  {
-  "slot": 430,
+  "slot": 465,
   "roots": [
    "surface"
   ],
@@ -219160,7 +230505,7 @@
   }
  },
  {
-  "slot": 431,
+  "slot": 466,
   "roots": [
    "surface"
   ],
@@ -219678,7 +231023,7 @@
   }
  },
  {
-  "slot": 432,
+  "slot": 467,
   "roots": [
    "surface"
   ],
@@ -220130,7 +231475,358 @@
   }
  },
  {
-  "slot": 433,
+  "slot": 468,
+  "roots": [
+   "surface"
+  ],
+  "program": "eecf5333a20ed22e",
+  "retail": [
+   {
+    "shader": "vfx_actor_weaponTrail_colorGradient_med",
+    "perm": 0,
+    "flags": 0,
+    "materials": 404,
+    "textures": [],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_actor_weaponTrail_colorGradient_scrollingShapeWrap_med",
+    "perm": 0,
+    "flags": 0,
+    "materials": 62,
+    "textures": [],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_actor_weaponTrail_prop_colorGradient_scrollingShapeWrap_unlit",
+    "perm": 0,
+    "flags": 0,
+    "materials": 4,
+    "textures": [],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_actor_weaponTrail_unlit_colorGradient_scrollingShapeWrap",
+    "perm": 0,
+    "flags": 0,
+    "materials": 13,
+    "textures": [],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     1,
+     8,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "BLENDINDICES",
+     0,
+     7,
+     15,
+     15,
+     0,
+     1,
+     0
+    ],
+    [
+     "BLENDWEIGHT",
+     0,
+     8,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     9,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     5,
+     5,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     6,
+     7,
+     8,
+     56,
+     57,
+     58,
+     59,
+     70
+    ],
+    "cb2": [
+     10
+    ],
+    "cb5": [
+     "dyn"
+    ],
+    "cb8": [
+     0,
+     1,
+     4,
+     5
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "BLENDINDICES",
+      0,
+      ""
+     ],
+     [
+      "BLENDWEIGHT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 469,
   "roots": [
    "surface"
   ],
@@ -220561,7 +232257,7 @@
   }
  },
  {
-  "slot": 434,
+  "slot": 470,
   "roots": [
    "surface"
   ],
@@ -221202,7 +232898,7 @@
   }
  },
  {
-  "slot": 435,
+  "slot": 471,
   "roots": [
    "surface"
   ],
@@ -221812,7 +233508,7 @@
   }
  },
  {
-  "slot": 436,
+  "slot": 472,
   "roots": [
    "surface"
   ],
@@ -222295,7 +233991,7 @@
   }
  },
  {
-  "slot": 437,
+  "slot": 473,
   "roots": [
    "particle"
   ],
@@ -222870,7 +234566,7 @@
   }
  },
  {
-  "slot": 438,
+  "slot": 474,
   "roots": [
    "trail"
   ],
@@ -223125,7 +234821,7 @@
   }
  },
  {
-  "slot": 439,
+  "slot": 475,
   "roots": [
    "surface"
   ],
@@ -223680,7 +235376,7 @@
   }
  },
  {
-  "slot": 440,
+  "slot": 476,
   "roots": [
    "surface"
   ],
@@ -224310,7 +236006,7 @@
   }
  },
  {
-  "slot": 441,
+  "slot": 477,
   "roots": [
    "particle"
   ],
@@ -224825,7 +236521,7 @@
   }
  },
  {
-  "slot": 442,
+  "slot": 478,
   "roots": [
    "surface"
   ],
@@ -225095,7 +236791,7 @@
   }
  },
  {
-  "slot": 443,
+  "slot": 479,
   "roots": [
    "surface"
   ],
@@ -225365,7 +237061,7 @@
   }
  },
  {
-  "slot": 444,
+  "slot": 480,
   "roots": [
    "surface"
   ],
@@ -225780,7 +237476,478 @@
   }
  },
  {
-  "slot": 445,
+  "slot": 481,
+  "roots": [
+   "surface"
+  ],
+  "program": "f6b839b856d4945d",
+  "retail": [
+   {
+    "shader": "sprint_cat_spectral",
+    "perm": 0,
+    "flags": 0,
+    "materials": 2,
+    "textures": [
+     100,
+     108,
+     99
+    ],
+    "pass": 2
+   },
+   {
+    "shader": "vfx_actor_unique_spiritborn_ruler",
+    "perm": 0,
+    "flags": 0,
+    "materials": 32,
+    "textures": [
+     100,
+     108,
+     99
+    ],
+    "pass": 2
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     4,
+     4,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     5,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     7,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     10,
+     8,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "BLENDINDICES",
+     0,
+     7,
+     15,
+     15,
+     0,
+     1,
+     0
+    ],
+    [
+     "BLENDWEIGHT",
+     0,
+     8,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     9,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     5,
+     5,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     6,
+     6,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     1,
+     0,
+     1,
+     1,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     1,
+     1,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     2,
+     2,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75,
+     80,
+     81,
+     83,
+     89
+    ],
+    "cb1": [
+     6,
+     7,
+     8,
+     10,
+     11,
+     12,
+     13,
+     48,
+     49,
+     50,
+     52,
+     53,
+     54,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     10
+    ],
+    "cb5": [
+     "dyn"
+    ],
+    "cb6": [
+     "dyn"
+    ],
+    "cb8": [
+     0,
+     1,
+     4,
+     5,
+     8,
+     9,
+     12,
+     13
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "BLENDINDICES",
+      0,
+      ""
+     ],
+     [
+      "BLENDWEIGHT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      4,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      10,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 482,
   "roots": [
    "surface"
   ],
@@ -226311,7 +238478,7 @@
   }
  },
  {
-  "slot": 446,
+  "slot": 483,
   "roots": [
    "surface"
   ],
@@ -226644,7 +238811,7 @@
   }
  },
  {
-  "slot": 447,
+  "slot": 484,
   "roots": [
    "surface"
   ],
@@ -227367,7 +239534,7 @@
   }
  },
  {
-  "slot": 448,
+  "slot": 485,
   "roots": [
    "surface"
   ],
@@ -227866,7 +240033,7 @@
   }
  },
  {
-  "slot": 449,
+  "slot": 486,
   "roots": [
    "particle"
   ],
@@ -228476,7 +240643,7 @@
   }
  },
  {
-  "slot": 450,
+  "slot": 487,
   "roots": [
    "particle"
   ],
@@ -229155,7 +241322,7 @@
   }
  },
  {
-  "slot": 451,
+  "slot": 488,
   "roots": [
    "surface"
   ],
@@ -229483,7 +241650,7 @@
   }
  },
  {
-  "slot": 452,
+  "slot": 489,
   "roots": [
    "surface"
   ],
@@ -229835,7 +242002,7 @@
   }
  },
  {
-  "slot": 453,
+  "slot": 490,
   "roots": [
    "surface"
   ],
@@ -230440,7 +242607,7 @@
   }
  },
  {
-  "slot": 454,
+  "slot": 491,
   "roots": [
    "surface"
   ],
@@ -230970,7 +243137,7 @@
   }
  },
  {
-  "slot": 455,
+  "slot": 492,
   "roots": [
    "particle"
   ],
@@ -231493,7 +243660,7 @@
   }
  },
  {
-  "slot": 456,
+  "slot": 493,
   "roots": [
    "particle"
   ],
@@ -231963,7 +244130,7 @@
   }
  },
  {
-  "slot": 457,
+  "slot": 494,
   "roots": [
    "particle"
   ],
@@ -232627,7 +244794,7 @@
   }
  },
  {
-  "slot": 458,
+  "slot": 495,
   "roots": [
    "trail"
   ],
@@ -233156,7 +245323,7 @@
   }
  },
  {
-  "slot": 459,
+  "slot": 496,
   "roots": [
    "surface"
   ],
@@ -233485,6 +245652,333 @@
      [
       "TEXCOORD",
       5,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 497,
+  "roots": [
+   "surface"
+  ],
+  "program": "ffd53cd5fa4d9f6c",
+  "retail": [
+   {
+    "shader": "IGC_POP_VAT_fire",
+    "perm": 0,
+    "flags": 0,
+    "materials": 14,
+    "textures": [
+     149,
+     43,
+     97
+    ],
+    "pass": 1
+   },
+   {
+    "shader": "IGC_POP_VAT_fire_DOFSupport_Dithering",
+    "perm": 0,
+    "flags": 0,
+    "materials": 11,
+    "textures": [
+     149,
+     43,
+     97
+    ],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     1,
+     3,
+     12,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "BLENDINDICES",
+     0,
+     7,
+     15,
+     0,
+     0,
+     1,
+     0
+    ],
+    [
+     "BLENDWEIGHT",
+     0,
+     8,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     9,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     1,
+     0,
+     1,
+     1,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     1,
+     1,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     2,
+     2,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     10,
+     11,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     5,
+     8
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "BLENDINDICES",
+      0,
+      ""
+     ],
+     [
+      "BLENDWEIGHT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
       "linear"
      ]
     ]

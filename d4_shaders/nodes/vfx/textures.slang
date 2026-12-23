@@ -198,6 +198,8 @@ public property Texture2D<float4> noiseMap3 { get { return tex118; } }
 /// emissive mask the same mask takes the glow toward (V5 round 3, fork L5) [inferred].
 public property Texture2D<float4> additiveColorMap { get { return tex13; } }
 public property Texture2D<float4> additiveMaskMap { get { return tex16; } }
+/// The unique decals' mask (V7).
+public property Texture2D<float4> decalMaskMap { get { return tex19; } }
 public property Texture2D<float4> additiveGlowMap { get { return tex202; } }
 /// The druid storm's flash mask, where the flash lights the colour and the glow (V5 round 3,
 /// fork L4) [inferred].
@@ -297,4 +299,30 @@ public property Texture2D<float4> keyholeNoiseMap { get { return tex160; } }
 public property Texture2D<float4> veilSparkleMap1 { get { return tex99; } }
 public property Texture2D<float4> veilSparkleMap2 { get { return tex98; } }
 public property Texture2D<float4> veilDistortionMap { get { return tex10; } }
+/// The weapon trail's swipe where the trail smears the scene (`vfx_actor_weaponTrail_blur`; the
+/// later blur, fork A) [inferred].
+public property Texture2D<float4> trailBlurSwipeMap { get { return tex44; } }
+/// Where the portals' smears point, in their surface's tangent space, and the hell portal topper's
+/// mask over the whole screen (the later blur, fork A) [inferred].
+public property Texture2D<float4> portalMotionMap1 { get { return tex105; } }
+public property Texture2D<float4> portalMotionMap2 { get { return tex106; } }
+public property Texture2D<float4> topperScreenMask { get { return tex46; } }
+/// The wobbling layered piece's warp, laid across it along the view's axes (the later blur, fork A).
+public property Texture2D<float4> wobbleWarpMap { get { return tex10; } }
+/// The cinematics' blood's motion, over its own UV: how the scene behind it smears (the later
+/// blur, fork C) [inferred].
+public property Texture2D<float4> bloodMotionMap { get { return worldDye; } }
+/// What bends the scene behind the later distortions (fork B) [inferred]: through the mount's
+/// glass, a normal map wrapped around its bounds; about the mirage, read as a sphere map; the
+/// water golem's push, over the screen from its warped mask.
+public property Texture2D<float4> glassWarpMap { get { return tex49; } }
+public property Texture2D<float4> mirageBendMap { get { return tex106; } }
+public property Texture2D<float4> golemPushMap { get { return tex10; } }
+public property Texture2D<float4> golemPushMask { get { return tex44; } }
+public property Texture2D<float4> golemWarpMap { get { return tex159; } }
+/// The water over a height field (the later distortion, fork B) [inferred]: its normal, the curls
+/// its foam swirls in, and where the patch has foam (y).
+public property Texture2D<float4> fieldNormalMap { get { return tex10; } }
+public property Texture2D<float4> fieldCurlMap { get { return tex45; } }
+public property Texture2D<float4> fieldFoamMap { get { return tex108; } }
 } // namespace diablo4::vfx

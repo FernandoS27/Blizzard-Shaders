@@ -31,6 +31,9 @@ public property Texture2D<float4> rigRowsMap { get { return tex45; } }
 /// Houdini's VAT position (and the lookup props' frames), and its rotation.
 public property Texture2D<float4> vatPositionMap { get { return tex149; } }
 public property Texture2D<float4> vatRotationMap { get { return tex150; } }
+/// Each vertex's motion in a VAT, laid out as its positions (the later blur, fork C) [inferred:
+/// how the scene behind it smears, in the screen's u and v].
+public property Texture2D<float4> vatMotionMap { get { return tex43; } }
 /// Where a lookup prop's vertex sits in its VAT, two bytes a lane.
 public property Texture2D<float4> lookupMap { get { return tex97; } }
 /// A blend shape's offsets and normals.

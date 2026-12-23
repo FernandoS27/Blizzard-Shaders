@@ -222,13 +222,14 @@ public struct VfxHairSway<let kSway : int> : vertex::IAnim
     }
 };
 
-/// `npc_mirage`: the vertex shimmers by a value noise of the seeded point drifting along twice the
-/// Env Dir a second.
-public struct VfxMirageNoise : vertex::IAnim
+/// `npc_mirage`: the vertex shimmers by a value noise of the seeded point drifting along kDrift
+/// times the Env Dir a second: 2 the body, 1 its distortion (the later distortion passes, fork B),
+/// which so wobbles apart from it.
+public struct VfxMirageNoise<let kDrift : int> : vertex::IAnim
 {
     public static void displace(VertexIn v, bool last, inout float3 position, inout float3 normal)
     {
-        float3 drift = float3(mat(EnvDirX), mat(EnvDirY), mat(EnvDirZ)) * 2.0;
+        float3 drift = float3(mat(EnvDirX), mat(EnvDirY), mat(EnvDirZ)) * float(kDrift);
         float3 noiseAt = (position + actor::animSeed()) * vertex::kMirageNoiseScale + drift * scene::time();
         float shimmer = vertex::valueNoise(noiseAt) * vertex::kMirageReach;
         position = (position - vertex::kMirageCentre) + shimmer;

@@ -589,6 +589,14 @@ Texture3D<float4> uiColorTable : register(D4_T_uiColorTable);
 /// textures, so the level's rather than the material's]: x where the ground is walkable.
 D4_ROLE(navmeshMap)
 
+// nodes/vertex/height_field
+#ifndef D4_T_heightFieldMap
+#define D4_T_heightFieldMap t0
+#endif
+/// Texture 140, a height field's heights [inferred: `vs_graph_terrain` raises its grid by it and
+/// reads its patch's tile through CBOther 27; bound with the draw, so the level's rather than the
+/// material's]: 16 bits over x (the high byte) and y, less 32768, and an opacity in w's high four.
+D4_ROLE(heightFieldMap)
 // graphs/vfx/actor_transparent
 #ifndef D4_T_tex101
 #define D4_T_tex101 t0

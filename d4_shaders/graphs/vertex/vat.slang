@@ -17,6 +17,13 @@ namespace diablo4::vat
 {
 /// The soft body's step back to last frame: the speed over 200 [inferred: half a frame].
 static const float kSoftStepBack = 0.005;
+
+/// A soft body's vertex at @p position moved by @p at, its texel; at the origin
+/// where its uv1.y reaches 0.9.
+float3 softMove(VertexIn v, float3 at, float3 position)
+{
+    return v.texcoord1().y >= vat::kHiddenRow ? float3(0.0, 0.0, 0.0) : at.yxz * vat::kToMetres + position;
+}
 } // namespace diablo4::vat
 
 public struct VatOneFrame : vat::IFrames
@@ -70,9 +77,8 @@ public struct VatRigid<F : vat::IFrames, S : vat::ISettle> : vat::IAnim
     }
 };
 
-/// The soft body: each vertex moved by its texel's position; its tangent and
-/// normal the rotation's x and z axes. A vertex whose uv1.y reaches 0.9 goes to
-/// the origin. Last frame's position is this frame's stepped back along the
+/// The soft body: each vertex moved by its texel's position (vat::softMove); its
+/// tangent and normal the rotation's x and z axes. Last frame's position is this frame's stepped back along the
 /// frames' difference, by the speed over 200 [inferred: half a frame's motion].
 public struct VatSoftBody<F : vat::IFrames> : vat::IAnim
 {
@@ -104,7 +110,7 @@ public struct VatSoftBody<F : vat::IFrames> : vat::IAnim
         }
         tangent = normalize(tangent).yxz;
         normal = normalize(normal).yxz;
-        position = v.texcoord1().y >= vat::kHiddenRow ? float3(0.0, 0.0, 0.0) : at.yxz * vat::kToMetres + position;
+        position = vat::softMove(v, at, position);
     }
 
     public static float3 last(VertexIn v, float3 position, float3 lastPose)
@@ -113,6 +119,20 @@ public struct VatSoftBody<F : vat::IFrames> : vat::IAnim
         float3 back = vat::position(frames.uvA).xyz - vat::position(frames.uvB).xyz;
         return (vat::speed() * vat::kSoftStepBack) * back.yxz + position;
     }
+};
+
+/// The soft body for a blur, which reads no normal: moved alone. Its rotation
+/// map is left out because WGSL keeps a sample nothing reads.
+public struct VatSoftBodyMoved : vat::IAnim
+{
+    public static bool readsLastPose() { return false; }
+
+    public static void displace(VertexIn v, inout float3 position, inout float3 normal, inout float3 tangent)
+    {
+        position = vat::softMove(v, vat::position(vat::frames(v, appearance::age()).uvA).xyz, position);
+    }
+
+    public static float3 last(VertexIn v, float3 position, float3 lastPose) { return position; }
 };
 
 // ---- the routings: which UV set goes where -----------------------------------------

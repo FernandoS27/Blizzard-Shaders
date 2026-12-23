@@ -3715,8 +3715,8 @@ def _spec_of(bundle: str, slot: dict) -> Spec | None:
         if spec is not None and bundle.endswith('_forward'):
             spec.defines += engine_texture_defines(slot)
         return spec
-    table = {'_prepass': PREPASS_TRANSLATORS, '_forward': FORWARD_TRANSLATORS}.get(bundle[bundle.index('_'):],
-                                                                                 TRANSLATORS)
+    table = {'_prepass': PREPASS_TRANSLATORS, '_forward': FORWARD_TRANSLATORS,
+             '_decal': DECAL_TRANSLATORS}.get(bundle[bundle.index('_'):], TRANSLATORS)
     fn = table.get(params_key(slot))
     if fn is None:
         return None
@@ -3727,8 +3727,10 @@ def _spec_of(bundle: str, slot: dict) -> Spec | None:
         return None
     entry, specialize, *extra = spec
     defines = transport_defines(slot) + texture_defines(slot) + material_defines(slot) + (extra[0] if extra else [])
-    if bundle.endswith('_forward'):
+    if bundle.endswith(('_forward', '_decal')):
         defines += engine_texture_defines(slot)
+    if bundle.endswith('_decal'):
+        defines += decal_defines(slot)
     return Spec(entry, specialize, defines)
 
 
@@ -7938,7 +7940,7 @@ _V3F_VS = {
     ('akarat_goldenGhost', 0): ('skin', None, 'VfxActorPositionRaw<%s>', 8, '[0] 1 2 3 0', None),
     ('akarat_goldenGhost_hair', 0):
         ('skin', 'VfxHairSway<8>', 'VfxActorPositionUv1Raw<%s>', 9, '[0] [1] 2 3 4 5 6 [7] [8] 0 9', None),
-    ('npc_mirage', 0): ('skin', 'VfxMirageNoise', 'VfxActorSpaceRaw<%s>', 8, '0', None),
+    ('npc_mirage', 0): ('skin', 'VfxMirageNoise<2>', 'VfxActorSpaceRaw<%s>', 8, '0', None),
     ('X1_SpiritRealm', 0):
         ('skin', None, 'VfxActorFresnelRaw<VfxActorPositionRaw<%s>, %s, VfxFresnelSpiritRealm, 9>', 8, '0 1', None),
     ('Weapon_firstKhazra_Shadow', 0):
@@ -10408,7 +10410,7 @@ _U_SKINNED_VS = {
     ('goatman_corrupted/pass1', 0): ('VfxNoRaw', 7, '', None),
     ('vfx_actor_unique_zeal_afterimage/pass2', 0): (
         'VfxActorInnerGlowRaw<VfxActorSkinnedSpace>', 8, '', 'VfxVertexColor', 'VfxVertexOffset'),
-    ('npc_mirage/pass2', 0): ('VfxMirageRaw<VfxActorSkinnedSpace>', 9, '0', None, 'VfxMirageNoise'),
+    ('npc_mirage/pass2', 0): ('VfxMirageRaw<VfxActorSkinnedSpace>', 9, '0', None, 'VfxMirageNoise<2>'),
     ('werewolf_stealth_cleankThisShaderUp/pass1', 0): (
         'VfxActorFresnelRaw<VfxActorSpaceRaw<VfxActorSkinnedSpace>, VfxActorSkinnedSpace, ActorFresnelPlain, 11>', 8,
         '0 1 2 3 4 5', 'VfxVertexColor'),
@@ -10639,3 +10641,602 @@ vertex_translator('prop_def_gbuff_basic_vertanim_noise_extrudedGlow/pass1')(
     lambda slot: ('object_anim_vs_main', [_env_list('u0 - 0 1 2 [1] 3 [2] [3] -'), _wind_anim(slot, (2, 1, 3), True)]))
 vertex_translator('scene_def_gbuff_basic_vertanim_noise_extrudedGlow/pass1')(
     lambda slot: _instanced_last(slot, _env_list('u0 - 0 1 2 [1] 3 [2] [3] -'), 'VertexWindNoiseInstanced<2, 1, 3>'))
+
+
+# ---- Later blur and distortion (fork A: the weapon trails, the portals and the layered scene) ----
+# Their pixel graphs (graphs/screen/weapon_trail_blur.slang, portal_blur.slang, unique_blur.slang,
+# layered_wobble.slang) under roots/vfx/screen_vector_ps.slang, by pass: the graph, the samplers'
+# registers by the role the graph reads them in (material s0 where unsaid), and the UV pairs'
+# order from TEXCOORD7 where the graph names them.
+_LBA_TRAIL_SAMPLERS = 'material=s0 vfxNoiseSampler=s1'
+_LBA_LAYERED = 'scene_def_gbuff_layered_2_directional_blend_vertAnim_wobble_distanceRender_distortion'
+_LBA_PS = {
+    'vfx_actor_weaponTrail_colorGradient_med/pass1':
+        ('WeaponTrailBlur<WeaponTrailSwipeAlpha2, true, false>', _LBA_TRAIL_SAMPLERS, 'shape alpha2'),
+    'vfx_actor_weaponTrail_colorGradient_scrollingShapeWrap_med/pass1':
+        ('WeaponTrailBlur<WeaponTrailSwipeAlpha2, true, true>', _LBA_TRAIL_SAMPLERS, 'shape alpha2'),
+    'vfx_actor_weaponTrail/pass1':
+        ('WeaponTrailBlur<WeaponTrailSwipeAlpha2, false, true>', _LBA_TRAIL_SAMPLERS, 'shape alpha2'),
+    'vfx_actor_weaponTrail_fresnel_vertexAnim/pass1':
+        ('WeaponTrailBlur<WeaponTrailSwipeAlpha2, false, true>', _LBA_TRAIL_SAMPLERS, 'shape alpha2'),
+    'vfx_actor_weaponTrail_blur/pass1':
+        ('WeaponTrailBlur<WeaponTrailSwipeOwn, false, true>', _LBA_TRAIL_SAMPLERS, 'alpha2 shape'),
+    'vfx_actor_uber_portal/pass1': ('PortalBlur', '', ''),
+    'IGC_BLB_vfx_actor_unique_hellPortal_topper/pass1': ('PortalTopperBlur', '', ''),
+    'vfx_actor_unique_treasureGoblin_portal/pass1': ('PortalStill', '', ''),
+    'deathScreen_blur/pass1': ('DeathScreenBlur', '', ''),
+    'vfx_actor_unique_ancient_gsoft/pass1': ('AncientBlur', '', ''),
+    'environmentVFX_actor_transparent_lit_fakeDoF_noShadows_noDoF_translucent_mmos/pass1':
+        ('SoftCardBlur', 'material=s0 pass4=s1', ''),
+    _LBA_LAYERED + '/pass2': ('WobbleRing<WobbleRingDistortion>', '', ''),
+    _LBA_LAYERED + '/pass3': ('WobbleRing<WobbleRingBlur>', '', ''),
+}
+
+
+@forward_translator(*_LBA_PS)
+def _lba_ps(slot):
+    graph, samplers, pairs = _LBA_PS[params_key(slot)]
+    return ('screen_vector_ps_main', [graph, alpha_test(slot)],
+            ['D4_S_' + s for s in samplers.split()] + ['D4_VFX_PAIR_%s=%d' % (n, k) for k, n in enumerate(pairs.split())])
+
+
+#: Their vertex programs, on fork V3's forms (_V3F_VS), by their passes: the root form ('skin',
+#: 'rest', 'inst'), the raw policy, the TEXCOORD the pairs start at, the pairs, the colour on
+#: COLOR0 (None: the root's fade, or none) and the animation (None, or the anim).
+_LBA_TRAIL = 'vfx_actor_weaponTrail'
+_LBA_VS = {
+    (_LBA_TRAIL + '_colorGradient_med/pass1', _LBA_TRAIL + '_colorGradient_scrollingShapeWrap_med/pass1',
+     _LBA_TRAIL + '_prop_colorGradient_scrollingShapeWrap_unlit/pass1',
+     _LBA_TRAIL + '_unlit_colorGradient_scrollingShapeWrap/pass1'): ('skin', 'VfxNoRaw', 7, '0 1', None, None),
+    (_LBA_TRAIL + '/pass1', _LBA_TRAIL + '_blur/pass1', _LBA_TRAIL + '_unlit/pass1'):
+        ('rest', 'VfxNoRaw', 7, '0 1', None, None),
+    (_LBA_TRAIL + '_fresnel_vertexAnim/pass1', _LBA_TRAIL + '_vertexAnim/pass1', _LBA_TRAIL + '_colorSingle_med/pass1'):
+        ('inst', 'VfxNoRaw', 7, '0 1', None, None),
+    ('vfx_actor_uber_portal/pass1', 'vfx_actor_uber_portal_noDOF/pass1', 'vfx_actor_unique_hellPortal/pass1',
+     'vfx_actor_unique_townPortal/pass1', 'IGC_BLB_vfx_actor_unique_hellPortal_topper/pass1'):
+        ('skin', 'VfxNoRaw', 7, '[0]', None, None),
+    ('vfx_actor_unique_ancient_gsoft/pass1',): ('skin', 'VfxNoRaw', 7, '0', None, None),
+    ('deathScreen_blur/pass1', 'vfx_actor_unique_deathScreen_combined/pass1'): ('rest', 'VfxNoRaw', 7, '0', None, None),
+    ('environmentVFX_actor_transparent_lit_fakeDoF_noShadows_noDoF_translucent_mmos/pass1',):
+        ('rest', 'VfxNoRaw', 7, '0', 'VfxVertexColor', None),
+    # The stream's point at TEXCOORD7, then the wobble of pass 0's vertex.
+    (_LBA_LAYERED + '/pass2',):
+        ('skin', 'VfxActorPositionRaw<VfxActorSkinnedSpace>', 9, '', None, 'VertexWobbleSeeded<ColorSwingObject>'),
+    (_LBA_LAYERED + '/pass3',):
+        ('skin', 'VfxActorPositionRaw<VfxActorSkinnedSpace>', 9, '0', None, 'VertexWobbleSeeded<ColorSwingObject>'),
+}
+
+
+def _lba_vs(kind, raw, first, pairs, colour, anim):
+    graph = _v3f_pairs(colour or 'VfxNoColor', raw, first, pairs)
+    if kind == 'inst':
+        return 'actor_blend_instanced_vs_main', [graph, 'NoVertexAnim']
+    if kind == 'rest':
+        return 'actor_blend_pose_vs_main', [graph, 'ObjectRestPose<NoVertexAnim>']
+    return ('actor_blend_anim_vs_main', [graph, anim]) if anim else ('actor_blend_vs_main', [graph])
+
+
+for _lba_passes, _lba_form in _LBA_VS.items():
+    vertex_translator(*_lba_passes)(lambda slot, spec=_lba_vs(*_lba_form): spec)
+
+
+# ---- Later blur and distortion (fork B: the ghosts, the actors' velocity, the glass and the water) ----
+#: A height field's heights [inferred], which its vertex program raises its grid by
+#: (types/textures.slang).
+TEXTURE_ROLES[140] = 'heightFieldMap'
+
+# Their pixel graphs (graphs/screen/actor_velocity.slang, actor_warp.slang, ghost_blur.slang,
+# height_field_water.slang, water_golem.slang) under roots/vfx/screen_vector_ps.slang, by pass: the
+# graph, and the samplers off their default registers.
+_LBB_ABERRATED = 'vfx_actor_blend_unique_unlit_spiritRealm_chromaticAberration_postDist_TEST/pass1'
+_LBB_FIELD_WATER = 'height_field_water_1_layer_pbr_fwd/pass1'
+_LBB_RULER =('vfx_actor_unique_spiritborn_ruler/pass2', 'sprint_cat_spectral/pass2')
+_LBB_MOVED = ('vfx_actor_gbuffer_simple_lit_pbr_motionBlur_skinEnabled/pass1',
+              'vfx_actor_gBuffer_unique_detailNormal_motionBlur_skinEnabled/pass1', 'pet_opaque_motionBlur/pass1')
+_LBB_AFTERIMAGES = ('vfx_actor_unique_inferno/pass1', 'vfx_actor_unique_zeal_afterimage/pass1')
+_LBB_PS = {
+    'monster_ghost2/pass2': ('GhostMonsterBlur', ''),
+    **dict.fromkeys(_LBB_RULER, ('GhostSpectralBlur', '')),
+    'X1_SpiritRealm/pass2': ('GhostSpiritRealmBlur<false>', ''),
+    'X1_SpiritRealm_Tainted/pass2': ('GhostSpiritRealmBlur<true>', ''),
+    'mount_ghost_armor/pass2': ('GhostMountBlur', ''),
+    **dict.fromkeys(_LBB_MOVED, ('ActorVelocityBlur<false>', '')),
+    'vfx_actor_gBuffer_unique_detailNormal_motionBlur_skinEnabled/pass1': ('ActorVelocityBlur<true>', ''),
+    **dict.fromkeys(_LBB_AFTERIMAGES, ('ActorAfterimageBlur', '')),
+    'mount_opaque_pbr_glass/pass2': ('GlassWarp', ''),
+    'npc_mirage/pass1': ('MirageWarp', ''),
+    _LBB_ABERRATED: ('AberratedWarp', 'vfxNoiseSampler=s1 pass4=s2'),
+    'procgen_water_golem/pass1': ('WaterGolemBlur', ''),
+    'procgen_water_golem/pass2': ('WaterGolemPush', ''),
+    # The force sim through s1.
+    _LBB_FIELD_WATER: ('HeightFieldWaterPush', 'pigmentSampler=s1 pass4=s2'),
+}
+
+
+@forward_translator(*_LBB_PS)
+def _lbb_ps(slot):
+    graph, samplers = _LBB_PS[params_key(slot)]
+    return 'screen_vector_ps_main', [graph, alpha_test(slot)], ['D4_S_' + s for s in samplers.split()]
+
+
+#: Their vertex programs, by passes: the root, the raw policy, the TEXCOORD the pairs start at, the
+#: pairs, the colour on COLOR0 (None: the root's fade, or none) and the animation (None: none).
+#: The object roots pass where the vertex stood last frame, which the velocity is taken from.
+_LBB_VS = {
+    # Pass 0's drift, its mask read by transform 1.
+    ('monster_ghost2/pass2',): ('object_anim_vs_main', 'VfxActorNormalAtRaw<VfxActorPositionRaw<VfxActorSkinnedSpace>, 9>',
+                                10, '0 1', None, _V3F_GHOST % (1, 'false')),
+    _LBB_MOVED + _LBB_AFTERIMAGES: ('object_vs_main', 'VfxNoRaw', 7, '', None, None),
+    # Pass 0's wind, its noises and mask read by the transforms left.
+    _LBB_RULER: ('object_anim_vs_main', 'VfxNoRaw', 7, '0 1 2 [1] 3 [2] [3]', None, 'VertexWindNoise<WindNoiseSkinned, 2, 1, 3>'),
+    ('mount_opaque_pbr_glass/pass2',): ('actor_blend_vs_main', 'VfxActorPositionRaw<VfxActorSkinnedSpace>', 8, '', None, None),
+    (_LBB_ABERRATED,): ('actor_blend_vs_main', 'VfxActorSpaceRaw<VfxActorSkinnedSpace>', 8, '0 1 2 3', None, None),
+    # Pass 0's wobble, drifting half as fast.
+    ('npc_mirage/pass1',): ('actor_blend_anim_vs_main', 'VfxActorPositionRaw<VfxActorSkinnedSpace>', 8, '', None, 'VfxMirageNoise<1>'),
+    # The body unmoved, though the smear lies over pass 0's risen one; the push's rises as it.
+    ('procgen_water_golem/pass1',): (
+        'actor_blend_vs_main', 'VfxActorFresnelRaw<VfxPositionWindRaw, VfxActorSkinnedSpace, WaterFresnelUninverted, 9>', 10, '',
+        None, None),
+    ('procgen_water_golem/pass2',): (
+        'actor_blend_anim_vs_main', 'WaterPositionUv01Raw', 10, '0 1 2', None, 'VertexGolemNoise'),
+}
+
+
+def _lbb_vs(root, raw, first, pairs, colour, anim):
+    return root, [_v3f_pairs(colour or 'VfxNoColor', raw, first, pairs)] + ([anim] if anim else [])
+
+
+for _lbb_passes, _lbb_form in _LBB_VS.items():
+    vertex_translator(*_lbb_passes)(lambda slot, spec=_lbb_vs(*_lbb_form): spec)
+
+# The height field's grid (roots/environment/height_field_vs.slang), its own stream and root.
+vertex_translator(_LBB_FIELD_WATER)(lambda slot: ('height_field_vs_main', ['WaterHeightFieldUvs']))
+
+
+# ---- Later blur and distortion (fork C: the vertex-animated and the cinematics') ----
+# graphs/screen/vat_motion.slang and bubble.slang on the screen vectors' root, by pass: the graph
+# and the samplers off their default registers.
+_L2C_BUBBLES = ('vfx_actor_unique_mephisto_bubble', 'igc_blb_vfx_actor_unique_mephisto_bubble',
+                'igc_mbv_vfx_actor_unique_mephisto_bubble', 'IGC_BLB_FX_vein_actor_unique_mephisto_bubble',
+                'IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat',
+                'IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat_static')
+#: Those a soft body's texture moves, whose uv1 leads the UV sets.
+_L2C_BUBBLES_VAT = ('igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd',
+                    'igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd_udim')
+_L2C_PS = {
+    'IGC_POP_VAT_fire/pass1': ('VatMotionBlur<VatMotionCarried>', ''),
+    'IGC_POP_VAT_fire_DOFSupport_Dithering/pass1': ('VatMotionBlur<VatMotionCarried>', ''),
+    'IGC_actor_blood_mbVAT/pass1': ('VatMotionBlur<VatMotionMapped<7>>', ''),
+    'IGC_actor_blood_mbVAT3/pass1': ('VatMotionBlur<VatMotionMapped<8>>', ''),
+    'IGC_BLD1140_actor_blood_mbVAT3/pass1': ('VatMotionBlur<VatMotionMapped<8>>', ''),
+    'IGC_BLB_FX_neyrelle_sleeve_vertAnim_vat_soft_body_gbuff_dissolve_doublesided/pass1':
+        ('VatMotionBlur<VatMotionHeldFrame>', ''),
+    'IGC_actor_blood_gBuffer_vertexAnim_lit_VAT3/pass1': ('VatMotionBlurDown', ''),
+    'IGC_actor_gBuffer_vertexAnim_VAT_refract/pass1': ('VatMotionBlurDown', ''),
+    'IGC_AQS_1050__actor_gBuffer_vertexAnim_VAT_refract/pass2': ('VatMotionBlurDown', ''),
+    'IGC_actor_gbuff_pbr_blood_mblur_VAT/pass1': ('VatMotionBlurDown', ''),
+    'IGC_vfx_actor_transparent_paint_vertexAnim_lit/pass1': ('VatMotionBlurDown', ''),
+    'IGC_actor_gBuffer_vertexAnim_VAT_refract/pass2': ('VatRefractPush', ''),
+    'IGC_AQS_1050__actor_gBuffer_vertexAnim_VAT_refract/pass3': ('VatRefractPush', ''),
+    **{s + '/pass1': ('BubbleBlur', 'pass4=s0') for s in _L2C_BUBBLES + _L2C_BUBBLES_VAT},
+    **{s + '/pass2': ('BubblePush<8>', '') for s in _L2C_BUBBLES},
+    **{s + '/pass2': ('BubblePush<9>', '') for s in _L2C_BUBBLES_VAT},
+}
+
+
+@forward_translator(*_L2C_PS)
+def _l2c_ps(slot):
+    graph, samplers = _L2C_PS[params_key(slot)]
+    return 'screen_vector_ps_main', [graph, alpha_test(slot)], ['D4_S_' + s for s in samplers.split()]
+
+
+# Their vertex programs are the G-buffer's object, posed and VAT roots, which leave out the last
+# frame these passes do not declare.
+#: The simulations a lookup or a baked position moves: the UV sets, what the graph adds at
+#: TEXCOORD8 and the pose.
+_L2C_POSED_VS = {
+    'IGC_POP_VAT_fire/pass1': ('u0 -', 'VatLookupMotionUvs<%s>', 'VatLookupPose'),
+    'IGC_POP_VAT_fire_DOFSupport_Dithering/pass1': ('u0 -', 'VatLookupMotionUvs<%s>', 'VatLookupPose'),
+    'IGC_actor_blood_mbVAT/pass1': ('0 -', '%s', 'SimulationPoseHeld'),
+    'IGC_actor_blood_mbVAT3/pass1': ('u0 - 0 -', '%s', 'VatLookupPose'),
+    'IGC_BLD1140_actor_blood_mbVAT3/pass1': ('u0 - 0 -', '%s', 'VatLookupPose'),
+    'IGC_actor_blood_gBuffer_vertexAnim_lit_VAT3/pass1': ('u0 -', '%s', 'VatLookupPose'),
+    'IGC_actor_gBuffer_vertexAnim_VAT_refract/pass1': ('u0 -', '%s', 'VatLookupPose'),
+    'IGC_AQS_1050__actor_gBuffer_vertexAnim_VAT_refract/pass2': ('u0 -', '%s', 'VatLookupPose'),
+    'IGC_actor_gBuffer_vertexAnim_VAT_refract/pass2': ('u0 -', 'VatLookupNormalUvs<%s>', 'VatLookupPose'),
+    'IGC_AQS_1050__actor_gBuffer_vertexAnim_VAT_refract/pass3': ('u0 -', 'VatLookupNormalUvs<%s>', 'VatLookupPose'),
+    'IGC_actor_gbuff_pbr_blood_mblur_VAT/pass1': ('', '%s', 'SimulationPoseHeld'),
+    'IGC_vfx_actor_transparent_paint_vertexAnim_lit/pass1': ('', '%s', 'SimulationPoseHeld'),
+}
+
+
+@vertex_translator(*_L2C_POSED_VS)
+def _l2c_posed_vs(slot):
+    routing, graph, pose = _L2C_POSED_VS[params_key(slot)]
+    return 'object_pose_vs_main', [graph % _env_list(routing), pose]
+
+
+# The bubbles as their mesh or its bones have them (the spirit realm's pass 2 shares the skinned
+# blur's program).
+@vertex_translator(*(s + '/pass%d' % n for s in _L2C_BUBBLES for n in (1, 2)), 'X1_SpiritRealm/pass2',
+                   'X1_SpiritRealm_Tainted/pass2')
+def _l2c_bubble_vs(slot):
+    pushes = params_key(slot).startswith(_L2C_BUBBLES) and params_key(slot).endswith('/pass2')
+    graph = _env_list('0 1 2 -', first=8) if pushes else _env_list('')
+    if _skinned(slot):
+        return 'object_vs_main', [graph]
+    return 'object_pose_vs_main', [graph, 'ObjectRestPose<NoVertexAnim>']
+
+
+#: The soft bodies' permutations that blend two frames, by pass and permutation.
+_L2C_BLENDED = {('igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd_udim/pass1', 1),
+                ('igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd_udim/pass2', 7)}
+
+
+#: The sleeve, whose blur reads no normal and no rotation map.
+_L2C_SLEEVE = 'IGC_BLB_FX_neyrelle_sleeve_vertAnim_vat_soft_body_gbuff_dissolve_doublesided/pass1'
+
+
+@vertex_translator(*(s + '/pass%d' % n for s in _L2C_BUBBLES_VAT for n in (1, 2)), _L2C_SLEEVE)
+def _l2c_soft_body_vs(slot):
+    blended = (params_key(slot), slot['retail'][0]['perm']) in _L2C_BLENDED
+    graph = _env_list('u1 - - - 0 1 2 -' if params_key(slot).endswith('/pass2') else 'u1 -')
+    body = 'VatSoftBodyMoved' if params_key(slot) == _L2C_SLEEVE else 'VatSoftBody<%s>' % (
+        'VatTwoFrames' if blended else 'VatOneFrame')
+    return 'vat_vs_main', [graph, 'VatSkinned' if _skinned(slot) else 'VatUnskinned', body]
+
+
+# ---- decal translators ------------------------------------------------------------------
+# The effect decals' pixel programs (the game's layers 3 and 15), keyed by shader. The game's
+# own shader data names the texture each UV set is for and each sampler register's sampler
+# (the manifest's `uvs` and `samplers`), so a slot's sets and samplers need no table here.
+
+DECAL_TRANSLATORS: dict = {}
+
+
+def decal_translator(*shaders, frame='VfxDecalFrameNone'):
+    """A box decal's pixel translator; its vertex half is the box root's, passing `frame` on."""
+    def wrap(fn):
+        for s in shaders:
+            assert s not in DECAL_TRANSLATORS, s
+            DECAL_TRANSLATORS[s] = fn
+        vertex_translator(*shaders)(lambda slot: ('vfx_decal_vs_main', [frame]))
+        return fn
+    return wrap
+
+
+#: a decal's map (texture slot) -> the UV pair its graph reads it on (D4_VFX_PAIR_<name>).
+DECAL_PAIRS = {1: 'color', 11: 'color', 3: 'normal', 47: 'normal', 48: 'detailNormal', 12: 'shape', 16: 'swipe',
+               19: 'mask', 62: 'roughness', 112: 'roughness', 63: 'metal', 81: 'ao', 120: 'ao', 86: 'emissive',
+               201: 'emissive', 88: 'flow', 94: 'dissolve', 97: 'noise1', 98: 'noise2', 105: 'distortion',
+               106: 'distortion2'}
+#: the engine's sampler -> the module's name for it in a decal.
+DECAL_SAMPLERS = {0: 'exposureSampler', 2: 'pass1', 4: 'vfxShapeSampler', 5: 'vfxNoiseSampler', 6: 'rampSampler',
+                  7: 'material', 9: 'pass4'}
+
+
+def decal_defines(slot: dict) -> list:
+    """Each map's UV set (-1 for a map without one, which reads its corner), and the samplers."""
+    r = slot['retail'][0]
+    sets = {}
+    for t in r['textures']:
+        if t in DECAL_PAIRS:
+            sets.setdefault(DECAL_PAIRS[t], []).append(r['uvs'].index(t) if t in r['uvs'] else -1)
+    return ['D4_VFX_PAIR_%s=%d' % (n, max(at)) for n, at in sorted(sets.items())] + [
+        'D4_S_%s=s%d' % (DECAL_SAMPLERS[s], k) for k, s in enumerate(r['samplers']) if s in DECAL_SAMPLERS]
+
+
+decal_translator('vfx_decal_unique_interactives')(
+    lambda slot: ('vfx_decal_ps_main', ['VfxDecalInteractives', 'AlphaTestGreater']))
+
+#: the uber decals' suffix (after vfx_decal_uber_lit / _unlit) -> (mask, relief, finish, glow) of
+#: graphs/vfx/decal.slang. The other choices are the permutation's.
+DECAL_UBERS = {
+    'lit': ('Swiped', 'None', 'Plain', 'Even'),
+    'lit_2xNormal': ('None', 'Detailed', 'Plain', 'Even'),
+    'lit_AO_normal': ('Swiped', 'Mapped', 'Ao', 'Even'),
+    'lit_AO_normal_roughness': ('Swiped', 'Mapped', 'RoughnessAo', 'Even'),
+    'lit_emissive': ('Swiped', 'None', 'Plain', 'Masked'),
+    'lit_emissive_normal_distortion': ('Grounded', 'Unturned', 'Plain', 'Moved'),
+    'lit_emissive_normal_roughness_pbrTex': ('Swiped', 'Mapped', 'Roughness', 'Masked'),
+    'lit_noUVDist_noSwipe_flatNormal': ('Grounded', 'None', 'Plain', 'Even'),
+    'lit_normal': ('Swiped', 'Mapped', 'Plain', 'Even'),
+    'lit_normal_dissolveNormal': ('Swiped', 'Dissolved', 'Plain', 'Even'),
+    'lit_normal_emissive': ('None', 'Mapped', 'Plain', 'Moved'),
+    'unlit': ('Swiped', '', '', 'Even'),
+    'unlit_emissive': ('Swiped', '', '', 'Masked'),
+    'unlit_noUVDist_noSwipe': ('Grounded', '', '', 'Even'),
+}
+#: ... and those that cut the empty shape away (VfxDecalShapeCut).
+DECAL_CUT = {'lit_AO_normal', 'lit_AO_normal_roughness', 'lit_emissive_normal_roughness_pbrTex',
+             'lit_noUVDist_noSwipe_flatNormal', 'unlit_noUVDist_noSwipe'}
+
+
+def _decal_paint(slot: dict, name: str, mask: str) -> str:
+    r = slot['retail'][0]
+    maps = 'Still' if 105 not in r['textures'] else 'Driven' if mask == 'None' else 'Distorted'
+    return 'VfxDecalMaps%s, VfxDecalPainted<VfxDecalNoise%s, VfxDecalShape%s, VfxDecalColor%s, VfxDecalMask%s>' % (
+        maps, 'Two' if 98 in r['textures'] else 'One', 'Cut' if name in DECAL_CUT else 'Soft',
+        'Mapped' if 11 in r['uvs'] else 'Gradient', mask)
+
+
+@decal_translator(*('vfx_decal_uber_' + n for n in DECAL_UBERS))
+def _decal_uber(slot: dict):
+    name = params_key(slot).removeprefix('vfx_decal_uber_')
+    mask, relief, finish, glow = DECAL_UBERS[name]
+    paint = _decal_paint(slot, name, mask)
+    if not relief:
+        return 'vfx_decal_forward_ps_main', ['VfxDecalUberUnlit<%s, VfxDecalGlow%s>' % (paint, glow), 'AlphaTestOff']
+    return 'vfx_decal_ps_main', [
+        'VfxDecalUber<%s, VfxDecalRelief%s, VfxDecalFinish%s, VfxDecalGlow%s>' % (paint, relief, finish, glow),
+        'AlphaTestOff' if mask == 'None' else 'AlphaTestGreater']
+
+
+# ---- Decals (fork A: polar and parallax) ----
+
+#: the wound uber decals' suffix (before _polarUV) -> (mask, relief, finish, glow) of
+#: graphs/vfx/decal_polar.slang.
+DECAL_POLARS = {
+    'lit_AO_normal_roughness': ('Swiped', 'ReliefPolar', 'FinishPolar<true>', 'GlowEven'),
+    'lit_emissive': ('Swiped', 'ReliefNone', 'FinishPlain', 'GlowPolar'),
+    'lit_emissive_normal': ('Grounded', 'ReliefPolar', 'FinishPlain', 'GlowPolar'),
+    'lit_emissive_normal_roughness': ('Swiped', 'ReliefPolar', 'FinishPolar<false>', 'GlowPolar'),
+    'lit_normal': ('Swiped', 'ReliefPolar', 'FinishPlain', 'GlowEven'),
+    'lit_normal_dissolveNormal': ('Swiped', 'ReliefPolarDissolved', 'FinishPlain', 'GlowEven'),
+    'unlit': ('Swiped', '', '', 'GlowEven'),
+    'unlit_emissive': ('Swiped', '', '', 'GlowPolar'),
+}
+
+
+def _decal_polar_graph(slot: dict, maps: str, noise: str, color: str, parts: tuple) -> tuple:
+    # The maps tell the emissive one from the rest by its UV set: none where the shader has none.
+    defines = [] if 201 in slot['retail'][0]['textures'] else ['D4_VFX_PAIR_emissive=-1']
+    mask, *rest = parts
+    rest = ['VfxDecal' + x for x in rest if x]
+    graph = 'VfxDecalUber%s<VfxDecalMapsPolar%s, VfxDecalPaintedPolar<VfxDecalPolarNoise%s, VfxDecalPolarColor%s, VfxDecalMask%s>, %s>' % (
+        '' if len(rest) == 3 else 'Unlit', maps, noise, color, mask, ', '.join(rest))
+    if len(rest) == 1:
+        return 'vfx_decal_forward_ps_main', [graph, 'AlphaTestOff'], defines
+    return 'vfx_decal_ps_main', [graph, 'AlphaTestGreater'], defines
+
+
+@decal_translator(*('vfx_decal_uber_%s_polarUV' % n for n in DECAL_POLARS))
+def _decal_polar(slot: dict):
+    r = slot['retail'][0]
+    name = params_key(slot).removeprefix('vfx_decal_uber_').removesuffix('_polarUV')
+    return _decal_polar_graph(
+        slot, 'Distorted' if 105 in r['textures'] else '',
+        'Two' if 98 in r['textures'] else 'One', 'Mapped' if 11 in r['uvs'] else 'Gradient', DECAL_POLARS[name])
+
+
+decal_translator('vfx_decal_unique_simple_uvDist2_polarUV_lit')(
+    lambda slot: _decal_polar_graph(slot, 'DistortedTwice', 'Product', 'GradientApart',
+                                    ('Grounded', 'ReliefNone', 'FinishPlain', 'GlowEven')))
+
+
+#: the sunk decals' suffix (after vfx_decal_parallax_) -> (sink, dissolve, paint, normal map, AO
+#: map) of graphs/vfx/decal_parallax.slang.
+DECAL_PARALLAXES = {
+    'colorNormal_emissiveNoise_med': ('Mapped<true>', 'Cut', 'Flowing', 'true', 'false'),
+    'colorNormal_med': ('Mapped<false>', 'Cut', 'Masked', 'true', 'true'),
+    'colorOnly_med': ('Mapped<false>', 'Eased', 'Even', 'false', 'false'),
+    'normalAO_emissiveColor': ('Marched', 'Open', 'Heated', 'true', 'true'),
+    'normalOnly_med': ('Across', 'Cut', 'Black', 'true', 'true'),
+}
+
+
+@decal_translator(*('vfx_decal_parallax_' + n for n in DECAL_PARALLAXES))
+def _decal_parallax(slot: dict):
+    r = slot['retail'][0]
+    parts = DECAL_PARALLAXES[params_key(slot).removeprefix('vfx_decal_parallax_')]
+    # The glow's own colour map (89) has a UV set; the march has a sampler.
+    defines = ['D4_VFX_PAIR_gradient=%d' % r['uvs'].index(89)] if 89 in r['uvs'] else []
+    if 3 in r['samplers']:
+        defines += ['D4_S_pomSampler=s%d' % r['samplers'].index(3)]
+    graph = 'VfxDecalSunk<VfxDecalSink%s, VfxDecalSunkDissolve%s, VfxDecalSunk%s, %s, %s>' % parts
+    # The marched one alone draws whatever its alpha.
+    return 'vfx_decal_ps_main', [graph, 'AlphaTestOff' if parts[0] == 'Marched' else 'AlphaTestGreater'], defines
+
+
+# ---- Decals (fork B: world space and flow maps) ----
+
+#: the world-space decals' maps, by the UV pair their routes ask for (graphs/vfx/decal_world.slang).
+DECAL_ROUTED = ('color', 'dissolve', 'distortion', 'distortion2', 'emissive', 'noise1', 'noise2', 'normal', 'roughness',
+                'shape', 'swipe')
+
+
+def decal_world_defines(slot: dict) -> list:
+    """The interpolant of the box's turn, and no UV set for a map the slot lacks, so that none
+    takes another's route."""
+    has = {DECAL_PAIRS[t] for t in slot['retail'][0]['textures'] if t in DECAL_PAIRS}
+    return ['D4_VFX_WORLD_AT=2'] + ['D4_VFX_PAIR_%s=-1' % n for n in DECAL_ROUTED if n not in has]
+
+
+def _decal_world(slot: dict, lit: bool, maps: str, shape: str, mask: str, gradient: str = 'Gradient') -> tuple:
+    r = slot['retail'][0]
+    graph = 'VfxDecalWorld%s<VfxDecalMapsWorld%s, VfxDecalPainted<VfxDecalNoise%s, VfxDecalShape%s, VfxDecalColor%s, VfxDecalMask%s>>' % (
+        '' if lit else 'Unlit', maps, 'Two' if 98 in r['textures'] else 'One', shape,
+        'Mapped' if 11 in r['uvs'] else gradient, mask)
+    root = ('vfx_decal_ps_main', [graph, 'AlphaTestGreater']) if lit else ('vfx_decal_forward_ps_main', [graph, 'AlphaTestOff'])
+    return *root, decal_world_defines(slot)
+
+
+decal_translator('vfx_decal_uber_lit_emissive_normal_roughness_worldSpace', frame='VfxDecalFrameTurned<1>')(
+    lambda slot: _decal_world(slot, True, '', 'CutScaled', 'Swiped'))
+decal_translator('vfx_decal_uber_lit_emissive_normal_roughness_worldSpace_distortion', frame='VfxDecalFrameTurned<1>')(
+    lambda slot: _decal_world(slot, True, 'Shifted', 'Product', 'Grounded'))
+decal_translator('GENERATED_vfx_decal_uber_lit_emissive_normal_roughness_worldSpaceFull_Default_Medium_Base_516464')(
+    lambda slot: _decal_world(slot, True, 'Full', 'CutScaled', 'Swiped', 'GradientCorner'))
+decal_translator('vfx_decal_uber_unlit_emissive_worldSpace', frame='VfxDecalFrameTurned<1>')(
+    lambda slot: _decal_world(slot, False, 'Distorted<VfxDecalWorldDistortionOne>' if 105 in slot['retail'][0]['textures'] else '',
+                              'Product', 'Swiped'))
+decal_translator('vfx_decal_uber_unlit_emissive_worldSpace_2distortion', frame='VfxDecalFrameTurned<1>')(
+    lambda slot: _decal_world(slot, False, 'Distorted<VfxDecalWorldDistortionTwo>', 'Product', 'Swiped'))
+
+#: the decals along a flow map (graphs/vfx/decal_flow.slang): shader -> permutation -> the maps
+#: it moves (the bits of VfxDecalFlows). The lit ones always move the glow and the roughness.
+_DECAL_FLOWS = dict(dissolve=1, shape=2, noise=4, color=8, emissive=16, normal=32, roughness=64)
+DECAL_FLOWS = {
+    'vfx_decal_uber_lit_emissive_normal_roughness_worldSpace_flowmap': {
+        6: 'dissolve shape emissive roughness', 8: 'emissive roughness', 30: 'dissolve shape emissive normal roughness',
+        39: 'dissolve shape noise emissive normal roughness'},
+    'vfx_decal_uber_unlit_emissive_flowmap': {
+        16: '', 18: 'noise', 21: 'dissolve', 22: 'dissolve noise', 35: 'noise color', 67: 'noise emissive',
+        78: 'dissolve shape noise emissive', 79: 'dissolve shape noise emissive'},
+}
+
+
+def _decal_flow(slot: dict):
+    r = slot['retail'][0]
+    moved = DECAL_FLOWS[params_key(slot)].get(r['perm'])
+    if moved is None:
+        return None
+    bits, mapped = sum(_DECAL_FLOWS[n] for n in moved.split()), 'true' if 11 in r['uvs'] else 'false'
+    if '_lit_' in params_key(slot):
+        return 'vfx_decal_ps_main', ['VfxDecalFlowWorld<%d, %s>' % (bits, mapped), 'AlphaTestGreater'], decal_world_defines(slot)
+    noise = 'Two' if 98 in r['textures'] else 'One'
+    return 'vfx_decal_forward_ps_main', ['VfxDecalFlowUnlit<%d, VfxDecalNoise%s, %s>' % (bits, noise, mapped), 'AlphaTestOff']
+
+
+decal_translator('vfx_decal_uber_lit_emissive_normal_roughness_worldSpace_flowmap', frame='VfxDecalFrameTurned<1>')(_decal_flow)
+decal_translator('vfx_decal_uber_unlit_emissive_flowmap')(_decal_flow)
+decal_translator('vfx_decal_uber_lit_emissive_normal_roughness_worldSpace_flowmap_parallax', frame='VfxDecalFrameTurned<2>')(
+    lambda slot: ('vfx_decal_ps_main', ['VfxDecalFlowSunk', 'AlphaTestGreater'], ['D4_VFX_WORLD_AT=2']))
+decal_translator('vfx_decal_flowMap_lit_normal_environment')(lambda slot: (
+    'vfx_decal_ps_main', ['VfxDecalDrifting<VfxDecalDriftNoise%s>' % ('Two' if 98 in slot['retail'][0]['textures'] else 'One'),
+                          'AlphaTestOff']))
+
+
+# ---- Decals (fork C: uniques, old particles and trails) ----
+# The trails laid on the ground (graphs/vfx/decal_trail.slang): the forward trail's vertex pairs
+# and sets by permutation (_VFX_TRAIL_VS_PAIRS, _VFX_TRAIL_UV_SETS), and a normal map's.
+
+@vertex_translator('vfx_ropeOrTrail_uber_decalTrail', 'vfx_ropeOrTrail_uber_decalTrail_unlit')
+def _decal_trail_vs(slot):
+    if slot['retail'][0]['perm'] not in (0, 1, 3, 6, 7):
+        return None
+    root = 'vfx_trail_vs_main' if params_key(slot).endswith('_unlit') else 'vfx_rope_vs_main'
+    return root, [_forward_trail_uvs(slot)]
+
+
+#: The normal map's (per-meter, base) sets by permutation (5: the world-space form's).
+_DECAL_TRAIL_NORMAL_SETS = {0: (2, 0), 1: (2, 1), 3: (2, 0), 5: (2, 0), 6: (2, 1), 7: (2, 1)}
+
+
+def _decal_trail_graph(slot: dict, name: str) -> str:
+    perm = slot['retail'][0]['perm']
+    return '%s<%s, %s, %s>' % (name, 'VfxNoiseTwo' if perm & 4 else 'VfxNoiseOne',
+                               'VfxRopeDistortionMapped' if perm & 2 else 'VfxRopeDistortionOff',
+                               'VfxDecalTrailColorGradient' if perm & 1 else 'VfxDecalTrailColorMapped')
+
+
+def _decal_trail_ps(slot):
+    perm = slot['retail'][0]['perm']
+    if perm not in _DECAL_TRAIL_NORMAL_SETS:
+        return None
+    defines = _pair_defines(_VFX_TRAIL_UV_SETS[perm] | {'normal': _DECAL_TRAIL_NORMAL_SETS[perm]})
+    if params_key(slot).endswith('_unlit'):
+        return 'vfx_forward_ps_main', [_decal_trail_graph(slot, 'VfxDecalTrailUnlit'), alpha_test(slot)], defines
+    return 'vfx_decal_surface_ps_main', [_decal_trail_graph(slot, 'VfxDecalTrail'), alpha_test(slot)], defines
+
+
+DECAL_TRANSLATORS['vfx_ropeOrTrail_uber_decalTrail'] = _decal_trail_ps
+DECAL_TRANSLATORS['vfx_ropeOrTrail_uber_decalTrail_unlit'] = _decal_trail_ps
+
+
+_VFX_TRAIL_VS_PAIRS[5] = _VFX_TRAIL_VS_PAIRS[3]
+
+
+@vertex_translator('vfx_ropeOrTrail_uber_decalTrail_worldSpace_unlit')
+def _decal_trail_world_vs(slot):
+    pairs = _VFX_TRAIL_VS_PAIRS[slot['retail'][0]['perm']].split()
+    return 'vfx_rope_vs_main', ['VfxRopeWorldUvs<%s, %d>' % (_forward_trail_uvs(slot), 8 + len(pairs) // 2)]
+
+
+def _decal_trail_world_ps(slot):
+    """The object's turn follows the pairs; a map's world transform is its base set's."""
+    perm = slot['retail'][0]['perm']
+    codes = _VFX_TRAIL_VS_PAIRS[perm].split()
+    sets = _VFX_TRAIL_UV_SETS[perm] | {'normal': _DECAL_TRAIL_NORMAL_SETS[perm]}
+    defines = _pair_defines(sets) + ['D4_VFX_WORLD_AT=%d' % (8 + len(codes) // 2), 'D4_S_gradientSampler=s4'] + [
+        'D4_VFX_WORLD_%s=%d' % (name, int(codes[sets[name][1]].rstrip('p')))
+        for name in ('noise1', 'noise2', 'dissolve', 'normal')]
+    graph = 'VfxDecalTrailWorld<VfxNoiseTwo, %s, VfxTrailWorldColorGradient>' % (
+        'VfxRopeDistortionMapped' if perm & 2 else 'VfxRopeDistortionOff')
+    return 'vfx_decal_surface_ps_main', [graph, alpha_test(slot)], defines
+
+
+DECAL_TRANSLATORS['vfx_ropeOrTrail_uber_decalTrail_worldSpace_unlit'] = _decal_trail_world_ps
+
+#: The scars trails leave (graphs/vfx/decal_trail_parallax.slang): one program packs the surface
+#: maps' sets and the shape's.
+_DECAL_SCARS = {'vfx_ropeOrTrail_uber_decalTrail_parallax_mid': 'VfxDecalTrailColored',
+                'vfx_ropeOrTrail_uber_decalTrail_parallax_normalAOOnly_mid': 'VfxDecalTrailBare'}
+vertex_translator(*_DECAL_SCARS)(
+    lambda slot: ('vfx_rope_vs_main', ['VfxRopeUvs<4, %d, 0, 0>' % sum(c << (4 * j) for j, c in enumerate((0, 1, 2, 3)))]))
+
+
+def _decal_scar_ps(slot):
+    graph = 'VfxDecalTrailScar<%s, %s>' % ('VfxDecalTrailSunk' if 1 in slot['retail'][0]['textures'] else 'VfxDecalTrailFlat',
+                                           _DECAL_SCARS[params_key(slot)])
+    return 'vfx_decal_surface_ps_main', [graph, alpha_test(slot)], _pair_defines(dict(color=(1, 0), shape=(3, 2)))
+
+
+DECAL_TRANSLATORS.update(dict.fromkeys(_DECAL_SCARS, _decal_scar_ps))
+
+# The meshes laid over the scene (graphs/vfx/decal_surface.slang), drawn from the instance stream.
+vertex_translator('vfx_actor_weaponTrail_grounded')(
+    lambda slot: ('instanced_vs_main', ['VfxActorListUvs<VfxActorInstance, VfxFresnelNone, %d, %d, %d>'
+                                        % _wind_pairs('0 1 2 3 4 5'), normal_frame(slot)]))
+DECAL_TRANSLATORS['vfx_actor_weaponTrail_grounded'] = lambda slot: (
+    'vfx_decal_surface_ps_main', ['VfxDecalWeaponTrail', alpha_test(slot)],
+    ['D4_VFX_PAIR_swipe=%d' % slot['retail'][0]['uvs'].index(14)])
+vertex_translator('scene_def_gdeca_basic')(
+    lambda slot: ('instanced_vs_main', ['VfxDecalSceneUvs', normal_frame(slot)]))
+DECAL_TRANSLATORS['scene_def_gdeca_basic'] = lambda slot: (
+    'vfx_decal_surface_ps_main', ['VfxDecalScene', alpha_test(slot)])
+
+#: The unique box decals (graphs/vfx/decal_unique.slang): the graph, and the registers of the
+#: samplers and sets the manifest's names leave out.
+for _shader, (_graph, _defines) in {
+    'vfx_decal_unique_interactives_emisControl': ('VfxDecalInteractivesGlowing', lambda r: []),
+    'vfx_decal_unique_interactives_emisControl_stroke':
+        ('VfxDecalInteractivesStroked', lambda r: ['D4_S_pass3=s%d' % r['samplers'].index(3)]),
+    'vfx_decal_unique_interactives_nonSDF': ('VfxDecalInteractivesAnywhere', lambda r: []),
+    'vfx_decal_unique_normalAOOnly': ('VfxDecalScar', lambda r: ['D4_VFX_PAIR_swipe=%d' % r['uvs'].index(14)]),
+    'decal_particle_footStep_residual_liquid': ('VfxDecalFootstep', lambda r: []),
+}.items():
+    decal_translator(_shader)((lambda g, d: lambda slot: (
+        'vfx_decal_ps_main', [g, alpha_test(slot)], d(slot['retail'][0])))(_graph, _defines))
+decal_translator('effectDecal_normalColorRoughAOEmis_pbr')(lambda slot: (
+    'vfx_decal_ps_main', ['VfxDecalPulsing', alpha_test(slot)],
+    ['D4_VFX_PAIR_detailNormal=%d' % slot['retail'][0]['uvs'].index(212)]))
+decal_translator('vfx_hollow_goop_liquid_proc_decal', frame='VfxDecalFramePhased')(lambda slot: (
+    'vfx_decal_ps_main', ['VfxDecalGoop', alpha_test(slot)],
+    ['D4_S_vfxNoiseSampler=s%d' % slot['retail'][0]['samplers'].index(3)]))
+decal_translator('DEPRECATED_decal_AO_normalOnly')(lambda slot: (
+    'vfx_decal_ended_ps_main', ['VfxDecalScarOld', alpha_test(slot)],
+    ['D4_VFX_PAIR_swipe=%d' % slot['retail'][0]['uvs'].index(14)]))
+
+#: The old decal particles (graphs/vfx/decal_particle.slang): the graph, and the maps whose
+#: textures stand for others in the later decals.
+for _shader, (_graph, _maps) in {
+    'decalParticle_add': ('VfxDecalParticleAdd', {'shape': 108}),
+    'decalParticle_blend_am2x_cGrad_aMorphMask':
+        ('VfxDecalParticleMorph<VfxDecalExposureCompensated>', {'noise1': 12, 'shape': 108, 'shapeAlt': 109, 'noise2': 14}),
+    'decalParticle_blend_am2x_cGrad_aMorphMask_noLight':
+        ('VfxDecalParticleMorph<VfxDecalExposurePlain>', {'noise1': 12, 'shape': 108, 'shapeAlt': 109, 'noise2': 14}),
+    'decalParticle_blend_am2x_cGrad_uvDist_aMask':
+        ('VfxDecalParticleMasked', {'noise1': 12, 'shape': 108, 'noise2': 14}),
+}.items():
+    decal_translator(_shader)((lambda g, maps: lambda slot: (
+        'vfx_decal_forward_ended_ps_main', [g, alpha_test(slot)],
+        ['D4_VFX_PAIR_%s=%d' % (n, slot['retail'][0]['uvs'].index(t)) for n, t in maps.items()]))(_graph, _maps))
+
+
+@decal_translator('decalParticle_blend_uber')
+def _decal_particle_uber(slot: dict):
+    textures = slot['retail'][0]['textures']
+    return 'vfx_decal_forward_ended_ps_main', ['VfxDecalParticleUber<%s, %s>' % (
+        'VfxDecalMapsDriven' if 105 in textures else 'VfxDecalMapsStill',
+        'VfxDecalNoiseTwo' if 98 in textures else 'VfxDecalNoiseOne'), alpha_test(slot)]

@@ -16,6 +16,10 @@ A particle shader on the G-buffer's layer is the ``gbuffer_particle`` domain's:
 its vertex is the record the CPU builds, as a forward particle's is, so its
 programs live apart from the meshes' slots.
 
+A shader on a decal layer is the ``decal`` domain's: laid over the lit scene
+(layer 3) or over the G-buffer (layer 15), most of them through a box whose
+values sit in a buffer of their own (b11).
+
 The programs are read from the install, never stored: Flakes'
 ``D4ShaderAtlas`` writes a census of them to a scratch folder
 (``tools/d4_shader_atlas/atlas.py`` in Flakes), and this tool reads that
@@ -44,41 +48,50 @@ GBUFFER = ('actor', 'environment', 'layered')
 #: The G-buffer's render layer, and the depth pre-pass's; any other draws forward.
 GBUFFER_LAYER = 14
 PREPASS_LAYER = 20
+#: The decals' layers: over the lit scene, and over the G-buffer.
+DECAL_LAYERS = (3, 15)
 STAGES = ('vs', 'ps', 'cs')
+#: The domains a material of any family draws in.
+ANY_MATERIAL = ('forward', 'prepass', 'decal')
 
 
 def in_scope(domain: str, shader: dict, perm: dict) -> bool:
-    """A forward or pre-pass permutation is in scope when a material draws it; any other
-    when a G-buffer family's material does, or when it is the frame's."""
-    if domain in ('forward', 'prepass'):
+    """A forward, decal or pre-pass permutation is in scope when a material draws it; any
+    other when a G-buffer family's material does, or when it is the frame's."""
+    if domain in ANY_MATERIAL:
         return any(perm['materials'].values())
     return shader['frame'] or any(f in GBUFFER for f in perm['materials'])
 
 
 def materials_of(domain: str, perm: dict) -> int:
-    return sum(n for f, n in perm['materials'].items() if domain in ('forward', 'prepass') or f in GBUFFER)
+    return sum(n for f, n in perm['materials'].items() if domain in ANY_MATERIAL or f in GBUFFER)
 
 
 def domain_of(shader: dict) -> str:
     return 'frame' if shader['frame'] else 'gbuffer'
 
 
+def off_gbuffer_domain(layer: int) -> str:
+    """The domain of a shader off the G-buffer's meshes, by its layer."""
+    return 'decal' if layer in DECAL_LAYERS else 'gbuffer_particle' if layer == GBUFFER_LAYER else 'forward'
+
+
 def later_domain(row: dict) -> str:
-    return {PREPASS_LAYER: 'prepass', GBUFFER_LAYER: 'gbuffer'}.get(row['layer'], 'forward')
+    return {PREPASS_LAYER: 'prepass', GBUFFER_LAYER: 'gbuffer'}.get(row['layer'], off_gbuffer_domain(row['layer']))
 
 
-DOMAINS = ('gbuffer', 'frame', 'prepass', 'forward', 'gbuffer_particle')
+DOMAINS = ('gbuffer', 'frame', 'prepass', 'forward', 'gbuffer_particle', 'decal')
 #: The domains placed root by root, which the in-scope check leaves out.
-PLACED_BY_ROOT = ('forward', 'gbuffer_particle')
+PLACED_BY_ROOT = ('forward', 'gbuffer_particle', 'decal')
 
 
 def passes_of(census: dict):
-    """(domain, pass, shader row) for every pass the manifest covers. A shader off the
-    G-buffer's layer is also the forward domain's, one on it the G-buffer particles'."""
+    """(domain, pass, shader row) for every pass the manifest covers. A shader is also its
+    layer's: the forward domain's, the G-buffer particles' or the decals'."""
     for s in census['shaders']:
         yield domain_of(s), 0, s
         if not s['frame']:
-            yield ('forward' if s['layer'] != GBUFFER_LAYER else 'gbuffer_particle'), 0, s
+            yield off_gbuffer_domain(s['layer']), 0, s
     for s in census['later']:
         yield later_domain(s), s['pass'], s
 
@@ -143,6 +156,10 @@ def build(census: dict, rows: dict, cfg: dict) -> dict:
                        'textures': p['slots'][k] if k < 2 else []}
                 if pass_:
                     row['pass'] = pass_
+                if domain == 'decal' and stage == 'ps':
+                    # The texture slot each UV set of the decal's buffer is for, and the
+                    # engine's sampler at each s-register.
+                    row['uvs'], row['samplers'] = p.get('uvs', []), p.get('samplers', [])
                 by['%s_%s' % (stage, domain)][h].append((root, row))
     out = {}
     for bid in sorted(by):
@@ -219,9 +236,9 @@ def check(census: dict, manifest: dict, cfg: dict) -> list:
             if got != b['slots']:
                 problems.append('%s: %d slots, d4_shaders.json says %d' % (bid, got, b['slots']))
     problems += ['%s %s %s: placed in %d roots' % (d, stage, n, k) for (d, stage, n), k in seen.items() if k > 1]
-    # Every in-scope program of every pass is placed or deferred. The forward and the
-    # G-buffer particle domains are placed root by root (D4_VFX_PLAN.md in Flakes), so
-    # they are exempt; a G-buffer shader placed among the particles is placed.
+    # Every in-scope program of every pass is placed or deferred. The domains placed root
+    # by root (D4_VFX_PLAN.md in Flakes) are exempt; a G-buffer shader placed among the
+    # particles is placed.
     for domain, pass_, s in passes_of(census):
         if domain in PLACED_BY_ROOT:
             continue

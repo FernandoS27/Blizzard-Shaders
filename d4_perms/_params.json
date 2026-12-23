@@ -31,6 +31,12 @@
    "color"
   ]
  },
+ "DEPRECATED_decal_AO_normalOnly": {
+  "scalars": [
+   "Alpha Dissolve Power Max"
+  ],
+  "vectors": []
+ },
  "DEPRECATED_particle_add_depth": {
   "scalars": [
    "depth_falloff_multiplier",
@@ -830,6 +836,49 @@
    "Particle Translucency Color"
   ]
  },
+ "GENERATED_vfx_decal_uber_lit_emissive_normal_roughness_worldSpaceFull_Default_Medium_Base_516464": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Shape-Noise Multiplier",
+   "Color Dissolve Influence",
+   "Noise 1 - Alpha lerp to white",
+   "Normal Intensity",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "World Space Texture Scale",
+   "Noise 1 UV Type",
+   "Dissolve Mask UV Type",
+   "Alpha 3 UV Type",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
  "Hair_pbr_rnd": {
   "scalars": [
    "emissive multiplier",
@@ -951,6 +1000,30 @@
    "Translucency Min",
    "Translucency Max"
   ]
+ },
+ "IGC_AQS_1050__actor_gBuffer_vertexAnim_VAT_refract/pass2": {
+  "scalars": [
+   "motionBlur intensity",
+   "Vert Anim VAT Playback Speed",
+   "Vert Anim VAT Use Looping Playback",
+   "Vert Anim VAT Use Auto Playback",
+   "Vert Anim VAT Start Frame",
+   "Vert Anim VAT Embedded Data Rounding",
+   "Vert Anim VAT End Frame"
+  ],
+  "vectors": []
+ },
+ "IGC_AQS_1050__actor_gBuffer_vertexAnim_VAT_refract/pass3": {
+  "scalars": [
+   "distortion multiplier",
+   "Vert Anim VAT Playback Speed",
+   "Vert Anim VAT Use Looping Playback",
+   "Vert Anim VAT Use Auto Playback",
+   "Vert Anim VAT Start Frame",
+   "Vert Anim VAT Embedded Data Rounding",
+   "Vert Anim VAT End Frame"
+  ],
+  "vectors": []
  },
  "IGC_BLB_1180_FX_igc_character_gbuff_lit_pbr_neyrelle_arm_closeup": {
   "scalars": [
@@ -1097,6 +1170,19 @@
    "Alpha Dissolve Edge Color"
   ]
  },
+ "IGC_BLB_FX_neyrelle_sleeve_vertAnim_vat_soft_body_gbuff_dissolve_doublesided/pass1": {
+  "scalars": [
+   "motionBlur intensity",
+   "Vert Anim VAT Playback Speed",
+   "Vert Anim VAT Use Looping Playback",
+   "Vert Anim VAT Use Auto Playback",
+   "Vert Anim VAT Start Frame",
+   "Vert Anim VAT Embedded Data Rounding",
+   "Vert Anim VAT End Frame",
+   "Vert Anim VAT Frame Skip"
+  ],
+  "vectors": []
+ },
  "IGC_BLB_FX_vein_actor_unique_mephisto_bubble": {
   "scalars": [
    "Color Intensity",
@@ -1187,6 +1273,28 @@
    "Rimlight Color Replace",
    "Rimlight Color Add"
   ]
+ },
+ "IGC_BLB_FX_vein_actor_unique_mephisto_bubble/pass1": {
+  "scalars": [
+   "motionBlur intensity"
+  ],
+  "vectors": []
+ },
+ "IGC_BLB_FX_vein_actor_unique_mephisto_bubble/pass2": {
+  "scalars": [
+   "distortion multiplier",
+   "UV Distortion Global Strength",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Shape Mask Color Gradient Influence",
+   "Noise Uber Blend Mode"
+  ],
+  "vectors": []
  },
  "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat": {
   "scalars": [
@@ -1294,6 +1402,28 @@
    "Rimlight Color Add"
   ]
  },
+ "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat/pass1": {
+  "scalars": [
+   "motionBlur intensity"
+  ],
+  "vectors": []
+ },
+ "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat/pass2": {
+  "scalars": [
+   "distortion multiplier",
+   "UV Distortion Global Strength",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Shape Mask Color Gradient Influence",
+   "Noise Uber Blend Mode"
+  ],
+  "vectors": []
+ },
  "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat_static": {
   "scalars": [
    "Color Intensity",
@@ -1395,6 +1525,28 @@
    "Rimlight Color Add"
   ]
  },
+ "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat_static/pass1": {
+  "scalars": [
+   "motionBlur intensity"
+  ],
+  "vectors": []
+ },
+ "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat_static/pass2": {
+  "scalars": [
+   "distortion multiplier",
+   "UV Distortion Global Strength",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Shape Mask Color Gradient Influence",
+   "Noise Uber Blend Mode"
+  ],
+  "vectors": []
+ },
  "IGC_BLB_vfx_actor_unique_hellPortal_topper": {
   "scalars": [
    "Color Intensity",
@@ -1455,6 +1607,12 @@
   "vectors": [
    "Color Global Tint"
   ]
+ },
+ "IGC_BLB_vfx_actor_unique_hellPortal_topper/pass1": {
+  "scalars": [
+   "motionBlur intensity"
+  ],
+  "vectors": []
  },
  "IGC_BLB_vfx_bossPortal_shader": {
   "scalars": [
@@ -1522,6 +1680,18 @@
    "Translucency Min",
    "Translucency Max"
   ]
+ },
+ "IGC_BLD1140_actor_blood_mbVAT3/pass1": {
+  "scalars": [
+   "motionBlur intensity",
+   "Vert Anim VAT Playback Speed",
+   "Vert Anim VAT Use Looping Playback",
+   "Vert Anim VAT Use Auto Playback",
+   "Vert Anim VAT Start Frame",
+   "Vert Anim VAT Embedded Data Rounding",
+   "Vert Anim VAT End Frame"
+  ],
+  "vectors": []
  },
  "IGC_BLD1200_groundPetalFX_scene_def_gbuff_layered_directional_blend_edgeTranslucency": {
   "scalars": [
@@ -1812,9 +1982,33 @@
   ],
   "vectors": []
  },
+ "IGC_POP_VAT_fire/pass1": {
+  "scalars": [
+   "motionBlur intensity",
+   "Vert Anim VAT Playback Speed",
+   "Vert Anim VAT Use Looping Playback",
+   "Vert Anim VAT Use Auto Playback",
+   "Vert Anim VAT Start Frame",
+   "Vert Anim VAT Embedded Data Rounding",
+   "Vert Anim VAT End Frame"
+  ],
+  "vectors": []
+ },
  "IGC_POP_VAT_fire_DOFSupport_Dithering": {
   "scalars": [
    "emissive multiplier",
+   "Vert Anim VAT Playback Speed",
+   "Vert Anim VAT Use Looping Playback",
+   "Vert Anim VAT Use Auto Playback",
+   "Vert Anim VAT Start Frame",
+   "Vert Anim VAT Embedded Data Rounding",
+   "Vert Anim VAT End Frame"
+  ],
+  "vectors": []
+ },
+ "IGC_POP_VAT_fire_DOFSupport_Dithering/pass1": {
+  "scalars": [
+   "motionBlur intensity",
    "Vert Anim VAT Playback Speed",
    "Vert Anim VAT Use Looping Playback",
    "Vert Anim VAT Use Auto Playback",
@@ -2019,6 +2213,18 @@
    "Translucency Max"
   ]
  },
+ "IGC_actor_blood_gBuffer_vertexAnim_lit_VAT3/pass1": {
+  "scalars": [
+   "motionBlur intensity",
+   "Vert Anim VAT Playback Speed",
+   "Vert Anim VAT Use Looping Playback",
+   "Vert Anim VAT Use Auto Playback",
+   "Vert Anim VAT Start Frame",
+   "Vert Anim VAT Embedded Data Rounding",
+   "Vert Anim VAT End Frame"
+  ],
+  "vectors": []
+ },
  "IGC_actor_blood_mbVAT": {
   "scalars": [
    "Fresnel Power",
@@ -2034,6 +2240,14 @@
    "Translucency Min",
    "Translucency Max"
   ]
+ },
+ "IGC_actor_blood_mbVAT/pass1": {
+  "scalars": [
+   "motionBlur intensity",
+   "vertAnim_min",
+   "vertAnim_scale"
+  ],
+  "vectors": []
  },
  "IGC_actor_blood_mbVAT3": {
   "scalars": [
@@ -2055,6 +2269,18 @@
    "Translucency Min",
    "Translucency Max"
   ]
+ },
+ "IGC_actor_blood_mbVAT3/pass1": {
+  "scalars": [
+   "motionBlur intensity",
+   "Vert Anim VAT Playback Speed",
+   "Vert Anim VAT Use Looping Playback",
+   "Vert Anim VAT Use Auto Playback",
+   "Vert Anim VAT Start Frame",
+   "Vert Anim VAT Embedded Data Rounding",
+   "Vert Anim VAT End Frame"
+  ],
+  "vectors": []
  },
  "IGC_actor_gBuffer_vertexAnim_VAT_refract": {
   "scalars": [
@@ -2083,6 +2309,30 @@
    "Translucency Min",
    "Translucency Max"
   ]
+ },
+ "IGC_actor_gBuffer_vertexAnim_VAT_refract/pass1": {
+  "scalars": [
+   "motionBlur intensity",
+   "Vert Anim VAT Playback Speed",
+   "Vert Anim VAT Use Looping Playback",
+   "Vert Anim VAT Use Auto Playback",
+   "Vert Anim VAT Start Frame",
+   "Vert Anim VAT Embedded Data Rounding",
+   "Vert Anim VAT End Frame"
+  ],
+  "vectors": []
+ },
+ "IGC_actor_gBuffer_vertexAnim_VAT_refract/pass2": {
+  "scalars": [
+   "distortion multiplier",
+   "Vert Anim VAT Playback Speed",
+   "Vert Anim VAT Use Looping Playback",
+   "Vert Anim VAT Use Auto Playback",
+   "Vert Anim VAT Start Frame",
+   "Vert Anim VAT Embedded Data Rounding",
+   "Vert Anim VAT End Frame"
+  ],
+  "vectors": []
  },
  "IGC_actor_gbuff_pbr_blood_VAT3": {
   "scalars": [
@@ -2119,6 +2369,14 @@
    "IGC_Blood_Color_1",
    "IGC_Blood_Color_2"
   ]
+ },
+ "IGC_actor_gbuff_pbr_blood_mblur_VAT/pass1": {
+  "scalars": [
+   "motionBlur intensity",
+   "vertAnim_min",
+   "vertAnim_scale"
+  ],
+  "vectors": []
  },
  "IGC_actor_gbuff_pbr_blood_static": {
   "scalars": [
@@ -3820,6 +4078,14 @@
    "color2"
   ]
  },
+ "IGC_vfx_actor_transparent_paint_vertexAnim_lit/pass1": {
+  "scalars": [
+   "motionBlur intensity",
+   "vertAnim_min",
+   "vertAnim_scale"
+  ],
+  "vectors": []
+ },
  "IGC_vfx_flipbookAtlas_mv_6d": {
   "scalars": [
    "emissive multiplier",
@@ -4673,6 +4939,12 @@
   ],
   "vectors": []
  },
+ "X1_SpiritRealm/pass2": {
+  "scalars": [
+   "Fresnel Double Sided"
+  ],
+  "vectors": []
+ },
  "X1_SpiritRealm_Tainted": {
   "scalars": [],
   "vectors": []
@@ -4712,6 +4984,12 @@
    "Vertex Color Influence",
    "Hit Flash Fresnel Slope",
    "Hit Flash Fresnel Power"
+  ],
+  "vectors": []
+ },
+ "X1_SpiritRealm_Tainted/pass2": {
+  "scalars": [
+   "Fresnel Double Sided"
   ],
   "vectors": []
  },
@@ -7209,6 +7487,14 @@
    "Color Global Tint"
   ]
  },
+ "deathScreen_blur/pass1": {
+  "scalars": [
+   "motionBlur intensity",
+   "Motion Blur Velocity Scale",
+   "Blur_Distance"
+  ],
+  "vectors": []
+ },
  "death_damageType_firePseudo_hell": {
   "scalars": [
    "Color Intensity",
@@ -7225,6 +7511,133 @@
  },
  "death_damageType_firePseudo_hell/pass1": {
   "scalars": [],
+  "vectors": []
+ },
+ "decalParticle_add": {
+  "scalars": [
+   "Alpha Dissolve Power Max",
+   "Exposure Compensation"
+  ],
+  "vectors": []
+ },
+ "decalParticle_blend_am2x_cGrad_aMorphMask": {
+  "scalars": [
+   "AlphaMorph Blend Time Max",
+   "AlphaMorph Blend Time Min",
+   "Alpha Dissolve Power Max",
+   "Alpha Noise Multiplier",
+   "Alpha Shape-Noise Multiplier",
+   "Color Dissolve Influence",
+   "Alpha Brightness",
+   "Exposure Compensation"
+  ],
+  "vectors": []
+ },
+ "decalParticle_blend_am2x_cGrad_aMorphMask_noLight": {
+  "scalars": [
+   "AlphaMorph Blend Time Max",
+   "AlphaMorph Blend Time Min",
+   "Alpha Dissolve Power Max",
+   "Alpha Noise Multiplier",
+   "Alpha Shape-Noise Multiplier",
+   "Color Dissolve Influence",
+   "Alpha Brightness"
+  ],
+  "vectors": []
+ },
+ "decalParticle_blend_am2x_cGrad_uvDist_aMask": {
+  "scalars": [
+   "Alpha Dissolve Power Max",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Alpha Brightness",
+   "Exposure Compensation"
+  ],
+  "vectors": []
+ },
+ "decalParticle_blend_uber": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "Alpha Brightness Global",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "Alpha Brightness",
+   "UV Distortion Color Strength",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "UV Distortion Dissolve Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Shape Mask Color Gradient Influence",
+   "Alpha 1 Inverse",
+   "Noise 1 Inverse",
+   "Noise 2 Inverse",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Noise Uber Blend Mode",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "decal_particle_footStep_residual_liquid": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "Alpha Brightness Global",
+   "alpha power tightness",
+   "Normal Intensity",
+   "Specular Reflectance",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Enable Damage Remap"
+  ],
   "vectors": []
  },
  "distortionSphere_lit": {
@@ -7292,6 +7705,47 @@
   "scalars": [],
   "vectors": []
  },
+ "effectDecal_normalColorRoughAOEmis_pbr": {
+  "scalars": [
+   "emissive multiplier",
+   "color lerp",
+   "emissive color lerp",
+   "Min",
+   "Max",
+   "HSV_HueShift",
+   "HSV_Saturation",
+   "HSV_Value",
+   "Env Porosity Curvature Bias",
+   "Alpha Multipler",
+   "Emissive Multiplier - Night",
+   "Speed 1",
+   "Power",
+   "Emissive Multiplier - Day",
+   "Emissive Min",
+   "Env Wetness Override",
+   "Env Wetness Modifier",
+   "Alpha Test Threshold",
+   "Env Do Helltide Mods",
+   "Speed Emissive Pulsing",
+   "Sharpen Middle Value",
+   "Sharpen Width",
+   "Use Sharpen",
+   "Recolor Main Hue Env",
+   "Recolor Hue Range Env",
+   "Recolor Replace Hue Env",
+   "Recolor Saturation Offset Env",
+   "Recolor Value Offset Env",
+   "Recolor Roughness Offset Env",
+   "Enable Recolor Env",
+   "Alpha Test Softness",
+   "Use Alpha color as HSV Mask"
+  ],
+  "vectors": [
+   "color",
+   "emissive color",
+   "color tint"
+  ]
+ },
  "environmentVFX_actor_transparent_lit_fakeDoF_noShadows_noDoF_translucent_mmos": {
   "scalars": [
    "Color Intensity",
@@ -7348,6 +7802,13 @@
    "Color Global Tint",
    "Particle Translucency Color"
   ]
+ },
+ "environmentVFX_actor_transparent_lit_fakeDoF_noShadows_noDoF_translucent_mmos/pass1": {
+  "scalars": [
+   "Alpha Soft Distance",
+   "motionBlur intensity"
+  ],
+  "vectors": []
  },
  "environmentVFX_actor_transparent_lit_noShadows_translucent": {
   "scalars": [
@@ -7950,6 +8411,22 @@
    "Emissive Gradient Color End",
    "hatred color"
   ]
+ },
+ "height_field_water_1_layer_pbr_fwd/pass1": {
+  "scalars": [
+   "flow power",
+   "flow speed",
+   "Env Normal 1 Tiling",
+   "Env Foam 1 Waterfall Curl Flow Speed",
+   "Env Foam 1 Curl Flow Speed",
+   "Env Flow Influence Power",
+   "Env Flow Mask Min",
+   "Env Force Sim Multiplier",
+   "Water FWD Refraction Factor",
+   "Water FWD Refraction Factor Long Shot",
+   "IGC Long Shot Height"
+  ],
+  "vectors": []
  },
  "hero_armorHair": {
   "scalars": [
@@ -12180,6 +12657,28 @@
    "Rimlight Color Add"
   ]
  },
+ "igc_blb_vfx_actor_unique_mephisto_bubble/pass1": {
+  "scalars": [
+   "motionBlur intensity"
+  ],
+  "vectors": []
+ },
+ "igc_blb_vfx_actor_unique_mephisto_bubble/pass2": {
+  "scalars": [
+   "distortion multiplier",
+   "UV Distortion Global Strength",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Shape Mask Color Gradient Influence",
+   "Noise Uber Blend Mode"
+  ],
+  "vectors": []
+ },
  "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd": {
   "scalars": [
    "Color Intensity",
@@ -12271,6 +12770,42 @@
    "Rimlight Color Add"
   ]
  },
+ "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd/pass1": {
+  "scalars": [
+   "motionBlur intensity",
+   "Vert Anim VAT Playback Speed",
+   "Vert Anim VAT Use Looping Playback",
+   "Vert Anim VAT Use Auto Playback",
+   "Vert Anim VAT Start Frame",
+   "Vert Anim VAT Embedded Data Rounding",
+   "Vert Anim VAT End Frame",
+   "Vert Anim VAT Frame Skip"
+  ],
+  "vectors": []
+ },
+ "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd/pass2": {
+  "scalars": [
+   "distortion multiplier",
+   "UV Distortion Global Strength",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Vert Anim VAT Playback Speed",
+   "Vert Anim VAT Use Looping Playback",
+   "Vert Anim VAT Use Auto Playback",
+   "Vert Anim VAT Start Frame",
+   "Vert Anim VAT Embedded Data Rounding",
+   "Vert Anim VAT End Frame",
+   "Shape Mask Color Gradient Influence",
+   "Vert Anim VAT Frame Skip",
+   "Noise Uber Blend Mode"
+  ],
+  "vectors": []
+ },
  "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd_udim": {
   "scalars": [
    "Color Intensity",
@@ -12361,6 +12896,42 @@
    "Rimlight Color Replace",
    "Rimlight Color Add"
   ]
+ },
+ "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd_udim/pass1": {
+  "scalars": [
+   "motionBlur intensity",
+   "Vert Anim VAT Playback Speed",
+   "Vert Anim VAT Use Looping Playback",
+   "Vert Anim VAT Use Auto Playback",
+   "Vert Anim VAT Start Frame",
+   "Vert Anim VAT Embedded Data Rounding",
+   "Vert Anim VAT End Frame",
+   "Vert Anim VAT Frame Skip"
+  ],
+  "vectors": []
+ },
+ "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd_udim/pass2": {
+  "scalars": [
+   "distortion multiplier",
+   "UV Distortion Global Strength",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Vert Anim VAT Playback Speed",
+   "Vert Anim VAT Use Looping Playback",
+   "Vert Anim VAT Use Auto Playback",
+   "Vert Anim VAT Start Frame",
+   "Vert Anim VAT Embedded Data Rounding",
+   "Vert Anim VAT End Frame",
+   "Shape Mask Color Gradient Influence",
+   "Vert Anim VAT Frame Skip",
+   "Noise Uber Blend Mode"
+  ],
+  "vectors": []
  },
  "igc_bloodswipe_NKU": {
   "scalars": [
@@ -12710,6 +13281,28 @@
    "Rimlight Color Replace",
    "Rimlight Color Add"
   ]
+ },
+ "igc_mbv_vfx_actor_unique_mephisto_bubble/pass1": {
+  "scalars": [
+   "motionBlur intensity"
+  ],
+  "vectors": []
+ },
+ "igc_mbv_vfx_actor_unique_mephisto_bubble/pass2": {
+  "scalars": [
+   "distortion multiplier",
+   "UV Distortion Global Strength",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Shape Mask Color Gradient Influence",
+   "Noise Uber Blend Mode"
+  ],
+  "vectors": []
  },
  "igc_nec_golem_opaque_subsurface_pbr_colorLerp": {
   "scalars": [
@@ -15284,6 +15877,16 @@
    "ramp_color_low"
   ]
  },
+ "monster_ghost2/pass2": {
+  "scalars": [
+   "World Z Offset - Vertex Anim",
+   "Enable Vertex Animation",
+   "Ghost Motion Blur Intensity",
+   "Ghost Motion Blur Intensity Max",
+   "Ghost Radial Blur Intensity"
+  ],
+  "vectors": []
+ },
  "monster_ghost_hollowSwipe": {
   "scalars": [
    "Alpha Dissolve Power Max",
@@ -16956,6 +17559,13 @@
    "Ghost_Color",
    "Ghost_Color_2"
   ]
+ },
+ "mount_ghost_armor/pass2": {
+  "scalars": [
+   "Ghost Spike",
+   "Ghost Motion Blur Intensity"
+  ],
+  "vectors": []
  },
  "mount_gsoft": {
   "scalars": [
@@ -18691,6 +19301,12 @@
    "Color Internal Glow"
   ]
  },
+ "mount_opaque_pbr_glass/pass2": {
+  "scalars": [
+   "Screen Distortion 1 Strength"
+  ],
+  "vectors": []
+ },
  "mount_opaque_pbr_hollow": {
   "scalars": [
    "emissive multiplier",
@@ -19398,6 +20014,15 @@
    "Env Dir X",
    "Env Dir Y",
    "Env Dir Z"
+  ],
+  "vectors": []
+ },
+ "npc_mirage/pass1": {
+  "scalars": [
+   "Env Dir X",
+   "Env Dir Y",
+   "Env Dir Z",
+   "Stealth Fresnel Intensity"
   ],
   "vectors": []
  },
@@ -20412,6 +21037,12 @@
    "Blood Color"
   ]
  },
+ "pet_opaque_motionBlur/pass1": {
+  "scalars": [
+   "motionBlur intensity"
+  ],
+  "vectors": []
+ },
  "pet_opaque_necroSkeleton": {
   "scalars": [
    "emissive multiplier",
@@ -20901,6 +21532,30 @@
   "vectors": [
    "emissive color"
   ]
+ },
+ "procgen_water_golem/pass1": {
+  "scalars": [
+   "Fresnel Power",
+   "Fresnel Slope",
+   "Fresnel Double Sided",
+   "Water Golem Fresnel Motion Blur Intensity",
+   "Water Golem Motion Blur Intensity"
+  ],
+  "vectors": []
+ },
+ "procgen_water_golem/pass2": {
+  "scalars": [
+   "Vert Anim Noise Min",
+   "Vert Anim Noise Max",
+   "Vert Anim Noise Direction",
+   "Vert Anim Noise Direction X",
+   "Vert Anim Noise Direction Y",
+   "Vert Anim Noise Direction Z",
+   "Vert Anim Noise Contrast Factor",
+   "Vert Anim Noise Source",
+   "PostFx Distriton Strength"
+  ],
+  "vectors": []
  },
  "prop_chest_resplendent": {
   "scalars": [
@@ -35735,6 +36390,42 @@
    "layered_directional_vector_2"
   ]
  },
+ "scene_def_gbuff_layered_2_directional_blend_vertAnim_wobble_distanceRender_distortion/pass2": {
+  "scalars": [
+   "Post Distortion Global Strength",
+   "Rotation",
+   "Random Range",
+   "Env Vertex Offset Up Multiplier",
+   "Env Rotation Speed",
+   "Env Static Use World Up",
+   "Env Vertical Speed",
+   "Distance Type",
+   "Ignore Z For Distance Render",
+   "PostFX Distance Min",
+   "PostFX Distance Max",
+   "PostFX Falloff Min",
+   "PostFX Falloff Max"
+  ],
+  "vectors": []
+ },
+ "scene_def_gbuff_layered_2_directional_blend_vertAnim_wobble_distanceRender_distortion/pass3": {
+  "scalars": [
+   "Rotation",
+   "Random Range",
+   "Env Vertex Offset Up Multiplier",
+   "Env Rotation Speed",
+   "Env Static Use World Up",
+   "Env Vertical Speed",
+   "Distance Type",
+   "Ignore Z For Distance Render",
+   "PostFX Distance Min",
+   "PostFX Distance Max",
+   "PostFX Falloff Min",
+   "PostFX Falloff Max",
+   "Motion Blur Strength"
+  ],
+  "vectors": []
+ },
  "scene_def_gbuff_layered_2_directional_blend_vertanim_breathing": {
   "scalars": [
    "Metalness",
@@ -38393,6 +39084,25 @@
    "Recolor Roughness Offset Env",
    "Enable Recolor Env",
    "Use Double Sided Normals"
+  ],
+  "vectors": []
+ },
+ "scene_def_gdeca_basic": {
+  "scalars": [
+   "Env Dir X",
+   "Env Dir Y",
+   "Env Dir Z",
+   "Specular Reflectance",
+   "Standard Texture UV Type",
+   "Env World Dye Size",
+   "Env World Dye Active",
+   "PreDyed_Albedo_HueShift",
+   "PreDyed_Albedo_Saturation",
+   "PreDyed_Albedo_Value",
+   "Env World Dye Clamp",
+   "Env World Dye Blend Bias",
+   "Env World Dye Blend Power",
+   "Env World Dye Blend Opacity"
   ],
   "vectors": []
  },
@@ -41539,6 +42249,26 @@
   "vectors": [
    "Color Global Tint"
   ]
+ },
+ "sprint_cat_spectral/pass2": {
+  "scalars": [
+   "Vertex Normal Offset Intensity - Vertex Animation",
+   "Noise Multiply Contrast Factor - Vertex Animation",
+   "Vertex Normal Clamp Min to 0 - Vertex Anim",
+   "World X Offset - Vertex Anim",
+   "World Y Offset - Vertex Anim",
+   "World Z Offset - Vertex Anim",
+   "Wind Direction Offset (Meters) - Vertex Anim",
+   "zSwitch UVsets Noise 3",
+   "zSwitch UVsets Noise 4",
+   "zSwitch UVsets Mask 1",
+   "zSwitch Actor Offset Space",
+   "Fresnel Double Sided",
+   "Ghost Motion Blur Intensity",
+   "Ghost Motion Blur Intensity Max",
+   "Vertex Move Direction"
+  ],
+  "vectors": []
  },
  "store_vfx_actor_blend_uber_unlit_01": {
   "scalars": [
@@ -46725,6 +47455,28 @@
    "Color Global Tint"
   ]
  },
+ "vfx_actor_blend_unique_unlit_spiritRealm_chromaticAberration_postDist_TEST/pass1": {
+  "scalars": [
+   "Alpha Dissolve Power Max",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "UV Distortion 2 V Strength",
+   "UV Distortion 2 U Strength",
+   "Alpha Brightness",
+   "Post Distortion Global Strength",
+   "Alpha Dissolve",
+   "Alpha Soft Distance",
+   "UV Distortion Dissolve Strength",
+   "Invert Soft Alpha",
+   "Alpha 2 Soft Distance",
+   "Use Alpha 2 Soft Distance",
+   "Alpha Dissolve Harshness",
+   "Invert Soft Alpha 2",
+   "Alpha Soft Fade Out Distance",
+   "Use Alpha Soft Fade Out Distance"
+  ],
+  "vectors": []
+ },
  "vfx_actor_blend_unique_waterfall": {
   "scalars": [
    "Color Intensity",
@@ -47850,6 +48602,13 @@
    "Color Global Tint"
   ]
  },
+ "vfx_actor_gBuffer_unique_detailNormal_motionBlur_skinEnabled/pass1": {
+  "scalars": [
+   "motionBlur intensity",
+   "Remote Player Alpha Fade Value"
+  ],
+  "vectors": []
+ },
  "vfx_actor_gSoft_uber_lit_pbr_vertexAnim": {
   "scalars": [
    "Color Intensity",
@@ -48071,6 +48830,12 @@
   "vectors": [
    "Color Global Tint"
   ]
+ },
+ "vfx_actor_gbuffer_simple_lit_pbr_motionBlur_skinEnabled/pass1": {
+  "scalars": [
+   "motionBlur intensity"
+  ],
+  "vectors": []
  },
  "vfx_actor_gbuffer_simple_lit_pbr_pbrTex_skinEnabled": {
   "scalars": [
@@ -50156,6 +50921,12 @@
    "Color Global Tint"
   ]
  },
+ "vfx_actor_uber_portal/pass1": {
+  "scalars": [
+   "motionBlur intensity"
+  ],
+  "vectors": []
+ },
  "vfx_actor_uber_portal_noDOF": {
   "scalars": [
    "Color Intensity",
@@ -50246,6 +51017,12 @@
    "Color Global Tint"
   ]
  },
+ "vfx_actor_uber_portal_noDOF/pass1": {
+  "scalars": [
+   "motionBlur intensity"
+  ],
+  "vectors": []
+ },
  "vfx_actor_unique_ancient_gsoft": {
   "scalars": [
    "Color Intensity",
@@ -50299,6 +51076,12 @@
    "color3",
    "Ghost_Color"
   ]
+ },
+ "vfx_actor_unique_ancient_gsoft/pass1": {
+  "scalars": [
+   "motionBlur intensity"
+  ],
+  "vectors": []
  },
  "vfx_actor_unique_batPlume": {
   "scalars": [
@@ -50906,6 +51689,14 @@
   ],
   "vectors": []
  },
+ "vfx_actor_unique_deathScreen_combined/pass1": {
+  "scalars": [
+   "motionBlur intensity",
+   "Motion Blur Velocity Scale",
+   "Blur_Distance"
+  ],
+  "vectors": []
+ },
  "vfx_actor_unique_dreg_caster_tick_vertexAnimated": {
   "scalars": [
    "Color Intensity",
@@ -51320,6 +52111,12 @@
    "Color Global Tint"
   ]
  },
+ "vfx_actor_unique_hellPortal/pass1": {
+  "scalars": [
+   "motionBlur intensity"
+  ],
+  "vectors": []
+ },
  "vfx_actor_unique_inferno": {
   "scalars": [
    "Color Intensity",
@@ -51377,6 +52174,13 @@
   "vectors": [
    "Color Global Tint"
   ]
+ },
+ "vfx_actor_unique_inferno/pass1": {
+  "scalars": [
+   "motionBlur intensity",
+   "Motion Blur Intensity Max"
+  ],
+  "vectors": []
  },
  "vfx_actor_unique_lightning_twoSided_noAA": {
   "scalars": [
@@ -51649,6 +52453,28 @@
    "Rimlight Color Replace",
    "Rimlight Color Add"
   ]
+ },
+ "vfx_actor_unique_mephisto_bubble/pass1": {
+  "scalars": [
+   "motionBlur intensity"
+  ],
+  "vectors": []
+ },
+ "vfx_actor_unique_mephisto_bubble/pass2": {
+  "scalars": [
+   "distortion multiplier",
+   "UV Distortion Global Strength",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Shape Mask Color Gradient Influence",
+   "Noise Uber Blend Mode"
+  ],
+  "vectors": []
  },
  "vfx_actor_unique_prismatic": {
   "scalars": [
@@ -52265,6 +53091,26 @@
    "Color Global Tint"
   ]
  },
+ "vfx_actor_unique_spiritborn_ruler/pass2": {
+  "scalars": [
+   "Vertex Normal Offset Intensity - Vertex Animation",
+   "Noise Multiply Contrast Factor - Vertex Animation",
+   "Vertex Normal Clamp Min to 0 - Vertex Anim",
+   "World X Offset - Vertex Anim",
+   "World Y Offset - Vertex Anim",
+   "World Z Offset - Vertex Anim",
+   "Wind Direction Offset (Meters) - Vertex Anim",
+   "zSwitch UVsets Noise 3",
+   "zSwitch UVsets Noise 4",
+   "zSwitch UVsets Mask 1",
+   "zSwitch Actor Offset Space",
+   "Fresnel Double Sided",
+   "Ghost Motion Blur Intensity",
+   "Ghost Motion Blur Intensity Max",
+   "Vertex Move Direction"
+  ],
+  "vectors": []
+ },
  "vfx_actor_unique_townPortal": {
   "scalars": [
    "Color Intensity",
@@ -52330,6 +53176,12 @@
   "vectors": [
    "Color Global Tint"
   ]
+ },
+ "vfx_actor_unique_townPortal/pass1": {
+  "scalars": [
+   "motionBlur intensity"
+  ],
+  "vectors": []
  },
  "vfx_actor_unique_townPortal_scrollOfTownPortal": {
   "scalars": [
@@ -52539,6 +53391,10 @@
    "Color Global Tint"
   ]
  },
+ "vfx_actor_unique_treasureGoblin_portal/pass1": {
+  "scalars": [],
+  "vectors": []
+ },
  "vfx_actor_unique_treasureGoblin_portal_noZBuffer": {
   "scalars": [
    "Color Intensity",
@@ -52604,6 +53460,10 @@
   "vectors": [
    "Color Global Tint"
   ]
+ },
+ "vfx_actor_unique_treasureGoblin_portal_noZBuffer/pass1": {
+  "scalars": [],
+  "vectors": []
  },
  "vfx_actor_unique_uber_lit_pbr_pbrTex_membrane": {
   "scalars": [
@@ -52895,6 +53755,13 @@
    "Color Global Tint"
   ]
  },
+ "vfx_actor_unique_zeal_afterimage/pass1": {
+  "scalars": [
+   "motionBlur intensity",
+   "Motion Blur Intensity Max"
+  ],
+  "vectors": []
+ },
  "vfx_actor_unique_zeal_afterimage/pass2": {
   "scalars": [
    "Color Intensity",
@@ -52998,6 +53865,13 @@
    "Color Global Tint"
   ]
  },
+ "vfx_actor_weaponTrail/pass1": {
+  "scalars": [
+   "Swipe Scroll-Shape V Offset",
+   "motionBlur intensity"
+  ],
+  "vectors": []
+ },
  "vfx_actor_weaponTrail_blur": {
   "scalars": [
    "Color Intensity",
@@ -53061,6 +53935,13 @@
    "Color Global Tint"
   ]
  },
+ "vfx_actor_weaponTrail_blur/pass1": {
+  "scalars": [
+   "Swipe Scroll-Shape V Offset",
+   "motionBlur intensity"
+  ],
+  "vectors": []
+ },
  "vfx_actor_weaponTrail_colorGradient_med": {
   "scalars": [
    "Color Intensity",
@@ -53122,6 +54003,12 @@
   "vectors": [
    "Color Global Tint"
   ]
+ },
+ "vfx_actor_weaponTrail_colorGradient_med/pass1": {
+  "scalars": [
+   "motionBlur intensity"
+  ],
+  "vectors": []
  },
  "vfx_actor_weaponTrail_colorGradient_scrollingShapeWrap_med": {
   "scalars": [
@@ -53185,6 +54072,12 @@
    "Color Global Tint"
   ]
  },
+ "vfx_actor_weaponTrail_colorGradient_scrollingShapeWrap_med/pass1": {
+  "scalars": [
+   "motionBlur intensity"
+  ],
+  "vectors": []
+ },
  "vfx_actor_weaponTrail_colorSingle_med": {
   "scalars": [
    "Color Intensity",
@@ -53242,6 +54135,12 @@
   "vectors": [
    "Color Global Tint"
   ]
+ },
+ "vfx_actor_weaponTrail_colorSingle_med/pass1": {
+  "scalars": [
+   "motionBlur intensity"
+  ],
+  "vectors": []
  },
  "vfx_actor_weaponTrail_fresnel_vertexAnim": {
   "scalars": [
@@ -53324,6 +54223,36 @@
    "Color Global Tint"
   ]
  },
+ "vfx_actor_weaponTrail_fresnel_vertexAnim/pass1": {
+  "scalars": [
+   "motionBlur intensity"
+  ],
+  "vectors": []
+ },
+ "vfx_actor_weaponTrail_grounded": {
+  "scalars": [
+   "Alpha Dissolve Power Max",
+   "Alpha Brightness Global",
+   "Alpha Soft Distance",
+   "Env Pom Height",
+   "Normal Intensity",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "Invert Soft Alpha",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Alpha Test Threshold",
+   "Use Vertex Alpha",
+   "Grounded Normal UV Mode",
+   "Grounded AO UV Mode",
+   "Recolor for Helltide Water",
+   "Druid Human Form Alpha",
+   "Remote Player Alpha Fade Value",
+   "Alpha Soft Fade Out Distance",
+   "Use Alpha Soft Fade Out Distance"
+  ],
+  "vectors": []
+ },
  "vfx_actor_weaponTrail_prop_colorGradient_scrollingShapeWrap_unlit": {
   "scalars": [
    "Color Intensity",
@@ -53384,6 +54313,12 @@
   "vectors": [
    "Color Global Tint"
   ]
+ },
+ "vfx_actor_weaponTrail_prop_colorGradient_scrollingShapeWrap_unlit/pass1": {
+  "scalars": [
+   "motionBlur intensity"
+  ],
+  "vectors": []
  },
  "vfx_actor_weaponTrail_unlit": {
   "scalars": [
@@ -53448,6 +54383,13 @@
    "Color Global Tint"
   ]
  },
+ "vfx_actor_weaponTrail_unlit/pass1": {
+  "scalars": [
+   "Swipe Scroll-Shape V Offset",
+   "motionBlur intensity"
+  ],
+  "vectors": []
+ },
  "vfx_actor_weaponTrail_unlit_colorGradient_scrollingShapeWrap": {
   "scalars": [
    "Color Intensity",
@@ -53509,6 +54451,12 @@
   "vectors": [
    "Color Global Tint"
   ]
+ },
+ "vfx_actor_weaponTrail_unlit_colorGradient_scrollingShapeWrap/pass1": {
+  "scalars": [
+   "motionBlur intensity"
+  ],
+  "vectors": []
  },
  "vfx_actor_weaponTrail_vertexAnim": {
   "scalars": [
@@ -53579,6 +54527,12 @@
   "vectors": [
    "Color Global Tint"
   ]
+ },
+ "vfx_actor_weaponTrail_vertexAnim/pass1": {
+  "scalars": [
+   "motionBlur intensity"
+  ],
+  "vectors": []
  },
  "vfx_andariel_stormBlur": {
   "scalars": [
@@ -53774,6 +54728,1910 @@
    "Color Global Tint",
    "color tint"
   ]
+ },
+ "vfx_decal_flowMap_lit_normal_environment": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Noise Multiplier",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "UV Distortion Color Strength",
+   "zSwitch Particle Color Method",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "UV Distortion Dissolve Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "UV Distortion Normal 1 Strength",
+   "Normal Intensity",
+   "particle flow speed",
+   "zSwitch_particleFlow_loop",
+   "particle flow power",
+   "UV Distortion Emissive Map Strength",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Color Saturation",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_parallax_colorNormal_emissiveNoise_med": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "flow speed",
+   "Alpha Brightness Global",
+   "emissive color lerp",
+   "Env Pom Height",
+   "Emissive",
+   "Normal Intensity",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Enable Damage Remap"
+  ],
+  "vectors": [
+   "emissive color"
+  ]
+ },
+ "vfx_decal_parallax_colorNormal_med": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "Alpha Brightness Global",
+   "emissive color lerp",
+   "Env Pom Height",
+   "Normal Intensity",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Enable Damage Remap"
+  ],
+  "vectors": [
+   "emissive color"
+  ]
+ },
+ "vfx_decal_parallax_colorOnly_med": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "Alpha Brightness Global",
+   "Env Pom Height",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Enable Damage Remap"
+  ],
+  "vectors": [
+   "color - glow color"
+  ]
+ },
+ "vfx_decal_parallax_normalAO_emissiveColor": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "Alpha Brightness Global",
+   "Env Pom Max Samples",
+   "Env Pom Min Samples",
+   "Env Pom Shadow Penumbra",
+   "Env Pom Shadow Opacity",
+   "Env Pom Height",
+   "Env Invert Parallax",
+   "Env Invert Heights",
+   "Normal Intensity",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Emissive Gradient Color Mid Point",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Enable Damage Remap"
+  ],
+  "vectors": [
+   "color - glow color",
+   "__Emissive Gradient Color Mid",
+   "___Emissive Gradient Color Top",
+   "_Emissive Gradient Color Bottom"
+  ]
+ },
+ "vfx_decal_parallax_normalOnly_med": {
+  "scalars": [
+   "Alpha Dissolve Power Max",
+   "Alpha Brightness Global",
+   "Env Pom Height",
+   "Normal Intensity",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Alpha Test Threshold",
+   "Mask Emissive By Alpha",
+   "Remote Player Alpha Fade Value"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_uber_lit": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "UV Distortion Global Strength",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "UV Distortion Color Strength",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "UV Distortion Dissolve Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Shape Mask Color Gradient Influence",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Noise Uber Blend Mode",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_uber_lit_2xNormal": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "UV Distortion Color Strength",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "UV Distortion Dissolve Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "UV Distortion Normal 1 Strength",
+   "UV Distortion Normal 2 Strength",
+   "Normal Intensity",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Color Saturation",
+   "Alpha Dissolve Harshness",
+   "Shape Mask Color Gradient Influence",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Noise Uber Blend Mode",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_uber_lit_AO_normal": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Noise Multiplier",
+   "Alpha Shape-Noise Multiplier",
+   "Color Dissolve Influence",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "Normal Intensity",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Noise Uber Blend Mode",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_uber_lit_AO_normal_roughness": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Shape-Noise Multiplier",
+   "Color Dissolve Influence",
+   "Noise 1 - Alpha lerp to white",
+   "Normal Intensity",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_uber_lit_AO_normal_roughness_polarUV": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Noise Multiplier",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "UV Distortion Color Strength",
+   "Noise 1 - Alpha lerp to white",
+   "UV Distortion Dissolve Strength",
+   "UV Distortion Noise1 Strength",
+   "Alpha 1 Use PolarUV",
+   "Normal Intensity",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "SphereMask_2D_Radius",
+   "SphereMask_2D_Hardness",
+   "PolarUV Center Mask",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Single Texture Use PolarUV",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_uber_lit_emissive": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "UV Distortion Global Strength",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "UV Distortion Color Strength",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "UV Distortion Dissolve Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Shape Mask Color Gradient Influence",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Noise Uber Blend Mode",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_uber_lit_emissive_normal_distortion": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "UV Distortion Global Strength",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "UV Distortion Color Strength",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "UV Distortion Dissolve Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "UV Distortion Normal 1 Strength",
+   "Normal Intensity",
+   "UV Distortion Emissive Map Strength",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Shape Mask Color Gradient Influence",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Noise Uber Blend Mode",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_uber_lit_emissive_normal_polarUV": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "UV Distortion Global Strength",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "UV Distortion Color Strength",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "UV Distortion Dissolve Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Alpha 1 Use PolarUV",
+   "UV Distortion Normal 1 Strength",
+   "Normal Intensity",
+   "UV Distortion Emissive Map Strength",
+   "SphereMask_2D_Radius",
+   "SphereMask_2D_Hardness",
+   "PolarUV Center Mask",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Emissive Use PolarUV",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Noise Uber Blend Mode",
+   "Single Texture Use PolarUV",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_uber_lit_emissive_normal_roughness_pbrTex": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Shape-Noise Multiplier",
+   "Color Dissolve Influence",
+   "Noise 1 - Alpha lerp to white",
+   "Normal Intensity",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_uber_lit_emissive_normal_roughness_polarUV": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Noise Multiplier",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "UV Distortion Color Strength",
+   "Noise 1 - Alpha lerp to white",
+   "UV Distortion Dissolve Strength",
+   "UV Distortion Noise1 Strength",
+   "Alpha 1 Use PolarUV",
+   "UV Distortion Normal 1 Strength",
+   "Normal Intensity",
+   "UV Distortion Emissive Map Strength",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "SphereMask_2D_Radius",
+   "SphereMask_2D_Hardness",
+   "PolarUV Center Mask",
+   "UV Distortion Roughness 1 Strength",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Emissive Use PolarUV",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Single Texture Use PolarUV",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_uber_lit_emissive_normal_roughness_worldSpace": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Shape-Noise Multiplier",
+   "Color Dissolve Influence",
+   "UV Distortion Color Strength",
+   "Noise 1 - Alpha lerp to white",
+   "Normal Intensity",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "World Space Texture Scale",
+   "Roughness 1 UV Type",
+   "Normal 1 UV Type",
+   "Noise 1 UV Type",
+   "Dissolve Mask UV Type",
+   "Alpha 3 UV Type",
+   "Emissive UV Type",
+   "Color UV Type",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "World-Space UV Mode",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_uber_lit_emissive_normal_roughness_worldSpace_distortion": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "UV Distortion Global Strength",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "UV Distortion Color Strength",
+   "Noise 1 - Alpha lerp to white",
+   "Normal Intensity",
+   "World Space Texture Scale",
+   "Roughness 1 UV Type",
+   "Normal 1 UV Type",
+   "Noise 1 UV Type",
+   "Dissolve Mask UV Type",
+   "Emissive UV Type",
+   "Color UV Type",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "World-Space UV Mode",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_uber_lit_emissive_normal_roughness_worldSpace_flowmap": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "flow power",
+   "flow speed",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Shape-Noise Multiplier",
+   "Color Dissolve Influence",
+   "Noise 1 - Alpha lerp to white",
+   "Normal Intensity",
+   "World Space Texture Scale",
+   "Roughness 1 UV Type",
+   "Normal 1 UV Type",
+   "Noise 1 UV Type",
+   "Dissolve Mask UV Type",
+   "Emissive UV Type",
+   "Alpha 1 UV Type",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "World-Space UV Mode",
+   "Decal Noise Flowmap Power",
+   "Decal Dissolve Flowmap Power",
+   "Decal Shape Mask Flowmap Power",
+   "Decal Color Flowmap Power",
+   "Decal Normal Flowmap Power",
+   "Decal Emissive Flowmap Power",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Decal Roughness Flowmap Power",
+   "Color 1 UV Type",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_uber_lit_emissive_normal_roughness_worldSpace_flowmap_parallax": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "flow power",
+   "flow speed",
+   "Alpha Brightness Global",
+   "Roughness",
+   "emissive color lerp",
+   "Normal Intensity",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "World Space Texture Scale",
+   "Alpha 1 UV Type",
+   "Color UV Type",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "World-Space UV Mode",
+   "Decal Dissolve Flowmap Power",
+   "Decal Shape Mask Flowmap Power",
+   "Decal Color Flowmap Power",
+   "Decal Normal Flowmap Power",
+   "Decal Emissive Flowmap Power",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Parallax Min Samples",
+   "Parallax Max Samples",
+   "Parallax Height",
+   "Parallax Shadow Opacity",
+   "Parallax Shadow Penumbra",
+   "Decal Roughness Flowmap Power",
+   "Enable Damage Remap"
+  ],
+  "vectors": [
+   "emissive color"
+  ]
+ },
+ "vfx_decal_uber_lit_emissive_polarUV": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "UV Distortion Global Strength",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "UV Distortion Color Strength",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "UV Distortion Dissolve Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Alpha 1 Use PolarUV",
+   "UV Distortion Emissive Map Strength",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "SphereMask_2D_Radius",
+   "SphereMask_2D_Hardness",
+   "PolarUV Center Mask",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Emissive Use PolarUV",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Noise Uber Blend Mode",
+   "Single Texture Use PolarUV",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_uber_lit_noUVDist_noSwipe_flatNormal": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Shape-Noise Multiplier",
+   "Color Dissolve Influence",
+   "Noise 1 - Alpha lerp to white",
+   "Normal Intensity",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_uber_lit_normal": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "UV Distortion Global Strength",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "UV Distortion Color Strength",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "UV Distortion Dissolve Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "UV Distortion Normal 1 Strength",
+   "Normal Intensity",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Shape Mask Color Gradient Influence",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Noise Uber Blend Mode",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_uber_lit_normal_dissolveNormal": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "UV Distortion Global Strength",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "UV Distortion Color Strength",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "UV Distortion Dissolve Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "UV Distortion Normal 1 Strength",
+   "Normal Intensity",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Normal Blend Thickness",
+   "Normal Blend Sharpness",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Shape Mask Color Gradient Influence",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Noise Uber Blend Mode",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_uber_lit_normal_dissolveNormal_polarUV": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "UV Distortion Global Strength",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "UV Distortion Color Strength",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "UV Distortion Dissolve Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Alpha 1 Use PolarUV",
+   "UV Distortion Normal 1 Strength",
+   "Normal Intensity",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "SphereMask_2D_Radius",
+   "SphereMask_2D_Hardness",
+   "PolarUV Center Mask",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Normal Blend Thickness",
+   "Normal Blend Sharpness",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Noise Uber Blend Mode",
+   "Single Texture Use PolarUV",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_uber_lit_normal_emissive": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "UV Distortion Color Strength",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "UV Distortion Dissolve Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "UV Distortion Normal 1 Strength",
+   "Normal Intensity",
+   "UV Distortion Emissive Map Strength",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Color Saturation",
+   "Alpha Dissolve Harshness",
+   "Shape Mask Color Gradient Influence",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Noise Uber Blend Mode",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_uber_lit_normal_polarUV": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "UV Distortion Global Strength",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "UV Distortion Color Strength",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "UV Distortion Dissolve Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Alpha 1 Use PolarUV",
+   "UV Distortion Normal 1 Strength",
+   "Normal Intensity",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "SphereMask_2D_Radius",
+   "SphereMask_2D_Hardness",
+   "PolarUV Center Mask",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Noise Uber Blend Mode",
+   "Single Texture Use PolarUV",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_uber_unlit": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "UV Distortion Global Strength",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "UV Distortion Color Strength",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "UV Distortion Dissolve Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Shape Mask Color Gradient Influence",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Noise Uber Blend Mode",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_uber_unlit_emissive": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "UV Distortion Global Strength",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "UV Distortion Color Strength",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "UV Distortion Dissolve Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Shape Mask Color Gradient Influence",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Noise Uber Blend Mode",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_uber_unlit_emissive_flowmap": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "flow power",
+   "flow speed",
+   "Alpha Brightness Global",
+   "Alpha Noise Multiplier",
+   "Alpha Shape-Noise Multiplier",
+   "Color Dissolve Influence",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "uvScale_global_U",
+   "uvScale_global_V",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Decal Noise Flowmap Power",
+   "Decal Dissolve Flowmap Power",
+   "Decal Shape Mask Flowmap Power",
+   "Decal Color Flowmap Power",
+   "Decal Emissive Flowmap Power",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "WorldSpace UV",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Noise Uber Blend Mode",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_uber_unlit_emissive_polarUV": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "UV Distortion Global Strength",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "UV Distortion Color Strength",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "UV Distortion Dissolve Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Alpha 1 Use PolarUV",
+   "UV Distortion Emissive Map Strength",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "SphereMask_2D_Radius",
+   "SphereMask_2D_Hardness",
+   "PolarUV Center Mask",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Emissive Use PolarUV",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Noise Uber Blend Mode",
+   "Single Texture Use PolarUV",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_uber_unlit_emissive_worldSpace": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "UV Distortion Global Strength",
+   "Alpha Brightness Global",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "UV Distortion Color Strength",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "UV Distortion Dissolve Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "UV Distortion Emissive Map Strength",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "World Space Texture Scale",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Noise 1 UV Type",
+   "Dissolve Mask UV Type",
+   "Alpha 3 UV Type",
+   "Emissive UV Type",
+   "Color UV Type",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "World-Space UV Mode",
+   "Noise 2 UV Type",
+   "Distortion UV Type",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Noise Uber Blend Mode",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_uber_unlit_emissive_worldSpace_2distortion": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "UV Distortion Global Strength",
+   "Alpha Brightness Global",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "UV Distortion 2 V Strength",
+   "UV Distortion 2 U Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "UV Distortion Color Strength",
+   "Noise 1 - Alpha lerp to white",
+   "UV Distortion Dissolve Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Emissive Map Strength",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "World Space Texture Scale",
+   "Noise 1 UV Type",
+   "Dissolve Mask UV Type",
+   "Alpha 3 UV Type",
+   "Emissive UV Type",
+   "Color UV Type",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "World-Space UV Mode",
+   "Distortion UV Type",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Distortion 2 UV Type",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_uber_unlit_noUVDist_noSwipe": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Shape-Noise Multiplier",
+   "Color Dissolve Influence",
+   "Noise 1 - Alpha lerp to white",
+   "Normal Intensity",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_uber_unlit_polarUV": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "UV Distortion Global Strength",
+   "Alpha Brightness Global",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "UV Distortion Color Strength",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "UV Distortion Dissolve Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Alpha 1 Use PolarUV",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "SphereMask_2D_Radius",
+   "SphereMask_2D_Hardness",
+   "PolarUV Center Mask",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Noise Uber Blend Mode",
+   "Single Texture Use PolarUV",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_unique_interactives": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "Alpha Brightness Global",
+   "NavMesh Alpha Control",
+   "Specular Reflectance",
+   "Color Saturation",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_unique_interactives_emisControl": {
+  "scalars": [
+   "Color Intensity",
+   "emissive multiplier",
+   "Alpha Dissolve Power Max",
+   "Alpha Brightness Global",
+   "alpha power",
+   "NavMesh Alpha Control",
+   "Specular Reflectance",
+   "Emissive Min",
+   "Emissive Max",
+   "Color Saturation",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Enable Damage Remap"
+  ],
+  "vectors": [
+   "Env Emissive Color 2"
+  ]
+ },
+ "vfx_decal_unique_interactives_emisControl_stroke": {
+  "scalars": [
+   "Color Intensity",
+   "emissive multiplier",
+   "Alpha Dissolve Power Max",
+   "Alpha Brightness Global",
+   "NavMesh Alpha Control",
+   "Env Emissive - Inner",
+   "Env Emissive - Outer",
+   "Stroke Distance",
+   "Color Saturation",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Enable Damage Remap"
+  ],
+  "vectors": [
+   "Env Color - Inner",
+   "Env Color - Outer"
+  ]
+ },
+ "vfx_decal_unique_interactives_nonSDF": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "Alpha Brightness Global",
+   "Specular Reflectance",
+   "Color Saturation",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_unique_normalAOOnly": {
+  "scalars": [
+   "Alpha Dissolve Power Max",
+   "Alpha Brightness Global",
+   "Alpha Noise Multiplier",
+   "Alpha Shape-Noise Multiplier",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "Normal Intensity",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Alpha Test Threshold",
+   "Remote Player Alpha Fade Value"
+  ],
+  "vectors": []
+ },
+ "vfx_decal_unique_simple_uvDist2_polarUV_lit": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "UV Distortion 2 V Strength",
+   "UV Distortion 2 U Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "UV Distortion Color Strength",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "UV Distortion Dissolve Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Alpha 1 Use PolarUV",
+   "SphereMask_2D_Radius",
+   "SphereMask_2D_Hardness",
+   "PolarUV Center Mask",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Single Texture Use PolarUV",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
  },
  "vfx_ferro_fluid_puddle": {
   "scalars": [
@@ -54095,6 +56953,59 @@
   ],
   "vectors": [
    "Hatred Trail Tip Color"
+  ]
+ },
+ "vfx_hollow_goop_liquid_proc_decal": {
+  "scalars": [
+   "Color Intensity",
+   "Fresnel Power",
+   "Fresnel Strength",
+   "Color Saturation",
+   "Shape Size Threshold",
+   "Shape_Deform",
+   "Shape Border",
+   "Ripple Speed",
+   "Ripple Amount",
+   "Ripple Size",
+   "Shape Deform World Speed",
+   "Shape Deform Base Speed",
+   "Shape Deform Offset",
+   "Surface_Elasticity",
+   "Detail Normal UP Contribution",
+   "Shape Distortion Amount",
+   "Shape Deform Time",
+   "Ripple Depth",
+   "Shape Tension Size",
+   "Ripple UV Effect",
+   "Secondary Noise Input",
+   "Detail Surface Over Shape",
+   "Affected By Direction",
+   "Hollow Goop Edge Alpha Falloff",
+   "Alpha Particle2 Controls only Dissolve",
+   "Shape Deform Time is Shape Deform Time Speed",
+   "Hollow Goop Dissolve Soft Edges",
+   "Hollow Goop Color Intensity 2",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Enable Damage Remap"
+  ],
+  "vectors": [
+   "color",
+   "color2"
   ]
  },
  "vfx_hollow_goop_liquid_proc_particle": {
@@ -58124,6 +61035,13 @@
   ],
   "vectors": []
  },
+ "vfx_ropeOrTrail_blend_uber_lit_pbr_motionBlur/pass1": {
+  "scalars": [
+   "alpha multiplier",
+   "motionBlur intensity"
+  ],
+  "vectors": []
+ },
  "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex": {
   "scalars": [
    "Color Intensity",
@@ -58771,6 +61689,13 @@
   ],
   "vectors": []
  },
+ "vfx_ropeOrTrail_blend_uber_unlit_pbr_motionBlur/pass1": {
+  "scalars": [
+   "alpha multiplier",
+   "motionBlur intensity"
+  ],
+  "vectors": []
+ },
  "vfx_ropeOrTrail_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration": {
   "scalars": [
    "Color Intensity",
@@ -59018,6 +61943,264 @@
    "Per Meter UV - UV Distortion 1",
    "Per Meter UV - Alpha1",
    "Fresnel Double Sided"
+  ],
+  "vectors": []
+ },
+ "vfx_ropeOrTrail_uber_decalTrail": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "Fresnel Power",
+   "Fresnel Slope",
+   "Fresnel Inverse",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "UV Distortion Color Strength",
+   "zSwitch RopeOrTrail Fresnel Method",
+   "Per Meter UV - Color 1",
+   "Per Meter UV - Dissolve Mask",
+   "Per Meter UV - UV Distortion 1",
+   "Per Meter UV - Noise 1",
+   "Per Meter UV - Normal",
+   "Per Meter UV - Noise 2",
+   "Per Meter UV - Alpha1",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "UV Distortion Dissolve Strength",
+   "Fresnel Power Color",
+   "Fresnel Slope Color",
+   "Fresnel Inverse Color",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "UV Distortion normal Strength",
+   "Normal Intensity",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Fresnel Double Sided",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Alpha 2 Soft Distance",
+   "Use Alpha 2 Soft Distance",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Noise Uber Blend Mode",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_ropeOrTrail_uber_decalTrail_parallax_mid": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "Alpha Brightness Global",
+   "Roughness",
+   "emissive color lerp",
+   "Per Meter UV - Color 1",
+   "Per Meter UV - Alpha1",
+   "Normal Intensity",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Parallax Height",
+   "Global Scale U",
+   "Global Scale V",
+   "Enable Damage Remap"
+  ],
+  "vectors": [
+   "emissive color"
+  ]
+ },
+ "vfx_ropeOrTrail_uber_decalTrail_parallax_normalAOOnly_mid": {
+  "scalars": [
+   "Alpha Dissolve Power Max",
+   "Alpha Brightness Global",
+   "Roughness",
+   "Per Meter UV - Color 1",
+   "Per Meter UV - Alpha1",
+   "Normal Intensity",
+   "Alpha Swipe Falloff Min",
+   "Alpha Swipe Falloff Max",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Mask Emissive By Alpha",
+   "Remote Player Alpha Fade Value",
+   "Parallax Height",
+   "Global Scale U",
+   "Global Scale V"
+  ],
+  "vectors": []
+ },
+ "vfx_ropeOrTrail_uber_decalTrail_unlit": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "Fresnel Power",
+   "Fresnel Slope",
+   "Fresnel Inverse",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "UV Distortion Color Strength",
+   "zSwitch RopeOrTrail Fresnel Method",
+   "Per Meter UV - Color 1",
+   "Per Meter UV - Dissolve Mask",
+   "Per Meter UV - UV Distortion 1",
+   "Per Meter UV - Noise 1",
+   "Per Meter UV - Normal",
+   "Per Meter UV - Noise 2",
+   "Per Meter UV - Alpha1",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "UV Distortion Dissolve Strength",
+   "Fresnel Power Color",
+   "Fresnel Slope Color",
+   "Fresnel Inverse Color",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "UV Distortion normal Strength",
+   "Normal Intensity",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Fresnel Double Sided",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "Only Display on Navmesh Surfaces",
+   "Alpha 2 Soft Distance",
+   "Use Alpha 2 Soft Distance",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Noise Uber Blend Mode",
+   "Enable Damage Remap"
+  ],
+  "vectors": []
+ },
+ "vfx_ropeOrTrail_uber_decalTrail_worldSpace_unlit": {
+  "scalars": [
+   "Color Intensity",
+   "Alpha Dissolve Power Max",
+   "Alpha Brightness Global",
+   "Metalness",
+   "Roughness",
+   "Alpha Noise Multiplier",
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "Alpha Shape-Noise Multiplier",
+   "UV Distortion Shape Strength",
+   "Color Dissolve Influence",
+   "UV Distortion Color Strength",
+   "Per Meter UV - UV Distortion 1",
+   "Per Meter UV - Alpha1",
+   "Noise 1 - Alpha lerp to white",
+   "Noise 2 - Alpha lerp to white",
+   "UV Distortion Dissolve Strength",
+   "UV Distortion Noise1 Strength",
+   "UV Distortion Noise2 Strength",
+   "Normal Intensity",
+   "World Space Texture Scale",
+   "Noise 1 - Alpha Multiply",
+   "Noise 2 - Alpha Multiply",
+   "Color UV Type",
+   "Low EV Alpha",
+   "High EV Alpha",
+   "World-Space UV Mode",
+   "Only Display on Navmesh Surfaces",
+   "Color Saturation",
+   "Alpha Test Threshold",
+   "Alpha Dissolve Harshness",
+   "Mask Emissive By Alpha",
+   "Recolor Main Hue VFX",
+   "Recolor Hue Range VFX",
+   "Recolor Roughness Offset VFX",
+   "Recolor Saturation Offset VFX",
+   "Recolor Value Offset VFX",
+   "Recolor Replace Hue VFX",
+   "Secondary Recolor Main Hue VFX",
+   "Secondary Recolor Hue Range VFX",
+   "Secondary Recolor Value Offset VFX",
+   "Secondary Recolor Saturation Offset VFX",
+   "Secondary Recolor Replace Hue VFX",
+   "Enable Recolor VFX",
+   "Remote Player Alpha Fade Value",
+   "Secondary Recolor Value Multiply VFX",
+   "Recolor Value Multiply VFX",
+   "Normal 1 UV Type (Rope or Trail)",
+   "Dissolve Mask UV Type (Rope or Trail)",
+   "Noise 1 UV Type (Rope or Trail)",
+   "Noise 2 UV Type (Rope or Trail)",
+   "Noise Uber Blend Mode",
+   "Enable Damage Remap"
   ],
   "vectors": []
  },

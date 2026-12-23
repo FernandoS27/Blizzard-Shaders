@@ -1,0 +1,6616 @@
+[
+ {
+  "slot": 0,
+  "roots": [
+   "trail"
+  ],
+  "program": "30c1bbb625154eab",
+  "retail": [
+   {
+    "shader": "vfx_ropeOrTrail_uber_decalTrail_unlit",
+    "perm": 7,
+    "flags": 112,
+    "materials": 3,
+    "textures": []
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     3,
+     1,
+     8,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "FOG",
+     0,
+     2,
+     8,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     5,
+     4,
+     1,
+     14,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     5,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     7,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     8,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     10,
+     9,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     11,
+     10,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     12,
+     11,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     13,
+     12,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     7,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     4,
+     4,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     11,
+     12,
+     42,
+     43,
+     44,
+     48,
+     72,
+     73,
+     74,
+     75,
+     95,
+     96
+    ],
+    "cb1": [
+     6,
+     7,
+     8,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     10
+    ],
+    "cb4": [
+     25
+    ],
+    "cb8": [
+     0,
+     1,
+     4,
+     5,
+     8,
+     9,
+     12,
+     13,
+     16,
+     17,
+     20,
+     21
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      3,
+      "linear"
+     ],
+     [
+      "FOG",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      5,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      10,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      11,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      12,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      13,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 1,
+  "roots": [
+   "box"
+  ],
+  "program": "33f5a13daaa52065",
+  "retail": [
+   {
+    "shader": "vfx_decal_uber_lit_emissive_normal_roughness_worldSpace",
+    "perm": 0,
+    "flags": 0,
+    "materials": 57,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_emissive_normal_roughness_worldSpace",
+    "perm": 1,
+    "flags": 16,
+    "materials": 100,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_emissive_normal_roughness_worldSpace_distortion",
+    "perm": 1,
+    "flags": 16,
+    "materials": 10,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_emissive_normal_roughness_worldSpace_distortion",
+    "perm": 3,
+    "flags": 48,
+    "materials": 7,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_emissive_normal_roughness_worldSpace_flowmap",
+    "perm": 6,
+    "flags": 96,
+    "materials": 1,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_emissive_normal_roughness_worldSpace_flowmap",
+    "perm": 8,
+    "flags": 128,
+    "materials": 1,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_emissive_normal_roughness_worldSpace_flowmap",
+    "perm": 30,
+    "flags": 608,
+    "materials": 1,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_emissive_normal_roughness_worldSpace_flowmap",
+    "perm": 39,
+    "flags": 752,
+    "materials": 3,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit_emissive_worldSpace",
+    "perm": 4,
+    "flags": 64,
+    "materials": 9,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit_emissive_worldSpace",
+    "perm": 5,
+    "flags": 80,
+    "materials": 14,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit_emissive_worldSpace",
+    "perm": 6,
+    "flags": 96,
+    "materials": 5,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit_emissive_worldSpace",
+    "perm": 7,
+    "flags": 112,
+    "materials": 69,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit_emissive_worldSpace_2distortion",
+    "perm": 3,
+    "flags": 48,
+    "materials": 11,
+    "textures": []
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     5,
+     1,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     6,
+     2,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     3,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     4,
+     7,
+     6,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     10,
+     5,
+     7,
+     6,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     11,
+     6,
+     7,
+     6,
+     0,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     34,
+     35,
+     36,
+     37,
+     42,
+     43,
+     44,
+     72,
+     73,
+     74,
+     75
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      5,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      9,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 2,
+  "roots": [
+   "box"
+  ],
+  "program": "3c0b01c50cdec0d2",
+  "retail": [
+   {
+    "shader": "vfx_hollow_goop_liquid_proc_decal",
+    "perm": 0,
+    "flags": 0,
+    "materials": 10,
+    "textures": []
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     1,
+     8,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     5,
+     1,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     6,
+     2,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     3,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     4,
+     7,
+     6,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     10,
+     5,
+     7,
+     6,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     11,
+     6,
+     7,
+     6,
+     0,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     34,
+     35,
+     36,
+     37,
+     42,
+     43,
+     44,
+     72,
+     73,
+     74,
+     75
+    ],
+    "cb1": [
+     12
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      5,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      9,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 3,
+  "roots": [
+   "trail"
+  ],
+  "program": "438f6a361b1a0643",
+  "retail": [
+   {
+    "shader": "vfx_ropeOrTrail_uber_decalTrail",
+    "perm": 1,
+    "flags": 16,
+    "materials": 5,
+    "textures": []
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     3,
+     1,
+     8,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     4,
+     4,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     5,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     7,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     8,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     10,
+     9,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     11,
+     10,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     7,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     4,
+     4,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75,
+     80,
+     81,
+     83
+    ],
+    "cb1": [
+     6,
+     7,
+     8,
+     48,
+     49,
+     50,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     10
+    ],
+    "cb4": [
+     25
+    ],
+    "cb8": [
+     0,
+     1,
+     4,
+     5,
+     8,
+     9,
+     12,
+     13
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      3,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      4,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      10,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      11,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 4,
+  "roots": [
+   "trail"
+  ],
+  "program": "4e9f2e9745f729bd",
+  "retail": [
+   {
+    "shader": "vfx_ropeOrTrail_uber_decalTrail",
+    "perm": 3,
+    "flags": 48,
+    "materials": 2,
+    "textures": []
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     3,
+     1,
+     8,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     4,
+     4,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     5,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     7,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     8,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     10,
+     9,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     11,
+     10,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     12,
+     11,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     7,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     4,
+     4,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75,
+     80,
+     81,
+     83
+    ],
+    "cb1": [
+     6,
+     7,
+     8,
+     48,
+     49,
+     50,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     10
+    ],
+    "cb4": [
+     25
+    ],
+    "cb8": [
+     0,
+     1,
+     4,
+     5,
+     8,
+     9,
+     12,
+     13,
+     16,
+     17
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      3,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      4,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      10,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      11,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      12,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 5,
+  "roots": [
+   "box"
+  ],
+  "program": "54e4e5d2c232b5a2",
+  "retail": [
+   {
+    "shader": "DEPRECATED_decal_AO_normalOnly",
+    "perm": 0,
+    "flags": 0,
+    "materials": 16,
+    "textures": []
+   },
+   {
+    "shader": "GENERATED_vfx_decal_uber_lit_emissive_normal_roughness_worldSpaceFull_Default_Medium_Base_516464",
+    "perm": 1,
+    "flags": 16,
+    "materials": 3,
+    "textures": []
+   },
+   {
+    "shader": "decalParticle_add",
+    "perm": 0,
+    "flags": 0,
+    "materials": 3,
+    "textures": []
+   },
+   {
+    "shader": "decalParticle_blend_am2x_cGrad_aMorphMask",
+    "perm": 0,
+    "flags": 0,
+    "materials": 5,
+    "textures": []
+   },
+   {
+    "shader": "decalParticle_blend_am2x_cGrad_aMorphMask_noLight",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": []
+   },
+   {
+    "shader": "decalParticle_blend_am2x_cGrad_uvDist_aMask",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": []
+   },
+   {
+    "shader": "decalParticle_blend_uber",
+    "perm": 2,
+    "flags": 32,
+    "materials": 2,
+    "textures": []
+   },
+   {
+    "shader": "decalParticle_blend_uber",
+    "perm": 5,
+    "flags": 80,
+    "materials": 3,
+    "textures": []
+   },
+   {
+    "shader": "decal_particle_footStep_residual_liquid",
+    "perm": 0,
+    "flags": 0,
+    "materials": 18,
+    "textures": []
+   },
+   {
+    "shader": "effectDecal_normalColorRoughAOEmis_pbr",
+    "perm": 0,
+    "flags": 0,
+    "materials": 5,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_flowMap_lit_normal_environment",
+    "perm": 1,
+    "flags": 16,
+    "materials": 11,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_flowMap_lit_normal_environment",
+    "perm": 2,
+    "flags": 32,
+    "materials": 13,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_parallax_colorNormal_emissiveNoise_med",
+    "perm": 0,
+    "flags": 0,
+    "materials": 39,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_parallax_colorNormal_med",
+    "perm": 0,
+    "flags": 0,
+    "materials": 66,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_parallax_colorOnly_med",
+    "perm": 0,
+    "flags": 0,
+    "materials": 9,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_parallax_normalAO_emissiveColor",
+    "perm": 0,
+    "flags": 0,
+    "materials": 32,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_parallax_normalOnly_med",
+    "perm": 0,
+    "flags": 0,
+    "materials": 91,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit",
+    "perm": 4,
+    "flags": 64,
+    "materials": 12,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit",
+    "perm": 6,
+    "flags": 96,
+    "materials": 11,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit",
+    "perm": 7,
+    "flags": 112,
+    "materials": 6,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_2xNormal",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_2xNormal",
+    "perm": 1,
+    "flags": 16,
+    "materials": 1,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_2xNormal",
+    "perm": 7,
+    "flags": 112,
+    "materials": 3,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_AO_normal",
+    "perm": 0,
+    "flags": 0,
+    "materials": 4,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_AO_normal",
+    "perm": 1,
+    "flags": 16,
+    "materials": 2,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_AO_normal",
+    "perm": 2,
+    "flags": 32,
+    "materials": 35,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_AO_normal",
+    "perm": 3,
+    "flags": 48,
+    "materials": 4,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_AO_normal_roughness",
+    "perm": 0,
+    "flags": 0,
+    "materials": 31,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_AO_normal_roughness",
+    "perm": 1,
+    "flags": 16,
+    "materials": 87,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_AO_normal_roughness_polarUV",
+    "perm": 0,
+    "flags": 0,
+    "materials": 2,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_AO_normal_roughness_polarUV",
+    "perm": 1,
+    "flags": 16,
+    "materials": 1,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_emissive",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_emissive",
+    "perm": 4,
+    "flags": 64,
+    "materials": 21,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_emissive",
+    "perm": 5,
+    "flags": 80,
+    "materials": 8,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_emissive",
+    "perm": 6,
+    "flags": 96,
+    "materials": 24,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_emissive",
+    "perm": 7,
+    "flags": 112,
+    "materials": 28,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_emissive_normal_distortion",
+    "perm": 2,
+    "flags": 32,
+    "materials": 1,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_emissive_normal_distortion",
+    "perm": 4,
+    "flags": 64,
+    "materials": 1,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_emissive_normal_distortion",
+    "perm": 6,
+    "flags": 96,
+    "materials": 15,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_emissive_normal_distortion",
+    "perm": 7,
+    "flags": 112,
+    "materials": 7,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_emissive_normal_polarUV",
+    "perm": 1,
+    "flags": 16,
+    "materials": 1,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_emissive_normal_polarUV",
+    "perm": 2,
+    "flags": 32,
+    "materials": 1,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_emissive_normal_polarUV",
+    "perm": 3,
+    "flags": 48,
+    "materials": 38,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_emissive_normal_roughness_pbrTex",
+    "perm": 0,
+    "flags": 0,
+    "materials": 65,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_emissive_normal_roughness_pbrTex",
+    "perm": 1,
+    "flags": 16,
+    "materials": 196,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_emissive_normal_roughness_polarUV",
+    "perm": 0,
+    "flags": 0,
+    "materials": 17,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_emissive_normal_roughness_polarUV",
+    "perm": 1,
+    "flags": 16,
+    "materials": 11,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_emissive_polarUV",
+    "perm": 1,
+    "flags": 16,
+    "materials": 6,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_emissive_polarUV",
+    "perm": 2,
+    "flags": 32,
+    "materials": 10,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_emissive_polarUV",
+    "perm": 3,
+    "flags": 48,
+    "materials": 86,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_noUVDist_noSwipe_flatNormal",
+    "perm": 0,
+    "flags": 0,
+    "materials": 8,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_noUVDist_noSwipe_flatNormal",
+    "perm": 1,
+    "flags": 16,
+    "materials": 62,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_normal",
+    "perm": 0,
+    "flags": 0,
+    "materials": 22,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_normal",
+    "perm": 2,
+    "flags": 32,
+    "materials": 29,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_normal",
+    "perm": 3,
+    "flags": 48,
+    "materials": 2,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_normal",
+    "perm": 4,
+    "flags": 64,
+    "materials": 55,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_normal",
+    "perm": 5,
+    "flags": 80,
+    "materials": 21,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_normal",
+    "perm": 6,
+    "flags": 96,
+    "materials": 31,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_normal",
+    "perm": 7,
+    "flags": 112,
+    "materials": 30,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_normal_dissolveNormal",
+    "perm": 0,
+    "flags": 0,
+    "materials": 25,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_normal_dissolveNormal",
+    "perm": 1,
+    "flags": 16,
+    "materials": 2,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_normal_dissolveNormal",
+    "perm": 2,
+    "flags": 32,
+    "materials": 16,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_normal_dissolveNormal",
+    "perm": 3,
+    "flags": 48,
+    "materials": 3,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_normal_dissolveNormal",
+    "perm": 4,
+    "flags": 64,
+    "materials": 38,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_normal_dissolveNormal",
+    "perm": 5,
+    "flags": 80,
+    "materials": 15,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_normal_dissolveNormal",
+    "perm": 6,
+    "flags": 96,
+    "materials": 82,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_normal_dissolveNormal",
+    "perm": 7,
+    "flags": 112,
+    "materials": 11,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_normal_dissolveNormal_polarUV",
+    "perm": 1,
+    "flags": 16,
+    "materials": 3,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_normal_dissolveNormal_polarUV",
+    "perm": 3,
+    "flags": 48,
+    "materials": 32,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_normal_emissive",
+    "perm": 2,
+    "flags": 32,
+    "materials": 4,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_normal_emissive",
+    "perm": 4,
+    "flags": 64,
+    "materials": 2,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_normal_emissive",
+    "perm": 5,
+    "flags": 80,
+    "materials": 1,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_normal_emissive",
+    "perm": 7,
+    "flags": 112,
+    "materials": 7,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_normal_polarUV",
+    "perm": 0,
+    "flags": 0,
+    "materials": 2,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_normal_polarUV",
+    "perm": 1,
+    "flags": 16,
+    "materials": 11,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_normal_polarUV",
+    "perm": 2,
+    "flags": 32,
+    "materials": 13,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_lit_normal_polarUV",
+    "perm": 3,
+    "flags": 48,
+    "materials": 69,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit",
+    "perm": 0,
+    "flags": 0,
+    "materials": 11,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit",
+    "perm": 2,
+    "flags": 32,
+    "materials": 3,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit",
+    "perm": 4,
+    "flags": 64,
+    "materials": 22,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit",
+    "perm": 5,
+    "flags": 80,
+    "materials": 9,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit",
+    "perm": 6,
+    "flags": 96,
+    "materials": 47,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit",
+    "perm": 7,
+    "flags": 112,
+    "materials": 33,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit_emissive",
+    "perm": 0,
+    "flags": 0,
+    "materials": 3,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit_emissive",
+    "perm": 2,
+    "flags": 32,
+    "materials": 2,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit_emissive",
+    "perm": 3,
+    "flags": 48,
+    "materials": 8,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit_emissive",
+    "perm": 4,
+    "flags": 64,
+    "materials": 60,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit_emissive",
+    "perm": 5,
+    "flags": 80,
+    "materials": 49,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit_emissive",
+    "perm": 6,
+    "flags": 96,
+    "materials": 71,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit_emissive",
+    "perm": 7,
+    "flags": 112,
+    "materials": 90,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit_emissive_flowmap",
+    "perm": 16,
+    "flags": 256,
+    "materials": 2,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit_emissive_flowmap",
+    "perm": 18,
+    "flags": 288,
+    "materials": 1,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit_emissive_flowmap",
+    "perm": 21,
+    "flags": 336,
+    "materials": 2,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit_emissive_flowmap",
+    "perm": 22,
+    "flags": 352,
+    "materials": 2,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit_emissive_flowmap",
+    "perm": 35,
+    "flags": 560,
+    "materials": 1,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit_emissive_flowmap",
+    "perm": 67,
+    "flags": 1328,
+    "materials": 6,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit_emissive_flowmap",
+    "perm": 78,
+    "flags": 1504,
+    "materials": 1,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit_emissive_flowmap",
+    "perm": 79,
+    "flags": 1520,
+    "materials": 2,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit_emissive_polarUV",
+    "perm": 0,
+    "flags": 0,
+    "materials": 3,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit_emissive_polarUV",
+    "perm": 1,
+    "flags": 16,
+    "materials": 3,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit_emissive_polarUV",
+    "perm": 2,
+    "flags": 32,
+    "materials": 92,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit_emissive_polarUV",
+    "perm": 3,
+    "flags": 48,
+    "materials": 182,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit_noUVDist_noSwipe",
+    "perm": 1,
+    "flags": 16,
+    "materials": 67,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit_polarUV",
+    "perm": 2,
+    "flags": 32,
+    "materials": 55,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_uber_unlit_polarUV",
+    "perm": 3,
+    "flags": 48,
+    "materials": 133,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_unique_interactives",
+    "perm": 0,
+    "flags": 0,
+    "materials": 191,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_unique_interactives_emisControl",
+    "perm": 0,
+    "flags": 0,
+    "materials": 12,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_unique_interactives_emisControl_stroke",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_unique_interactives_nonSDF",
+    "perm": 0,
+    "flags": 0,
+    "materials": 38,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_unique_normalAOOnly",
+    "perm": 0,
+    "flags": 0,
+    "materials": 56,
+    "textures": []
+   },
+   {
+    "shader": "vfx_decal_unique_simple_uvDist2_polarUV_lit",
+    "perm": 1,
+    "flags": 16,
+    "materials": 4,
+    "textures": []
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     5,
+     1,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     6,
+     2,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     3,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     4,
+     7,
+     6,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     10,
+     5,
+     7,
+     6,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     11,
+     6,
+     7,
+     6,
+     0,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     34,
+     35,
+     36,
+     37,
+     42,
+     43,
+     44,
+     72,
+     73,
+     74,
+     75
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      5,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      9,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 6,
+  "roots": [
+   "trail"
+  ],
+  "program": "5bb13a46c9576738",
+  "retail": [
+   {
+    "shader": "vfx_ropeOrTrail_uber_decalTrail_worldSpace_unlit",
+    "perm": 7,
+    "flags": 112,
+    "materials": 8,
+    "textures": []
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     3,
+     1,
+     8,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     4,
+     4,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     5,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     7,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     8,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     10,
+     9,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     11,
+     10,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     12,
+     11,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     13,
+     12,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     14,
+     13,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     7,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     4,
+     4,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75,
+     80,
+     81,
+     83
+    ],
+    "cb1": [
+     2,
+     3,
+     6,
+     7,
+     8,
+     48,
+     49,
+     50,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     10
+    ],
+    "cb4": [
+     25
+    ],
+    "cb8": [
+     0,
+     1,
+     4,
+     5,
+     8,
+     9,
+     12,
+     13,
+     16,
+     17,
+     20,
+     21
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      3,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      4,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      10,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      11,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      12,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      13,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      14,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 7,
+  "roots": [
+   "trail"
+  ],
+  "program": "6a6cc238c36d6c79",
+  "retail": [
+   {
+    "shader": "vfx_ropeOrTrail_uber_decalTrail_worldSpace_unlit",
+    "perm": 5,
+    "flags": 80,
+    "materials": 6,
+    "textures": []
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     3,
+     1,
+     8,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     4,
+     4,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     5,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     7,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     8,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     10,
+     9,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     11,
+     10,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     12,
+     11,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     13,
+     12,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     7,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     4,
+     4,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75,
+     80,
+     81,
+     83
+    ],
+    "cb1": [
+     2,
+     3,
+     6,
+     7,
+     8,
+     48,
+     49,
+     50,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     10
+    ],
+    "cb4": [
+     25
+    ],
+    "cb8": [
+     0,
+     1,
+     4,
+     5,
+     8,
+     9,
+     12,
+     13,
+     16,
+     17
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      3,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      4,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      10,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      11,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      12,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      13,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 8,
+  "roots": [
+   "surface"
+  ],
+  "program": "6a7d78b1603b1739",
+  "retail": [
+   {
+    "shader": "scene_def_gdeca_basic",
+    "perm": 0,
+    "flags": 0,
+    "materials": 8,
+    "textures": []
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     4,
+     4,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     5,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     7,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     8,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     5,
+     7,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     6,
+     8,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     9,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     10,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     10,
+     11,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     11,
+     12,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     13,
+     13,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     14,
+     14,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     15,
+     15,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     16,
+     16,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     17,
+     17,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     18,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     34,
+     35,
+     36,
+     37,
+     38,
+     39,
+     40,
+     42,
+     43,
+     44,
+     72,
+     73,
+     74,
+     75,
+     80,
+     81,
+     83
+    ],
+    "cb2": [
+     10
+    ],
+    "cb8": [
+     0,
+     1,
+     4,
+     5,
+     8,
+     9,
+     12,
+     13,
+     16,
+     17
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      5,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      9,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      13,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      16,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      17,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      4,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 9,
+  "roots": [
+   "trail"
+  ],
+  "program": "6f9a502ce1031ff2",
+  "retail": [
+   {
+    "shader": "vfx_ropeOrTrail_uber_decalTrail",
+    "perm": 0,
+    "flags": 0,
+    "materials": 2,
+    "textures": []
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     3,
+     1,
+     8,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     4,
+     4,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     5,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     7,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     8,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     10,
+     9,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     11,
+     10,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     12,
+     11,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     7,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     4,
+     4,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75,
+     80,
+     81,
+     83
+    ],
+    "cb1": [
+     6,
+     7,
+     8,
+     48,
+     49,
+     50,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     10
+    ],
+    "cb4": [
+     25
+    ],
+    "cb8": [
+     0,
+     1,
+     4,
+     5,
+     8,
+     9,
+     12,
+     13,
+     16,
+     17
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      3,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      4,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      10,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      11,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      12,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 10,
+  "roots": [
+   "trail"
+  ],
+  "program": "89c5d99c304f1a7b",
+  "retail": [
+   {
+    "shader": "vfx_ropeOrTrail_uber_decalTrail",
+    "perm": 6,
+    "flags": 96,
+    "materials": 4,
+    "textures": []
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     3,
+     1,
+     8,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     4,
+     4,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     5,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     7,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     8,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     10,
+     9,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     11,
+     10,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     12,
+     11,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     13,
+     12,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     14,
+     13,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     7,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     4,
+     4,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75,
+     80,
+     81,
+     83
+    ],
+    "cb1": [
+     6,
+     7,
+     8,
+     48,
+     49,
+     50,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     10
+    ],
+    "cb4": [
+     25
+    ],
+    "cb8": [
+     0,
+     1,
+     4,
+     5,
+     8,
+     9,
+     12,
+     13,
+     16,
+     17,
+     20,
+     21,
+     24,
+     25
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      3,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      4,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      10,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      11,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      12,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      13,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      14,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 11,
+  "roots": [
+   "box"
+  ],
+  "program": "9321183bf25252b3",
+  "retail": [
+   {
+    "shader": "vfx_decal_uber_lit_emissive_normal_roughness_worldSpace_flowmap_parallax",
+    "perm": 4,
+    "flags": 64,
+    "materials": 1,
+    "textures": []
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     3,
+     4,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     5,
+     1,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     6,
+     2,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     3,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     4,
+     7,
+     6,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     10,
+     5,
+     7,
+     6,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     11,
+     6,
+     7,
+     6,
+     0,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     34,
+     35,
+     36,
+     37,
+     42,
+     43,
+     44,
+     72,
+     73,
+     74,
+     75
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      5,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      9,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      3,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 12,
+  "roots": [
+   "trail"
+  ],
+  "program": "b483696b4e45430b",
+  "retail": [
+   {
+    "shader": "vfx_ropeOrTrail_uber_decalTrail",
+    "perm": 7,
+    "flags": 112,
+    "materials": 20,
+    "textures": []
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     3,
+     1,
+     8,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     4,
+     4,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     5,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     7,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     8,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     10,
+     9,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     11,
+     10,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     12,
+     11,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     13,
+     12,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     7,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     4,
+     4,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75,
+     80,
+     81,
+     83
+    ],
+    "cb1": [
+     6,
+     7,
+     8,
+     48,
+     49,
+     50,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     10
+    ],
+    "cb4": [
+     25
+    ],
+    "cb8": [
+     0,
+     1,
+     4,
+     5,
+     8,
+     9,
+     12,
+     13,
+     16,
+     17,
+     20,
+     21
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      3,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      4,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      10,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      11,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      12,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      13,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 13,
+  "roots": [
+   "surface"
+  ],
+  "program": "b647870b7525939f",
+  "retail": [
+   {
+    "shader": "vfx_actor_weaponTrail_grounded",
+    "perm": 0,
+    "flags": 0,
+    "materials": 7,
+    "textures": []
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     3,
+     1,
+     8,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     2,
+     8,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     4,
+     4,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     5,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     7,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     8,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     10,
+     9,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     5,
+     7,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     6,
+     8,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     9,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     10,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     10,
+     11,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     11,
+     12,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     13,
+     13,
+     7,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     14,
+     14,
+     7,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     15,
+     15,
+     7,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     16,
+     16,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     17,
+     17,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     18,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     34,
+     35,
+     36,
+     37,
+     38,
+     39,
+     40,
+     72,
+     73,
+     74,
+     75,
+     80,
+     81,
+     83
+    ],
+    "cb2": [
+     0,
+     10
+    ],
+    "cb8": [
+     0,
+     1,
+     4,
+     5,
+     8,
+     9,
+     12,
+     13,
+     16,
+     17,
+     20,
+     21
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      5,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      9,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      13,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      16,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      17,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      3,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      4,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "COLOR",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "nointerpolation"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      10,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 14,
+  "roots": [
+   "trail"
+  ],
+  "program": "f4594eb25ded29bc",
+  "retail": [
+   {
+    "shader": "vfx_ropeOrTrail_uber_decalTrail_parallax_mid",
+    "perm": 1,
+    "flags": 16,
+    "materials": 1,
+    "textures": []
+   },
+   {
+    "shader": "vfx_ropeOrTrail_uber_decalTrail_parallax_mid",
+    "perm": 2,
+    "flags": 32,
+    "materials": 7,
+    "textures": []
+   },
+   {
+    "shader": "vfx_ropeOrTrail_uber_decalTrail_parallax_normalAOOnly_mid",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": []
+   },
+   {
+    "shader": "vfx_ropeOrTrail_uber_decalTrail_parallax_normalAOOnly_mid",
+    "perm": 1,
+    "flags": 16,
+    "materials": 3,
+    "textures": []
+   },
+   {
+    "shader": "vfx_ropeOrTrail_uber_decalTrail_parallax_normalAOOnly_mid",
+    "perm": 2,
+    "flags": 32,
+    "materials": 4,
+    "textures": []
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     3,
+     1,
+     8,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     4,
+     4,
+     7,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     5,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     7,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     8,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "streams": [
+    [
+     "POSITION",
+     0,
+     0,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "NORMAL",
+     0,
+     1,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     1,
+     3,
+     15,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     5,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TANGENT",
+     0,
+     6,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_VertexID",
+     0,
+     7,
+     1,
+     0,
+     6,
+     1,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     4,
+     4,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     72,
+     73,
+     74,
+     75,
+     80,
+     81,
+     83
+    ],
+    "cb1": [
+     6,
+     7,
+     8,
+     48,
+     49,
+     50,
+     56,
+     57,
+     58,
+     59
+    ],
+    "cb2": [
+     10
+    ],
+    "cb4": [
+     25
+    ],
+    "cb8": [
+     0,
+     1,
+     4,
+     5
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "POSITION",
+      0,
+      ""
+     ],
+     [
+      "NORMAL",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      0,
+      ""
+     ],
+     [
+      "COLOR",
+      1,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      0,
+      ""
+     ],
+     [
+      "TEXCOORD",
+      1,
+      ""
+     ],
+     [
+      "TANGENT",
+      0,
+      ""
+     ],
+     [
+      "SV_VertexID",
+      0,
+      ""
+     ]
+    ],
+    "out": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      3,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      4,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ]
+    ]
+   },
+   "features": 0
+  }
+ }
+]

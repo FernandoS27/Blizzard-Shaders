@@ -23396,6 +23396,272 @@
  {
   "slot": 44,
   "roots": [
+   "screen_vector"
+  ],
+  "program": "12fc8bc586b50994",
+  "retail": [
+   {
+    "shader": "vfx_actor_blend_unique_unlit_spiritRealm_chromaticAberration_postDist_TEST",
+    "perm": 0,
+    "flags": 0,
+    "materials": 4,
+    "textures": [
+     105,
+     39,
+     94,
+     12,
+     106
+    ],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     3,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     4,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     3,
+     1,
+     8,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     2,
+     1,
+     1,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     3,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     4,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_IsFrontFace",
+     0,
+     5,
+     1,
+     0,
+     9,
+     1,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     3,
+     3,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     1,
+     0,
+     1,
+     1,
+     14,
+     0
+    ],
+    [
+     1,
+     0,
+     2,
+     2,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     1,
+     1,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     2,
+     2,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     3,
+     3,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     4,
+     4,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     46,
+     47,
+     49,
+     50,
+     107
+    ],
+    "cb1": [
+     10,
+     11,
+     12,
+     13,
+     14,
+     71
+    ],
+    "cb3": [
+     58
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      3,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ],
+     [
+      "SV_IsFrontFace",
+      0,
+      "nointerpolation"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 45,
+  "roots": [
    "actor_forward"
   ],
   "program": "137d77549f91451e",
@@ -23673,7 +23939,7 @@
   }
  },
  {
-  "slot": 45,
+  "slot": 46,
   "roots": [
    "particle_unique"
   ],
@@ -24042,7 +24308,7 @@
   }
  },
  {
-  "slot": 46,
+  "slot": 47,
   "roots": [
    "gbuffer_blend"
   ],
@@ -24486,7 +24752,7 @@
   }
  },
  {
-  "slot": 47,
+  "slot": 48,
   "roots": [
    "gbuffer_blend"
   ],
@@ -24910,7 +25176,7 @@
   }
  },
  {
-  "slot": 48,
+  "slot": 49,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -25506,7 +25772,7 @@
   }
  },
  {
-  "slot": 49,
+  "slot": 50,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -26068,7 +26334,7 @@
   }
  },
  {
-  "slot": 50,
+  "slot": 51,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -26631,7 +26897,7 @@
   }
  },
  {
-  "slot": 51,
+  "slot": 52,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -27031,7 +27297,7 @@
   }
  },
  {
-  "slot": 52,
+  "slot": 53,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -27604,7 +27870,7 @@
   }
  },
  {
-  "slot": 53,
+  "slot": 54,
   "roots": [
    "particle"
   ],
@@ -28086,7 +28352,7 @@
   }
  },
  {
-  "slot": 54,
+  "slot": 55,
   "roots": [
    "particle"
   ],
@@ -28517,7 +28783,7 @@
   }
  },
  {
-  "slot": 55,
+  "slot": 56,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -29041,7 +29307,7 @@
   }
  },
  {
-  "slot": 56,
+  "slot": 57,
   "roots": [
    "trail_lit"
   ],
@@ -29929,7 +30195,7 @@
   }
  },
  {
-  "slot": 57,
+  "slot": 58,
   "roots": [
    "actor_forward"
   ],
@@ -30318,7 +30584,7 @@
   }
  },
  {
-  "slot": 58,
+  "slot": 59,
   "roots": [
    "particle"
   ],
@@ -30771,7 +31037,7 @@
   }
  },
  {
-  "slot": 59,
+  "slot": 60,
   "roots": [
    "actor_forward"
   ],
@@ -30957,7 +31223,7 @@
   }
  },
  {
-  "slot": 60,
+  "slot": 61,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -31991,7 +32257,7 @@
   }
  },
  {
-  "slot": 61,
+  "slot": 62,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -32462,7 +32728,7 @@
   }
  },
  {
-  "slot": 62,
+  "slot": 63,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -33038,7 +33304,7 @@
   }
  },
  {
-  "slot": 63,
+  "slot": 64,
   "roots": [
    "trail"
   ],
@@ -33499,7 +33765,7 @@
   }
  },
  {
-  "slot": 64,
+  "slot": 65,
   "roots": [
    "gbuffer_blend"
   ],
@@ -33911,7 +34177,287 @@
   }
  },
  {
-  "slot": 65,
+  "slot": 66,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "192551fb4f3ea112",
+  "retail": [
+   {
+    "shader": "height_field_water_1_layer_pbr_fwd",
+    "perm": 0,
+    "flags": 0,
+    "materials": 2,
+    "textures": [
+     45,
+     88,
+     191,
+     108,
+     39,
+     10
+    ],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     3,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     4,
+     3,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     5,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     6,
+     15,
+     3,
+     0,
+     3,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     4,
+     4,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     1,
+     0,
+     1,
+     1,
+     14,
+     0
+    ],
+    [
+     1,
+     0,
+     2,
+     2,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     1,
+     1,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     2,
+     2,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     3,
+     3,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     4,
+     4,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     5,
+     5,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     1,
+     42,
+     43,
+     44,
+     46,
+     47,
+     48,
+     49,
+     50,
+     107
+    ],
+    "cb1": [
+     10,
+     11,
+     12
+    ],
+    "cb4": [
+     28,
+     46,
+     47,
+     49
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 67,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -34418,7 +34964,250 @@
   }
  },
  {
-  "slot": 66,
+  "slot": 68,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "19c66dde9571a789",
+  "retail": [
+   {
+    "shader": "procgen_water_golem",
+    "perm": 0,
+    "flags": 0,
+    "materials": 2,
+    "textures": [
+     44,
+     10,
+     159
+    ],
+    "pass": 2
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     2,
+     15,
+     4,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     3,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     3,
+     12,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     10,
+     4,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     11,
+     5,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     1,
+     1,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     2,
+     2,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     1,
+     34,
+     35,
+     36,
+     42,
+     43,
+     44,
+     107
+    ],
+    "cb1": [
+     12
+    ],
+    "cb2": [
+     8,
+     9
+    ],
+    "cb8": [
+     0,
+     1
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      10,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      11,
+      "linear"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 69,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -35007,7 +35796,7 @@
   }
  },
  {
-  "slot": 67,
+  "slot": 70,
   "roots": [
    "gbuffer_blend"
   ],
@@ -35577,7 +36366,7 @@
   }
  },
  {
-  "slot": 68,
+  "slot": 71,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -36101,7 +36890,7 @@
   }
  },
  {
-  "slot": 69,
+  "slot": 72,
   "roots": [
    "actor_forward"
   ],
@@ -36947,7 +37736,180 @@
   }
  },
  {
-  "slot": 70,
+  "slot": 73,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "1d4ff69c884045d1",
+  "retail": [
+   {
+    "shader": "scene_def_gbuff_layered_2_directional_blend_vertAnim_wobble_distanceRender_distortion",
+    "perm": 0,
+    "flags": 0,
+    "materials": 4,
+    "textures": [
+     10
+    ],
+    "pass": 3
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     3,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     2,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     8,
+     8,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     11,
+     13,
+     34,
+     35,
+     42,
+     43,
+     44,
+     46,
+     47,
+     107
+    ],
+    "cb1": [
+     11,
+     12,
+     13,
+     71
+    ],
+    "cb8": [
+     0,
+     1
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 74,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -37926,7 +38888,7 @@
   }
  },
  {
-  "slot": 71,
+  "slot": 75,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -38479,7 +39441,7 @@
   }
  },
  {
-  "slot": 72,
+  "slot": 76,
   "roots": [
    "gbuffer_blend"
   ],
@@ -38853,7 +39815,7 @@
   }
  },
  {
-  "slot": 73,
+  "slot": 77,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -39835,7 +40797,7 @@
   }
  },
  {
-  "slot": 74,
+  "slot": 78,
   "roots": [
    "actor_forward"
   ],
@@ -40805,7 +41767,7 @@
   }
  },
  {
-  "slot": 75,
+  "slot": 79,
   "roots": [
    "gbuffer_blend"
   ],
@@ -41281,7 +42243,7 @@
   }
  },
  {
-  "slot": 76,
+  "slot": 80,
   "roots": [
    "actor_forward"
   ],
@@ -42094,7 +43056,7 @@
   }
  },
  {
-  "slot": 77,
+  "slot": 81,
   "roots": [
    "gbuffer_blend"
   ],
@@ -42683,7 +43645,7 @@
   }
  },
  {
-  "slot": 78,
+  "slot": 82,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -43542,7 +44504,7 @@
   }
  },
  {
-  "slot": 79,
+  "slot": 83,
   "roots": [
    "actor_forward"
   ],
@@ -43933,7 +44895,7 @@
   }
  },
  {
-  "slot": 80,
+  "slot": 84,
   "roots": [
    "actor_forward"
   ],
@@ -44261,7 +45223,7 @@
   }
  },
  {
-  "slot": 81,
+  "slot": 85,
   "roots": [
    "actor_forward"
   ],
@@ -45143,7 +46105,7 @@
   }
  },
  {
-  "slot": 82,
+  "slot": 86,
   "roots": [
    "actor_forward"
   ],
@@ -45872,7 +46834,7 @@
   }
  },
  {
-  "slot": 83,
+  "slot": 87,
   "roots": [
    "particle_flipbook"
   ],
@@ -46341,7 +47303,7 @@
   }
  },
  {
-  "slot": 84,
+  "slot": 88,
   "roots": [
    "actor_forward"
   ],
@@ -46647,7 +47609,278 @@
   }
  },
  {
-  "slot": 85,
+  "slot": 89,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "224d57579c9298a1",
+  "retail": [
+   {
+    "shader": "IGC_BLB_FX_vein_actor_unique_mephisto_bubble",
+    "perm": 9,
+    "flags": 48,
+    "materials": 1,
+    "textures": [
+     105,
+     98,
+     97
+    ],
+    "pass": 2
+   },
+   {
+    "shader": "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat",
+    "perm": 3,
+    "flags": 48,
+    "materials": 5,
+    "textures": [
+     105,
+     98,
+     97
+    ],
+    "pass": 2
+   },
+   {
+    "shader": "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat_static",
+    "perm": 3,
+    "flags": 48,
+    "materials": 1,
+    "textures": [
+     105,
+     98,
+     97
+    ],
+    "pass": 2
+   },
+   {
+    "shader": "igc_blb_vfx_actor_unique_mephisto_bubble",
+    "perm": 9,
+    "flags": 48,
+    "materials": 1,
+    "textures": [
+     105,
+     98,
+     97
+    ],
+    "pass": 2
+   },
+   {
+    "shader": "igc_mbv_vfx_actor_unique_mephisto_bubble",
+    "perm": 9,
+    "flags": 48,
+    "materials": 1,
+    "textures": [
+     105,
+     98,
+     97
+    ],
+    "pass": 2
+   },
+   {
+    "shader": "vfx_actor_unique_mephisto_bubble",
+    "perm": 3,
+    "flags": 48,
+    "materials": 1,
+    "textures": [
+     105,
+     98,
+     97
+    ],
+    "pass": 2
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     1,
+     8,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     3,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     4,
+     15,
+     3,
+     0,
+     3,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     3,
+     3,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     1,
+     1,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     2,
+     2,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     107
+    ],
+    "cb1": [
+     10,
+     11,
+     12,
+     71
+    ],
+    "cb3": [
+     58
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 90,
   "roots": [
    "actor_forward"
   ],
@@ -47141,7 +48374,7 @@
   }
  },
  {
-  "slot": 86,
+  "slot": 91,
   "roots": [
    "actor_forward"
   ],
@@ -48109,7 +49342,7 @@
   }
  },
  {
-  "slot": 87,
+  "slot": 92,
   "roots": [
    "particle"
   ],
@@ -48545,7 +49778,7 @@
   }
  },
  {
-  "slot": 88,
+  "slot": 93,
   "roots": [
    "actor_forward"
   ],
@@ -48887,7 +50120,7 @@
   }
  },
  {
-  "slot": 89,
+  "slot": 94,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -49407,7 +50640,7 @@
   }
  },
  {
-  "slot": 90,
+  "slot": 95,
   "roots": [
    "actor_forward"
   ],
@@ -49594,7 +50827,7 @@
   }
  },
  {
-  "slot": 91,
+  "slot": 96,
   "roots": [
    "actor_forward"
   ],
@@ -50396,7 +51629,7 @@
   }
  },
  {
-  "slot": 92,
+  "slot": 97,
   "roots": [
    "actor_forward"
   ],
@@ -51236,7 +52469,7 @@
   }
  },
  {
-  "slot": 93,
+  "slot": 98,
   "roots": [
    "trail_lit"
   ],
@@ -52144,7 +53377,7 @@
   }
  },
  {
-  "slot": 94,
+  "slot": 99,
   "roots": [
    "gbuffer_blend"
   ],
@@ -52760,7 +53993,7 @@
   }
  },
  {
-  "slot": 95,
+  "slot": 100,
   "roots": [
    "sky"
   ],
@@ -52894,7 +54127,7 @@
   }
  },
  {
-  "slot": 96,
+  "slot": 101,
   "roots": [
    "actor_forward"
   ],
@@ -53402,7 +54635,7 @@
   }
  },
  {
-  "slot": 97,
+  "slot": 102,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -54409,7 +55642,7 @@
   }
  },
  {
-  "slot": 98,
+  "slot": 103,
   "roots": [
    "trail_lit"
   ],
@@ -55375,7 +56608,7 @@
   }
  },
  {
-  "slot": 99,
+  "slot": 104,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -56440,7 +57673,7 @@
   }
  },
  {
-  "slot": 100,
+  "slot": 105,
   "roots": [
    "actor_forward"
   ],
@@ -56749,7 +57982,7 @@
   }
  },
  {
-  "slot": 101,
+  "slot": 106,
   "roots": [
    "sky"
   ],
@@ -56906,7 +58139,7 @@
   }
  },
  {
-  "slot": 102,
+  "slot": 107,
   "roots": [
    "trail_lit"
   ],
@@ -57819,7 +59052,7 @@
   }
  },
  {
-  "slot": 103,
+  "slot": 108,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -58885,7 +60118,7 @@
   }
  },
  {
-  "slot": 104,
+  "slot": 109,
   "roots": [
    "trail"
   ],
@@ -59315,7 +60548,7 @@
   }
  },
  {
-  "slot": 105,
+  "slot": 110,
   "roots": [
    "gbuffer_blend"
   ],
@@ -59745,7 +60978,7 @@
   }
  },
  {
-  "slot": 106,
+  "slot": 111,
   "roots": [
    "gbuffer_blend"
   ],
@@ -60209,7 +61442,7 @@
   }
  },
  {
-  "slot": 107,
+  "slot": 112,
   "roots": [
    "actor_forward"
   ],
@@ -60973,7 +62206,7 @@
   }
  },
  {
-  "slot": 108,
+  "slot": 113,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -61502,7 +62735,7 @@
   }
  },
  {
-  "slot": 109,
+  "slot": 114,
   "roots": [
    "trail"
   ],
@@ -61923,7 +63156,7 @@
   }
  },
  {
-  "slot": 110,
+  "slot": 115,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -62863,7 +64096,7 @@
   }
  },
  {
-  "slot": 111,
+  "slot": 116,
   "roots": [
    "gbuffer_blend"
   ],
@@ -63208,7 +64441,77 @@
   }
  },
  {
-  "slot": 112,
+  "slot": 117,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "2a125d8e2f40d27e",
+  "retail": [
+   {
+    "shader": "vfx_actor_unique_treasureGoblin_portal",
+    "perm": 0,
+    "flags": 0,
+    "materials": 10,
+    "textures": [],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_actor_unique_treasureGoblin_portal_noZBuffer",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [],
+   "rows": {},
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 118,
   "roots": [
    "actor_forward"
   ],
@@ -63608,7 +64911,7 @@
   }
  },
  {
-  "slot": 113,
+  "slot": 119,
   "roots": [
    "gbuffer_blend"
   ],
@@ -64204,7 +65507,7 @@
   }
  },
  {
-  "slot": 114,
+  "slot": 120,
   "roots": [
    "particle"
   ],
@@ -64639,7 +65942,7 @@
   }
  },
  {
-  "slot": 115,
+  "slot": 121,
   "roots": [
    "actor_forward"
   ],
@@ -65677,7 +66980,7 @@
   }
  },
  {
-  "slot": 116,
+  "slot": 122,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -66209,7 +67512,7 @@
   }
  },
  {
-  "slot": 117,
+  "slot": 123,
   "roots": [
    "sky"
   ],
@@ -66345,7 +67648,7 @@
   }
  },
  {
-  "slot": 118,
+  "slot": 124,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -66784,7 +68087,7 @@
   }
  },
  {
-  "slot": 119,
+  "slot": 125,
   "roots": [
    "particle_legacy"
   ],
@@ -67045,7 +68348,7 @@
   }
  },
  {
-  "slot": 120,
+  "slot": 126,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -67975,7 +69278,7 @@
   }
  },
  {
-  "slot": 121,
+  "slot": 127,
   "roots": [
    "gbuffer_blend"
   ],
@@ -68473,7 +69776,7 @@
   }
  },
  {
-  "slot": 122,
+  "slot": 128,
   "roots": [
    "sky"
   ],
@@ -68642,7 +69945,7 @@
   }
  },
  {
-  "slot": 123,
+  "slot": 129,
   "roots": [
    "gbuffer_blend"
   ],
@@ -69105,7 +70408,7 @@
   }
  },
  {
-  "slot": 124,
+  "slot": 130,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -69587,7 +70890,7 @@
   }
  },
  {
-  "slot": 125,
+  "slot": 131,
   "roots": [
    "actor_forward"
   ],
@@ -70303,7 +71606,7 @@
   }
  },
  {
-  "slot": 126,
+  "slot": 132,
   "roots": [
    "gbuffer_blend"
   ],
@@ -70754,7 +72057,7 @@
   }
  },
  {
-  "slot": 127,
+  "slot": 133,
   "roots": [
    "gbuffer_blend"
   ],
@@ -71534,7 +72837,7 @@
   }
  },
  {
-  "slot": 128,
+  "slot": 134,
   "roots": [
    "actor_forward"
   ],
@@ -72351,7 +73654,7 @@
   }
  },
  {
-  "slot": 129,
+  "slot": 135,
   "roots": [
    "particle"
   ],
@@ -72830,7 +74133,7 @@
   }
  },
  {
-  "slot": 130,
+  "slot": 136,
   "roots": [
    "particle"
   ],
@@ -73274,7 +74577,7 @@
   }
  },
  {
-  "slot": 131,
+  "slot": 137,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -74151,7 +75454,7 @@
   }
  },
  {
-  "slot": 132,
+  "slot": 138,
   "roots": [
    "gbuffer_blend"
   ],
@@ -74432,7 +75735,128 @@
   }
  },
  {
-  "slot": 133,
+  "slot": 139,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "329007969846efc1",
+  "retail": [
+   {
+    "shader": "IGC_actor_blood_gBuffer_vertexAnim_lit_VAT3",
+    "perm": 0,
+    "flags": 0,
+    "materials": 8,
+    "textures": [],
+    "pass": 1
+   },
+   {
+    "shader": "IGC_actor_gBuffer_vertexAnim_VAT_refract",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [],
+    "pass": 1
+   },
+   {
+    "shader": "IGC_AQS_1050__actor_gBuffer_vertexAnim_VAT_refract",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [],
+    "pass": 2
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     1,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_IsFrontFace",
+     0,
+     2,
+     1,
+     0,
+     9,
+     1,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb1": [
+     10
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "SV_IsFrontFace",
+      0,
+      "nointerpolation"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 140,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -75455,7 +76879,184 @@
   }
  },
  {
-  "slot": 134,
+  "slot": 141,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "334ca043102015f7",
+  "retail": [
+   {
+    "shader": "vfx_actor_weaponTrail_fresnel_vertexAnim",
+    "perm": 0,
+    "flags": 0,
+    "materials": 22,
+    "textures": [
+     14,
+     12
+    ],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_actor_weaponTrail_vertexAnim",
+    "perm": 0,
+    "flags": 0,
+    "materials": 123,
+    "textures": [
+     14,
+     12
+    ],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     1,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     2,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     3,
+     15,
+     15,
+     0,
+     3,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     1,
+     0,
+     1,
+     1,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     1,
+     1,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     107
+    ],
+    "cb1": [
+     10
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 142,
   "roots": [
    "gbuffer_blend"
   ],
@@ -75841,7 +77442,7 @@
   }
  },
  {
-  "slot": 135,
+  "slot": 143,
   "roots": [
    "particle"
   ],
@@ -76303,7 +77904,7 @@
   }
  },
  {
-  "slot": 136,
+  "slot": 144,
   "roots": [
    "trail"
   ],
@@ -76733,7 +78334,7 @@
   }
  },
  {
-  "slot": 137,
+  "slot": 145,
   "roots": [
    "trail_lit"
   ],
@@ -77645,7 +79246,7 @@
   }
  },
  {
-  "slot": 138,
+  "slot": 146,
   "roots": [
    "gbuffer_blend"
   ],
@@ -78225,7 +79826,7 @@
   }
  },
  {
-  "slot": 139,
+  "slot": 147,
   "roots": [
    "particle_unique"
   ],
@@ -78633,7 +80234,7 @@
   }
  },
  {
-  "slot": 140,
+  "slot": 148,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -79114,7 +80715,7 @@
   }
  },
  {
-  "slot": 141,
+  "slot": 149,
   "roots": [
    "sky"
   ],
@@ -79272,7 +80873,7 @@
   }
  },
  {
-  "slot": 142,
+  "slot": 150,
   "roots": [
    "sky"
   ],
@@ -79496,7 +81097,7 @@
   }
  },
  {
-  "slot": 143,
+  "slot": 151,
   "roots": [
    "trail_lit"
   ],
@@ -80502,7 +82103,7 @@
   }
  },
  {
-  "slot": 144,
+  "slot": 152,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -81019,7 +82620,7 @@
   }
  },
  {
-  "slot": 145,
+  "slot": 153,
   "roots": [
    "trail_lit"
   ],
@@ -81999,7 +83600,7 @@
   }
  },
  {
-  "slot": 146,
+  "slot": 154,
   "roots": [
    "screen_vector"
   ],
@@ -82247,7 +83848,7 @@
   }
  },
  {
-  "slot": 147,
+  "slot": 155,
   "roots": [
    "gbuffer_blend"
   ],
@@ -82885,7 +84486,7 @@
   }
  },
  {
-  "slot": 148,
+  "slot": 156,
   "roots": [
    "gbuffer_blend"
   ],
@@ -83254,7 +84855,7 @@
   }
  },
  {
-  "slot": 149,
+  "slot": 157,
   "roots": [
    "actor_forward"
   ],
@@ -83494,7 +85095,7 @@
   }
  },
  {
-  "slot": 150,
+  "slot": 158,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -84083,7 +85684,166 @@
   }
  },
  {
-  "slot": 151,
+  "slot": 159,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "39babe9138385085",
+  "retail": [
+   {
+    "shader": "deathScreen_blur",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [
+     19
+    ],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_actor_unique_deathScreen_combined",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [
+     16
+    ],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     1,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     2,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     3,
+     15,
+     3,
+     0,
+     3,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     107
+    ],
+    "cb1": [
+     10
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 160,
   "roots": [
    "actor_forward"
   ],
@@ -84856,7 +86616,7 @@
   }
  },
  {
-  "slot": 152,
+  "slot": 161,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -85704,7 +87464,7 @@
   }
  },
  {
-  "slot": 153,
+  "slot": 162,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -86218,7 +87978,7 @@
   }
  },
  {
-  "slot": 154,
+  "slot": 163,
   "roots": [
    "particle"
   ],
@@ -86670,7 +88430,7 @@
   }
  },
  {
-  "slot": 155,
+  "slot": 164,
   "roots": [
    "gbuffer_blend"
   ],
@@ -87163,7 +88923,7 @@
   }
  },
  {
-  "slot": 156,
+  "slot": 165,
   "roots": [
    "particle"
   ],
@@ -87565,7 +89325,7 @@
   }
  },
  {
-  "slot": 157,
+  "slot": 166,
   "roots": [
    "gbuffer_blend"
   ],
@@ -88022,7 +89782,7 @@
   }
  },
  {
-  "slot": 158,
+  "slot": 167,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -88759,7 +90519,7 @@
   }
  },
  {
-  "slot": 159,
+  "slot": 168,
   "roots": [
    "sky"
   ],
@@ -88917,7 +90677,7 @@
   }
  },
  {
-  "slot": 160,
+  "slot": 169,
   "roots": [
    "actor_forward"
   ],
@@ -89693,7 +91453,7 @@
   }
  },
  {
-  "slot": 161,
+  "slot": 170,
   "roots": [
    "trail"
   ],
@@ -90138,7 +91898,7 @@
   }
  },
  {
-  "slot": 162,
+  "slot": 171,
   "roots": [
    "sky"
   ],
@@ -90304,7 +92064,7 @@
   }
  },
  {
-  "slot": 163,
+  "slot": 172,
   "roots": [
    "trail_lit"
   ],
@@ -91231,7 +92991,7 @@
   }
  },
  {
-  "slot": 164,
+  "slot": 173,
   "roots": [
    "screen_vector"
   ],
@@ -91530,7 +93290,7 @@
   }
  },
  {
-  "slot": 165,
+  "slot": 174,
   "roots": [
    "screen_vector"
   ],
@@ -91749,7 +93509,7 @@
   }
  },
  {
-  "slot": 166,
+  "slot": 175,
   "roots": [
    "gbuffer_blend"
   ],
@@ -92013,7 +93773,7 @@
   }
  },
  {
-  "slot": 167,
+  "slot": 176,
   "roots": [
    "particle"
   ],
@@ -92486,7 +94246,7 @@
   }
  },
  {
-  "slot": 168,
+  "slot": 177,
   "roots": [
    "particle"
   ],
@@ -92903,7 +94663,7 @@
   }
  },
  {
-  "slot": 169,
+  "slot": 178,
   "roots": [
    "screen_vector"
   ],
@@ -93066,7 +94826,7 @@
   }
  },
  {
-  "slot": 170,
+  "slot": 179,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -94067,7 +95827,7 @@
   }
  },
  {
-  "slot": 171,
+  "slot": 180,
   "roots": [
    "particle"
   ],
@@ -94520,7 +96280,7 @@
   }
  },
  {
-  "slot": 172,
+  "slot": 181,
   "roots": [
    "gbuffer_blend"
   ],
@@ -94933,7 +96693,7 @@
   }
  },
  {
-  "slot": 173,
+  "slot": 182,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -95954,7 +97714,7 @@
   }
  },
  {
-  "slot": 174,
+  "slot": 183,
   "roots": [
    "actor_forward"
   ],
@@ -96173,7 +97933,7 @@
   }
  },
  {
-  "slot": 175,
+  "slot": 184,
   "roots": [
    "gbuffer_blend"
   ],
@@ -96435,7 +98195,7 @@
   }
  },
  {
-  "slot": 176,
+  "slot": 185,
   "roots": [
    "screen_vector"
   ],
@@ -96665,7 +98425,7 @@
   }
  },
  {
-  "slot": 177,
+  "slot": 186,
   "roots": [
    "screen_vector"
   ],
@@ -96828,7 +98588,7 @@
   }
  },
  {
-  "slot": 178,
+  "slot": 187,
   "roots": [
    "trail_lit"
   ],
@@ -97786,7 +99546,7 @@
   }
  },
  {
-  "slot": 179,
+  "slot": 188,
   "roots": [
    "trail"
   ],
@@ -98192,7 +99952,7 @@
   }
  },
  {
-  "slot": 180,
+  "slot": 189,
   "roots": [
    "particle"
   ],
@@ -98592,7 +100352,7 @@
   }
  },
  {
-  "slot": 181,
+  "slot": 190,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -99613,7 +101373,7 @@
   }
  },
  {
-  "slot": 182,
+  "slot": 191,
   "roots": [
    "actor_forward"
   ],
@@ -100360,7 +102120,7 @@
   }
  },
  {
-  "slot": 183,
+  "slot": 192,
   "roots": [
    "trail_lit"
   ],
@@ -101332,7 +103092,7 @@
   }
  },
  {
-  "slot": 184,
+  "slot": 193,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -101795,7 +103555,7 @@
   }
  },
  {
-  "slot": 185,
+  "slot": 194,
   "roots": [
    "trail_lit"
   ],
@@ -102779,7 +104539,7 @@
   }
  },
  {
-  "slot": 186,
+  "slot": 195,
   "roots": [
    "particle"
   ],
@@ -103274,7 +105034,7 @@
   }
  },
  {
-  "slot": 187,
+  "slot": 196,
   "roots": [
    "gbuffer_blend"
   ],
@@ -103709,7 +105469,7 @@
   }
  },
  {
-  "slot": 188,
+  "slot": 197,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -104696,7 +106456,7 @@
   }
  },
  {
-  "slot": 189,
+  "slot": 198,
   "roots": [
    "actor_forward"
   ],
@@ -105395,7 +107155,7 @@
   }
  },
  {
-  "slot": 190,
+  "slot": 199,
   "roots": [
    "particle_unique"
   ],
@@ -105838,7 +107598,7 @@
   }
  },
  {
-  "slot": 191,
+  "slot": 200,
   "roots": [
    "trail_lit"
   ],
@@ -106847,7 +108607,7 @@
   }
  },
  {
-  "slot": 192,
+  "slot": 201,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -107429,7 +109189,7 @@
   }
  },
  {
-  "slot": 193,
+  "slot": 202,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -108283,7 +110043,7 @@
   }
  },
  {
-  "slot": 194,
+  "slot": 203,
   "roots": [
    "actor_forward"
   ],
@@ -108620,7 +110380,7 @@
   }
  },
  {
-  "slot": 195,
+  "slot": 204,
   "roots": [
    "gbuffer_blend"
   ],
@@ -109049,7 +110809,7 @@
   }
  },
  {
-  "slot": 196,
+  "slot": 205,
   "roots": [
    "actor_forward"
   ],
@@ -109852,7 +111612,7 @@
   }
  },
  {
-  "slot": 197,
+  "slot": 206,
   "roots": [
    "particle"
   ],
@@ -110330,7 +112090,7 @@
   }
  },
  {
-  "slot": 198,
+  "slot": 207,
   "roots": [
    "actor_forward"
   ],
@@ -111025,7 +112785,7 @@
   }
  },
  {
-  "slot": 199,
+  "slot": 208,
   "roots": [
    "particle"
   ],
@@ -111468,7 +113228,7 @@
   }
  },
  {
-  "slot": 200,
+  "slot": 209,
   "roots": [
    "trail"
   ],
@@ -111913,7 +113673,7 @@
   }
  },
  {
-  "slot": 201,
+  "slot": 210,
   "roots": [
    "particle"
   ],
@@ -112312,7 +114072,7 @@
   }
  },
  {
-  "slot": 202,
+  "slot": 211,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -112809,7 +114569,7 @@
   }
  },
  {
-  "slot": 203,
+  "slot": 212,
   "roots": [
    "actor_forward"
   ],
@@ -113119,7 +114879,148 @@
   }
  },
  {
-  "slot": 204,
+  "slot": 213,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "4f5d788e7ed18721",
+  "retail": [
+   {
+    "shader": "IGC_BLB_FX_neyrelle_sleeve_vertAnim_vat_soft_body_gbuff_dissolve_doublesided",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [
+     149,
+     43
+    ],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     1,
+     3,
+     3,
+     0,
+     3,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     1,
+     1,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     107
+    ],
+    "cb1": [
+     10,
+     11
+    ],
+    "cb2": [
+     5,
+     8
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 214,
   "roots": [
    "actor_forward"
   ],
@@ -113240,7 +115141,7 @@
   }
  },
  {
-  "slot": 205,
+  "slot": 215,
   "roots": [
    "trail_lit"
   ],
@@ -114230,7 +116131,7 @@
   }
  },
  {
-  "slot": 206,
+  "slot": 216,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -115250,7 +117151,7 @@
   }
  },
  {
-  "slot": 207,
+  "slot": 217,
   "roots": [
    "gbuffer_blend"
   ],
@@ -115653,7 +117554,7 @@
   }
  },
  {
-  "slot": 208,
+  "slot": 218,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -116082,7 +117983,7 @@
   }
  },
  {
-  "slot": 209,
+  "slot": 219,
   "roots": [
    "gbuffer_blend"
   ],
@@ -116793,7 +118694,7 @@
   }
  },
  {
-  "slot": 210,
+  "slot": 220,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -117342,7 +119243,7 @@
   }
  },
  {
-  "slot": 211,
+  "slot": 221,
   "roots": [
    "particle"
   ],
@@ -117779,7 +119680,7 @@
   }
  },
  {
-  "slot": 212,
+  "slot": 222,
   "roots": [
    "actor_forward"
   ],
@@ -118659,7 +120560,7 @@
   }
  },
  {
-  "slot": 213,
+  "slot": 223,
   "roots": [
    "trail_lit"
   ],
@@ -119611,7 +121512,7 @@
   }
  },
  {
-  "slot": 214,
+  "slot": 224,
   "roots": [
    "actor_forward"
   ],
@@ -120403,7 +122304,7 @@
   }
  },
  {
-  "slot": 215,
+  "slot": 225,
   "roots": [
    "actor_forward"
   ],
@@ -121147,7 +123048,7 @@
   }
  },
  {
-  "slot": 216,
+  "slot": 226,
   "roots": [
    "particle"
   ],
@@ -121589,7 +123490,7 @@
   }
  },
  {
-  "slot": 217,
+  "slot": 227,
   "roots": [
    "trail_lit"
   ],
@@ -122569,7 +124470,7 @@
   }
  },
  {
-  "slot": 218,
+  "slot": 228,
   "roots": [
    "actor_forward"
   ],
@@ -122935,7 +124836,7 @@
   }
  },
  {
-  "slot": 219,
+  "slot": 229,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -123971,7 +125872,7 @@
   }
  },
  {
-  "slot": 220,
+  "slot": 230,
   "roots": [
    "actor_forward"
   ],
@@ -124682,7 +126583,7 @@
   }
  },
  {
-  "slot": 221,
+  "slot": 231,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -125087,7 +126988,7 @@
   }
  },
  {
-  "slot": 222,
+  "slot": 232,
   "roots": [
    "actor_forward"
   ],
@@ -125811,7 +127712,7 @@
   }
  },
  {
-  "slot": 223,
+  "slot": 233,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -126845,7 +128746,7 @@
   }
  },
  {
-  "slot": 224,
+  "slot": 234,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -127309,7 +129210,7 @@
   }
  },
  {
-  "slot": 225,
+  "slot": 235,
   "roots": [
    "actor_forward"
   ],
@@ -128029,7 +129930,7 @@
   }
  },
  {
-  "slot": 226,
+  "slot": 236,
   "roots": [
    "particle"
   ],
@@ -128498,7 +130399,7 @@
   }
  },
  {
-  "slot": 227,
+  "slot": 237,
   "roots": [
    "actor_forward"
   ],
@@ -128744,7 +130645,7 @@
   }
  },
  {
-  "slot": 228,
+  "slot": 238,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -129759,7 +131660,7 @@
   }
  },
  {
-  "slot": 229,
+  "slot": 239,
   "roots": [
    "actor_forward"
   ],
@@ -130477,7 +132378,7 @@
   }
  },
  {
-  "slot": 230,
+  "slot": 240,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -131308,7 +133209,7 @@
   }
  },
  {
-  "slot": 231,
+  "slot": 241,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -132305,7 +134206,7 @@
   }
  },
  {
-  "slot": 232,
+  "slot": 242,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -133251,7 +135152,7 @@
   }
  },
  {
-  "slot": 233,
+  "slot": 243,
   "roots": [
    "screen_vector"
   ],
@@ -133458,7 +135359,7 @@
   }
  },
  {
-  "slot": 234,
+  "slot": 244,
   "roots": [
    "trail_lit"
   ],
@@ -134361,7 +136262,7 @@
   }
  },
  {
-  "slot": 235,
+  "slot": 245,
   "roots": [
    "actor_forward"
   ],
@@ -135071,7 +136972,7 @@
   }
  },
  {
-  "slot": 236,
+  "slot": 246,
   "roots": [
    "actor_forward"
   ],
@@ -135419,7 +137320,7 @@
   }
  },
  {
-  "slot": 237,
+  "slot": 247,
   "roots": [
    "gbuffer_blend"
   ],
@@ -135778,7 +137679,7 @@
   }
  },
  {
-  "slot": 238,
+  "slot": 248,
   "roots": [
    "particle"
   ],
@@ -136307,7 +138208,7 @@
   }
  },
  {
-  "slot": 239,
+  "slot": 249,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -136816,7 +138717,7 @@
   }
  },
  {
-  "slot": 240,
+  "slot": 250,
   "roots": [
    "particle_flipbook"
   ],
@@ -137240,7 +139141,7 @@
   }
  },
  {
-  "slot": 241,
+  "slot": 251,
   "roots": [
    "gbuffer_blend"
   ],
@@ -137677,7 +139578,7 @@
   }
  },
  {
-  "slot": 242,
+  "slot": 252,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -138641,7 +140542,7 @@
   }
  },
  {
-  "slot": 243,
+  "slot": 253,
   "roots": [
    "actor_forward"
   ],
@@ -138950,7 +140851,7 @@
   }
  },
  {
-  "slot": 244,
+  "slot": 254,
   "roots": [
    "trail_lit"
   ],
@@ -139829,7 +141730,7 @@
   }
  },
  {
-  "slot": 245,
+  "slot": 255,
   "roots": [
    "trail"
   ],
@@ -140298,7 +142199,7 @@
   }
  },
  {
-  "slot": 246,
+  "slot": 256,
   "roots": [
    "actor_forward"
   ],
@@ -140758,7 +142659,7 @@
   }
  },
  {
-  "slot": 247,
+  "slot": 257,
   "roots": [
    "screen_vector"
   ],
@@ -140979,7 +142880,7 @@
   }
  },
  {
-  "slot": 248,
+  "slot": 258,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -141616,7 +143517,7 @@
   }
  },
  {
-  "slot": 249,
+  "slot": 259,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -142493,7 +144394,7 @@
   }
  },
  {
-  "slot": 250,
+  "slot": 260,
   "roots": [
    "actor_forward"
   ],
@@ -143037,7 +144938,7 @@
   }
  },
  {
-  "slot": 251,
+  "slot": 261,
   "roots": [
    "gbuffer_blend"
   ],
@@ -143558,7 +145459,7 @@
   }
  },
  {
-  "slot": 252,
+  "slot": 262,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -144099,7 +146000,7 @@
   }
  },
  {
-  "slot": 253,
+  "slot": 263,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -144980,7 +146881,7 @@
   }
  },
  {
-  "slot": 254,
+  "slot": 264,
   "roots": [
    "gbuffer_blend"
   ],
@@ -145221,7 +147122,7 @@
   }
  },
  {
-  "slot": 255,
+  "slot": 265,
   "roots": [
    "gbuffer_blend"
   ],
@@ -145776,7 +147677,7 @@
   }
  },
  {
-  "slot": 256,
+  "slot": 266,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -146337,7 +148238,7 @@
   }
  },
  {
-  "slot": 257,
+  "slot": 267,
   "roots": [
    "particle"
   ],
@@ -146754,7 +148655,7 @@
   }
  },
  {
-  "slot": 258,
+  "slot": 268,
   "roots": [
    "actor_forward"
   ],
@@ -147078,7 +148979,7 @@
   }
  },
  {
-  "slot": 259,
+  "slot": 269,
   "roots": [
    "trail"
   ],
@@ -147547,7 +149448,7 @@
   }
  },
  {
-  "slot": 260,
+  "slot": 270,
   "roots": [
    "gbuffer_blend"
   ],
@@ -147973,7 +149874,7 @@
   }
  },
  {
-  "slot": 261,
+  "slot": 271,
   "roots": [
    "gbuffer_blend"
   ],
@@ -148519,7 +150420,7 @@
   }
  },
  {
-  "slot": 262,
+  "slot": 272,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -149552,7 +151453,7 @@
   }
  },
  {
-  "slot": 263,
+  "slot": 273,
   "roots": [
    "actor_forward"
   ],
@@ -150245,7 +152146,7 @@
   }
  },
  {
-  "slot": 264,
+  "slot": 274,
   "roots": [
    "actor_forward"
   ],
@@ -150549,7 +152450,7 @@
   }
  },
  {
-  "slot": 265,
+  "slot": 275,
   "roots": [
    "actor_forward"
   ],
@@ -151240,7 +153141,7 @@
   }
  },
  {
-  "slot": 266,
+  "slot": 276,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -151758,7 +153659,7 @@
   }
  },
  {
-  "slot": 267,
+  "slot": 277,
   "roots": [
    "gbuffer_blend"
   ],
@@ -152093,7 +153994,7 @@
   }
  },
  {
-  "slot": 268,
+  "slot": 278,
   "roots": [
    "gbuffer_blend"
   ],
@@ -152359,7 +154260,7 @@
   }
  },
  {
-  "slot": 269,
+  "slot": 279,
   "roots": [
    "actor_forward"
   ],
@@ -152696,7 +154597,7 @@
   }
  },
  {
-  "slot": 270,
+  "slot": 280,
   "roots": [
    "actor_forward"
   ],
@@ -152967,7 +154868,7 @@
   }
  },
  {
-  "slot": 271,
+  "slot": 281,
   "roots": [
    "particle_unique"
   ],
@@ -153402,7 +155303,7 @@
   }
  },
  {
-  "slot": 272,
+  "slot": 282,
   "roots": [
    "gbuffer_blend"
   ],
@@ -153959,7 +155860,7 @@
   }
  },
  {
-  "slot": 273,
+  "slot": 283,
   "roots": [
    "gbuffer_blend"
   ],
@@ -154408,7 +156309,186 @@
   }
  },
  {
-  "slot": 274,
+  "slot": 284,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "685b806f666635c9",
+  "retail": [
+   {
+    "shader": "vfx_actor_uber_portal",
+    "perm": 0,
+    "flags": 0,
+    "materials": 59,
+    "textures": [
+     106
+    ],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_actor_uber_portal_noDOF",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [
+     106
+    ],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_actor_unique_hellPortal",
+    "perm": 0,
+    "flags": 0,
+    "materials": 27,
+    "textures": [
+     105
+    ],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_actor_unique_townPortal",
+    "perm": 0,
+    "flags": 0,
+    "materials": 10,
+    "textures": [
+     105
+    ],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     1,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     2,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     3,
+     15,
+     3,
+     0,
+     3,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     107
+    ],
+    "cb1": [
+     10
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 285,
   "roots": [
    "particle"
   ],
@@ -154857,7 +156937,7 @@
   }
  },
  {
-  "slot": 275,
+  "slot": 286,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -155354,7 +157434,7 @@
   }
  },
  {
-  "slot": 276,
+  "slot": 287,
   "roots": [
    "trail_lit"
   ],
@@ -156287,7 +158367,7 @@
   }
  },
  {
-  "slot": 277,
+  "slot": 288,
   "roots": [
    "actor_forward"
   ],
@@ -157085,7 +159165,7 @@
   }
  },
  {
-  "slot": 278,
+  "slot": 289,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -157862,7 +159942,7 @@
   }
  },
  {
-  "slot": 279,
+  "slot": 290,
   "roots": [
    "particle"
   ],
@@ -158256,7 +160336,7 @@
   }
  },
  {
-  "slot": 280,
+  "slot": 291,
   "roots": [
    "particle"
   ],
@@ -158769,7 +160849,7 @@
   }
  },
  {
-  "slot": 281,
+  "slot": 292,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -159241,7 +161321,7 @@
   }
  },
  {
-  "slot": 282,
+  "slot": 293,
   "roots": [
    "actor_forward"
   ],
@@ -160097,7 +162177,7 @@
   }
  },
  {
-  "slot": 283,
+  "slot": 294,
   "roots": [
    "screen_vector"
   ],
@@ -160281,7 +162361,7 @@
   }
  },
  {
-  "slot": 284,
+  "slot": 295,
   "roots": [
    "actor_forward"
   ],
@@ -161143,7 +163223,7 @@
   }
  },
  {
-  "slot": 285,
+  "slot": 296,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -162093,7 +164173,7 @@
   }
  },
  {
-  "slot": 286,
+  "slot": 297,
   "roots": [
    "actor_forward"
   ],
@@ -162684,7 +164764,7 @@
   }
  },
  {
-  "slot": 287,
+  "slot": 298,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -163154,7 +165234,7 @@
   }
  },
  {
-  "slot": 288,
+  "slot": 299,
   "roots": [
    "actor_forward"
   ],
@@ -163262,7 +165342,7 @@
   }
  },
  {
-  "slot": 289,
+  "slot": 300,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -164320,7 +166400,7 @@
   }
  },
  {
-  "slot": 290,
+  "slot": 301,
   "roots": [
    "actor_forward"
   ],
@@ -164455,7 +166535,7 @@
   }
  },
  {
-  "slot": 291,
+  "slot": 302,
   "roots": [
    "trail_lit"
   ],
@@ -165333,7 +167413,7 @@
   }
  },
  {
-  "slot": 292,
+  "slot": 303,
   "roots": [
    "trail_lit"
   ],
@@ -166212,7 +168292,7 @@
   }
  },
  {
-  "slot": 293,
+  "slot": 304,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -167214,7 +169294,7 @@
   }
  },
  {
-  "slot": 294,
+  "slot": 305,
   "roots": [
    "particle"
   ],
@@ -167673,7 +169753,7 @@
   }
  },
  {
-  "slot": 295,
+  "slot": 306,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -168549,7 +170629,7 @@
   }
  },
  {
-  "slot": 296,
+  "slot": 307,
   "roots": [
    "actor_forward"
   ],
@@ -168894,7 +170974,7 @@
   }
  },
  {
-  "slot": 297,
+  "slot": 308,
   "roots": [
    "trail_lit"
   ],
@@ -169865,7 +171945,7 @@
   }
  },
  {
-  "slot": 298,
+  "slot": 309,
   "roots": [
    "actor_forward"
   ],
@@ -170864,7 +172944,7 @@
   }
  },
  {
-  "slot": 299,
+  "slot": 310,
   "roots": [
    "gbuffer_blend"
   ],
@@ -171444,7 +173524,7 @@
   }
  },
  {
-  "slot": 300,
+  "slot": 311,
   "roots": [
    "actor_forward"
   ],
@@ -172146,7 +174226,7 @@
   }
  },
  {
-  "slot": 301,
+  "slot": 312,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -172520,7 +174600,7 @@
   }
  },
  {
-  "slot": 302,
+  "slot": 313,
   "roots": [
    "particle"
   ],
@@ -172912,7 +174992,7 @@
   }
  },
  {
-  "slot": 303,
+  "slot": 314,
   "roots": [
    "particle_unique"
   ],
@@ -173338,7 +175418,7 @@
   }
  },
  {
-  "slot": 304,
+  "slot": 315,
   "roots": [
    "actor_forward"
   ],
@@ -173938,7 +176018,7 @@
   }
  },
  {
-  "slot": 305,
+  "slot": 316,
   "roots": [
    "actor_forward"
   ],
@@ -174378,7 +176458,7 @@
   }
  },
  {
-  "slot": 306,
+  "slot": 317,
   "roots": [
    "actor_forward"
   ],
@@ -174748,7 +176828,7 @@
   }
  },
  {
-  "slot": 307,
+  "slot": 318,
   "roots": [
    "particle"
   ],
@@ -175175,7 +177255,7 @@
   }
  },
  {
-  "slot": 308,
+  "slot": 319,
   "roots": [
    "particle"
   ],
@@ -175584,7 +177664,7 @@
   }
  },
  {
-  "slot": 309,
+  "slot": 320,
   "roots": [
    "particle"
   ],
@@ -176045,7 +178125,7 @@
   }
  },
  {
-  "slot": 310,
+  "slot": 321,
   "roots": [
    "actor_forward"
   ],
@@ -176361,7 +178441,141 @@
   }
  },
  {
-  "slot": 311,
+  "slot": 322,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "752dfffd5ae7868a",
+  "retail": [
+   {
+    "shader": "IGC_actor_blood_mbVAT",
+    "perm": 0,
+    "flags": 0,
+    "materials": 3,
+    "textures": [
+     17
+    ],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     1,
+     15,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_IsFrontFace",
+     0,
+     2,
+     1,
+     0,
+     9,
+     1,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     107
+    ],
+    "cb1": [
+     10
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "SV_IsFrontFace",
+      0,
+      "nointerpolation"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 323,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -177264,7 +179478,7 @@
   }
  },
  {
-  "slot": 312,
+  "slot": 324,
   "roots": [
    "actor_forward"
   ],
@@ -177723,7 +179937,7 @@
   }
  },
  {
-  "slot": 313,
+  "slot": 325,
   "roots": [
    "particle_unique"
   ],
@@ -178116,7 +180330,7 @@
   }
  },
  {
-  "slot": 314,
+  "slot": 326,
   "roots": [
    "particle"
   ],
@@ -178509,7 +180723,7 @@
   }
  },
  {
-  "slot": 315,
+  "slot": 327,
   "roots": [
    "actor_forward"
   ],
@@ -179452,7 +181666,7 @@
   }
  },
  {
-  "slot": 316,
+  "slot": 328,
   "roots": [
    "actor_forward"
   ],
@@ -180452,7 +182666,7 @@
   }
  },
  {
-  "slot": 317,
+  "slot": 329,
   "roots": [
    "gbuffer_blend"
   ],
@@ -180783,7 +182997,7 @@
   }
  },
  {
-  "slot": 318,
+  "slot": 330,
   "roots": [
    "trail_lit"
   ],
@@ -181695,7 +183909,7 @@
   }
  },
  {
-  "slot": 319,
+  "slot": 331,
   "roots": [
    "particle"
   ],
@@ -182171,7 +184385,7 @@
   }
  },
  {
-  "slot": 320,
+  "slot": 332,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -182644,7 +184858,7 @@
   }
  },
  {
-  "slot": 321,
+  "slot": 333,
   "roots": [
    "gbuffer_blend"
   ],
@@ -183086,7 +185300,7 @@
   }
  },
  {
-  "slot": 322,
+  "slot": 334,
   "roots": [
    "gbuffer_blend"
   ],
@@ -183450,7 +185664,7 @@
   }
  },
  {
-  "slot": 323,
+  "slot": 335,
   "roots": [
    "actor_forward"
   ],
@@ -184211,7 +186425,7 @@
   }
  },
  {
-  "slot": 324,
+  "slot": 336,
   "roots": [
    "gbuffer_blend"
   ],
@@ -184661,7 +186875,7 @@
   }
  },
  {
-  "slot": 325,
+  "slot": 337,
   "roots": [
    "screen_vector"
   ],
@@ -184998,7 +187212,7 @@
   }
  },
  {
-  "slot": 326,
+  "slot": 338,
   "roots": [
    "actor_forward"
   ],
@@ -185781,7 +187995,158 @@
   }
  },
  {
-  "slot": 327,
+  "slot": 339,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "7c907628f2415f69",
+  "retail": [
+   {
+    "shader": "X1_SpiritRealm",
+    "perm": 0,
+    "flags": 0,
+    "materials": 17,
+    "textures": [],
+    "pass": 2
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_IsFrontFace",
+     0,
+     4,
+     1,
+     0,
+     9,
+     1,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     34,
+     35,
+     36
+    ],
+    "cb1": [
+     2,
+     3,
+     4,
+     10
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "SV_IsFrontFace",
+      0,
+      "nointerpolation"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 340,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -186733,7 +189098,7 @@
   }
  },
  {
-  "slot": 328,
+  "slot": 341,
   "roots": [
    "sky"
   ],
@@ -186938,7 +189303,7 @@
   }
  },
  {
-  "slot": 329,
+  "slot": 342,
   "roots": [
    "trail_lit"
   ],
@@ -187841,7 +190206,7 @@
   }
  },
  {
-  "slot": 330,
+  "slot": 343,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -188750,7 +191115,7 @@
   }
  },
  {
-  "slot": 331,
+  "slot": 344,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -189313,7 +191678,7 @@
   }
  },
  {
-  "slot": 332,
+  "slot": 345,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -190271,7 +192636,7 @@
   }
  },
  {
-  "slot": 333,
+  "slot": 346,
   "roots": [
    "gbuffer_blend"
   ],
@@ -190709,7 +193074,7 @@
   }
  },
  {
-  "slot": 334,
+  "slot": 347,
   "roots": [
    "screen_vector"
   ],
@@ -190724,6 +193089,28 @@
      16,
      14
     ]
+   },
+   {
+    "shader": "vfx_ropeOrTrail_blend_uber_lit_pbr_motionBlur",
+    "perm": 0,
+    "flags": 0,
+    "materials": 81,
+    "textures": [
+     16,
+     14
+    ],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_ropeOrTrail_blend_uber_unlit_pbr_motionBlur",
+    "perm": 0,
+    "flags": 0,
+    "materials": 25,
+    "textures": [
+     16,
+     14
+    ],
+    "pass": 1
    }
   ],
   "measured": {
@@ -190890,7 +193277,7 @@
   }
  },
  {
-  "slot": 335,
+  "slot": 348,
   "roots": [
    "particle_legacy"
   ],
@@ -191307,7 +193694,7 @@
   }
  },
  {
-  "slot": 336,
+  "slot": 349,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -191895,7 +194282,7 @@
   }
  },
  {
-  "slot": 337,
+  "slot": 350,
   "roots": [
    "actor_forward"
   ],
@@ -192466,7 +194853,7 @@
   }
  },
  {
-  "slot": 338,
+  "slot": 351,
   "roots": [
    "actor_forward"
   ],
@@ -193466,7 +195853,7 @@
   }
  },
  {
-  "slot": 339,
+  "slot": 352,
   "roots": [
    "particle"
   ],
@@ -193942,7 +196329,7 @@
   }
  },
  {
-  "slot": 340,
+  "slot": 353,
   "roots": [
    "trail"
   ],
@@ -194386,7 +196773,7 @@
   }
  },
  {
-  "slot": 341,
+  "slot": 354,
   "roots": [
    "actor_forward"
   ],
@@ -194883,7 +197270,155 @@
   }
  },
  {
-  "slot": 342,
+  "slot": 355,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "836a946e13b4b83b",
+  "retail": [
+   {
+    "shader": "scene_def_gbuff_layered_2_directional_blend_vertAnim_wobble_distanceRender_distortion",
+    "perm": 0,
+    "flags": 0,
+    "materials": 4,
+    "textures": [
+     10
+    ],
+    "pass": 2
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     3,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     2,
+     15,
+     7,
+     0,
+     3,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     1,
+     11,
+     13,
+     34,
+     35,
+     42,
+     43,
+     44,
+     46,
+     47,
+     107
+    ],
+    "cb1": [
+     10,
+     11,
+     12,
+     13,
+     71
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 356,
   "roots": [
    "gbuffer_blend"
   ],
@@ -195501,7 +198036,7 @@
   }
  },
  {
-  "slot": 343,
+  "slot": 357,
   "roots": [
    "actor_forward"
   ],
@@ -196213,7 +198748,7 @@
   }
  },
  {
-  "slot": 344,
+  "slot": 358,
   "roots": [
    "actor_forward"
   ],
@@ -196956,7 +199491,7 @@
   }
  },
  {
-  "slot": 345,
+  "slot": 359,
   "roots": [
    "screen_vector"
   ],
@@ -197222,7 +199757,7 @@
   }
  },
  {
-  "slot": 346,
+  "slot": 360,
   "roots": [
    "actor_forward"
   ],
@@ -197589,7 +200124,222 @@
   }
  },
  {
-  "slot": 347,
+  "slot": 361,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "845c2b3eef9238ac",
+  "retail": [
+   {
+    "shader": "environmentVFX_actor_transparent_lit_fakeDoF_noShadows_noDoF_translucent_mmos",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [
+     108,
+     39
+    ],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     3,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     4,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     4,
+     15,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     5,
+     15,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_IsFrontFace",
+     0,
+     6,
+     1,
+     0,
+     9,
+     1,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     1,
+     0,
+     1,
+     1,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     1,
+     1,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     46,
+     47,
+     49,
+     50,
+     107
+    ],
+    "cb1": [
+     10
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "SV_IsFrontFace",
+      0,
+      "nointerpolation"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 362,
   "roots": [
    "actor_forward"
   ],
@@ -198288,7 +201038,7 @@
   }
  },
  {
-  "slot": 348,
+  "slot": 363,
   "roots": [
    "actor_forward"
   ],
@@ -199002,7 +201752,7 @@
   }
  },
  {
-  "slot": 349,
+  "slot": 364,
   "roots": [
    "gbuffer_blend"
   ],
@@ -199595,7 +202345,7 @@
   }
  },
  {
-  "slot": 350,
+  "slot": 365,
   "roots": [
    "gbuffer_blend"
   ],
@@ -200022,7 +202772,7 @@
   }
  },
  {
-  "slot": 351,
+  "slot": 366,
   "roots": [
    "actor_forward"
   ],
@@ -200831,7 +203581,7 @@
   }
  },
  {
-  "slot": 352,
+  "slot": 367,
   "roots": [
    "screen_vector"
   ],
@@ -201118,7 +203868,7 @@
   }
  },
  {
-  "slot": 353,
+  "slot": 368,
   "roots": [
    "actor_forward"
   ],
@@ -201800,7 +204550,7 @@
   }
  },
  {
-  "slot": 354,
+  "slot": 369,
   "roots": [
    "sky"
   ],
@@ -202086,7 +204836,7 @@
   }
  },
  {
-  "slot": 355,
+  "slot": 370,
   "roots": [
    "screen_vector"
   ],
@@ -202257,7 +205007,7 @@
   }
  },
  {
-  "slot": 356,
+  "slot": 371,
   "roots": [
    "actor_forward"
   ],
@@ -203121,7 +205871,7 @@
   }
  },
  {
-  "slot": 357,
+  "slot": 372,
   "roots": [
    "gbuffer_blend"
   ],
@@ -203546,7 +206296,7 @@
   }
  },
  {
-  "slot": 358,
+  "slot": 373,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -204495,7 +207245,7 @@
   }
  },
  {
-  "slot": 359,
+  "slot": 374,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -205540,7 +208290,7 @@
   }
  },
  {
-  "slot": 360,
+  "slot": 375,
   "roots": [
    "actor_forward"
   ],
@@ -206328,7 +209078,7 @@
   }
  },
  {
-  "slot": 361,
+  "slot": 376,
   "roots": [
    "particle"
   ],
@@ -206728,7 +209478,7 @@
   }
  },
  {
-  "slot": 362,
+  "slot": 377,
   "roots": [
    "particle_flipbook"
   ],
@@ -207186,7 +209936,7 @@
   }
  },
  {
-  "slot": 363,
+  "slot": 378,
   "roots": [
    "particle"
   ],
@@ -207602,7 +210352,358 @@
   }
  },
  {
-  "slot": 364,
+  "slot": 379,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "8b5bfa039a837ba0",
+  "retail": [
+   {
+    "shader": "vfx_actor_weaponTrail_blur",
+    "perm": 0,
+    "flags": 0,
+    "materials": 3,
+    "textures": [
+     44,
+     12
+    ],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     1,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     2,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     3,
+     15,
+     15,
+     0,
+     3,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     1,
+     0,
+     1,
+     1,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     1,
+     1,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     107
+    ],
+    "cb1": [
+     10
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 380,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "8c2b11c91266ce9a",
+  "retail": [
+   {
+    "shader": "monster_ghost2",
+    "perm": 0,
+    "flags": 0,
+    "materials": 324,
+    "textures": [
+     1
+    ],
+    "pass": 2
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     4,
+     2,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     4,
+     7,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     10,
+     5,
+     15,
+     3,
+     0,
+     3,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     52,
+     72,
+     73,
+     75,
+     107
+    ],
+    "cb1": [
+     10,
+     11,
+     71
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      4,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      10,
+      "linear"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 381,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -208218,7 +211319,7 @@
   }
  },
  {
-  "slot": 365,
+  "slot": 382,
   "roots": [
    "gbuffer_blend"
   ],
@@ -208596,7 +211697,7 @@
   }
  },
  {
-  "slot": 366,
+  "slot": 383,
   "roots": [
    "particle"
   ],
@@ -209118,7 +212219,7 @@
   }
  },
  {
-  "slot": 367,
+  "slot": 384,
   "roots": [
    "actor_forward"
   ],
@@ -209965,7 +213066,7 @@
   }
  },
  {
-  "slot": 368,
+  "slot": 385,
   "roots": [
    "actor_forward"
   ],
@@ -210072,7 +213173,7 @@
   }
  },
  {
-  "slot": 369,
+  "slot": 386,
   "roots": [
    "trail_lit"
   ],
@@ -210999,7 +214100,7 @@
   }
  },
  {
-  "slot": 370,
+  "slot": 387,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -211495,7 +214596,7 @@
   }
  },
  {
-  "slot": 371,
+  "slot": 388,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -212091,7 +215192,7 @@
   }
  },
  {
-  "slot": 372,
+  "slot": 389,
   "roots": [
    "particle_legacy"
   ],
@@ -212508,7 +215609,7 @@
   }
  },
  {
-  "slot": 373,
+  "slot": 390,
   "roots": [
    "screen_vector"
   ],
@@ -212697,7 +215798,158 @@
   }
  },
  {
-  "slot": 374,
+  "slot": 391,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "90eb6f80c476bb20",
+  "retail": [
+   {
+    "shader": "X1_SpiritRealm_Tainted",
+    "perm": 0,
+    "flags": 0,
+    "materials": 25,
+    "textures": [],
+    "pass": 2
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_IsFrontFace",
+     0,
+     4,
+     1,
+     0,
+     9,
+     1,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     34,
+     35,
+     36
+    ],
+    "cb1": [
+     2,
+     3,
+     4,
+     10
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "SV_IsFrontFace",
+      0,
+      "nointerpolation"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 392,
   "roots": [
    "actor_forward"
   ],
@@ -213069,7 +216321,7 @@
   }
  },
  {
-  "slot": 375,
+  "slot": 393,
   "roots": [
    "gbuffer_blend"
   ],
@@ -213833,7 +217085,7 @@
   }
  },
  {
-  "slot": 376,
+  "slot": 394,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -214372,7 +217624,7 @@
   }
  },
  {
-  "slot": 377,
+  "slot": 395,
   "roots": [
    "particle_flipbook"
   ],
@@ -214795,7 +218047,7 @@
   }
  },
  {
-  "slot": 378,
+  "slot": 396,
   "roots": [
    "gbuffer_blend"
   ],
@@ -215223,7 +218475,7 @@
   }
  },
  {
-  "slot": 379,
+  "slot": 397,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -215760,7 +219012,7 @@
   }
  },
  {
-  "slot": 380,
+  "slot": 398,
   "roots": [
    "actor_forward"
   ],
@@ -216229,7 +219481,7 @@
   }
  },
  {
-  "slot": 381,
+  "slot": 399,
   "roots": [
    "gbuffer_blend"
   ],
@@ -216657,7 +219909,7 @@
   }
  },
  {
-  "slot": 382,
+  "slot": 400,
   "roots": [
    "particle"
   ],
@@ -217197,7 +220449,7 @@
   }
  },
  {
-  "slot": 383,
+  "slot": 401,
   "roots": [
    "screen_vector"
   ],
@@ -217439,7 +220691,7 @@
   }
  },
  {
-  "slot": 384,
+  "slot": 402,
   "roots": [
    "particle_legacy"
   ],
@@ -217754,7 +221006,7 @@
   }
  },
  {
-  "slot": 385,
+  "slot": 403,
   "roots": [
    "screen_vector"
   ],
@@ -217967,7 +221219,7 @@
   }
  },
  {
-  "slot": 386,
+  "slot": 404,
   "roots": [
    "actor_forward"
   ],
@@ -218256,7 +221508,7 @@
   }
  },
  {
-  "slot": 387,
+  "slot": 405,
   "roots": [
    "actor_forward"
   ],
@@ -219013,7 +222265,7 @@
   }
  },
  {
-  "slot": 388,
+  "slot": 406,
   "roots": [
    "actor_forward"
   ],
@@ -219867,7 +223119,7 @@
   }
  },
  {
-  "slot": 389,
+  "slot": 407,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -220813,7 +224065,7 @@
   }
  },
  {
-  "slot": 390,
+  "slot": 408,
   "roots": [
    "trail"
   ],
@@ -221283,7 +224535,7 @@
   }
  },
  {
-  "slot": 391,
+  "slot": 409,
   "roots": [
    "gbuffer_blend"
   ],
@@ -221651,7 +224903,7 @@
   }
  },
  {
-  "slot": 392,
+  "slot": 410,
   "roots": [
    "actor_forward"
   ],
@@ -222034,7 +225286,7 @@
   }
  },
  {
-  "slot": 393,
+  "slot": 411,
   "roots": [
    "gbuffer_blend"
   ],
@@ -222498,7 +225750,7 @@
   }
  },
  {
-  "slot": 394,
+  "slot": 412,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -223567,7 +226819,7 @@
   }
  },
  {
-  "slot": 395,
+  "slot": 413,
   "roots": [
    "trail_lit"
   ],
@@ -224500,7 +227752,7 @@
   }
  },
  {
-  "slot": 396,
+  "slot": 414,
   "roots": [
    "gbuffer_blend"
   ],
@@ -224869,7 +228121,7 @@
   }
  },
  {
-  "slot": 397,
+  "slot": 415,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -225456,7 +228708,7 @@
   }
  },
  {
-  "slot": 398,
+  "slot": 416,
   "roots": [
    "actor_forward"
   ],
@@ -226157,7 +229409,7 @@
   }
  },
  {
-  "slot": 399,
+  "slot": 417,
   "roots": [
    "actor_forward"
   ],
@@ -226425,7 +229677,7 @@
   }
  },
  {
-  "slot": 400,
+  "slot": 418,
   "roots": [
    "particle"
   ],
@@ -226849,7 +230101,7 @@
   }
  },
  {
-  "slot": 401,
+  "slot": 419,
   "roots": [
    "actor_forward"
   ],
@@ -227605,7 +230857,7 @@
   }
  },
  {
-  "slot": 402,
+  "slot": 420,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -228453,7 +231705,7 @@
   }
  },
  {
-  "slot": 403,
+  "slot": 421,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -229062,7 +232314,7 @@
   }
  },
  {
-  "slot": 404,
+  "slot": 422,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -230059,7 +233311,7 @@
   }
  },
  {
-  "slot": 405,
+  "slot": 423,
   "roots": [
    "screen_vector"
   ],
@@ -230163,7 +233415,7 @@
   }
  },
  {
-  "slot": 406,
+  "slot": 424,
   "roots": [
    "gbuffer_blend"
   ],
@@ -230576,7 +233828,7 @@
   }
  },
  {
-  "slot": 407,
+  "slot": 425,
   "roots": [
    "gbuffer_blend"
   ],
@@ -231014,7 +234266,7 @@
   }
  },
  {
-  "slot": 408,
+  "slot": 426,
   "roots": [
    "gbuffer_blend"
   ],
@@ -231378,7 +234630,7 @@
   }
  },
  {
-  "slot": 409,
+  "slot": 427,
   "roots": [
    "particle"
   ],
@@ -231871,7 +235123,7 @@
   }
  },
  {
-  "slot": 410,
+  "slot": 428,
   "roots": [
    "gbuffer_blend"
   ],
@@ -232280,7 +235532,7 @@
   }
  },
  {
-  "slot": 411,
+  "slot": 429,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -233258,7 +236510,7 @@
   }
  },
  {
-  "slot": 412,
+  "slot": 430,
   "roots": [
    "actor_forward"
   ],
@@ -234043,7 +237295,7 @@
   }
  },
  {
-  "slot": 413,
+  "slot": 431,
   "roots": [
    "gbuffer_blend"
   ],
@@ -234610,7 +237862,7 @@
   }
  },
  {
-  "slot": 414,
+  "slot": 432,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -235510,7 +238762,7 @@
   }
  },
  {
-  "slot": 415,
+  "slot": 433,
   "roots": [
    "gbuffer_blend"
   ],
@@ -236017,7 +239269,7 @@
   }
  },
  {
-  "slot": 416,
+  "slot": 434,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -236972,7 +240224,7 @@
   }
  },
  {
-  "slot": 417,
+  "slot": 435,
   "roots": [
    "screen_vector"
   ],
@@ -237293,7 +240545,7 @@
   }
  },
  {
-  "slot": 418,
+  "slot": 436,
   "roots": [
    "trail_lit"
   ],
@@ -238157,7 +241409,7 @@
   }
  },
  {
-  "slot": 419,
+  "slot": 437,
   "roots": [
    "actor_forward"
   ],
@@ -238324,7 +241576,7 @@
   }
  },
  {
-  "slot": 420,
+  "slot": 438,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -239298,7 +242550,7 @@
   }
  },
  {
-  "slot": 421,
+  "slot": 439,
   "roots": [
    "screen_vector"
   ],
@@ -239564,7 +242816,7 @@
   }
  },
  {
-  "slot": 422,
+  "slot": 440,
   "roots": [
    "actor_forward"
   ],
@@ -240566,7 +243818,7 @@
   }
  },
  {
-  "slot": 423,
+  "slot": 441,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -241191,7 +244443,7 @@
   }
  },
  {
-  "slot": 424,
+  "slot": 442,
   "roots": [
    "particle"
   ],
@@ -241630,7 +244882,7 @@
   }
  },
  {
-  "slot": 425,
+  "slot": 443,
   "roots": [
    "gbuffer_blend"
   ],
@@ -241992,7 +245244,7 @@
   }
  },
  {
-  "slot": 426,
+  "slot": 444,
   "roots": [
    "particle_legacy"
   ],
@@ -242355,7 +245607,261 @@
   }
  },
  {
-  "slot": 427,
+  "slot": 445,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "a7a7089269acf156",
+  "retail": [
+   {
+    "shader": "sprint_cat_spectral",
+    "perm": 0,
+    "flags": 0,
+    "materials": 2,
+    "textures": [
+     1
+    ],
+    "pass": 2
+   },
+   {
+    "shader": "vfx_actor_unique_spiritborn_ruler",
+    "perm": 0,
+    "flags": 0,
+    "materials": 32,
+    "textures": [
+     1
+    ],
+    "pass": 2
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     4,
+     4,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     5,
+     15,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     6,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     7,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     10,
+     8,
+     15,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_IsFrontFace",
+     0,
+     9,
+     1,
+     0,
+     9,
+     1,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     52,
+     72,
+     73,
+     75,
+     107
+    ],
+    "cb1": [
+     12,
+     13
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      4,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      10,
+      "linear"
+     ],
+     [
+      "SV_IsFrontFace",
+      0,
+      "nointerpolation"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 446,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -243320,7 +246826,120 @@
   }
  },
  {
-  "slot": 428,
+  "slot": 447,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "a95314a53daa1533",
+  "retail": [
+   {
+    "shader": "IGC_POP_VAT_fire",
+    "perm": 0,
+    "flags": 0,
+    "materials": 14,
+    "textures": [],
+    "pass": 1
+   },
+   {
+    "shader": "IGC_POP_VAT_fire_DOFSupport_Dithering",
+    "perm": 0,
+    "flags": 0,
+    "materials": 11,
+    "textures": [],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     1,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     2,
+     15,
+     7,
+     0,
+     3,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb1": [
+     10
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 448,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -243907,7 +247526,7 @@
   }
  },
  {
-  "slot": 429,
+  "slot": 449,
   "roots": [
    "gbuffer_blend"
   ],
@@ -244450,7 +248069,126 @@
   }
  },
  {
-  "slot": 430,
+  "slot": 450,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "aa21436520b26a03",
+  "retail": [
+   {
+    "shader": "vfx_actor_gbuffer_simple_lit_pbr_motionBlur_skinEnabled",
+    "perm": 0,
+    "flags": 0,
+    "materials": 22,
+    "textures": [],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     4,
+     2,
+     7,
+     7,
+     0,
+     3,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     52,
+     72,
+     73,
+     75
+    ],
+    "cb1": [
+     10
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      4,
+      "linear"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 451,
   "roots": [
    "trail_lit"
   ],
@@ -245434,7 +249172,7 @@
   }
  },
  {
-  "slot": 431,
+  "slot": 452,
   "roots": [
    "particle"
   ],
@@ -245829,7 +249567,7 @@
   }
  },
  {
-  "slot": 432,
+  "slot": 453,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -246793,7 +250531,7 @@
   }
  },
  {
-  "slot": 433,
+  "slot": 454,
   "roots": [
    "particle"
   ],
@@ -247226,7 +250964,7 @@
   }
  },
  {
-  "slot": 434,
+  "slot": 455,
   "roots": [
    "sky"
   ],
@@ -247394,7 +251132,7 @@
   }
  },
  {
-  "slot": 435,
+  "slot": 456,
   "roots": [
    "particle"
   ],
@@ -247797,7 +251535,7 @@
   }
  },
  {
-  "slot": 436,
+  "slot": 457,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -248744,7 +252482,7 @@
   }
  },
  {
-  "slot": 437,
+  "slot": 458,
   "roots": [
    "actor_forward"
   ],
@@ -249690,7 +253428,7 @@
   }
  },
  {
-  "slot": 438,
+  "slot": 459,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -250290,7 +254028,7 @@
   }
  },
  {
-  "slot": 439,
+  "slot": 460,
   "roots": [
    "actor_forward"
   ],
@@ -251080,7 +254818,7 @@
   }
  },
  {
-  "slot": 440,
+  "slot": 461,
   "roots": [
    "actor_forward"
   ],
@@ -251930,7 +255668,7 @@
   }
  },
  {
-  "slot": 441,
+  "slot": 462,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -252507,7 +256245,7 @@
   }
  },
  {
-  "slot": 442,
+  "slot": 463,
   "roots": [
    "particle"
   ],
@@ -252961,7 +256699,7 @@
   }
  },
  {
-  "slot": 443,
+  "slot": 464,
   "roots": [
    "particle"
   ],
@@ -253417,7 +257155,7 @@
   }
  },
  {
-  "slot": 444,
+  "slot": 465,
   "roots": [
    "actor_forward"
   ],
@@ -253665,7 +257403,7 @@
   }
  },
  {
-  "slot": 445,
+  "slot": 466,
   "roots": [
    "actor_forward"
   ],
@@ -253969,7 +257707,7 @@
   }
  },
  {
-  "slot": 446,
+  "slot": 467,
   "roots": [
    "gbuffer_blend"
   ],
@@ -254334,7 +258072,7 @@
   }
  },
  {
-  "slot": 447,
+  "slot": 468,
   "roots": [
    "screen_vector"
   ],
@@ -254482,7 +258220,7 @@
   }
  },
  {
-  "slot": 448,
+  "slot": 469,
   "roots": [
    "actor_forward"
   ],
@@ -255419,7 +259157,7 @@
   }
  },
  {
-  "slot": 449,
+  "slot": 470,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -256233,7 +259971,7 @@
   }
  },
  {
-  "slot": 450,
+  "slot": 471,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -256822,7 +260560,7 @@
   }
  },
  {
-  "slot": 451,
+  "slot": 472,
   "roots": [
    "actor_forward"
   ],
@@ -257892,7 +261630,7 @@
   }
  },
  {
-  "slot": 452,
+  "slot": 473,
   "roots": [
    "particle"
   ],
@@ -258309,7 +262047,7 @@
   }
  },
  {
-  "slot": 453,
+  "slot": 474,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -258923,7 +262661,7 @@
   }
  },
  {
-  "slot": 454,
+  "slot": 475,
   "roots": [
    "particle_legacy"
   ],
@@ -259262,7 +263000,7 @@
   }
  },
  {
-  "slot": 455,
+  "slot": 476,
   "roots": [
    "actor_forward"
   ],
@@ -260073,7 +263811,7 @@
   }
  },
  {
-  "slot": 456,
+  "slot": 477,
   "roots": [
    "actor_forward"
   ],
@@ -260821,7 +264559,7 @@
   }
  },
  {
-  "slot": 457,
+  "slot": 478,
   "roots": [
    "gbuffer_blend"
   ],
@@ -261146,7 +264884,7 @@
   }
  },
  {
-  "slot": 458,
+  "slot": 479,
   "roots": [
    "sky"
   ],
@@ -261444,7 +265182,7 @@
   }
  },
  {
-  "slot": 459,
+  "slot": 480,
   "roots": [
    "actor_forward"
   ],
@@ -262267,7 +266005,7 @@
   }
  },
  {
-  "slot": 460,
+  "slot": 481,
   "roots": [
    "gbuffer_blend"
   ],
@@ -262679,7 +266417,7 @@
   }
  },
  {
-  "slot": 461,
+  "slot": 482,
   "roots": [
    "actor_forward"
   ],
@@ -262878,7 +266616,7 @@
   }
  },
  {
-  "slot": 462,
+  "slot": 483,
   "roots": [
    "gbuffer_blend"
   ],
@@ -263400,7 +267138,7 @@
   }
  },
  {
-  "slot": 463,
+  "slot": 484,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -263914,7 +267652,7 @@
   }
  },
  {
-  "slot": 464,
+  "slot": 485,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -264511,7 +268249,7 @@
   }
  },
  {
-  "slot": 465,
+  "slot": 486,
   "roots": [
    "gbuffer_blend"
   ],
@@ -265102,7 +268840,188 @@
   }
  },
  {
-  "slot": 466,
+  "slot": 487,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "b85032326796562e",
+  "retail": [
+   {
+    "shader": "mount_opaque_pbr_glass",
+    "perm": 0,
+    "flags": 0,
+    "materials": 5,
+    "textures": [
+     49
+    ],
+    "pass": 2
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     4,
+     15,
+     7,
+     0,
+     3,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     1,
+     42,
+     43,
+     44,
+     48,
+     107
+    ],
+    "cb1": [
+     10
+    ],
+    "cb2": [
+     8,
+     9
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 488,
   "roots": [
    "gbuffer_blend"
   ],
@@ -265595,7 +269514,7 @@
   }
  },
  {
-  "slot": 467,
+  "slot": 489,
   "roots": [
    "screen_vector"
   ],
@@ -265807,7 +269726,187 @@
   }
  },
  {
-  "slot": 468,
+  "slot": 490,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "ba3172153ce4668f",
+  "retail": [
+   {
+    "shader": "procgen_water_golem",
+    "perm": 0,
+    "flags": 0,
+    "materials": 2,
+    "textures": [
+     159
+    ],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     3,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     1,
+     8,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     2,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     3,
+     15,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     1,
+     46,
+     47,
+     107
+    ],
+    "cb1": [
+     10,
+     11
+    ],
+    "cb2": [
+     8,
+     9
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 491,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -266645,7 +270744,7 @@
   }
  },
  {
-  "slot": 469,
+  "slot": 492,
   "roots": [
    "actor_forward"
   ],
@@ -267450,7 +271549,7 @@
   }
  },
  {
-  "slot": 470,
+  "slot": 493,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -268442,7 +272541,7 @@
   }
  },
  {
-  "slot": 471,
+  "slot": 494,
   "roots": [
    "actor_forward"
   ],
@@ -269171,7 +273270,7 @@
   }
  },
  {
-  "slot": 472,
+  "slot": 495,
   "roots": [
    "actor_forward"
   ],
@@ -270116,7 +274215,7 @@
   }
  },
  {
-  "slot": 473,
+  "slot": 496,
   "roots": [
    "particle_unique"
   ],
@@ -270518,7 +274617,7 @@
   }
  },
  {
-  "slot": 474,
+  "slot": 497,
   "roots": [
    "actor_forward"
   ],
@@ -271331,7 +275430,7 @@
   }
  },
  {
-  "slot": 475,
+  "slot": 498,
   "roots": [
    "actor_forward"
   ],
@@ -272022,7 +276121,7 @@
   }
  },
  {
-  "slot": 476,
+  "slot": 499,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -273019,7 +277118,7 @@
   }
  },
  {
-  "slot": 477,
+  "slot": 500,
   "roots": [
    "actor_forward"
   ],
@@ -273886,7 +277985,7 @@
   }
  },
  {
-  "slot": 478,
+  "slot": 501,
   "roots": [
    "particle"
   ],
@@ -274354,7 +278453,7 @@
   }
  },
  {
-  "slot": 479,
+  "slot": 502,
   "roots": [
    "gbuffer_blend"
   ],
@@ -274757,7 +278856,7 @@
   }
  },
  {
-  "slot": 480,
+  "slot": 503,
   "roots": [
    "screen_vector"
   ],
@@ -274951,7 +279050,7 @@
   }
  },
  {
-  "slot": 481,
+  "slot": 504,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -275514,7 +279613,7 @@
   }
  },
  {
-  "slot": 482,
+  "slot": 505,
   "roots": [
    "gbuffer_blend"
   ],
@@ -275928,7 +280027,7 @@
   }
  },
  {
-  "slot": 483,
+  "slot": 506,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -276484,7 +280583,7 @@
   }
  },
  {
-  "slot": 484,
+  "slot": 507,
   "roots": [
    "gbuffer_blend"
   ],
@@ -277039,7 +281138,7 @@
   }
  },
  {
-  "slot": 485,
+  "slot": 508,
   "roots": [
    "gbuffer_blend"
   ],
@@ -277481,7 +281580,7 @@
   }
  },
  {
-  "slot": 486,
+  "slot": 509,
   "roots": [
    "actor_forward"
   ],
@@ -278291,7 +282390,7 @@
   }
  },
  {
-  "slot": 487,
+  "slot": 510,
   "roots": [
    "actor_forward"
   ],
@@ -279011,7 +283110,7 @@
   }
  },
  {
-  "slot": 488,
+  "slot": 511,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -280033,7 +284132,7 @@
   }
  },
  {
-  "slot": 489,
+  "slot": 512,
   "roots": [
    "particle"
   ],
@@ -280477,7 +284576,7 @@
   }
  },
  {
-  "slot": 490,
+  "slot": 513,
   "roots": [
    "gbuffer_blend"
   ],
@@ -280881,7 +284980,126 @@
   }
  },
  {
-  "slot": 491,
+  "slot": 514,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "c0a72b85d42f4c80",
+  "retail": [
+   {
+    "shader": "vfx_actor_gBuffer_unique_detailNormal_motionBlur_skinEnabled",
+    "perm": 0,
+    "flags": 0,
+    "materials": 11,
+    "textures": [],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     4,
+     2,
+     7,
+     7,
+     0,
+     3,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     52,
+     72,
+     73,
+     75
+    ],
+    "cb1": [
+     10
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      4,
+      "linear"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 515,
   "roots": [
    "gbuffer_blend"
   ],
@@ -281280,7 +285498,7 @@
   }
  },
  {
-  "slot": 492,
+  "slot": 516,
   "roots": [
    "trail"
   ],
@@ -281765,7 +285983,7 @@
   }
  },
  {
-  "slot": 493,
+  "slot": 517,
   "roots": [
    "screen_vector"
   ],
@@ -282129,7 +286347,7 @@
   }
  },
  {
-  "slot": 494,
+  "slot": 518,
   "roots": [
    "particle_unique"
   ],
@@ -282597,7 +286815,7 @@
   }
  },
  {
-  "slot": 495,
+  "slot": 519,
   "roots": [
    "actor_forward"
   ],
@@ -282763,7 +286981,7 @@
   }
  },
  {
-  "slot": 496,
+  "slot": 520,
   "roots": [
    "actor_forward"
   ],
@@ -282961,7 +287179,7 @@
   }
  },
  {
-  "slot": 497,
+  "slot": 521,
   "roots": [
    "particle_flipbook"
   ],
@@ -283409,7 +287627,7 @@
   }
  },
  {
-  "slot": 498,
+  "slot": 522,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -283900,7 +288118,7 @@
   }
  },
  {
-  "slot": 499,
+  "slot": 523,
   "roots": [
    "particle"
   ],
@@ -284437,7 +288655,7 @@
   }
  },
  {
-  "slot": 500,
+  "slot": 524,
   "roots": [
    "gbuffer_blend"
   ],
@@ -284702,7 +288920,7 @@
   }
  },
  {
-  "slot": 501,
+  "slot": 525,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -285742,7 +289960,7 @@
   }
  },
  {
-  "slot": 502,
+  "slot": 526,
   "roots": [
    "particle_unique"
   ],
@@ -286150,7 +290368,7 @@
   }
  },
  {
-  "slot": 503,
+  "slot": 527,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -286752,7 +290970,7 @@
   }
  },
  {
-  "slot": 504,
+  "slot": 528,
   "roots": [
    "particle_flipbook"
   ],
@@ -287206,7 +291424,7 @@
   }
  },
  {
-  "slot": 505,
+  "slot": 529,
   "roots": [
    "actor_forward"
   ],
@@ -287378,7 +291596,7 @@
   }
  },
  {
-  "slot": 506,
+  "slot": 530,
   "roots": [
    "actor_forward"
   ],
@@ -287706,7 +291924,7 @@
   }
  },
  {
-  "slot": 507,
+  "slot": 531,
   "roots": [
    "screen_vector"
   ],
@@ -287924,7 +292142,7 @@
   }
  },
  {
-  "slot": 508,
+  "slot": 532,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -288370,7 +292588,7 @@
   }
  },
  {
-  "slot": 509,
+  "slot": 533,
   "roots": [
    "actor_forward"
   ],
@@ -289172,7 +293390,7 @@
   }
  },
  {
-  "slot": 510,
+  "slot": 534,
   "roots": [
    "actor_forward"
   ],
@@ -289500,7 +293718,7 @@
   }
  },
  {
-  "slot": 511,
+  "slot": 535,
   "roots": [
    "gbuffer_blend"
   ],
@@ -289924,7 +294142,7 @@
   }
  },
  {
-  "slot": 512,
+  "slot": 536,
   "roots": [
    "screen_vector"
   ],
@@ -290107,7 +294325,183 @@
   }
  },
  {
-  "slot": 513,
+  "slot": 537,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "ca96048d3354b6c2",
+  "retail": [
+   {
+    "shader": "npc_mirage",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [
+     106
+    ],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     3,
+     15,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_IsFrontFace",
+     0,
+     4,
+     1,
+     0,
+     9,
+     1,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     2,
+     2,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     107
+    ],
+    "cb1": [
+     10
+    ],
+    "cb2": [
+     8,
+     9
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "SV_IsFrontFace",
+      0,
+      "nointerpolation"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 538,
   "roots": [
    "gbuffer_blend"
   ],
@@ -290598,7 +294992,7 @@
   }
  },
  {
-  "slot": 514,
+  "slot": 539,
   "roots": [
    "gbuffer_blend"
   ],
@@ -291191,7 +295585,7 @@
   }
  },
  {
-  "slot": 515,
+  "slot": 540,
   "roots": [
    "gbuffer_blend"
   ],
@@ -291643,7 +296037,7 @@
   }
  },
  {
-  "slot": 516,
+  "slot": 541,
   "roots": [
    "gbuffer_blend"
   ],
@@ -292007,7 +296401,7 @@
   }
  },
  {
-  "slot": 517,
+  "slot": 542,
   "roots": [
    "actor_forward"
   ],
@@ -293110,7 +297504,7 @@
   }
  },
  {
-  "slot": 518,
+  "slot": 543,
   "roots": [
    "particle"
   ],
@@ -293529,7 +297923,188 @@
   }
  },
  {
-  "slot": 519,
+  "slot": 544,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "cdb551d906824650",
+  "retail": [
+   {
+    "shader": "vfx_actor_weaponTrail_colorGradient_med",
+    "perm": 0,
+    "flags": 0,
+    "materials": 404,
+    "textures": [
+     14,
+     12
+    ],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     1,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     1,
+     8,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     2,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     3,
+     15,
+     15,
+     0,
+     3,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     1,
+     0,
+     1,
+     1,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     1,
+     1,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     107
+    ],
+    "cb1": [
+     10
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 545,
   "roots": [
    "sky"
   ],
@@ -293704,7 +298279,7 @@
   }
  },
  {
-  "slot": 520,
+  "slot": 546,
   "roots": [
    "particle"
   ],
@@ -294185,7 +298760,7 @@
   }
  },
  {
-  "slot": 521,
+  "slot": 547,
   "roots": [
    "actor_forward"
   ],
@@ -294761,7 +299336,150 @@
   }
  },
  {
-  "slot": 522,
+  "slot": 548,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "cea0eeb5c8ba43d1",
+  "retail": [
+   {
+    "shader": "IGC_actor_gBuffer_vertexAnim_VAT_refract",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [],
+    "pass": 2
+   },
+   {
+    "shader": "IGC_AQS_1050__actor_gBuffer_vertexAnim_VAT_refract",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [],
+    "pass": 3
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     4,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     2,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     3,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_IsFrontFace",
+     0,
+     4,
+     1,
+     0,
+     9,
+     1,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb1": [
+     10
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ],
+     [
+      "SV_IsFrontFace",
+      0,
+      "nointerpolation"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 549,
   "roots": [
    "trail_lit"
   ],
@@ -295758,7 +300476,7 @@
   }
  },
  {
-  "slot": 523,
+  "slot": 550,
   "roots": [
    "particle"
   ],
@@ -296225,7 +300943,7 @@
   }
  },
  {
-  "slot": 524,
+  "slot": 551,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -296948,7 +301666,7 @@
   }
  },
  {
-  "slot": 525,
+  "slot": 552,
   "roots": [
    "actor_forward"
   ],
@@ -297776,7 +302494,7 @@
   }
  },
  {
-  "slot": 526,
+  "slot": 553,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -298749,7 +303467,7 @@
   }
  },
  {
-  "slot": 527,
+  "slot": 554,
   "roots": [
    "actor_forward"
   ],
@@ -299024,7 +303742,7 @@
   }
  },
  {
-  "slot": 528,
+  "slot": 555,
   "roots": [
    "gbuffer_blend"
   ],
@@ -299776,7 +304494,7 @@
   }
  },
  {
-  "slot": 529,
+  "slot": 556,
   "roots": [
    "particle_legacy"
   ],
@@ -300147,7 +304865,7 @@
   }
  },
  {
-  "slot": 530,
+  "slot": 557,
   "roots": [
    "actor_forward"
   ],
@@ -300865,7 +305583,7 @@
   }
  },
  {
-  "slot": 531,
+  "slot": 558,
   "roots": [
    "gbuffer_blend"
   ],
@@ -301491,7 +306209,7 @@
   }
  },
  {
-  "slot": 532,
+  "slot": 559,
   "roots": [
    "screen_vector"
   ],
@@ -301694,7 +306412,7 @@
   }
  },
  {
-  "slot": 533,
+  "slot": 560,
   "roots": [
    "actor_forward"
   ],
@@ -301938,7 +306656,7 @@
   }
  },
  {
-  "slot": 534,
+  "slot": 561,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -302469,7 +307187,7 @@
   }
  },
  {
-  "slot": 535,
+  "slot": 562,
   "roots": [
    "actor_forward"
   ],
@@ -303200,7 +307918,7 @@
   }
  },
  {
-  "slot": 536,
+  "slot": 563,
   "roots": [
    "gbuffer_blend"
   ],
@@ -303526,7 +308244,141 @@
   }
  },
  {
-  "slot": 537,
+  "slot": 564,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "d430a3fdaad6d528",
+  "retail": [
+   {
+    "shader": "pet_opaque_motionBlur",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     4,
+     2,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_IsFrontFace",
+     0,
+     3,
+     1,
+     0,
+     9,
+     1,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     52,
+     72,
+     73,
+     75
+    ],
+    "cb1": [
+     10
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      4,
+      "linear"
+     ],
+     [
+      "SV_IsFrontFace",
+      0,
+      "nointerpolation"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 565,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -304473,7 +309325,7 @@
   }
  },
  {
-  "slot": 538,
+  "slot": 566,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -305374,7 +310226,7 @@
   }
  },
  {
-  "slot": 539,
+  "slot": 567,
   "roots": [
    "particle_unique"
   ],
@@ -305800,7 +310652,7 @@
   }
  },
  {
-  "slot": 540,
+  "slot": 568,
   "roots": [
    "particle"
   ],
@@ -306292,7 +311144,7 @@
   }
  },
  {
-  "slot": 541,
+  "slot": 569,
   "roots": [
    "sky"
   ],
@@ -306446,7 +311298,7 @@
   }
  },
  {
-  "slot": 542,
+  "slot": 570,
   "roots": [
    "actor_forward"
   ],
@@ -306940,7 +311792,7 @@
   }
  },
  {
-  "slot": 543,
+  "slot": 571,
   "roots": [
    "particle_flipbook"
   ],
@@ -307397,7 +312249,7 @@
   }
  },
  {
-  "slot": 544,
+  "slot": 572,
   "roots": [
    "screen_vector"
   ],
@@ -307636,7 +312488,7 @@
   }
  },
  {
-  "slot": 545,
+  "slot": 573,
   "roots": [
    "actor_forward"
   ],
@@ -307926,7 +312778,7 @@
   }
  },
  {
-  "slot": 546,
+  "slot": 574,
   "roots": [
    "actor_forward"
   ],
@@ -308205,7 +313057,7 @@
   }
  },
  {
-  "slot": 547,
+  "slot": 575,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -308796,7 +313648,7 @@
   }
  },
  {
-  "slot": 548,
+  "slot": 576,
   "roots": [
    "gbuffer_blend"
   ],
@@ -309172,7 +314024,7 @@
   }
  },
  {
-  "slot": 549,
+  "slot": 577,
   "roots": [
    "gbuffer_blend"
   ],
@@ -309753,7 +314605,348 @@
   }
  },
  {
-  "slot": 550,
+  "slot": 578,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "d99752894011971f",
+  "retail": [
+   {
+    "shader": "vfx_actor_weaponTrail_colorGradient_scrollingShapeWrap_med",
+    "perm": 0,
+    "flags": 0,
+    "materials": 62,
+    "textures": [
+     14,
+     12
+    ],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_actor_weaponTrail_colorSingle_med",
+    "perm": 0,
+    "flags": 0,
+    "materials": 18,
+    "textures": [
+     14,
+     12
+    ],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_actor_weaponTrail_prop_colorGradient_scrollingShapeWrap_unlit",
+    "perm": 0,
+    "flags": 0,
+    "materials": 4,
+    "textures": [
+     14,
+     12
+    ],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_actor_weaponTrail_unlit_colorGradient_scrollingShapeWrap",
+    "perm": 0,
+    "flags": 0,
+    "materials": 13,
+    "textures": [
+     14,
+     12
+    ],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     1,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     1,
+     8,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     2,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     3,
+     15,
+     15,
+     0,
+     3,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     1,
+     0,
+     1,
+     1,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     1,
+     1,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     107
+    ],
+    "cb1": [
+     10
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 579,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "d99bc47a07812dc5",
+  "retail": [
+   {
+    "shader": "vfx_actor_unique_inferno",
+    "perm": 0,
+    "flags": 0,
+    "materials": 2,
+    "textures": [],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_actor_unique_zeal_afterimage",
+    "perm": 0,
+    "flags": 0,
+    "materials": 2,
+    "textures": [],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     4,
+     2,
+     7,
+     7,
+     0,
+     3,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     52,
+     72,
+     73,
+     75
+    ],
+    "cb1": [
+     10
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      4,
+      "linear"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 580,
   "roots": [
    "trail"
   ],
@@ -310247,7 +315440,7 @@
   }
  },
  {
-  "slot": 551,
+  "slot": 581,
   "roots": [
    "actor_forward"
   ],
@@ -310497,7 +315690,7 @@
   }
  },
  {
-  "slot": 552,
+  "slot": 582,
   "roots": [
    "particle"
   ],
@@ -310925,7 +316118,184 @@
   }
  },
  {
-  "slot": 553,
+  "slot": 583,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "db94a31c9f7704b7",
+  "retail": [
+   {
+    "shader": "vfx_actor_weaponTrail",
+    "perm": 0,
+    "flags": 0,
+    "materials": 254,
+    "textures": [
+     14,
+     12
+    ],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_actor_weaponTrail_unlit",
+    "perm": 0,
+    "flags": 0,
+    "materials": 39,
+    "textures": [
+     14,
+     12
+    ],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     1,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     2,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     3,
+     15,
+     15,
+     0,
+     3,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     1,
+     0,
+     1,
+     1,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     1,
+     1,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     107
+    ],
+    "cb1": [
+     10
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 584,
   "roots": [
    "particle"
   ],
@@ -311293,7 +316663,7 @@
   }
  },
  {
-  "slot": 554,
+  "slot": 585,
   "roots": [
    "gbuffer_blend"
   ],
@@ -311781,7 +317151,7 @@
   }
  },
  {
-  "slot": 555,
+  "slot": 586,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -312743,7 +318113,7 @@
   }
  },
  {
-  "slot": 556,
+  "slot": 587,
   "roots": [
    "screen_vector"
   ],
@@ -313069,7 +318439,7 @@
   }
  },
  {
-  "slot": 557,
+  "slot": 588,
   "roots": [
    "gbuffer_blend"
   ],
@@ -313656,7 +319026,7 @@
   }
  },
  {
-  "slot": 558,
+  "slot": 589,
   "roots": [
    "particle"
   ],
@@ -314185,7 +319555,7 @@
   }
  },
  {
-  "slot": 559,
+  "slot": 590,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -314723,7 +320093,7 @@
   }
  },
  {
-  "slot": 560,
+  "slot": 591,
   "roots": [
    "actor_forward"
   ],
@@ -315623,7 +320993,7 @@
   }
  },
  {
-  "slot": 561,
+  "slot": 592,
   "roots": [
    "actor_forward"
   ],
@@ -315684,7 +321054,7 @@
   }
  },
  {
-  "slot": 562,
+  "slot": 593,
   "roots": [
    "actor_forward"
   ],
@@ -316484,7 +321854,7 @@
   }
  },
  {
-  "slot": 563,
+  "slot": 594,
   "roots": [
    "gbuffer_blend"
   ],
@@ -316894,7 +322264,7 @@
   }
  },
  {
-  "slot": 564,
+  "slot": 595,
   "roots": [
    "actor_forward"
   ],
@@ -317867,7 +323237,7 @@
   }
  },
  {
-  "slot": 565,
+  "slot": 596,
   "roots": [
    "trail_lit"
   ],
@@ -318779,7 +324149,7 @@
   }
  },
  {
-  "slot": 566,
+  "slot": 597,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -319365,7 +324735,7 @@
   }
  },
  {
-  "slot": 567,
+  "slot": 598,
   "roots": [
    "particle_legacy"
   ],
@@ -319714,7 +325084,7 @@
   }
  },
  {
-  "slot": 568,
+  "slot": 599,
   "roots": [
    "gbuffer_blend"
   ],
@@ -320265,7 +325635,7 @@
   }
  },
  {
-  "slot": 569,
+  "slot": 600,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -321205,7 +326575,7 @@
   }
  },
  {
-  "slot": 570,
+  "slot": 601,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -322044,7 +327414,7 @@
   }
  },
  {
-  "slot": 571,
+  "slot": 602,
   "roots": [
    "particle"
   ],
@@ -322469,7 +327839,7 @@
   }
  },
  {
-  "slot": 572,
+  "slot": 603,
   "roots": [
    "actor_forward"
   ],
@@ -322721,7 +328091,7 @@
   }
  },
  {
-  "slot": 573,
+  "slot": 604,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -323329,7 +328699,7 @@
   }
  },
  {
-  "slot": 574,
+  "slot": 605,
   "roots": [
    "particle"
   ],
@@ -323847,7 +329217,7 @@
   }
  },
  {
-  "slot": 575,
+  "slot": 606,
   "roots": [
    "particle"
   ],
@@ -324214,7 +329584,7 @@
   }
  },
  {
-  "slot": 576,
+  "slot": 607,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -325168,7 +330538,7 @@
   }
  },
  {
-  "slot": 577,
+  "slot": 608,
   "roots": [
    "gbuffer_blend"
   ],
@@ -325748,7 +331118,7 @@
   }
  },
  {
-  "slot": 578,
+  "slot": 609,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -326370,7 +331740,7 @@
   }
  },
  {
-  "slot": 579,
+  "slot": 610,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -326606,7 +331976,213 @@
   }
  },
  {
-  "slot": 580,
+  "slot": 611,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "e3371b776934dd75",
+  "retail": [
+   {
+    "shader": "IGC_BLB_FX_vein_actor_unique_mephisto_bubble",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [
+     39
+    ],
+    "pass": 1
+   },
+   {
+    "shader": "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat",
+    "perm": 0,
+    "flags": 0,
+    "materials": 5,
+    "textures": [
+     39
+    ],
+    "pass": 1
+   },
+   {
+    "shader": "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat_static",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [
+     39
+    ],
+    "pass": 1
+   },
+   {
+    "shader": "igc_blb_vfx_actor_unique_mephisto_bubble",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [
+     39
+    ],
+    "pass": 1
+   },
+   {
+    "shader": "igc_mbv_vfx_actor_unique_mephisto_bubble",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [
+     39
+    ],
+    "pass": 1
+   },
+   {
+    "shader": "vfx_actor_unique_mephisto_bubble",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [
+     39
+    ],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     3,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     15,
+     0,
+     3,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     42,
+     43,
+     44,
+     46,
+     47,
+     49,
+     50
+    ],
+    "cb1": [
+     10,
+     71
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 612,
   "roots": [
    "particle_unique"
   ],
@@ -327033,7 +332609,7 @@
   }
  },
  {
-  "slot": 581,
+  "slot": 613,
   "roots": [
    "gbuffer_blend"
   ],
@@ -327614,7 +333190,7 @@
   }
  },
  {
-  "slot": 582,
+  "slot": 614,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -328146,7 +333722,198 @@
   }
  },
  {
-  "slot": 583,
+  "slot": 615,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "e518af62649a21d1",
+  "retail": [
+   {
+    "shader": "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd",
+    "perm": 0,
+    "flags": 0,
+    "materials": 1,
+    "textures": [
+     39
+    ],
+    "pass": 1
+   },
+   {
+    "shader": "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd_udim",
+    "perm": 0,
+    "flags": 0,
+    "materials": 2,
+    "textures": [
+     39
+    ],
+    "pass": 1
+   },
+   {
+    "shader": "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd_udim",
+    "perm": 1,
+    "flags": 16,
+    "materials": 3,
+    "textures": [
+     39
+    ],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     3,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     4,
+     3,
+     0,
+     0,
+     3,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     42,
+     43,
+     44,
+     46,
+     47,
+     49,
+     50
+    ],
+    "cb1": [
+     10,
+     71
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 616,
   "roots": [
    "actor_forward"
   ],
@@ -328436,7 +334203,7 @@
   }
  },
  {
-  "slot": 584,
+  "slot": 617,
   "roots": [
    "gbuffer_blend"
   ],
@@ -328817,7 +334584,7 @@
   }
  },
  {
-  "slot": 585,
+  "slot": 618,
   "roots": [
    "gbuffer_blend"
   ],
@@ -329083,7 +334850,7 @@
   }
  },
  {
-  "slot": 586,
+  "slot": 619,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -330068,7 +335835,7 @@
   }
  },
  {
-  "slot": 587,
+  "slot": 620,
   "roots": [
    "particle"
   ],
@@ -330520,7 +336287,7 @@
   }
  },
  {
-  "slot": 588,
+  "slot": 621,
   "roots": [
    "actor_forward"
   ],
@@ -331232,7 +336999,7 @@
   }
  },
  {
-  "slot": 589,
+  "slot": 622,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -331710,7 +337477,7 @@
   }
  },
  {
-  "slot": 590,
+  "slot": 623,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -332696,7 +338463,7 @@
   }
  },
  {
-  "slot": 591,
+  "slot": 624,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -333323,7 +339090,7 @@
   }
  },
  {
-  "slot": 592,
+  "slot": 625,
   "roots": [
    "particle"
   ],
@@ -333834,7 +339601,7 @@
   }
  },
  {
-  "slot": 593,
+  "slot": 626,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -334332,7 +340099,7 @@
   }
  },
  {
-  "slot": 594,
+  "slot": 627,
   "roots": [
    "trail"
   ],
@@ -334817,7 +340584,7 @@
   }
  },
  {
-  "slot": 595,
+  "slot": 628,
   "roots": [
    "gbuffer_blend"
   ],
@@ -335002,7 +340769,7 @@
   }
  },
  {
-  "slot": 596,
+  "slot": 629,
   "roots": [
    "actor_forward"
   ],
@@ -335592,7 +341359,7 @@
   }
  },
  {
-  "slot": 597,
+  "slot": 630,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -336021,7 +341788,7 @@
   }
  },
  {
-  "slot": 598,
+  "slot": 631,
   "roots": [
    "screen_vector"
   ],
@@ -336337,7 +342104,7 @@
   }
  },
  {
-  "slot": 599,
+  "slot": 632,
   "roots": [
    "gbuffer_blend"
   ],
@@ -336585,7 +342352,7 @@
   }
  },
  {
-  "slot": 600,
+  "slot": 633,
   "roots": [
    "particle_legacy"
   ],
@@ -336970,7 +342737,7 @@
   }
  },
  {
-  "slot": 601,
+  "slot": 634,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -337544,7 +343311,7 @@
   }
  },
  {
-  "slot": 602,
+  "slot": 635,
   "roots": [
    "trail_lit"
   ],
@@ -338446,7 +344213,7 @@
   }
  },
  {
-  "slot": 603,
+  "slot": 636,
   "roots": [
    "trail"
   ],
@@ -338872,7 +344639,348 @@
   }
  },
  {
-  "slot": 604,
+  "slot": 637,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "ed7313ffbf672123",
+  "retail": [
+   {
+    "shader": "mount_ghost_armor",
+    "perm": 0,
+    "flags": 0,
+    "materials": 4,
+    "textures": [],
+    "pass": 2
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "SV_IsFrontFace",
+     0,
+     1,
+     1,
+     0,
+     9,
+     1,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb1": [
+     10
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "SV_IsFrontFace",
+      0,
+      "nointerpolation"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 638,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "ee3c458a9ebd6074",
+  "retail": [
+   {
+    "shader": "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd",
+    "perm": 9,
+    "flags": 48,
+    "materials": 1,
+    "textures": [
+     105,
+     98,
+     97
+    ],
+    "pass": 2
+   },
+   {
+    "shader": "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd_udim",
+    "perm": 3,
+    "flags": 48,
+    "materials": 2,
+    "textures": [
+     105,
+     98,
+     97
+    ],
+    "pass": 2
+   },
+   {
+    "shader": "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd_udim",
+    "perm": 7,
+    "flags": 112,
+    "materials": 3,
+    "textures": [
+     105,
+     98,
+     97
+    ],
+    "pass": 2
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     1,
+     8,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     3,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     9,
+     4,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     10,
+     5,
+     15,
+     3,
+     0,
+     3,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     3,
+     3,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     1,
+     1,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     2,
+     2,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     107
+    ],
+    "cb1": [
+     10,
+     11,
+     12,
+     14,
+     71
+    ],
+    "cb3": [
+     58
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      9,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      10,
+      "linear"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 639,
   "roots": [
    "particle"
   ],
@@ -339246,7 +345354,7 @@
   }
  },
  {
-  "slot": 605,
+  "slot": 640,
   "roots": [
    "particle_unique"
   ],
@@ -339678,7 +345786,7 @@
   }
  },
  {
-  "slot": 606,
+  "slot": 641,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -340322,7 +346430,7 @@
   }
  },
  {
-  "slot": 607,
+  "slot": 642,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -341331,7 +347439,7 @@
   }
  },
  {
-  "slot": 608,
+  "slot": 643,
   "roots": [
    "gbuffer_blend"
   ],
@@ -341905,7 +348013,7 @@
   }
  },
  {
-  "slot": 609,
+  "slot": 644,
   "roots": [
    "gbuffer_blend"
   ],
@@ -342486,7 +348594,166 @@
   }
  },
  {
-  "slot": 610,
+  "slot": 645,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "f13a81d851eda9e7",
+  "retail": [
+   {
+    "shader": "IGC_BLB_vfx_actor_unique_hellPortal_topper",
+    "perm": 0,
+    "flags": 0,
+    "materials": 3,
+    "textures": [
+     105,
+     46
+    ],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     3,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     1,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     2,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     3,
+     15,
+     3,
+     0,
+     3,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     3,
+     0,
+     1,
+     1,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     47,
+     107
+    ],
+    "cb1": [
+     10
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 646,
   "roots": [
    "actor_forward"
   ],
@@ -343039,7 +349306,7 @@
   }
  },
  {
-  "slot": 611,
+  "slot": 647,
   "roots": [
    "gbuffer_blend"
   ],
@@ -343420,7 +349687,7 @@
   }
  },
  {
-  "slot": 612,
+  "slot": 648,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -343971,7 +350238,7 @@
   }
  },
  {
-  "slot": 613,
+  "slot": 649,
   "roots": [
    "trail_lit"
   ],
@@ -344932,7 +351199,7 @@
   }
  },
  {
-  "slot": 614,
+  "slot": 650,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -345518,7 +351785,7 @@
   }
  },
  {
-  "slot": 615,
+  "slot": 651,
   "roots": [
    "particle"
   ],
@@ -346005,7 +352272,7 @@
   }
  },
  {
-  "slot": 616,
+  "slot": 652,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -346846,7 +353113,7 @@
   }
  },
  {
-  "slot": 617,
+  "slot": 653,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -347703,7 +353970,7 @@
   }
  },
  {
-  "slot": 618,
+  "slot": 654,
   "roots": [
    "particle"
   ],
@@ -348247,7 +354514,7 @@
   }
  },
  {
-  "slot": 619,
+  "slot": 655,
   "roots": [
    "trail"
   ],
@@ -348701,7 +354968,7 @@
   }
  },
  {
-  "slot": 620,
+  "slot": 656,
   "roots": [
    "actor_forward"
   ],
@@ -348823,7 +355090,7 @@
   }
  },
  {
-  "slot": 621,
+  "slot": 657,
   "roots": [
    "particle"
   ],
@@ -349216,7 +355483,7 @@
   }
  },
  {
-  "slot": 622,
+  "slot": 658,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -349733,7 +356000,7 @@
   }
  },
  {
-  "slot": 623,
+  "slot": 659,
   "roots": [
    "actor_forward"
   ],
@@ -350386,7 +356653,7 @@
   }
  },
  {
-  "slot": 624,
+  "slot": 660,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -350893,7 +357160,7 @@
   }
  },
  {
-  "slot": 625,
+  "slot": 661,
   "roots": [
    "actor_forward"
   ],
@@ -351186,7 +357453,7 @@
   }
  },
  {
-  "slot": 626,
+  "slot": 662,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -352219,7 +358486,186 @@
   }
  },
  {
-  "slot": 627,
+  "slot": 663,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "f70ebedbd592c541",
+  "retail": [
+   {
+    "shader": "vfx_actor_unique_ancient_gsoft",
+    "perm": 0,
+    "flags": 0,
+    "materials": 4,
+    "textures": [
+     3
+    ],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     0,
+     1,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "COLOR",
+     0,
+     1,
+     8,
+     8,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     1,
+     2,
+     7,
+     7,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     2,
+     3,
+     15,
+     15,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     4,
+     15,
+     3,
+     0,
+     3,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     107
+    ],
+    "cb1": [
+     10
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      1,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      2,
+      "linear"
+     ],
+     [
+      "COLOR",
+      0,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 664,
   "roots": [
    "trail"
   ],
@@ -352621,7 +359067,7 @@
   }
  },
  {
-  "slot": 628,
+  "slot": 665,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -353243,7 +359689,7 @@
   }
  },
  {
-  "slot": 629,
+  "slot": 666,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -353794,7 +360240,7 @@
   }
  },
  {
-  "slot": 630,
+  "slot": 667,
   "roots": [
    "particle_unique"
   ],
@@ -354187,7 +360633,7 @@
   }
  },
  {
-  "slot": 631,
+  "slot": 668,
   "roots": [
    "actor_forward"
   ],
@@ -354525,7 +360971,7 @@
   }
  },
  {
-  "slot": 632,
+  "slot": 669,
   "roots": [
    "gbuffer_blend"
   ],
@@ -355308,7 +361754,7 @@
   }
  },
  {
-  "slot": 633,
+  "slot": 670,
   "roots": [
    "particle_flipbook"
   ],
@@ -355757,7 +362203,7 @@
   }
  },
  {
-  "slot": 634,
+  "slot": 671,
   "roots": [
    "actor_forward"
   ],
@@ -356657,7 +363103,7 @@
   }
  },
  {
-  "slot": 635,
+  "slot": 672,
   "roots": [
    "gbuffer_blend"
   ],
@@ -357148,7 +363594,7 @@
   }
  },
  {
-  "slot": 636,
+  "slot": 673,
   "roots": [
    "trail_lit"
   ],
@@ -358124,7 +364570,90 @@
   }
  },
  {
-  "slot": 637,
+  "slot": 674,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "fa7896732a2d3030",
+  "retail": [
+   {
+    "shader": "IGC_actor_gbuff_pbr_blood_mblur_VAT",
+    "perm": 0,
+    "flags": 0,
+    "materials": 2,
+    "textures": [],
+    "pass": 1
+   },
+   {
+    "shader": "IGC_vfx_actor_transparent_paint_vertexAnim_lit",
+    "perm": 0,
+    "flags": 0,
+    "materials": 3,
+    "textures": [],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ]
+   ],
+   "rows": {
+    "cb1": [
+     10
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 675,
   "roots": [
    "particle"
   ],
@@ -358604,7 +365133,7 @@
   }
  },
  {
-  "slot": 638,
+  "slot": 676,
   "roots": [
    "actor_forward"
   ],
@@ -358839,7 +365368,7 @@
   }
  },
  {
-  "slot": 639,
+  "slot": 677,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -359346,7 +365875,7 @@
   }
  },
  {
-  "slot": 640,
+  "slot": 678,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -359918,7 +366447,7 @@
   }
  },
  {
-  "slot": 641,
+  "slot": 679,
   "roots": [
    "actor_forward"
   ],
@@ -360688,7 +367217,7 @@
   }
  },
  {
-  "slot": 642,
+  "slot": 680,
   "roots": [
    "gbuffer_blend"
   ],
@@ -361148,7 +367677,7 @@
   }
  },
  {
-  "slot": 643,
+  "slot": 681,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -361736,7 +368265,7 @@
   }
  },
  {
-  "slot": 644,
+  "slot": 682,
   "roots": [
    "screen_vector"
   ],
@@ -362043,7 +368572,7 @@
   }
  },
  {
-  "slot": 645,
+  "slot": 683,
   "roots": [
    "gbuffer_blend"
   ],
@@ -362478,7 +369007,7 @@
   }
  },
  {
-  "slot": 646,
+  "slot": 684,
   "roots": [
    "vfx_actor_blend"
   ],
@@ -363509,7 +370038,166 @@
   }
  },
  {
-  "slot": 647,
+  "slot": 685,
+  "roots": [
+   "screen_vector"
+  ],
+  "program": "fcdfa56fbbb39c1b",
+  "retail": [
+   {
+    "shader": "IGC_BLD1140_actor_blood_mbVAT3",
+    "perm": 0,
+    "flags": 0,
+    "materials": 4,
+    "textures": [
+     17
+    ],
+    "pass": 1
+   },
+   {
+    "shader": "IGC_actor_blood_mbVAT3",
+    "perm": 0,
+    "flags": 0,
+    "materials": 10,
+    "textures": [
+     17
+    ],
+    "pass": 1
+   }
+  ],
+  "measured": {
+   "transport": [
+    [
+     "SV_Position",
+     0,
+     0,
+     15,
+     0,
+     1,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     7,
+     1,
+     3,
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "TEXCOORD",
+     8,
+     2,
+     15,
+     3,
+     0,
+     3,
+     0
+    ],
+    [
+     "SV_IsFrontFace",
+     0,
+     3,
+     1,
+     0,
+     9,
+     1,
+     0
+    ]
+   ],
+   "outputs": [
+    [
+     "SV_Target",
+     0,
+     0,
+     15,
+     0,
+     64,
+     3,
+     0
+    ]
+   ],
+   "resources": [
+    [
+     2,
+     0,
+     0,
+     0,
+     13,
+     0
+    ],
+    [
+     2,
+     0,
+     1,
+     1,
+     13,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     14,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0,
+     2,
+     0
+    ]
+   ],
+   "rows": {
+    "cb0": [
+     107
+    ],
+    "cb1": [
+     10
+    ]
+   },
+   "order": {
+    "in": [
+     [
+      "SV_Position",
+      0,
+      "noperspective"
+     ],
+     [
+      "TEXCOORD",
+      7,
+      "linear"
+     ],
+     [
+      "TEXCOORD",
+      8,
+      "linear"
+     ],
+     [
+      "SV_IsFrontFace",
+      0,
+      "nointerpolation"
+     ]
+    ],
+    "out": [
+     [
+      "SV_Target",
+      0,
+      ""
+     ]
+    ]
+   },
+   "features": 0
+  }
+ },
+ {
+  "slot": 686,
   "roots": [
    "gbuffer_blend"
   ],
@@ -364105,7 +370793,7 @@
   }
  },
  {
-  "slot": 648,
+  "slot": 687,
   "roots": [
    "particle"
   ],
@@ -364497,7 +371185,7 @@
   }
  },
  {
-  "slot": 649,
+  "slot": 688,
   "roots": [
    "actor_forward"
   ],
@@ -364573,7 +371261,7 @@
   }
  },
  {
-  "slot": 650,
+  "slot": 689,
   "roots": [
    "particle"
   ],
@@ -364931,7 +371619,7 @@
   }
  },
  {
-  "slot": 651,
+  "slot": 690,
   "roots": [
    "gbuffer_blend"
   ],
@@ -365404,7 +372092,7 @@
   }
  },
  {
-  "slot": 652,
+  "slot": 691,
   "roots": [
    "trail_lit"
   ],

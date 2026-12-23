@@ -169,6 +169,9 @@ using namespace diablo4;
 #ifndef D4_VFX_PAIR_colorPM
 #define D4_VFX_PAIR_colorPM 0
 #endif
+#ifndef D4_VFX_PAIR_detailNormal
+#define D4_VFX_PAIR_detailNormal 0
+#endif
 #ifndef D4_VFX_PAIR_dissolve
 #define D4_VFX_PAIR_dissolve 0
 #endif
@@ -192,6 +195,9 @@ using namespace diablo4;
 #endif
 #ifndef D4_VFX_PAIR_flow
 #define D4_VFX_PAIR_flow 0
+#endif
+#ifndef D4_VFX_PAIR_gradient
+#define D4_VFX_PAIR_gradient 0
 #endif
 #ifndef D4_VFX_PAIR_mask
 #define D4_VFX_PAIR_mask 0
