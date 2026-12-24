@@ -188,8 +188,9 @@ D4_PASS_TEXTURE(Texture2D, 15)
 D4_PASS_TEXTURE(Texture3D, 16)
 D4_PASS_TEXTURE(Texture2D, 17)
 D4_PASS_TEXTURE(Texture2D, 19)
-/// The water's ripples [inferred]: a height field seen from above, centred on CBStatic
-/// 33.zw at 33.y per unit, one texel 33.x, which the water differences into a normal.
+/// The water's ripples: the heights of layer 5's particles (roots/vfx/ripple_ps.slang), drawn
+/// from above around the view's focus point at the frame's start (scene::rippleField, one
+/// 8-bit channel), which the water differences into a normal.
 D4_PASS_TEXTURE(Texture2D, 20)
 D4_PASS_TEXTURE(Texture2D, 22)
 D4_PASS_TEXTURE(Texture2D, 39)

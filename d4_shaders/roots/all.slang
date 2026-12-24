@@ -45,6 +45,7 @@ __include "roots/vfx/particle_gbuffer_vs";
 __include "roots/vfx/particle_ps";
 __include "roots/vfx/particle_unfogged_vs";
 __include "roots/vfx/particle_vs";
+__include "roots/vfx/ripple_ps";
 __include "roots/vfx/screen_vector_ps";
 __include "roots/vfx/trail_vs";
 __include "roots/vfx/velocity_ps";

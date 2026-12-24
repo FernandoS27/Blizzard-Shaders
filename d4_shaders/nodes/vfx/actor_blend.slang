@@ -58,13 +58,28 @@ public void blendVertexTail(inout Interpolants o, float4 viewPos)
 }
 } // namespace diablo4::vfx
 
-/// The forward dissolve's softness over the depth gap @p gap: Alpha 2 Soft Distance's fade
-/// where Use Alpha 2 Soft Distance is on (else 1), inverted by Invert Soft Alpha 2. The
-/// G-buffer forms have no gap, and take 1 for it (vfxDissolve).
+/// The dissolve's fade over the depth gap @p gap: Alpha 2 Soft Distance's where Use Alpha 2
+/// Soft Distance is on, else 1.
+float vfxAlpha2Soft(float gap)
+{
+    return matOn(UseAlpha2SoftDistance) ? forward::softFade(gap, mat(Alpha2SoftDistance)) : 1.0;
+}
+
+/// The forward dissolve's softness over the depth gap @p gap: vfxAlpha2Soft, inverted by Invert
+/// Soft Alpha 2. The G-buffer forms have no gap, and take 1 for it (vfxDissolve).
 float vfxBlendSoftness(float gap)
 {
-    float soft = matOn(UseAlpha2SoftDistance) ? forward::softFade(gap, mat(Alpha2SoftDistance)) : 1.0;
+    float soft = vfxAlpha2Soft(gap);
     return matOn(InvertSoftAlpha2) ? 1.0 - soft : soft;
+}
+
+/// The waterfalls' alpha's dissolve over the depth gap @p gap, its map read at @p uv: the vertex
+/// alpha in the amount too, and the softness never inverted. Their colour gradient keeps
+/// vfxBlendShape's.
+float vfxWaterfallDissolve(Interpolants i, float2 uv, float gap)
+{
+    float amount = ((VfxLayout.dissolveAmount(i) * i.color0().w) * mat(AlphaDissolve)) * vfxAlpha2Soft(gap);
+    return vfx::uberDissolve(amount, sampleMapWith(vfx::dissolveMap, vfxNoiseSampler, uv).x);
 }
 
 /// vfxShape with the forward dissolve: the vertex's amount scaled by @p softness; the colour

@@ -67,7 +67,7 @@ float ghostDriftNoise(Texture2D<float4> map, SamplerState s, float turns, float 
 
 /// The flipbook actor's step from its frame's cell (actor::flipbookFrame's floor) to the next
 /// frame's, in UV: draw::flipbookFrameSize a cell, wrapped past the last frame where the
-/// flipbook loops, else held on it (a signed min, where particle::nextFrameUv's is unsigned).
+/// flipbook loops, else held on it.
 float2 flipbookStep()
 {
     uint current = uint(floor(actor::flipbookFrame()));
@@ -76,7 +76,7 @@ float2 flipbookStep()
     uint columns = uint(1.0 / size.x);
     uint column = current % columns;
     uint row = current / columns;
-    uint next = draw::flipbookLoops() > 0.5 ? (current + 1u) % count : uint(min(int(current + 1u), int(count - 1u)));
+    uint next = draw::flipbookLoops() > 0.5 ? (current + 1u) % count : min(current + 1u, count - 1u);
     return float2(float(int(next % columns - column)) * size.x, float(int(next / columns - row)) * size.y);
 }
 } // namespace diablo4::vertex

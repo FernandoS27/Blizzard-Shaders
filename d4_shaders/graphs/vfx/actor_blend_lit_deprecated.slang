@@ -78,7 +78,7 @@ public struct VfxActorBlendLitMaskMapped<A : IVfxActor, N : IVfxNoise, D : IVfxD
         float glow = L.glowOf(i, values, T.fresnelEmissive(vertexFresnel));
         float2 dissolveUv = D.move(vfxPair(i, D4_VFX_PAIR_dissolve), offset, mat(UVDistortionDissolveStrength));
         float unlit = saturate((v.shape * mat(AlphaShapeNoiseMultiplier)) * vfxAlphaNoise<N>(v)) *
-                      L.dissolve(i, dissolveUv, softness, v.dissolve);
+                      L.dissolve(i, dissolveUv, gap, v.dissolve);
         float2 edge = L.edge(unlit * T.fresnelAlpha(vertexFresnel));
 
         float2 colorUv = D.move(vfxPair(i, D4_VFX_PAIR_color), offset, mat(UVDistortionColorStrength));

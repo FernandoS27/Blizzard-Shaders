@@ -94,7 +94,7 @@ public struct VfxDecalParticleMasked : IVfxDecalForwardGraph
 {
     public static float4 evaluate(DecalPixel p, Interpolants i)
     {
-        VfxDecalMapsDriven at = VfxDecalMapsDriven(p);
+        VfxDecalMapsDriven<false> at = VfxDecalMapsDriven<false>(p);
         float noise2 = sampleMapWith(vfx::alphaNoiseMap2, vfxNoiseSampler, at.uv(D4_VFX_PAIR_noise2, 1.0)).x;
         float noise1 = sampleMapWith(vfx::alphaNoiseMap1, vfxNoiseSampler, at.uv(D4_VFX_PAIR_noise1, 1.0)).x;
         float2 maskUv = at.uv(D4_VFX_PAIR_shape, mat(UVDistortionShapeStrength));

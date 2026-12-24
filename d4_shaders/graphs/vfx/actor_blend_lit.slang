@@ -65,8 +65,8 @@ public interface IVfxBlendLitForm
     /// Whether the distortion moves the normal map's set too.
     static bool movesNormal() { return true; }
     /// The dissolve the alpha takes, the shape's @p dissolve by default; the map read at
-    /// @p dissolveUv, the forward softness @p softness.
-    static float dissolve(Interpolants i, float2 dissolveUv, float softness, float dissolve) { return dissolve; }
+    /// @p dissolveUv, the depth gap @p gap.
+    static float dissolve(Interpolants i, float2 dissolveUv, float gap, float dissolve) { return dissolve; }
     /// The alpha written, out of the faded @p alpha.
     static float alpha(Interpolants i, float alpha) { return alpha; }
     /// Whether the shape node is vfxBlendShapeMasked (else vfxBlendShape).
@@ -83,14 +83,13 @@ public struct VfxBlendLitPlain : IVfxBlendLitForm
 {
 };
 
-/// `vfx_actor_blend_unique_waterfall`: the vertex alpha in the alpha's dissolve amount too, and
-/// the alpha dithered to 0 or 1 where Use Dithered Alpha is on.
+/// `vfx_actor_blend_unique_waterfall`: the waterfalls' dissolve (vfxWaterfallDissolve), and the
+/// alpha dithered to 0 or 1 where Use Dithered Alpha is on.
 public struct VfxBlendLitWaterfall : IVfxBlendLitForm
 {
-    public override static float dissolve(Interpolants i, float2 dissolveUv, float softness, float dissolve)
+    public override static float dissolve(Interpolants i, float2 dissolveUv, float gap, float dissolve)
     {
-        float amount = ((VfxLayout.dissolveAmount(i) * i.color0().w) * mat(AlphaDissolve)) * softness;
-        return vfx::uberDissolve(amount, sampleMapWith(vfx::dissolveMap, vfxNoiseSampler, dissolveUv).x);
+        return vfxWaterfallDissolve(i, dissolveUv, gap);
     }
     public override static float alpha(Interpolants i, float alpha)
     {
@@ -294,7 +293,7 @@ public struct VfxActorBlendLit<A : IVfxActor, N : IVfxNoise, D : IVfxDistortion,
         float glow = L.glowOf(i, values, T.fresnelEmissive(vertexFresnel));
         float2 dissolveUv = D.move(vfxPair(i, D4_VFX_PAIR_dissolve), offset, mat(UVDistortionDissolveStrength));
         float unlit = saturate((v.shape * mat(AlphaShapeNoiseMultiplier)) * vfxAlphaNoise<N>(v)) *
-                      L.dissolve(i, dissolveUv, softness, v.dissolve);
+                      L.dissolve(i, dissolveUv, gap, v.dissolve);
         float2 edge = L.edge(unlit * T.fresnelAlpha(vertexFresnel));
 
         float2 colorUv = D.move(vfxPair(i, D4_VFX_PAIR_color), offset, mat(UVDistortionColorStrength));

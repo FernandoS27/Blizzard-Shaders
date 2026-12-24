@@ -1357,7 +1357,8 @@ def _actor_mount_hair_vfx(slot):
         'D4_S_uvNoiseSampler=s4', 'D4_MATTEX_VFX_NOISE1=16', 'D4_MATTEX_VFX_NOISE2=20',
         'D4_MATTEX_VFX_DISTORTION=24', 'D4_MATTEX_VFX_EMISSIVE=28', 'D4_MATTEX_VFX_COLOR=44',
         'D4_MATTEX_VFX_SHAPE=48']
-    return ('actor_hair_ps_main', ['MountHairVfx', 'AlphaTestGreaterEqual'], defines)
+    # Its back faces turn only where the draw is two-sided, as the cinematics' hair's.
+    return ('env_hair_ps_main', ['MountHairVfx', 'AlphaTestGreaterEqual', 'Hair' + facing(slot)], defines)
 
 
 @translator('mount_opaque_pbr_hollow')
@@ -6154,7 +6155,11 @@ def _unlit_variant_ps(slot):
         if r['perm'] not in _UNLIT_FLOW_BASE:
             return None
         distortion = 'VfxParticleFlowOne<%d>' % names.index(_UNLIT_FLOW_BASE[r['perm']])
-    noise = 'VfxParticleNoiseTwo' if 98 in textures else 'VfxParticleNoiseOne' if 97 in textures else 'VfxParticleNoiseNone'
+    # These two have no Shape Mask Color Gradient Influence: noise 1 scales their gradient's shape.
+    scaled = r['shader'] in ('vfx_particle_blend_uber_unlit_flow',
+                             'DEPRECATED_particle_blend_uber_unlit_color_alpha_noise1_dissolve_dist1')
+    noise = ('VfxParticleNoiseTwo' if 98 in textures else 'VfxParticleNoiseNone' if 97 not in textures else
+             'VfxParticleNoiseOneScaled' if scaled else 'VfxParticleNoiseOne')
     graph = 'VfxParticleVariantForward<%s, %s, %s, %s, %s, %s>' % (
         distortion, noise, 'VfxParticleDissolveOn' if 94 in textures else 'VfxParticleDissolveOff', alpha, recolor,
         light % {'D': distortion})
@@ -9422,7 +9427,7 @@ def _a_with(spec, defines):
 _A_PS = {
     'vfx_actor_gSoft_uber_lit_pbr_vertexAnim': _a_vfx_soft_anim,
     # The blue noise's sampler before the shape's (the dithered coverage), the depth's last.
-    'vfx_actor_gbuffer_unique_waterfall': _a_vfx_soft_tested('VfxFormVertexAnimDithered',
+    'vfx_actor_gbuffer_unique_waterfall': _a_vfx_soft_tested('VfxFormWaterfall',
                                                              _VFX_DITHERED_SAMPLERS + ['D4_S_pass4=s6']),
     'vfx_actor_gBufferWater_uber_lit_pbr_vertexAnim_skinEnabled': _a_vfx_soft_tested(
         'VfxFormVertexAnim', _VFX_TESTED_SAMPLERS + ['D4_S_pass4=s5']),
@@ -9616,7 +9621,7 @@ _W3_PS = {
     # The maps through s0, the refraction copy and the ripples through s1, the depth through s2.
     'scene_def_gwatr_rising': _w3_view('WaterRising', 'pass3=s1 pass4=s2'),
     # Layer 18's waterfall: fork A's layer-22 waterfall (`vfx_actor_gbuffer_unique_waterfall`) as it is.
-    'vfx_actor_gwater_unique_waterfall': _a_vfx_soft_tested('VfxFormVertexAnimDithered',
+    'vfx_actor_gwater_unique_waterfall': _a_vfx_soft_tested('VfxFormWaterfall',
                                                             _VFX_DITHERED_SAMPLERS + ['D4_S_pass4=s6']),
 }
 
@@ -10105,8 +10110,15 @@ vertex_translator(
     'vfx_particle_post_motionBlur', 'vfx_particle_post_motionBlur_uvDist',
     'vfx_particle_post_motionBlur_uvDist_twoSided', 'vfx_particle_post_motionBlur_uvDist_fullscreen',
 )(_screen_particle_vs('VfxParticleSetsUvsWith<%d, VfxParticleTailNoAux>'))
-vertex_translator('vfx_particle_post_distortion_polar')(_screen_particle_vs('VfxParticleCornerUvs<%d>'))
+vertex_translator('vfx_particle_post_distortion_polar')(_screen_particle_vs('VfxParticleCornerUvs<%d, VfxParticleTailNoAux>'))
 vertex_translator('vfx_particle_post_blur')(_screen_particle_vs('VfxParticleTangentUvs<%d>'))
+
+#: A ring on the water (V9, roots/vfx/ripple_ps.slang over graphs/vfx/particle_ripple.slang).
+vertex_translator('particle_water_sim')(_screen_particle_vs('VfxParticleCornerUvs<%d, VfxParticleTailNone>'))
+forward_translator('particle_water_sim')(lambda slot: (
+    'ripple_ps_main', ['VfxParticleRipple', alpha_test(slot)],
+    ['D4_VFX_PAIR_distortion=0', 'D4_VFX_PAIR_shape=1', 'D4_VFX_PAIR_dissolve=2', 'D4_VFX_FRESNEL=11',
+     'D4_S_vfxNoiseSampler=s0', 'D4_S_vfxShapeSampler=s1']))
 
 vertex_translator('trail_blend_postD')(
     lambda slot: ('vfx_trail_vs_main', ['VfxActorRawPairs<VfxRopeRaw, 8, %d, %d, %d, %d>' % _v1_list_pairs('0 1')]))
@@ -10954,7 +10966,7 @@ DECAL_CUT = {'lit_AO_normal', 'lit_AO_normal_roughness', 'lit_emissive_normal_ro
 
 def _decal_paint(slot: dict, name: str, mask: str) -> str:
     r = slot['retail'][0]
-    maps = 'Still' if 105 not in r['textures'] else 'Driven' if mask == 'None' else 'Distorted'
+    maps = 'Still' if 105 not in r['textures'] else 'Driven<false>' if mask == 'None' else 'Distorted'
     return 'VfxDecalMaps%s, VfxDecalPainted<VfxDecalNoise%s, VfxDecalShape%s, VfxDecalColor%s, VfxDecalMask%s>' % (
         maps, 'Two' if 98 in r['textures'] else 'One', 'Cut' if name in DECAL_CUT else 'Soft',
         'Mapped' if 11 in r['uvs'] else 'Gradient', mask)
@@ -10988,13 +11000,16 @@ DECAL_POLARS = {
 }
 
 
-def _decal_polar_graph(slot: dict, maps: str, noise: str, color: str, parts: tuple) -> tuple:
+def _decal_polar_graph(slot: dict, maps: str, noise: str, color: str, last: tuple, parts: tuple) -> tuple:
+    # last: the lanes of the dissolve's UV (kVfxDecalLast*) that add the offset last, where it is
+    # read for the colour and where for the alpha.
     # The maps tell the emissive one from the rest by its UV set: none where the shader has none.
     defines = [] if 201 in slot['retail'][0]['textures'] else ['D4_VFX_PAIR_emissive=-1']
     mask, *rest = parts
     rest = ['VfxDecal' + x for x in rest if x]
-    graph = 'VfxDecalUber%s<VfxDecalMapsPolar%s, VfxDecalPaintedPolar<VfxDecalPolarNoise%s, VfxDecalPolarColor%s, VfxDecalMask%s>, %s>' % (
-        '' if len(rest) == 3 else 'Unlit', maps, noise, color, mask, ', '.join(rest))
+    graph = ('VfxDecalUber%s<VfxDecalMapsPolar%s, VfxDecalPaintedPolar<VfxDecalPolarNoise%s, VfxDecalPolarColor%s, VfxDecalMask%s, '
+             'kVfxDecalLast%s, kVfxDecalLast%s>, %s>') % (
+        '' if len(rest) == 3 else 'Unlit', maps, noise, color, mask, *last, ', '.join(rest))
     if len(rest) == 1:
         return 'vfx_decal_forward_ps_main', [graph, 'AlphaTestOff'], defines
     return 'vfx_decal_ps_main', [graph, 'AlphaTestGreater'], defines
@@ -11004,13 +11019,18 @@ def _decal_polar_graph(slot: dict, maps: str, noise: str, color: str, parts: tup
 def _decal_polar(slot: dict):
     r = slot['retail'][0]
     name = params_key(slot).removeprefix('vfx_decal_uber_').removesuffix('_polarUV')
-    return _decal_polar_graph(
-        slot, 'Distorted' if 105 in r['textures'] else '',
-        'Two' if 98 in r['textures'] else 'One', 'Mapped' if 11 in r['uvs'] else 'Gradient', DECAL_POLARS[name])
+    color = 'Mapped' if 11 in r['uvs'] else 'Gradient'
+    if 105 not in r['textures']:
+        maps, last = '', ('None', 'None')
+    elif name == 'lit_emissive_normal':
+        maps, last = 'Distorted', ('U', 'None')
+    else:
+        maps, last = 'Distorted', ('U', 'UV' if color == 'Gradient' else 'U')
+    return _decal_polar_graph(slot, maps, 'Two' if 98 in r['textures'] else 'One', color, last, DECAL_POLARS[name])
 
 
 decal_translator('vfx_decal_unique_simple_uvDist2_polarUV_lit')(
-    lambda slot: _decal_polar_graph(slot, 'DistortedTwice', 'Product', 'GradientApart',
+    lambda slot: _decal_polar_graph(slot, 'DistortedTwice', 'Product', 'Gradient', ('UV', 'None'),
                                     ('Grounded', 'ReliefNone', 'FinishPlain', 'GlowEven')))
 
 
@@ -11238,5 +11258,5 @@ for _shader, (_graph, _maps) in {
 def _decal_particle_uber(slot: dict):
     textures = slot['retail'][0]['textures']
     return 'vfx_decal_forward_ended_ps_main', ['VfxDecalParticleUber<%s, %s>' % (
-        'VfxDecalMapsDriven' if 105 in textures else 'VfxDecalMapsStill',
+        'VfxDecalMapsDriven<true>' if 105 in textures else 'VfxDecalMapsStill',
         'VfxDecalNoiseTwo' if 98 in textures else 'VfxDecalNoiseOne'), alpha_test(slot)]

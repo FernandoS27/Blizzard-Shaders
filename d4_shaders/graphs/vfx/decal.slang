@@ -39,8 +39,9 @@ public struct VfxDecalMapsDistorted : IVfxDecalMaps
     public float2 uv(int set, float strength) { return offset * strength + pixel.uv(set); }
 };
 
-/// ... by the decal's, in the shaders that swipe nothing with it.
-public struct VfxDecalMapsDriven : IVfxDecalMaps
+/// ... by the decal's, in the shaders that swipe nothing with it. With StrengthsFirst the two
+/// strengths multiply first along U too, as along V: the last bits hang on it.
+public struct VfxDecalMapsDriven<let StrengthsFirst : bool> : IVfxDecalMaps
 {
     DecalPixel pixel;
     float2 offset;
@@ -48,8 +49,9 @@ public struct VfxDecalMapsDriven : IVfxDecalMaps
     {
         pixel = p;
         float2 map = toSigned(sampleMapWith(vfx::distortionMap1, vfxNoiseSampler, p.uv(D4_VFX_PAIR_distortion)).xy);
-        offset = float2((map.x * decal::strength()) * mat(UVDistortion1UStrength),
-                        (decal::strength() * mat(UVDistortion1VStrength)) * map.y);
+        float u = StrengthsFirst ? (decal::strength() * mat(UVDistortion1UStrength)) * map.x
+                                 : (map.x * decal::strength()) * mat(UVDistortion1UStrength);
+        offset = float2(u, (decal::strength() * mat(UVDistortion1VStrength)) * map.y);
     }
     public float2 uv(int set, float strength) { return offset * strength + pixel.uv(set); }
 };

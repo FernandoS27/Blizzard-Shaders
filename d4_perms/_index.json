@@ -7,7 +7,7 @@
    ],
    [
     "vs_forward",
-    412
+    413
    ]
   ],
   "Axe Bad Data/0": [
@@ -57,7 +57,7 @@
    ],
    [
     "vs_forward",
-    493
+    494
    ]
   ],
   "DEPRECATED_particle_add_trans_cGrad/0": [
@@ -67,7 +67,7 @@
    ],
    [
     "vs_forward",
-    492
+    493
    ]
   ],
   "DEPRECATED_particle_add_trans_cGrad_fresnel/0": [
@@ -93,7 +93,7 @@
   "DEPRECATED_particle_add_uber_unfogged/8": [
    [
     "ps_forward",
-    639
+    640
    ],
    [
     "vs_forward",
@@ -133,11 +133,11 @@
   "DEPRECATED_particle_blend_trans_am2x_cGrad_aMorphMask/0": [
    [
     "ps_forward",
-    633
+    634
    ],
    [
     "vs_forward",
-    442
+    443
    ]
   ],
   "DEPRECATED_particle_blend_trans_am2x_cGrad_uvDist2x/0": [
@@ -177,7 +177,7 @@
    ],
    [
     "vs_forward",
-    364
+    365
    ]
   ],
   "DEPRECATED_particle_blend_uber_lit_moon/17": [
@@ -193,11 +193,11 @@
   "DEPRECATED_particle_blend_uber_unlit_color_alpha_noise1_dissolve_dist1/0": [
    [
     "ps_forward",
-    687
+    688
    ],
    [
     "vs_forward",
-    403
+    404
    ]
   ],
   "DEPRECATED_particle_blend_uber_unlit_moon/15": [
@@ -207,7 +207,7 @@
    ],
    [
     "vs_forward",
-    421
+    422
    ]
   ],
   "DEPRECATED_particle_blend_uber_unlit_moon/2": [
@@ -243,7 +243,7 @@
   "DoNotRender/0": [
    [
     "ps_forward",
-    688
+    689
    ],
    [
     "vs_forward",
@@ -337,7 +337,7 @@
    ],
    [
     "vs_forward",
-    396
+    397
    ]
   ],
   "IGC_AQS_1050__actor_gBuffer_vertexAnim_VAT_refract/pass2/0": [
@@ -417,7 +417,7 @@
    ],
    [
     "vs_forward",
-    462
+    463
    ]
   ],
   "IGC_BLB_FX_vein_actor_unique_mephisto_bubble/pass1/0": [
@@ -467,7 +467,7 @@
    ],
    [
     "vs_forward",
-    369
+    370
    ]
   ],
   "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat/pass2/3": [
@@ -477,7 +477,7 @@
    ],
    [
     "vs_forward",
-    392
+    393
    ]
   ],
   "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat_static/3": [
@@ -487,7 +487,7 @@
    ],
    [
     "vs_forward",
-    447
+    448
    ]
   ],
   "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat_static/pass1/0": [
@@ -497,7 +497,7 @@
    ],
    [
     "vs_forward",
-    369
+    370
    ]
   ],
   "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat_static/pass2/3": [
@@ -507,7 +507,7 @@
    ],
    [
     "vs_forward",
-    392
+    393
    ]
   ],
   "IGC_BLB_vfx_actor_unique_hellPortal_topper/0": [
@@ -523,11 +523,11 @@
   "IGC_BLB_vfx_actor_unique_hellPortal_topper/pass1/0": [
    [
     "ps_forward",
-    645
+    646
    ],
    [
     "vs_forward",
-    407
+    408
    ]
   ],
   "IGC_BLB_vfx_bossPortal_shader/0": [
@@ -537,7 +537,7 @@
    ],
    [
     "vs_forward",
-    389
+    390
    ]
   ],
   "IGC_BLD1140_actor_blood_mbVAT3/0": [
@@ -553,7 +553,7 @@
   "IGC_BLD1140_actor_blood_mbVAT3/pass1/0": [
    [
     "ps_forward",
-    685
+    686
    ],
    [
     "vs_forward",
@@ -657,7 +657,7 @@
    ],
    [
     "vs_forward",
-    480
+    481
    ]
   ],
   "IGC_POP_VAT_fire/pass1/0": [
@@ -667,7 +667,7 @@
    ],
    [
     "vs_forward",
-    497
+    498
    ]
   ],
   "IGC_POP_VAT_fire_DOFSupport_Dithering/0": [
@@ -677,7 +677,7 @@
    ],
    [
     "vs_forward",
-    480
+    481
    ]
   ],
   "IGC_POP_VAT_fire_DOFSupport_Dithering/pass1/0": [
@@ -687,7 +687,7 @@
    ],
    [
     "vs_forward",
-    497
+    498
    ]
   ],
   "IGC_POP_torch_cloth_opaque_pbr/0": [
@@ -773,7 +773,7 @@
   "IGC_actor_blood_mbVAT3/pass1/0": [
    [
     "ps_forward",
-    685
+    686
    ],
    [
     "vs_forward",
@@ -787,7 +787,7 @@
    ],
    [
     "vs_forward",
-    396
+    397
    ]
   ],
   "IGC_actor_gBuffer_vertexAnim_VAT_refract/pass1/0": [
@@ -827,13 +827,13 @@
    ],
    [
     "vs_forward",
-    434
+    435
    ]
   ],
   "IGC_actor_gbuff_pbr_blood_mblur_VAT/pass1/0": [
    [
     "ps_forward",
-    674
+    675
    ],
    [
     "vs_forward",
@@ -857,7 +857,7 @@
    ],
    [
     "vs_forward",
-    422
+    423
    ]
   ],
   "IGC_actor_water_pbr_blood_VAT/0": [
@@ -907,7 +907,7 @@
    ],
    [
     "vs_forward",
-    482
+    483
    ]
   ],
   "IGC_doublesided_pbr/0": [
@@ -997,7 +997,7 @@
    ],
    [
     "vs_forward",
-    446
+    447
    ]
   ],
   "IGC_environmentVFX_particle_blend_lit_noShadow_noDoF/11": [
@@ -1007,7 +1007,7 @@
    ],
    [
     "vs_forward",
-    487
+    488
    ]
   ],
   "IGC_environmentVFX_particle_blend_lit_noShadow_noDoF/7": [
@@ -1017,7 +1017,7 @@
    ],
    [
     "vs_forward",
-    494
+    495
    ]
   ],
   "IGC_environmentVFX_particle_blend_lit_noShadow_noDoF/9": [
@@ -1247,7 +1247,7 @@
    ],
    [
     "vs_forward",
-    486
+    487
    ]
   ],
   "IGC_prop_def_gbuff_basic_doublesided_BLACtest/0": [
@@ -1313,7 +1313,7 @@
   "IGC_vfx_actor_transparent_paint_vertexAnim_lit/pass1/0": [
    [
     "ps_forward",
-    674
+    675
    ],
    [
     "vs_forward",
@@ -1347,7 +1347,7 @@
    ],
    [
     "vs_forward",
-    419
+    420
    ]
   ],
   "IGC_vfx_particle_post_distortion/1": [
@@ -1357,7 +1357,7 @@
    ],
    [
     "vs_forward",
-    477
+    478
    ]
   ],
   "IGC_water/1": [
@@ -1367,7 +1367,7 @@
    ],
    [
     "vs_forward",
-    464
+    465
    ]
   ],
   "IconMatteSkybox/0": [
@@ -1383,11 +1383,11 @@
   "Ideation_Hawezar_actor_transparent_softAlpha_pbr/0": [
    [
     "ps_forward",
-    679
+    680
    ],
    [
     "vs_forward",
-    455
+    456
    ]
   ],
   "Inarius_Tendril_Glow_vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided/3": [
@@ -1513,7 +1513,7 @@
    ],
    [
     "vs_forward",
-    458
+    459
    ]
   ],
   "Remesh/0": [
@@ -1583,7 +1583,7 @@
    ],
    [
     "vs_forward",
-    375
+    376
    ]
   ],
   "X1_SpiritRealm/0": [
@@ -1659,7 +1659,7 @@
   "aaikman_shaderTest/0": [
    [
     "ps_forward",
-    628
+    629
    ],
    [
     "vs_forward",
@@ -1693,7 +1693,7 @@
    ],
    [
     "vs_forward",
-    488
+    489
    ]
   ],
   "actor_blend_flipbookBlend_lit/2": [
@@ -1753,7 +1753,7 @@
    ],
    [
     "vs_forward",
-    391
+    392
    ]
   ],
   "actor_blend_flipbookBlend_unlit/5": [
@@ -1763,7 +1763,7 @@
    ],
    [
     "vs_forward",
-    387
+    388
    ]
   ],
   "actor_blend_flipbookBlend_unlit_Max_de_jour/6": [
@@ -1783,7 +1783,7 @@
    ],
    [
     "vs_forward",
-    370
+    371
    ]
   ],
   "actor_blend_trans/0": [
@@ -1803,7 +1803,7 @@
    ],
    [
     "vs_forward",
-    397
+    398
    ]
   ],
   "actor_blend_trans_cGrad/1": [
@@ -1863,7 +1863,7 @@
    ],
    [
     "vs_forward",
-    397
+    398
    ]
   ],
   "actor_gBuffer_lit_vertexAnimation_additiveMask/5": [
@@ -1949,7 +1949,7 @@
   "actor_postDist_liquidReflection/0": [
    [
     "ps_forward",
-    631
+    632
    ],
    [
     "vs_forward",
@@ -1969,11 +1969,11 @@
   "actor_postDist_liquidReflection_B/0": [
    [
     "ps_forward",
-    682
+    683
    ],
    [
     "vs_forward",
-    406
+    407
    ]
   ],
   "actor_postDist_liquidReflection_B/pass1/0": [
@@ -1993,7 +1993,7 @@
    ],
    [
     "vs_forward",
-    465
+    466
    ]
   ],
   "actor_postDist_liquidReflection_vertAnim/pass1/0": [
@@ -2039,7 +2039,7 @@
   "actor_transparent_fogDUN/0": [
    [
     "ps_forward",
-    629
+    630
    ],
    [
     "vs_forward",
@@ -2073,7 +2073,7 @@
    ],
    [
     "vs_forward",
-    410
+    411
    ]
   ],
   "actor_transparent_fresnel_am2x_cGrad_uvDist1_supersoft/0": [
@@ -2183,7 +2183,7 @@
    ],
    [
     "vs_forward",
-    373
+    374
    ]
   ],
   "ambient_opaque/0": [
@@ -2333,7 +2333,7 @@
    ],
    [
     "vs_forward",
-    363
+    364
    ]
   ],
   "cloud_2d_dynamic_nofade/0": [
@@ -2423,7 +2423,7 @@
    ],
    [
     "vs_forward",
-    483
+    484
    ]
   ],
   "deathScreen_blur/0": [
@@ -2433,7 +2433,7 @@
    ],
    [
     "vs_forward",
-    483
+    484
    ]
   ],
   "deathScreen_blur/pass1/0": [
@@ -2443,7 +2443,7 @@
    ],
    [
     "vs_forward",
-    382
+    383
    ]
   ],
   "death_damageType_firePseudo_hell/0": [
@@ -2463,7 +2463,7 @@
    ],
    [
     "vs_forward",
-    479
+    480
    ]
   ],
   "decalParticle_add/0": [
@@ -2543,7 +2543,7 @@
    ],
    [
     "vs_forward",
-    394
+    395
    ]
   ],
   "distortionSphere_lit/pass1/0": [
@@ -2603,7 +2603,7 @@
    ],
    [
     "vs_forward",
-    456
+    457
    ]
   ],
   "environmentVFX_actor_transparent_lit_noShadows_translucent/0": [
@@ -2619,7 +2619,7 @@
   "environmentVFX_actor_transparent_lit_noShadows_translucent/2": [
    [
     "ps_forward",
-    678
+    679
    ],
    [
     "vs_forward",
@@ -2639,7 +2639,7 @@
   "environmentVFX_actor_transparent_lit_noShadows_translucent_vertexAnim/3": [
    [
     "ps_forward",
-    641
+    642
    ],
    [
     "vs_forward",
@@ -2673,7 +2673,7 @@
    ],
    [
     "vs_forward",
-    487
+    488
    ]
   ],
   "environmentVFX_particle_blend_lit_noShadow/7": [
@@ -2683,7 +2683,7 @@
    ],
    [
     "vs_forward",
-    494
+    495
    ]
   ],
   "environmentVFX_particle_blend_lit_noShadow/8": [
@@ -2693,7 +2693,7 @@
    ],
    [
     "vs_forward",
-    494
+    495
    ]
   ],
   "environmentVFX_particle_blend_lit_noShadow/9": [
@@ -2823,7 +2823,7 @@
    ],
    [
     "vs_forward",
-    398
+    399
    ]
   ],
   "hair_pbr_igc/0": [
@@ -2913,7 +2913,7 @@
    ],
    [
     "vs_forward",
-    424
+    425
    ]
   ],
   "hero_armorHair_store_high/pass1/3": [
@@ -2923,7 +2923,7 @@
    ],
    [
     "vs_forward",
-    424
+    425
    ]
   ],
   "hero_armorHair_vfxLayer_dithered_vertAnim_noise_directional/0": [
@@ -2953,7 +2953,7 @@
    ],
    [
     "vs_forward",
-    366
+    367
    ]
   ],
   "hero_gsoft_colorNoise_emissive/0": [
@@ -2963,17 +2963,17 @@
    ],
    [
     "vs_forward",
-    366
+    367
    ]
   ],
   "hero_gsoft_colorNoise_emissive/6": [
    [
     "ps_forward",
-    669
+    670
    ],
    [
     "vs_forward",
-    366
+    367
    ]
   ],
   "hero_gsoft_colorNoise_emissive_vertAnim_noise_directional/0": [
@@ -3053,7 +3053,7 @@
    ],
    [
     "vs_forward",
-    431
+    432
    ]
   ],
   "hero_hair_high/pass1/3": [
@@ -3063,7 +3063,7 @@
    ],
    [
     "vs_forward",
-    431
+    432
    ]
   ],
   "hero_human_LiquidFill/0": [
@@ -3583,7 +3583,7 @@
    ],
    [
     "vs_forward",
-    400
+    401
    ]
   ],
   "hero_opaque_hollow/0": [
@@ -3999,7 +3999,7 @@
   "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd/pass2/9": [
    [
     "ps_forward",
-    638
+    639
    ],
    [
     "vs_forward",
@@ -4049,7 +4049,7 @@
   "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd_udim/pass2/3": [
    [
     "ps_forward",
-    638
+    639
    ],
    [
     "vs_forward",
@@ -4059,7 +4059,7 @@
   "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd_udim/pass2/7": [
    [
     "ps_forward",
-    638
+    639
    ],
    [
     "vs_forward",
@@ -4299,7 +4299,7 @@
   "igc_sixD_master/0": [
    [
     "ps_forward",
-    676
+    677
    ],
    [
     "vs_forward",
@@ -4339,11 +4339,11 @@
   "invasionPortal_primary_V01/0": [
    [
     "ps_forward",
-    668
+    669
    ],
    [
     "vs_forward",
-    458
+    459
    ]
   ],
   "item_ghost/0": [
@@ -4695,7 +4695,7 @@
    ],
    [
     "vs_forward",
-    451
+    452
    ]
   ],
   "magenta/0": [
@@ -4765,7 +4765,7 @@
    ],
    [
     "vs_forward",
-    444
+    445
    ]
   ],
   "monster_feathers/0": [
@@ -4815,7 +4815,7 @@
    ],
    [
     "vs_forward",
-    432
+    433
    ]
   ],
   "monster_ghost2/6": [
@@ -4825,7 +4825,7 @@
    ],
    [
     "vs_forward",
-    432
+    433
    ]
   ],
   "monster_ghost2/pass1/0": [
@@ -5035,7 +5035,7 @@
    ],
    [
     "vs_forward",
-    393
+    394
    ]
   ],
   "monster_opaque_bandages/0": [
@@ -5275,7 +5275,7 @@
    ],
    [
     "vs_forward",
-    409
+    410
    ]
   ],
   "mount_ghost_armor/0": [
@@ -5295,13 +5295,13 @@
    ],
    [
     "vs_forward",
-    378
+    379
    ]
   ],
   "mount_ghost_armor/pass2/0": [
    [
     "ps_forward",
-    637
+    638
    ],
    [
     "vs_forward",
@@ -5843,7 +5843,7 @@
   "npc_mirage/0": [
    [
     "ps_forward",
-    656
+    657
    ],
    [
     "vs_forward",
@@ -5947,7 +5947,7 @@
    ],
    [
     "vs_forward",
-    414
+    415
    ]
   ],
   "particle_actor_shockWave/0": [
@@ -5957,7 +5957,7 @@
    ],
    [
     "vs_forward",
-    394
+    395
    ]
   ],
   "particle_actor_shockWave/pass1/0": [
@@ -5967,7 +5967,7 @@
    ],
    [
     "vs_forward",
-    394
+    395
    ]
   ],
   "particle_actor_shockWave_am2x_doubleSided/0": [
@@ -5983,7 +5983,7 @@
   "particle_actor_shockWave_am2x_doubleSided/pass1/0": [
    [
     "ps_forward",
-    659
+    660
    ],
    [
     "vs_forward",
@@ -6013,7 +6013,7 @@
   "particle_blend_flipbookBlend_unlit/3": [
    [
     "ps_forward",
-    670
+    671
    ],
    [
     "vs_forward",
@@ -6027,7 +6027,7 @@
    ],
    [
     "vs_forward",
-    380
+    381
    ]
   ],
   "particle_blend_flipbookBlend_unlit_alphaSoftErode/2": [
@@ -6057,7 +6057,7 @@
    ],
    [
     "vs_forward",
-    380
+    381
    ]
   ],
   "particle_blend_flipbookBlend_unlit_noAA/2": [
@@ -6148,6 +6148,16 @@
    [
     "vs_gbuffer_particle",
     0
+   ]
+  ],
+  "particle_water_sim/0": [
+   [
+    "ps_forward",
+    624
+   ],
+   [
+    "vs_forward",
+    360
    ]
   ],
   "pet_opaque/0": [
@@ -6257,7 +6267,7 @@
    ],
    [
     "vs_forward",
-    371
+    372
    ]
   ],
   "procgen_apparitions_monster_opaque_pbr/0": [
@@ -6337,7 +6347,7 @@
    ],
    [
     "vs_forward",
-    441
+    442
    ]
   ],
   "procgen_water_golem/pass2/0": [
@@ -6647,7 +6657,7 @@
    ],
    [
     "vs_forward",
-    448
+    449
    ]
   ],
   "prop_def_gbuff_basic_emissive/0": [
@@ -7627,7 +7637,7 @@
    ],
    [
     "vs_forward",
-    496
+    497
    ]
   ],
   "prop_def_gbuff_multimat/0": [
@@ -7767,7 +7777,7 @@
    ],
    [
     "vs_forward",
-    469
+    470
    ]
   ],
   "prop_def_gsoft_basic_fuzzy_alphaControl_dissolve/0": [
@@ -7815,7 +7825,7 @@
   "prop_def_gsoft_emissive_pulseVertically/0": [
    [
     "ps_forward",
-    690
+    691
    ]
   ],
   "prop_def_gsoft_emissive_pulsing/0": [
@@ -7929,7 +7939,7 @@
   "prop_def_gwatr_ice/3": [
    [
     "ps_forward",
-    686
+    687
    ],
    [
     "vs_forward",
@@ -7945,7 +7955,7 @@
   "prop_def_gwatr_ice_regularUV/3": [
    [
     "ps_forward",
-    686
+    687
    ]
   ],
   "prop_def_gwatr_ice_vertAnim_vat_rigid_body_dynamic/0": [
@@ -7961,11 +7971,11 @@
   "prop_def_gwatr_va_flat/0": [
    [
     "ps_forward",
-    632
+    633
    ],
    [
     "vs_forward",
-    412
+    413
    ]
   ],
   "prop_def_opaque_physicalTranslucency/0": [
@@ -7985,7 +7995,7 @@
    ],
    [
     "vs_forward",
-    437
+    438
    ]
   ],
   "prop_fwd_trans_basic/0": [
@@ -8101,7 +8111,7 @@
   "resurrect_trail_soulGlow/3": [
    [
     "ps_forward",
-    635
+    636
    ],
    [
     "vs_forward",
@@ -8115,7 +8125,7 @@
    ],
    [
     "vs_forward",
-    413
+    414
    ]
   ],
   "rope_blend_chainLightning/0": [
@@ -8125,7 +8135,7 @@
    ],
    [
     "vs_forward",
-    489
+    490
    ]
   ],
   "rope_blend_lightning/0": [
@@ -8135,7 +8145,7 @@
    ],
    [
     "vs_forward",
-    408
+    409
    ]
   ],
   "scene_absoluteBasic/0": [
@@ -9893,17 +9903,17 @@
    ],
    [
     "vs_forward",
-    418
+    419
    ]
   ],
   "scene_def_gsoft_basic_fuzzy_vertanim_banner_alphaControl/0": [
    [
     "ps_forward",
-    647
+    648
    ],
    [
     "vs_forward",
-    405
+    406
    ]
   ],
   "scene_def_gsoft_basic_skittering/0": [
@@ -9913,7 +9923,7 @@
    ],
    [
     "vs_forward",
-    460
+    461
    ]
   ],
   "scene_def_gsoft_basic_vertanim_pulseVertically/0": [
@@ -9961,7 +9971,7 @@
    ],
    [
     "vs_forward",
-    418
+    419
    ]
   ],
   "scene_def_gsoft_glass_simple/0": [
@@ -9977,7 +9987,7 @@
    ],
    [
     "vs_forward",
-    404
+    405
    ]
   ],
   "scene_def_gsoft_hatred/4": [
@@ -9987,17 +9997,17 @@
    ],
    [
     "vs_forward",
-    454
+    455
    ]
   ],
   "scene_def_gsoft_hatred_dissolve_world_sine/0": [
    [
     "ps_forward",
-    683
+    684
    ],
    [
     "vs_forward",
-    491
+    492
    ]
   ],
   "scene_def_gsoft_ice_parallax/0": [
@@ -10015,7 +10025,7 @@
   "scene_def_gsoft_layered_2_directional_blend/0": [
    [
     "ps_forward",
-    680
+    681
    ]
   ],
   "scene_def_gsoft_layered_2_directional_blend_HSVcontrol/0": [
@@ -10063,7 +10073,7 @@
    ],
    [
     "vs_forward",
-    427
+    428
    ]
   ],
   "scene_def_gsoft_parallaxocclusion/0": [
@@ -10131,11 +10141,11 @@
   "scene_def_gwatr_ice/0": [
    [
     "ps_forward",
-    644
+    645
    ],
    [
     "vs_forward",
-    376
+    377
    ]
   ],
   "scene_def_gwatr_ice/1": [
@@ -10145,13 +10155,13 @@
    ],
    [
     "vs_forward",
-    376
+    377
    ]
   ],
   "scene_def_gwatr_ice_regularUV/0": [
    [
     "ps_forward",
-    644
+    645
    ],
    [
     "vs_forward",
@@ -10205,7 +10215,7 @@
    ],
    [
     "vs_forward",
-    445
+    446
    ]
   ],
   "scene_def_opaque_softBlendDithered_PhysicalTranslucency/0": [
@@ -10215,7 +10225,7 @@
    ],
    [
     "vs_forward",
-    443
+    444
    ]
   ],
   "scene_fwd_editModeGizmo/0": [
@@ -10365,7 +10375,7 @@
    ],
    [
     "vs_forward",
-    457
+    458
    ]
   ],
   "sky_bg_fogged/0": [
@@ -10375,7 +10385,7 @@
    ],
    [
     "vs_forward",
-    478
+    479
    ]
   ],
   "sky_blizzcon2019/0": [
@@ -10405,7 +10415,7 @@
    ],
    [
     "vs_forward",
-    451
+    452
    ]
   ],
   "sky_transparent_glow/0": [
@@ -10415,7 +10425,7 @@
    ],
    [
     "vs_forward",
-    451
+    452
    ]
   ],
   "sorc_hydra/0": [
@@ -10685,7 +10695,7 @@
    ],
    [
     "vs_forward",
-    463
+    464
    ]
   ],
   "sprint_cat_spectral/pass2/0": [
@@ -10695,7 +10705,7 @@
    ],
    [
     "vs_forward",
-    481
+    482
    ]
   ],
   "store_vfx_actor_blend_uber_unlit_01/6": [
@@ -10741,11 +10751,11 @@
   "store_vfx_actor_blend_uber_unlit_vertexAnim_01/3": [
    [
     "ps_forward",
-    681
+    682
    ],
    [
     "vs_forward",
-    490
+    491
    ]
   ],
   "toxified_monster_opaque_pbr/0": [
@@ -10755,7 +10765,7 @@
    ],
    [
     "vs_forward",
-    452
+    453
    ]
   ],
   "trail_blend_postD/0": [
@@ -10765,7 +10775,7 @@
    ],
    [
     "vs_forward",
-    474
+    475
    ]
   ],
   "treasure_goblin_crafting/0": [
@@ -10861,7 +10871,7 @@
    ],
    [
     "vs_forward",
-    426
+    427
    ]
   ],
   "treasuregoblin_portal_mesh_ring/0": [
@@ -10881,13 +10891,13 @@
    ],
    [
     "vs_forward",
-    438
+    439
    ]
   ],
   "treasuregoblin_twistedSphere_closingFlare/0": [
    [
     "ps_forward",
-    661
+    662
    ],
    [
     "vs_forward",
@@ -10931,7 +10941,7 @@
    ],
    [
     "vs_forward",
-    411
+    412
    ]
   ],
   "vfx_actor_add_uber_pbr_lit_twoSided/0": [
@@ -10981,7 +10991,7 @@
    ],
    [
     "vs_forward",
-    362
+    363
    ]
   ],
   "vfx_actor_blend_uber_lit_pbr/3": [
@@ -11011,7 +11021,7 @@
    ],
    [
     "vs_forward",
-    439
+    440
    ]
   ],
   "vfx_actor_blend_uber_lit_pbr_dissolveEdge/0": [
@@ -11071,7 +11081,7 @@
    ],
    [
     "vs_forward",
-    429
+    430
    ]
   ],
   "vfx_actor_blend_uber_lit_pbr_pbrTex/0": [
@@ -11091,7 +11101,7 @@
    ],
    [
     "vs_forward",
-    466
+    467
    ]
   ],
   "vfx_actor_blend_uber_lit_pbr_pbrTex_skinEnabled/3": [
@@ -11131,7 +11141,7 @@
    ],
    [
     "vs_forward",
-    399
+    400
    ]
   ],
   "vfx_actor_blend_uber_lit_pbr_postDist/pass1/0": [
@@ -11151,7 +11161,7 @@
    ],
    [
     "vs_forward",
-    425
+    426
    ]
   ],
   "vfx_actor_blend_uber_lit_pbr_postDist/pass1/3": [
@@ -11181,7 +11191,7 @@
    ],
    [
     "vs_forward",
-    484
+    485
    ]
   ],
   "vfx_actor_blend_uber_lit_pbr_vertexAnim/1": [
@@ -11191,7 +11201,7 @@
    ],
    [
     "vs_forward",
-    402
+    403
    ]
   ],
   "vfx_actor_blend_uber_lit_pbr_vertexAnim/2": [
@@ -11207,7 +11217,7 @@
   "vfx_actor_blend_uber_lit_pbr_vertexAnim/3": [
    [
     "ps_forward",
-    684
+    685
    ],
    [
     "vs_forward",
@@ -11217,7 +11227,7 @@
   "vfx_actor_blend_uber_lit_pbr_vertexAnim_instanced/0": [
    [
     "ps_forward",
-    662
+    663
    ],
    [
     "vs_forward",
@@ -11231,7 +11241,7 @@
    ],
    [
     "vs_forward",
-    377
+    378
    ]
   ],
   "vfx_actor_blend_uber_lit_pbr_vertexAnim_noUVDist/0": [
@@ -11297,7 +11307,7 @@
   "vfx_actor_blend_uber_lit_pbr_vertexAnim_skinEnabled_twoSided_noDOF/0": [
    [
     "ps_forward",
-    642
+    643
    ],
    [
     "vs_forward",
@@ -11321,7 +11331,7 @@
    ],
    [
     "vs_forward",
-    362
+    363
    ]
   ],
   "vfx_actor_blend_uber_lit_simpleLighting/3": [
@@ -11351,7 +11361,7 @@
    ],
    [
     "vs_forward",
-    439
+    440
    ]
   ],
   "vfx_actor_blend_uber_lit_simpleLighting_twoUVs/0": [
@@ -11377,7 +11387,7 @@
   "vfx_actor_blend_uber_lit_simpleLighting_vertexAnim/3": [
    [
     "ps_forward",
-    653
+    654
    ],
    [
     "vs_forward",
@@ -11431,7 +11441,7 @@
    ],
    [
     "vs_forward",
-    362
+    363
    ]
   ],
   "vfx_actor_blend_uber_unlit/3": [
@@ -11457,11 +11467,11 @@
   "vfx_actor_blend_uber_unlit/9": [
    [
     "ps_forward",
-    634
+    635
    ],
    [
     "vs_forward",
-    439
+    440
    ]
   ],
   "vfx_actor_blend_uber_unlit_fakeReflection/0": [
@@ -11471,7 +11481,7 @@
    ],
    [
     "vs_forward",
-    368
+    369
    ]
   ],
   "vfx_actor_blend_uber_unlit_flipbookVerticalScroll_noise1uv2/1": [
@@ -11491,7 +11501,7 @@
    ],
    [
     "vs_forward",
-    362
+    363
    ]
   ],
   "vfx_actor_blend_uber_unlit_noDOF/3": [
@@ -11517,11 +11527,11 @@
   "vfx_actor_blend_uber_unlit_noDOF/9": [
    [
     "ps_forward",
-    634
+    635
    ],
    [
     "vs_forward",
-    439
+    440
    ]
   ],
   "vfx_actor_blend_uber_unlit_polar/3": [
@@ -11541,7 +11551,7 @@
    ],
    [
     "vs_forward",
-    395
+    396
    ]
   ],
   "vfx_actor_blend_uber_unlit_twoSided_noAA/0": [
@@ -11567,7 +11577,7 @@
   "vfx_actor_blend_uber_unlit_twoSided_noAA/2": [
    [
     "ps_forward",
-    626
+    627
    ],
    [
     "vs_forward",
@@ -11577,7 +11587,7 @@
   "vfx_actor_blend_uber_unlit_twoSided_noAA/3": [
    [
     "ps_forward",
-    677
+    678
    ],
    [
     "vs_forward",
@@ -11597,11 +11607,11 @@
   "vfx_actor_blend_uber_unlit_vertexAnim/0": [
    [
     "ps_forward",
-    666
+    667
    ],
    [
     "vs_forward",
-    484
+    485
    ]
   ],
   "vfx_actor_blend_uber_unlit_vertexAnim/1": [
@@ -11611,7 +11621,7 @@
    ],
    [
     "vs_forward",
-    402
+    403
    ]
   ],
   "vfx_actor_blend_uber_unlit_vertexAnim/2": [
@@ -11651,7 +11661,7 @@
    ],
    [
     "vs_forward",
-    377
+    378
    ]
   ],
   "vfx_actor_blend_uber_unlit_vertexAnim_noDOF/1": [
@@ -11661,7 +11671,7 @@
    ],
    [
     "vs_forward",
-    402
+    403
    ]
   ],
   "vfx_actor_blend_uber_unlit_vertexAnim_noDOF/2": [
@@ -11691,7 +11701,7 @@
    ],
    [
     "vs_forward",
-    436
+    437
    ]
   ],
   "vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled/0": [
@@ -11707,7 +11717,7 @@
   "vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled/3": [
    [
     "ps_forward",
-    665
+    666
    ],
    [
     "vs_forward",
@@ -11757,11 +11767,11 @@
   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided/0": [
    [
     "ps_forward",
-    666
+    667
    ],
    [
     "vs_forward",
-    484
+    485
    ]
   ],
   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided/1": [
@@ -11771,7 +11781,7 @@
    ],
    [
     "vs_forward",
-    402
+    403
    ]
   ],
   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided/2": [
@@ -11807,11 +11817,11 @@
   "vfx_actor_blend_uber_unlit_vertexAnim_twoSidedCylinder/3": [
    [
     "ps_forward",
-    681
+    682
    ],
    [
     "vs_forward",
-    490
+    491
    ]
   ],
   "vfx_actor_blend_uber_unlit_vertexAnim_twoSidedCylinder/pass1/2": [
@@ -11827,21 +11837,21 @@
   "vfx_actor_blend_uber_unlit_vertexAnim_twoSidedCylinder/pass1/3": [
    [
     "ps_forward",
-    681
+    682
    ],
    [
     "vs_forward",
-    490
+    491
    ]
   ],
   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF/0": [
    [
     "ps_forward",
-    666
+    667
    ],
    [
     "vs_forward",
-    484
+    485
    ]
   ],
   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF/1": [
@@ -11851,7 +11861,7 @@
    ],
    [
     "vs_forward",
-    402
+    403
    ]
   ],
   "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF/2": [
@@ -11891,13 +11901,13 @@
    ],
    [
     "vs_forward",
-    470
+    471
    ]
   ],
   "vfx_actor_blend_unique_lit_pbr_dissolveByTexture/0": [
    [
     "ps_forward",
-    652
+    653
    ],
    [
     "vs_forward",
@@ -11947,7 +11957,7 @@
   "vfx_actor_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration/0": [
    [
     "ps_forward",
-    658
+    659
    ],
    [
     "vs_forward",
@@ -12011,7 +12021,7 @@
    ],
    [
     "vs_forward",
-    374
+    375
    ]
   ],
   "vfx_actor_blur/0": [
@@ -12041,7 +12051,7 @@
    ],
    [
     "vs_forward",
-    450
+    451
    ]
   ],
   "vfx_actor_distortionSphere_hitflash/0": [
@@ -12061,7 +12071,7 @@
    ],
    [
     "vs_forward",
-    428
+    429
    ]
   ],
   "vfx_actor_distortionSphere_singlePass/0": [
@@ -12091,17 +12101,17 @@
    ],
    [
     "vs_forward",
-    385
+    386
    ]
   ],
   "vfx_actor_env_godray/1": [
    [
     "ps_forward",
-    630
+    631
    ],
    [
     "vs_forward",
-    475
+    476
    ]
   ],
   "vfx_actor_env_godray/3": [
@@ -12127,7 +12137,7 @@
   "vfx_actor_gBufferWater_uber_lit_pbr_vertexAnim_skinEnabled/0": [
    [
     "ps_forward",
-    643
+    644
    ],
    [
     "vs_forward",
@@ -12665,7 +12675,7 @@
    ],
    [
     "vs_forward",
-    383
+    384
    ]
   ],
   "vfx_actor_hollow_tendrils_multiRibbons/0": [
@@ -12681,11 +12691,11 @@
   "vfx_actor_opaque_uber_unlit_alphatest/0": [
    [
     "ps_forward",
-    660
+    661
    ],
    [
     "vs_forward",
-    471
+    472
    ]
   ],
   "vfx_actor_opaque_uber_unlit_alphatest/1": [
@@ -12815,7 +12825,7 @@
    ],
    [
     "vs_forward",
-    476
+    477
    ]
   ],
   "vfx_actor_transparent_uber_pbr_lit_noiseAdditive_vertexAnim/1": [
@@ -12835,13 +12845,13 @@
    ],
    [
     "vs_forward",
-    476
+    477
    ]
   ],
   "vfx_actor_transparent_uber_pbr_unlit_noiseAdditive_vertexAnim/1": [
    [
     "ps_forward",
-    648
+    649
    ],
    [
     "vs_forward",
@@ -12851,11 +12861,11 @@
   "vfx_actor_uber_portal/0": [
    [
     "ps_forward",
-    624
+    625
    ],
    [
     "vs_forward",
-    449
+    450
    ]
   ],
   "vfx_actor_uber_portal/5": [
@@ -12875,7 +12885,7 @@
    ],
    [
     "vs_forward",
-    407
+    408
    ]
   ],
   "vfx_actor_uber_portal_noDOF/5": [
@@ -12895,23 +12905,23 @@
    ],
    [
     "vs_forward",
-    407
+    408
    ]
   ],
   "vfx_actor_unique_ancient_gsoft/0": [
    [
     "ps_forward",
-    672
+    673
    ],
    [
     "vs_forward",
-    417
+    418
    ]
   ],
   "vfx_actor_unique_ancient_gsoft/pass1/0": [
    [
     "ps_forward",
-    663
+    664
    ],
    [
     "vs_forward",
@@ -12975,7 +12985,7 @@
    ],
    [
     "vs_forward",
-    485
+    486
    ]
   ],
   "vfx_actor_unique_bloodWave/0": [
@@ -13005,7 +13015,7 @@
    ],
    [
     "vs_forward",
-    360
+    361
    ]
   ],
   "vfx_actor_unique_dark_shroud/3": [
@@ -13015,7 +13025,7 @@
    ],
    [
     "vs_forward",
-    367
+    368
    ]
   ],
   "vfx_actor_unique_deathScreen_combined/0": [
@@ -13035,7 +13045,7 @@
    ],
    [
     "vs_forward",
-    382
+    383
    ]
   ],
   "vfx_actor_unique_dreg_caster_tick_vertexAnimated/0": [
@@ -13075,7 +13085,7 @@
    ],
    [
     "vs_forward",
-    372
+    373
    ]
   ],
   "vfx_actor_unique_eliminateArea/3": [
@@ -13125,7 +13135,7 @@
    ],
    [
     "vs_forward",
-    407
+    408
    ]
   ],
   "vfx_actor_unique_inferno/0": [
@@ -13195,7 +13205,7 @@
    ],
    [
     "vs_forward",
-    453
+    454
    ]
   ],
   "vfx_actor_unique_mephisto_bubble/pass2/3": [
@@ -13241,11 +13251,11 @@
   "vfx_actor_unique_rogue_shadowClone/0": [
    [
     "ps_forward",
-    650
+    651
    ],
    [
     "vs_forward",
-    361
+    362
    ]
   ],
   "vfx_actor_unique_rogue_shadowClone_deathTrap/0": [
@@ -13255,7 +13265,7 @@
    ],
    [
     "vs_forward",
-    435
+    436
    ]
   ],
   "vfx_actor_unique_rogue_shadowClone_ult/0": [
@@ -13285,7 +13295,7 @@
    ],
    [
     "vs_forward",
-    463
+    464
    ]
   ],
   "vfx_actor_unique_spiritborn_ruler/pass2/0": [
@@ -13295,7 +13305,7 @@
    ],
    [
     "vs_forward",
-    481
+    482
    ]
   ],
   "vfx_actor_unique_townPortal/0": [
@@ -13315,7 +13325,7 @@
    ],
    [
     "vs_forward",
-    407
+    408
    ]
   ],
   "vfx_actor_unique_townPortal_scrollOfTownPortal/0": [
@@ -13415,7 +13425,7 @@
    ],
    [
     "vs_forward",
-    416
+    417
    ]
   ],
   "vfx_actor_unique_uber_lit_pbr_pbrTex_skinEnabled_membrane/6": [
@@ -13435,7 +13445,7 @@
    ],
    [
     "vs_forward",
-    388
+    389
    ]
   ],
   "vfx_actor_unique_worldSpaceLiquid/0": [
@@ -13535,7 +13545,7 @@
    ],
    [
     "vs_forward",
-    468
+    469
    ]
   ],
   "vfx_actor_weaponTrail_colorGradient_scrollingShapeWrap_med/0": [
@@ -13555,7 +13565,7 @@
    ],
    [
     "vs_forward",
-    468
+    469
    ]
   ],
   "vfx_actor_weaponTrail_colorSingle_med/0": [
@@ -13585,7 +13595,7 @@
    ],
    [
     "vs_forward",
-    461
+    462
    ]
   ],
   "vfx_actor_weaponTrail_fresnel_vertexAnim/pass1/0": [
@@ -13625,7 +13635,7 @@
    ],
    [
     "vs_forward",
-    468
+    469
    ]
   ],
   "vfx_actor_weaponTrail_unlit/0": [
@@ -13665,7 +13675,7 @@
    ],
    [
     "vs_forward",
-    468
+    469
    ]
   ],
   "vfx_actor_weaponTrail_vertexAnim/0": [
@@ -13695,7 +13705,7 @@
    ],
    [
     "vs_forward",
-    384
+    385
    ]
   ],
   "vfx_andariel_stormDamage/2": [
@@ -13711,11 +13721,11 @@
   "vfx_andariel_stormDamage/5": [
    [
     "ps_forward",
-    646
+    647
    ],
    [
     "vs_forward",
-    467
+    468
    ]
   ],
   "vfx_andariel_stormDamage_power/2": [
@@ -13735,7 +13745,7 @@
    ],
    [
     "vs_forward",
-    389
+    390
    ]
   ],
   "vfx_decal_flowMap_lit_normal_environment/1": [
@@ -15041,7 +15051,7 @@
   "vfx_particle_blend_fullscreen_lowHealth/10": [
    [
     "ps_forward",
-    667
+    668
    ],
    [
     "vs_forward",
@@ -15085,7 +15095,7 @@
    ],
    [
     "vs_forward",
-    379
+    380
    ]
   ],
   "vfx_particle_blend_uber_lit/11": [
@@ -15135,7 +15145,7 @@
    ],
    [
     "vs_forward",
-    379
+    380
    ]
   ],
   "vfx_particle_blend_uber_lit_fakeReflection/0": [
@@ -15165,7 +15175,7 @@
    ],
    [
     "vs_forward",
-    419
+    420
    ]
   ],
   "vfx_particle_blend_uber_lit_fakeReflection/5": [
@@ -15175,7 +15185,7 @@
    ],
    [
     "vs_forward",
-    365
+    366
    ]
   ],
   "vfx_particle_blend_uber_lit_fakeReflection_noAA/2": [
@@ -15215,7 +15225,7 @@
    ],
    [
     "vs_forward",
-    419
+    420
    ]
   ],
   "vfx_particle_blend_uber_lit_flow/0": [
@@ -15305,7 +15315,7 @@
    ],
    [
     "vs_forward",
-    379
+    380
    ]
   ],
   "vfx_particle_blend_uber_lit_noDOF/10": [
@@ -15315,7 +15325,7 @@
    ],
    [
     "vs_forward",
-    379
+    380
    ]
   ],
   "vfx_particle_blend_uber_lit_noDOF/11": [
@@ -15355,7 +15365,7 @@
    ],
    [
     "vs_forward",
-    379
+    380
    ]
   ],
   "vfx_particle_blend_uber_lit_polar/2": [
@@ -15371,7 +15381,7 @@
   "vfx_particle_blend_uber_lit_polar/3": [
    [
     "ps_forward",
-    651
+    652
    ],
    [
     "vs_forward",
@@ -15381,7 +15391,7 @@
   "vfx_particle_blend_uber_lit_polar/5": [
    [
     "ps_forward",
-    625
+    626
    ],
    [
     "vs_forward",
@@ -15441,7 +15451,7 @@
   "vfx_particle_blend_uber_unlit/11": [
    [
     "ps_forward",
-    654
+    655
    ],
    [
     "vs_forward",
@@ -15475,7 +15485,7 @@
    ],
    [
     "vs_forward",
-    473
+    474
    ]
   ],
   "vfx_particle_blend_uber_unlit/7": [
@@ -15521,7 +15531,7 @@
   "vfx_particle_blend_uber_unlit_UI/0": [
    [
     "ps_forward",
-    689
+    690
    ],
    [
     "vs_forward",
@@ -15551,11 +15561,11 @@
   "vfx_particle_blend_uber_unlit_UI/3": [
    [
     "ps_forward",
-    657
+    658
    ],
    [
     "vs_forward",
-    420
+    421
    ]
   ],
   "vfx_particle_blend_uber_unlit_UI/4": [
@@ -15565,7 +15575,7 @@
    ],
    [
     "vs_forward",
-    420
+    421
    ]
   ],
   "vfx_particle_blend_uber_unlit_UI/5": [
@@ -15575,7 +15585,7 @@
    ],
    [
     "vs_forward",
-    390
+    391
    ]
   ],
   "vfx_particle_blend_uber_unlit_emissive/0": [
@@ -15585,7 +15595,7 @@
    ],
    [
     "vs_forward",
-    433
+    434
    ]
   ],
   "vfx_particle_blend_uber_unlit_emissive/1": [
@@ -15595,7 +15605,7 @@
    ],
    [
     "vs_forward",
-    401
+    402
    ]
   ],
   "vfx_particle_blend_uber_unlit_emissive/2": [
@@ -15605,7 +15615,7 @@
    ],
    [
     "vs_forward",
-    401
+    402
    ]
   ],
   "vfx_particle_blend_uber_unlit_emissive/3": [
@@ -15645,7 +15655,7 @@
    ],
    [
     "vs_forward",
-    433
+    434
    ]
   ],
   "vfx_particle_blend_uber_unlit_emissive_noDOF/3": [
@@ -15675,7 +15685,7 @@
    ],
    [
     "vs_forward",
-    403
+    404
    ]
   ],
   "vfx_particle_blend_uber_unlit_flow/1": [
@@ -15731,7 +15741,7 @@
   "vfx_particle_blend_uber_unlit_noAA/11": [
    [
     "ps_forward",
-    654
+    655
    ],
    [
     "vs_forward",
@@ -15745,7 +15755,7 @@
    ],
    [
     "vs_forward",
-    473
+    474
    ]
   ],
   "vfx_particle_blend_uber_unlit_noAA/7": [
@@ -15781,7 +15791,7 @@
   "vfx_particle_blend_uber_unlit_noDOF/11": [
    [
     "ps_forward",
-    654
+    655
    ],
    [
     "vs_forward",
@@ -15795,7 +15805,7 @@
    ],
    [
     "vs_forward",
-    473
+    474
    ]
   ],
   "vfx_particle_blend_uber_unlit_noDOF/7": [
@@ -15871,11 +15881,11 @@
   "vfx_particle_blend_uber_unlit_polar/1": [
    [
     "ps_forward",
-    675
+    676
    ],
    [
     "vs_forward",
-    486
+    487
    ]
   ],
   "vfx_particle_blend_uber_unlit_polar/2": [
@@ -15885,7 +15895,7 @@
    ],
    [
     "vs_forward",
-    486
+    487
    ]
   ],
   "vfx_particle_blend_uber_unlit_polar/3": [
@@ -15895,7 +15905,7 @@
    ],
    [
     "vs_forward",
-    386
+    387
    ]
   ],
   "vfx_particle_blend_uber_unlit_polar/4": [
@@ -15905,7 +15915,7 @@
    ],
    [
     "vs_forward",
-    386
+    387
    ]
   ],
   "vfx_particle_blend_uber_unlit_polar/5": [
@@ -15915,7 +15925,7 @@
    ],
    [
     "vs_forward",
-    440
+    441
    ]
   ],
   "vfx_particle_blend_uber_unlit_polar_chromaticAberration/2": [
@@ -15925,7 +15935,7 @@
    ],
    [
     "vs_forward",
-    386
+    387
    ]
   ],
   "vfx_particle_blend_uber_unlit_polar_chromaticAberration/3": [
@@ -15935,7 +15945,7 @@
    ],
    [
     "vs_forward",
-    440
+    441
    ]
   ],
   "vfx_particle_blend_uber_unlit_polar_chromaticAberration/5": [
@@ -15951,11 +15961,11 @@
   "vfx_particle_blend_uber_unlit_polar_doublesided/1": [
    [
     "ps_forward",
-    675
+    676
    ],
    [
     "vs_forward",
-    486
+    487
    ]
   ],
   "vfx_particle_blend_uber_unlit_polar_doublesided/2": [
@@ -15965,7 +15975,7 @@
    ],
    [
     "vs_forward",
-    486
+    487
    ]
   ],
   "vfx_particle_blend_uber_unlit_polar_doublesided/3": [
@@ -15975,7 +15985,7 @@
    ],
    [
     "vs_forward",
-    386
+    387
    ]
   ],
   "vfx_particle_blend_uber_unlit_polar_doublesided/4": [
@@ -15985,7 +15995,7 @@
    ],
    [
     "vs_forward",
-    386
+    387
    ]
   ],
   "vfx_particle_blend_uber_unlit_polar_doublesided/5": [
@@ -15995,17 +16005,17 @@
    ],
    [
     "vs_forward",
-    440
+    441
    ]
   ],
   "vfx_particle_blend_uber_unlit_polar_noDOF/1": [
    [
     "ps_forward",
-    675
+    676
    ],
    [
     "vs_forward",
-    486
+    487
    ]
   ],
   "vfx_particle_blend_uber_unlit_polar_noDOF/2": [
@@ -16015,7 +16025,7 @@
    ],
    [
     "vs_forward",
-    486
+    487
    ]
   ],
   "vfx_particle_blend_uber_unlit_polar_noDOF/3": [
@@ -16025,7 +16035,7 @@
    ],
    [
     "vs_forward",
-    386
+    387
    ]
   ],
   "vfx_particle_blend_uber_unlit_polar_noDOF/5": [
@@ -16035,7 +16045,7 @@
    ],
    [
     "vs_forward",
-    440
+    441
    ]
   ],
   "vfx_particle_blend_uber_unlit_polar_twoDissolve/11": [
@@ -16045,7 +16055,7 @@
    ],
    [
     "vs_forward",
-    386
+    387
    ]
   ],
   "vfx_particle_blend_uber_unlit_polar_twoDissolve/7": [
@@ -16055,7 +16065,7 @@
    ],
    [
     "vs_forward",
-    440
+    441
    ]
   ],
   "vfx_particle_blend_uber_unlit_twoSided/10": [
@@ -16071,7 +16081,7 @@
   "vfx_particle_blend_uber_unlit_twoSided/11": [
    [
     "ps_forward",
-    654
+    655
    ],
    [
     "vs_forward",
@@ -16095,7 +16105,7 @@
    ],
    [
     "vs_forward",
-    473
+    474
    ]
   ],
   "vfx_particle_blend_uber_unlit_twoSided/7": [
@@ -16131,7 +16141,7 @@
   "vfx_particle_blend_uber_unlit_twoSided_noAA/11": [
    [
     "ps_forward",
-    654
+    655
    ],
    [
     "vs_forward",
@@ -16145,7 +16155,7 @@
    ],
    [
     "vs_forward",
-    473
+    474
    ]
   ],
   "vfx_particle_blend_uber_unlit_twoSided_noAA/8": [
@@ -16171,7 +16181,7 @@
   "vfx_particle_blend_uber_unlit_twoSided_noDOF/11": [
    [
     "ps_forward",
-    654
+    655
    ],
    [
     "vs_forward",
@@ -16225,13 +16235,13 @@
    ],
    [
     "vs_forward",
-    403
+    404
    ]
   ],
   "vfx_particle_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration/2": [
    [
     "ps_forward",
-    640
+    641
    ],
    [
     "vs_forward",
@@ -16265,13 +16275,13 @@
    ],
    [
     "vs_forward",
-    403
+    404
    ]
   ],
   "vfx_particle_blend_unique_unlit_spiritRealm_chromaticAberration/2": [
    [
     "ps_forward",
-    640
+    641
    ],
    [
     "vs_forward",
@@ -16751,7 +16761,7 @@
   "vfx_particle_opaque_uber_unlit_noAA/11": [
    [
     "ps_forward",
-    654
+    655
    ],
    [
     "vs_forward",
@@ -16765,7 +16775,7 @@
    ],
    [
     "vs_forward",
-    473
+    474
    ]
   ],
   "vfx_particle_opaque_uber_unlit_noAA/7": [
@@ -16905,7 +16915,7 @@
    ],
    [
     "vs_forward",
-    487
+    488
    ]
   ],
   "vfx_particle_transparent_lit_noShadows_environment/9": [
@@ -17011,7 +17021,7 @@
   "vfx_ropeOrTrail_blend_uber_lit_pbr/6": [
    [
     "ps_forward",
-    691
+    692
    ],
    [
     "vs_forward",
@@ -17135,7 +17145,7 @@
    ],
    [
     "vs_forward",
-    459
+    460
    ]
   ],
   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex/5": [
@@ -17145,13 +17155,13 @@
    ],
    [
     "vs_forward",
-    459
+    460
    ]
   ],
   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex/6": [
    [
     "ps_forward",
-    673
+    674
    ],
    [
     "vs_forward",
@@ -17175,7 +17185,7 @@
    ],
    [
     "vs_forward",
-    459
+    460
    ]
   ],
   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex_noDOF/5": [
@@ -17185,7 +17195,7 @@
    ],
    [
     "vs_forward",
-    459
+    460
    ]
   ],
   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex_noDOF/7": [
@@ -17201,7 +17211,7 @@
   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex_noiseAdditive/3": [
    [
     "ps_forward",
-    649
+    650
    ],
    [
     "vs_forward",
@@ -17225,7 +17235,7 @@
    ],
    [
     "vs_forward",
-    381
+    382
    ]
   ],
   "vfx_ropeOrTrail_blend_uber_lit_twoAlpha/3": [
@@ -17311,7 +17321,7 @@
   "vfx_ropeOrTrail_blend_uber_unlit/7": [
    [
     "ps_forward",
-    655
+    656
    ],
    [
     "vs_forward",
@@ -17321,17 +17331,17 @@
   "vfx_ropeOrTrail_blend_uber_unlit_flipbookVerticalScroll/1": [
    [
     "ps_forward",
-    664
+    665
    ],
    [
     "vs_forward",
-    415
+    416
    ]
   ],
   "vfx_ropeOrTrail_blend_uber_unlit_flipbookVerticalScroll/3": [
    [
     "ps_forward",
-    636
+    637
    ],
    [
     "vs_forward",
@@ -17365,7 +17375,7 @@
    ],
    [
     "vs_forward",
-    459
+    460
    ]
   ],
   "vfx_ropeOrTrail_blend_uber_unlit_noDOF/5": [
@@ -17375,7 +17385,7 @@
    ],
    [
     "vs_forward",
-    459
+    460
    ]
   ],
   "vfx_ropeOrTrail_blend_uber_unlit_noDOF/7": [
@@ -17471,7 +17481,7 @@
   "vfx_ropeOrTrail_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration/1": [
    [
     "ps_forward",
-    627
+    628
    ],
    [
     "vs_forward",
@@ -17775,7 +17785,7 @@
    ],
    [
     "vs_forward",
-    495
+    496
    ]
   ],
   "vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex/5": [
@@ -17855,7 +17865,7 @@
    ],
    [
     "vs_forward",
-    423
+    424
    ]
   ],
   "werewolf_stealth_cleankThisShaderUp/0": [
@@ -17871,11 +17881,11 @@
   "werewolf_stealth_cleankThisShaderUp/pass1/0": [
    [
     "ps_forward",
-    671
+    672
    ],
    [
     "vs_forward",
-    472
+    473
    ]
   ],
   "witch_fireball_proj_sphere_deletewhenyoucan/0": [
@@ -17895,7 +17905,7 @@
    ],
    [
     "vs_forward",
-    430
+    431
    ]
   ],
   "worldBoss_abyssLord_spawnPool_blackunder/0": [
@@ -17935,7 +17945,7 @@
    ],
    [
     "vs_forward",
-    446
+    447
    ]
   ],
   "worldBoss_abysslord/0": [
@@ -20302,110 +20312,113 @@
    "vfx_actor_blend_uber_lit_pbr_dissolveEdge"
   ],
   "ps_forward/624": [
-   "vfx_actor_uber_portal"
+   "particle_water_sim"
   ],
   "ps_forward/625": [
-   "vfx_particle_blend_uber_lit_polar"
+   "vfx_actor_uber_portal"
   ],
   "ps_forward/626": [
-   "vfx_actor_blend_uber_unlit_twoSided_noAA"
+   "vfx_particle_blend_uber_lit_polar"
   ],
   "ps_forward/627": [
-   "vfx_ropeOrTrail_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration"
+   "vfx_actor_blend_uber_unlit_twoSided_noAA"
   ],
   "ps_forward/628": [
-   "aaikman_shaderTest"
+   "vfx_ropeOrTrail_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration"
   ],
   "ps_forward/629": [
-   "actor_transparent_fogDUN"
+   "aaikman_shaderTest"
   ],
   "ps_forward/63": [
    "store_vfx_actor_blend_uber_unlit_vertexAnim_01",
    "vfx_actor_blend_uber_unlit_vertexAnim_twoSidedCylinder"
   ],
   "ps_forward/630": [
-   "vfx_actor_env_godray"
+   "actor_transparent_fogDUN"
   ],
   "ps_forward/631": [
-   "actor_postDist_liquidReflection"
+   "vfx_actor_env_godray"
   ],
   "ps_forward/632": [
-   "prop_def_gwatr_va_flat"
+   "actor_postDist_liquidReflection"
   ],
   "ps_forward/633": [
-   "DEPRECATED_particle_blend_trans_am2x_cGrad_aMorphMask"
+   "prop_def_gwatr_va_flat"
   ],
   "ps_forward/634": [
+   "DEPRECATED_particle_blend_trans_am2x_cGrad_aMorphMask"
+  ],
+  "ps_forward/635": [
    "vfx_actor_blend_uber_unlit",
    "vfx_actor_blend_uber_unlit_noDOF"
   ],
-  "ps_forward/635": [
+  "ps_forward/636": [
    "resurrect_trail_soulGlow"
   ],
-  "ps_forward/636": [
+  "ps_forward/637": [
    "vfx_ropeOrTrail_blend_uber_unlit_flipbookVerticalScroll"
   ],
-  "ps_forward/637": [
+  "ps_forward/638": [
    "mount_ghost_armor"
   ],
-  "ps_forward/638": [
+  "ps_forward/639": [
    "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd",
    "igc_blb_vfx_actor_unique_mephisto_bubble_vat3_sbd_udim"
-  ],
-  "ps_forward/639": [
-   "DEPRECATED_particle_add_uber_unfogged"
   ],
   "ps_forward/64": [
    "vfx_ropeOrTrail_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration"
   ],
   "ps_forward/640": [
+   "DEPRECATED_particle_add_uber_unfogged"
+  ],
+  "ps_forward/641": [
    "vfx_particle_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration",
    "vfx_particle_blend_unique_unlit_spiritRealm_chromaticAberration"
   ],
-  "ps_forward/641": [
+  "ps_forward/642": [
    "environmentVFX_actor_transparent_lit_noShadows_translucent_vertexAnim"
   ],
-  "ps_forward/642": [
+  "ps_forward/643": [
    "vfx_actor_blend_uber_lit_pbr_vertexAnim_skinEnabled_twoSided_noDOF"
   ],
-  "ps_forward/643": [
+  "ps_forward/644": [
    "vfx_actor_gBufferWater_uber_lit_pbr_vertexAnim_skinEnabled"
   ],
-  "ps_forward/644": [
+  "ps_forward/645": [
    "scene_def_gwatr_ice",
    "scene_def_gwatr_ice_regularUV"
   ],
-  "ps_forward/645": [
+  "ps_forward/646": [
    "IGC_BLB_vfx_actor_unique_hellPortal_topper"
   ],
-  "ps_forward/646": [
+  "ps_forward/647": [
    "vfx_andariel_stormDamage"
   ],
-  "ps_forward/647": [
+  "ps_forward/648": [
    "scene_def_gsoft_basic_fuzzy_vertanim_banner_alphaControl"
   ],
-  "ps_forward/648": [
-   "vfx_actor_transparent_uber_pbr_unlit_noiseAdditive_vertexAnim"
-  ],
   "ps_forward/649": [
-   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex_noiseAdditive"
+   "vfx_actor_transparent_uber_pbr_unlit_noiseAdditive_vertexAnim"
   ],
   "ps_forward/65": [
    "scene_def_gsoft_basic_emissive"
   ],
   "ps_forward/650": [
-   "vfx_actor_unique_rogue_shadowClone"
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex_noiseAdditive"
   ],
   "ps_forward/651": [
-   "vfx_particle_blend_uber_lit_polar"
+   "vfx_actor_unique_rogue_shadowClone"
   ],
   "ps_forward/652": [
-   "vfx_actor_blend_unique_lit_pbr_dissolveByTexture"
+   "vfx_particle_blend_uber_lit_polar"
   ],
   "ps_forward/653": [
-   "vfx_actor_blend_uber_lit_simpleLighting_vertexAnim"
+   "vfx_actor_blend_unique_lit_pbr_dissolveByTexture"
   ],
   "ps_forward/654": [
+   "vfx_actor_blend_uber_lit_simpleLighting_vertexAnim"
+  ],
+  "ps_forward/655": [
    "vfx_particle_blend_uber_unlit",
    "vfx_particle_blend_uber_unlit_noAA",
    "vfx_particle_blend_uber_unlit_noDOF",
@@ -20414,127 +20427,124 @@
    "vfx_particle_blend_uber_unlit_twoSided_noDOF",
    "vfx_particle_opaque_uber_unlit_noAA"
   ],
-  "ps_forward/655": [
+  "ps_forward/656": [
    "vfx_ropeOrTrail_blend_uber_unlit"
   ],
-  "ps_forward/656": [
+  "ps_forward/657": [
    "npc_mirage"
   ],
-  "ps_forward/657": [
+  "ps_forward/658": [
    "vfx_particle_blend_uber_unlit_UI"
   ],
-  "ps_forward/658": [
-   "vfx_actor_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration"
-  ],
   "ps_forward/659": [
-   "particle_actor_shockWave_am2x_doubleSided"
+   "vfx_actor_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration"
   ],
   "ps_forward/66": [
    "height_field_water_1_layer_pbr_fwd"
   ],
   "ps_forward/660": [
-   "vfx_actor_opaque_uber_unlit_alphatest"
+   "particle_actor_shockWave_am2x_doubleSided"
   ],
   "ps_forward/661": [
-   "treasuregoblin_twistedSphere_closingFlare"
+   "vfx_actor_opaque_uber_unlit_alphatest"
   ],
   "ps_forward/662": [
-   "vfx_actor_blend_uber_lit_pbr_vertexAnim_instanced"
+   "treasuregoblin_twistedSphere_closingFlare"
   ],
   "ps_forward/663": [
-   "vfx_actor_unique_ancient_gsoft"
+   "vfx_actor_blend_uber_lit_pbr_vertexAnim_instanced"
   ],
   "ps_forward/664": [
-   "vfx_ropeOrTrail_blend_uber_unlit_flipbookVerticalScroll"
+   "vfx_actor_unique_ancient_gsoft"
   ],
   "ps_forward/665": [
-   "vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled"
+   "vfx_ropeOrTrail_blend_uber_unlit_flipbookVerticalScroll"
   ],
   "ps_forward/666": [
+   "vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled"
+  ],
+  "ps_forward/667": [
    "vfx_actor_blend_uber_unlit_vertexAnim",
    "vfx_actor_blend_uber_unlit_vertexAnim_twoSided",
    "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF"
   ],
-  "ps_forward/667": [
+  "ps_forward/668": [
    "vfx_particle_blend_fullscreen_lowHealth"
   ],
-  "ps_forward/668": [
-   "invasionPortal_primary_V01"
-  ],
   "ps_forward/669": [
-   "hero_gsoft_colorNoise_emissive"
+   "invasionPortal_primary_V01"
   ],
   "ps_forward/67": [
    "vfx_actor_transparent_emissive_unlit_twoSided_UV2PolarDissolve"
   ],
   "ps_forward/670": [
-   "particle_blend_flipbookBlend_unlit"
+   "hero_gsoft_colorNoise_emissive"
   ],
   "ps_forward/671": [
-   "werewolf_stealth_cleankThisShaderUp"
+   "particle_blend_flipbookBlend_unlit"
   ],
   "ps_forward/672": [
-   "vfx_actor_unique_ancient_gsoft"
+   "werewolf_stealth_cleankThisShaderUp"
   ],
   "ps_forward/673": [
-   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex"
+   "vfx_actor_unique_ancient_gsoft"
   ],
   "ps_forward/674": [
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex"
+  ],
+  "ps_forward/675": [
    "IGC_actor_gbuff_pbr_blood_mblur_VAT",
    "IGC_vfx_actor_transparent_paint_vertexAnim_lit"
   ],
-  "ps_forward/675": [
+  "ps_forward/676": [
    "vfx_particle_blend_uber_unlit_polar",
    "vfx_particle_blend_uber_unlit_polar_doublesided",
    "vfx_particle_blend_uber_unlit_polar_noDOF"
   ],
-  "ps_forward/676": [
+  "ps_forward/677": [
    "igc_sixD_master"
   ],
-  "ps_forward/677": [
+  "ps_forward/678": [
    "vfx_actor_blend_uber_unlit_twoSided_noAA"
   ],
-  "ps_forward/678": [
-   "environmentVFX_actor_transparent_lit_noShadows_translucent"
-  ],
   "ps_forward/679": [
-   "Ideation_Hawezar_actor_transparent_softAlpha_pbr"
+   "environmentVFX_actor_transparent_lit_noShadows_translucent"
   ],
   "ps_forward/68": [
    "procgen_water_golem"
   ],
   "ps_forward/680": [
-   "scene_def_gsoft_layered_2_directional_blend"
+   "Ideation_Hawezar_actor_transparent_softAlpha_pbr"
   ],
   "ps_forward/681": [
+   "scene_def_gsoft_layered_2_directional_blend"
+  ],
+  "ps_forward/682": [
    "store_vfx_actor_blend_uber_unlit_vertexAnim_01",
    "vfx_actor_blend_uber_unlit_vertexAnim_twoSidedCylinder"
   ],
-  "ps_forward/682": [
+  "ps_forward/683": [
    "actor_postDist_liquidReflection_B"
   ],
-  "ps_forward/683": [
+  "ps_forward/684": [
    "scene_def_gsoft_hatred_dissolve_world_sine"
   ],
-  "ps_forward/684": [
+  "ps_forward/685": [
    "vfx_actor_blend_uber_lit_pbr_vertexAnim"
   ],
-  "ps_forward/685": [
+  "ps_forward/686": [
    "IGC_BLD1140_actor_blood_mbVAT3",
    "IGC_actor_blood_mbVAT3"
   ],
-  "ps_forward/686": [
+  "ps_forward/687": [
    "prop_def_gwatr_ice",
    "prop_def_gwatr_ice_regularUV"
   ],
-  "ps_forward/687": [
+  "ps_forward/688": [
    "DEPRECATED_particle_blend_uber_unlit_color_alpha_noise1_dissolve_dist1"
   ],
-  "ps_forward/688": [
-   "DoNotRender"
-  ],
   "ps_forward/689": [
-   "vfx_particle_blend_uber_unlit_UI"
+   "DoNotRender"
   ],
   "ps_forward/69": [
    "vfx_actor_blend_uber_unlit_vertexAnim_skinEnabled_twoSided",
@@ -20542,9 +20552,12 @@
    "vfx_actor_blend_uber_unlit_vertexAnim_velocityOffset_skinEnabled_twoSided_noDOF"
   ],
   "ps_forward/690": [
-   "prop_def_gsoft_emissive_pulseVertically"
+   "vfx_particle_blend_uber_unlit_UI"
   ],
   "ps_forward/691": [
+   "prop_def_gsoft_emissive_pulseVertically"
+  ],
+  "ps_forward/692": [
    "vfx_ropeOrTrail_blend_uber_lit_pbr"
   ],
   "ps_forward/7": [
@@ -24150,75 +24163,73 @@
    "particle_actor_shockWave_am2x_doubleSided"
   ],
   "vs_forward/360": [
-   "vfx_actor_unique_bloodWave"
+   "particle_water_sim"
   ],
   "vs_forward/361": [
-   "vfx_actor_unique_rogue_shadowClone"
+   "vfx_actor_unique_bloodWave"
   ],
   "vs_forward/362": [
+   "vfx_actor_unique_rogue_shadowClone"
+  ],
+  "vs_forward/363": [
    "vfx_actor_blend_uber_lit_pbr",
    "vfx_actor_blend_uber_lit_simpleLighting",
    "vfx_actor_blend_uber_unlit",
    "vfx_actor_blend_uber_unlit_noDOF"
   ],
-  "vs_forward/363": [
+  "vs_forward/364": [
    "cloud_2d_dynamic_horizon"
   ],
-  "vs_forward/364": [
+  "vs_forward/365": [
    "DEPRECATED_particle_blend_uber_lit_color_alpha_noise1_dissolve"
   ],
-  "vs_forward/365": [
+  "vs_forward/366": [
    "vfx_particle_blend_uber_lit_fakeReflection"
   ],
-  "vs_forward/366": [
+  "vs_forward/367": [
    "hero_gsoft_alphatest_colorNoise_emissive",
    "hero_gsoft_colorNoise_emissive"
   ],
-  "vs_forward/367": [
+  "vs_forward/368": [
    "vfx_actor_unique_dark_shroud"
   ],
-  "vs_forward/368": [
-   "vfx_actor_blend_uber_unlit_fakeReflection"
-  ],
   "vs_forward/369": [
-   "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat",
-   "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat_static"
+   "vfx_actor_blend_uber_unlit_fakeReflection"
   ],
   "vs_forward/37": [
    "witch_fireball_proj_sphere_deletewhenyoucan"
   ],
   "vs_forward/370": [
-   "actor_blend_flipbookBlend_unlit_vertexAnim"
+   "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat",
+   "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat_static"
   ],
   "vs_forward/371": [
-   "pet_spiritborn_ruler_dissolve"
+   "actor_blend_flipbookBlend_unlit_vertexAnim"
   ],
   "vs_forward/372": [
-   "vfx_actor_unique_eliminateArea"
+   "pet_spiritborn_ruler_dissolve"
   ],
   "vs_forward/373": [
-   "akarat_goldenGhost_hair"
+   "vfx_actor_unique_eliminateArea"
   ],
   "vs_forward/374": [
-   "vfx_actor_blend_unique_waterfall"
+   "akarat_goldenGhost_hair"
   ],
   "vs_forward/375": [
-   "Weapon_firstKhazra_Shadow"
+   "vfx_actor_blend_unique_waterfall"
   ],
   "vs_forward/376": [
-   "scene_def_gwatr_ice"
+   "Weapon_firstKhazra_Shadow"
   ],
   "vs_forward/377": [
+   "scene_def_gwatr_ice"
+  ],
+  "vs_forward/378": [
    "vfx_actor_blend_uber_lit_pbr_vertexAnim_instanced",
    "vfx_actor_blend_uber_unlit_vertexAnim_instanced"
   ],
-  "vs_forward/378": [
-   "mount_ghost_armor"
-  ],
   "vs_forward/379": [
-   "vfx_particle_blend_uber_lit",
-   "vfx_particle_blend_uber_lit_noAA",
-   "vfx_particle_blend_uber_lit_noDOF"
+   "mount_ghost_armor"
   ],
   "vs_forward/38": [
    "actor_transparent_fogDUN",
@@ -24226,79 +24237,81 @@
    "actor_transparent_fogEXT_noShadows"
   ],
   "vs_forward/380": [
+   "vfx_particle_blend_uber_lit",
+   "vfx_particle_blend_uber_lit_noAA",
+   "vfx_particle_blend_uber_lit_noDOF"
+  ],
+  "vs_forward/381": [
    "particle_blend_flipbookBlend_unlit",
    "particle_blend_flipbookBlend_unlit_alphaSoftErode"
   ],
-  "vs_forward/381": [
+  "vs_forward/382": [
    "vfx_ropeOrTrail_blend_uber_lit_twoAlpha"
   ],
-  "vs_forward/382": [
+  "vs_forward/383": [
    "deathScreen_blur",
    "vfx_actor_unique_deathScreen_combined"
   ],
-  "vs_forward/383": [
+  "vs_forward/384": [
    "vfx_actor_gwater_unique_waterfall"
   ],
-  "vs_forward/384": [
+  "vs_forward/385": [
    "vfx_andariel_stormBlur"
   ],
-  "vs_forward/385": [
+  "vs_forward/386": [
    "vfx_actor_env_godray"
   ],
-  "vs_forward/386": [
+  "vs_forward/387": [
    "vfx_particle_blend_uber_unlit_polar",
    "vfx_particle_blend_uber_unlit_polar_chromaticAberration",
    "vfx_particle_blend_uber_unlit_polar_doublesided",
    "vfx_particle_blend_uber_unlit_polar_noDOF",
    "vfx_particle_blend_uber_unlit_polar_twoDissolve"
   ],
-  "vs_forward/387": [
+  "vs_forward/388": [
    "actor_blend_flipbookBlend_unlit"
   ],
-  "vs_forward/388": [
-   "vfx_actor_unique_volumetric_gradient_mesh"
-  ],
   "vs_forward/389": [
-   "IGC_BLB_vfx_bossPortal_shader",
-   "vfx_bossPortal_shader"
+   "vfx_actor_unique_volumetric_gradient_mesh"
   ],
   "vs_forward/39": [
    "monster_ghost2",
    "monster_ghost_hollowSwipe"
   ],
   "vs_forward/390": [
-   "vfx_particle_blend_uber_unlit_UI"
+   "IGC_BLB_vfx_bossPortal_shader",
+   "vfx_bossPortal_shader"
   ],
   "vs_forward/391": [
-   "actor_blend_flipbookBlend_unlit"
+   "vfx_particle_blend_uber_unlit_UI"
   ],
   "vs_forward/392": [
+   "actor_blend_flipbookBlend_unlit"
+  ],
+  "vs_forward/393": [
    "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat",
    "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat_static"
   ],
-  "vs_forward/393": [
+  "vs_forward/394": [
    "monster_opaque_apparitions_addon"
   ],
-  "vs_forward/394": [
+  "vs_forward/395": [
    "distortionSphere_lit",
    "particle_actor_shockWave"
   ],
-  "vs_forward/395": [
+  "vs_forward/396": [
    "vfx_actor_blend_uber_unlit_polar"
   ],
-  "vs_forward/396": [
+  "vs_forward/397": [
    "IGC_AQS_1050__actor_gBuffer_vertexAnim_VAT_refract",
    "IGC_actor_gBuffer_vertexAnim_VAT_refract"
   ],
-  "vs_forward/397": [
+  "vs_forward/398": [
    "actor_blend_trans_am_cGrad",
    "actor_fireball_sphereExplosion"
   ],
-  "vs_forward/398": [
-   "goatman_corrupted"
-  ],
   "vs_forward/399": [
-   "vfx_actor_blend_uber_lit_pbr_postDist"
+   "goatman_corrupted"
   ],
   "vs_forward/4": [
    "werewolf_stealth_cleankThisShaderUp"
@@ -24307,153 +24320,150 @@
    "scene_fwd_editModeGizmo"
   ],
   "vs_forward/400": [
-   "hero_opaque_gsoft_glass_wigglyHighlight"
+   "vfx_actor_blend_uber_lit_pbr_postDist"
   ],
   "vs_forward/401": [
-   "vfx_particle_blend_uber_unlit_emissive"
+   "hero_opaque_gsoft_glass_wigglyHighlight"
   ],
   "vs_forward/402": [
+   "vfx_particle_blend_uber_unlit_emissive"
+  ],
+  "vs_forward/403": [
    "vfx_actor_blend_uber_lit_pbr_vertexAnim",
    "vfx_actor_blend_uber_unlit_vertexAnim",
    "vfx_actor_blend_uber_unlit_vertexAnim_noDOF",
    "vfx_actor_blend_uber_unlit_vertexAnim_twoSided",
    "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF"
   ],
-  "vs_forward/403": [
+  "vs_forward/404": [
    "DEPRECATED_particle_blend_uber_unlit_color_alpha_noise1_dissolve_dist1",
    "vfx_particle_blend_uber_unlit_flow",
    "vfx_particle_blend_unique_unlit_noDOF_spiritRealm_chromaticAberration",
    "vfx_particle_blend_unique_unlit_spiritRealm_chromaticAberration"
   ],
-  "vs_forward/404": [
+  "vs_forward/405": [
    "scene_def_gsoft_hatred"
   ],
-  "vs_forward/405": [
+  "vs_forward/406": [
    "scene_def_gsoft_basic_fuzzy_vertanim_banner_alphaControl"
   ],
-  "vs_forward/406": [
+  "vs_forward/407": [
    "actor_postDist_liquidReflection_B"
   ],
-  "vs_forward/407": [
+  "vs_forward/408": [
    "IGC_BLB_vfx_actor_unique_hellPortal_topper",
    "vfx_actor_uber_portal",
    "vfx_actor_uber_portal_noDOF",
    "vfx_actor_unique_hellPortal",
    "vfx_actor_unique_townPortal"
   ],
-  "vs_forward/408": [
-   "rope_blend_lightning"
-  ],
   "vs_forward/409": [
-   "mount_ghost"
+   "rope_blend_lightning"
   ],
   "vs_forward/41": [
    "Hero_Eye_WetPool"
   ],
   "vs_forward/410": [
-   "actor_transparent_fresnel_am2x_cGrad_uvDist1_shapeMask"
+   "mount_ghost"
   ],
   "vs_forward/411": [
-   "vfx_actor_ToD_godray"
+   "actor_transparent_fresnel_am2x_cGrad_uvDist1_shapeMask"
   ],
   "vs_forward/412": [
+   "vfx_actor_ToD_godray"
+  ],
+  "vs_forward/413": [
    "Actor_water_pbr_stochastic_vertAnim_flat",
    "prop_def_gwatr_va_flat"
   ],
-  "vs_forward/413": [
+  "vs_forward/414": [
    "rope_additive"
   ],
-  "vs_forward/414": [
+  "vs_forward/415": [
    "npc_transparent"
   ],
-  "vs_forward/415": [
+  "vs_forward/416": [
    "vfx_ropeOrTrail_blend_uber_unlit_flipbookVerticalScroll"
   ],
-  "vs_forward/416": [
+  "vs_forward/417": [
    "vfx_actor_unique_uber_lit_pbr_pbrTex_skinEnabled_membrane"
   ],
-  "vs_forward/417": [
+  "vs_forward/418": [
    "vfx_actor_unique_ancient_gsoft"
   ],
-  "vs_forward/418": [
+  "vs_forward/419": [
    "scene_def_gsoft_basic_emissive",
    "scene_def_gsoft_glass"
-  ],
-  "vs_forward/419": [
-   "IGC_vfx_particle_blend_uber_lit_fakeReflection_noDOF_noAA",
-   "vfx_particle_blend_uber_lit_fakeReflection",
-   "vfx_particle_blend_uber_lit_fakeReflection_noDOF"
   ],
   "vs_forward/42": [
    "vfx_actor_unique_uber_lit_pbr_pbrTex_skinEnabled_membrane"
   ],
   "vs_forward/420": [
-   "vfx_particle_blend_uber_unlit_UI"
+   "IGC_vfx_particle_blend_uber_lit_fakeReflection_noDOF_noAA",
+   "vfx_particle_blend_uber_lit_fakeReflection",
+   "vfx_particle_blend_uber_lit_fakeReflection_noDOF"
   ],
   "vs_forward/421": [
-   "DEPRECATED_particle_blend_uber_unlit_moon"
+   "vfx_particle_blend_uber_unlit_UI"
   ],
   "vs_forward/422": [
-   "IGC_actor_transparent"
+   "DEPRECATED_particle_blend_uber_unlit_moon"
   ],
   "vs_forward/423": [
-   "waterfall_blend_trans_am2x_cGrad_aGrad_uvDist2x"
+   "IGC_actor_transparent"
   ],
   "vs_forward/424": [
-   "hero_armorHair_store_high"
+   "waterfall_blend_trans_am2x_cGrad_aGrad_uvDist2x"
   ],
   "vs_forward/425": [
-   "vfx_actor_blend_uber_lit_pbr_postDist"
+   "hero_armorHair_store_high"
   ],
   "vs_forward/426": [
-   "treasuregoblin_portal_line_energy"
+   "vfx_actor_blend_uber_lit_pbr_postDist"
   ],
   "vs_forward/427": [
-   "scene_def_gsoft_parallax_ice_soulstone"
+   "treasuregoblin_portal_line_energy"
   ],
   "vs_forward/428": [
-   "vfx_actor_distortionSphere_hitflash"
+   "scene_def_gsoft_parallax_ice_soulstone"
   ],
   "vs_forward/429": [
-   "vfx_actor_blend_uber_lit_pbr_nearMask"
+   "vfx_actor_distortionSphere_hitflash"
   ],
   "vs_forward/43": [
    "vfx_actor_playerProximityBarrier",
    "vfx_actor_playerProximityBarrier_lit"
   ],
   "vs_forward/430": [
-   "worldBoss_abyssLord_spawnCrack_goo"
+   "vfx_actor_blend_uber_lit_pbr_nearMask"
   ],
   "vs_forward/431": [
-   "hero_hair_high"
+   "worldBoss_abyssLord_spawnCrack_goo"
   ],
   "vs_forward/432": [
-   "monster_ghost2"
+   "hero_hair_high"
   ],
   "vs_forward/433": [
+   "monster_ghost2"
+  ],
+  "vs_forward/434": [
    "vfx_particle_blend_uber_unlit_emissive",
    "vfx_particle_blend_uber_unlit_emissive_noDOF"
   ],
-  "vs_forward/434": [
+  "vs_forward/435": [
    "IGC_actor_gbuff_pbr_blood_mblur_VAT"
   ],
-  "vs_forward/435": [
+  "vs_forward/436": [
    "vfx_actor_unique_rogue_shadowClone_deathTrap"
   ],
-  "vs_forward/436": [
+  "vs_forward/437": [
    "vfx_actor_blend_uber_unlit_vertexAnim_noise_directional_skinEabled"
   ],
-  "vs_forward/437": [
+  "vs_forward/438": [
    "prop_def_opaque_softBlendDithered_physicalTranslucency_dissolve"
   ],
-  "vs_forward/438": [
-   "treasuregoblin_portal_shader_infusion"
-  ],
   "vs_forward/439": [
-   "vfx_actor_blend_uber_lit_pbr",
-   "vfx_actor_blend_uber_lit_simpleLighting",
-   "vfx_actor_blend_uber_unlit",
-   "vfx_actor_blend_uber_unlit_noDOF"
+   "treasuregoblin_portal_shader_infusion"
   ],
   "vs_forward/44": [
    "DEPRECATED_particle_blend_trans_am2x_cGrad_aGrad_uvDist2xFogged",
@@ -24461,129 +24471,135 @@
    "DEPRECATED_particle_blend_uber_lit_moon"
   ],
   "vs_forward/440": [
+   "vfx_actor_blend_uber_lit_pbr",
+   "vfx_actor_blend_uber_lit_simpleLighting",
+   "vfx_actor_blend_uber_unlit",
+   "vfx_actor_blend_uber_unlit_noDOF"
+  ],
+  "vs_forward/441": [
    "vfx_particle_blend_uber_unlit_polar",
    "vfx_particle_blend_uber_unlit_polar_chromaticAberration",
    "vfx_particle_blend_uber_unlit_polar_doublesided",
    "vfx_particle_blend_uber_unlit_polar_noDOF",
    "vfx_particle_blend_uber_unlit_polar_twoDissolve"
   ],
-  "vs_forward/441": [
+  "vs_forward/442": [
    "procgen_water_golem"
   ],
-  "vs_forward/442": [
+  "vs_forward/443": [
    "DEPRECATED_particle_blend_trans_am2x_cGrad_aMorphMask"
   ],
-  "vs_forward/443": [
+  "vs_forward/444": [
    "scene_def_opaque_softBlendDithered_PhysicalTranslucency"
   ],
-  "vs_forward/444": [
+  "vs_forward/445": [
    "mm_vfx_actor_blend_alphaSwipe_uber_lit_pbr_vertexAnim_skinEnabled"
   ],
-  "vs_forward/445": [
+  "vs_forward/446": [
    "scene_def_gwatr_worldUV"
   ],
-  "vs_forward/446": [
+  "vs_forward/447": [
    "IGC_emissive_eyeControl_basic",
    "worldBoss_abyssLord_spawnpool_DELETE_starswater"
   ],
-  "vs_forward/447": [
+  "vs_forward/448": [
    "IGC_BLB_FX_vein_actor_unique_mephisto_bubble_vat_static"
   ],
-  "vs_forward/448": [
-   "prop_def_gbuff_basic_doublesided_eyelid_movement"
-  ],
   "vs_forward/449": [
-   "vfx_actor_uber_portal"
+   "prop_def_gbuff_basic_doublesided_eyelid_movement"
   ],
   "vs_forward/45": [
    "vfx_particle_blend_uber_unlit_emissive",
    "vfx_particle_blend_uber_unlit_emissive_noDOF"
   ],
   "vs_forward/450": [
-   "vfx_actor_distortionSphere"
+   "vfx_actor_uber_portal"
   ],
   "vs_forward/451": [
+   "vfx_actor_distortionSphere"
+  ],
+  "vs_forward/452": [
    "lighting_lookdev_SkyShader_test_01",
    "sky_transparent",
    "sky_transparent_glow"
   ],
-  "vs_forward/452": [
+  "vs_forward/453": [
    "toxified_monster_opaque_pbr"
   ],
-  "vs_forward/453": [
+  "vs_forward/454": [
    "vfx_actor_unique_mephisto_bubble"
   ],
-  "vs_forward/454": [
+  "vs_forward/455": [
    "scene_def_gsoft_hatred"
   ],
-  "vs_forward/455": [
+  "vs_forward/456": [
    "Ideation_Hawezar_actor_transparent_softAlpha_pbr"
   ],
-  "vs_forward/456": [
+  "vs_forward/457": [
    "environmentVFX_actor_transparent_lit_fakeDoF_noShadows_noDoF_translucent_mmos"
   ],
-  "vs_forward/457": [
+  "vs_forward/458": [
    "sky_bg"
   ],
-  "vs_forward/458": [
+  "vs_forward/459": [
    "PvP_invasionPortal_ring_V01",
    "invasionPortal_primary_V01"
-  ],
-  "vs_forward/459": [
-   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex",
-   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex_noDOF",
-   "vfx_ropeOrTrail_blend_uber_unlit_noDOF"
   ],
   "vs_forward/46": [
    "vfx_actor_blend_uber_lit_simpleLighting_vertexAnim_skinEnabled_tornado"
   ],
   "vs_forward/460": [
-   "scene_def_gsoft_basic_skittering"
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex",
+   "vfx_ropeOrTrail_blend_uber_lit_pbr_pbrTex_noDOF",
+   "vfx_ropeOrTrail_blend_uber_unlit_noDOF"
   ],
   "vs_forward/461": [
-   "vfx_actor_weaponTrail_fresnel_vertexAnim"
+   "scene_def_gsoft_basic_skittering"
   ],
   "vs_forward/462": [
-   "IGC_BLB_FX_vein_actor_unique_mephisto_bubble"
+   "vfx_actor_weaponTrail_fresnel_vertexAnim"
   ],
   "vs_forward/463": [
+   "IGC_BLB_FX_vein_actor_unique_mephisto_bubble"
+  ],
+  "vs_forward/464": [
    "sprint_cat_spectral",
    "vfx_actor_unique_spiritborn_ruler"
   ],
-  "vs_forward/464": [
+  "vs_forward/465": [
    "IGC_water"
   ],
-  "vs_forward/465": [
+  "vs_forward/466": [
    "actor_postDist_liquidReflection_vertAnim"
   ],
-  "vs_forward/466": [
+  "vs_forward/467": [
    "vfx_actor_blend_uber_lit_pbr_pbrTex_skinEnabled"
   ],
-  "vs_forward/467": [
+  "vs_forward/468": [
    "vfx_andariel_stormDamage"
   ],
-  "vs_forward/468": [
+  "vs_forward/469": [
    "vfx_actor_weaponTrail_colorGradient_med",
    "vfx_actor_weaponTrail_colorGradient_scrollingShapeWrap_med",
    "vfx_actor_weaponTrail_prop_colorGradient_scrollingShapeWrap_unlit",
    "vfx_actor_weaponTrail_unlit_colorGradient_scrollingShapeWrap"
   ],
-  "vs_forward/469": [
-   "prop_def_gsoft_basic_emissive_pulsing_vertanim_breathing"
-  ],
   "vs_forward/47": [
    "igc_swipefx"
   ],
   "vs_forward/470": [
-   "vfx_actor_blend_uber_unlit_vertexAnim_velocityOffset_skinEnabled_twoSided_noDOF"
+   "prop_def_gsoft_basic_emissive_pulsing_vertanim_breathing"
   ],
   "vs_forward/471": [
-   "vfx_actor_opaque_uber_unlit_alphatest"
+   "vfx_actor_blend_uber_unlit_vertexAnim_velocityOffset_skinEnabled_twoSided_noDOF"
   ],
   "vs_forward/472": [
-   "werewolf_stealth_cleankThisShaderUp"
+   "vfx_actor_opaque_uber_unlit_alphatest"
   ],
   "vs_forward/473": [
+   "werewolf_stealth_cleankThisShaderUp"
+  ],
+  "vs_forward/474": [
    "vfx_particle_blend_uber_unlit",
    "vfx_particle_blend_uber_unlit_noAA",
    "vfx_particle_blend_uber_unlit_noDOF",
@@ -24591,68 +24607,65 @@
    "vfx_particle_blend_uber_unlit_twoSided_noAA",
    "vfx_particle_opaque_uber_unlit_noAA"
   ],
-  "vs_forward/474": [
+  "vs_forward/475": [
    "trail_blend_postD"
   ],
-  "vs_forward/475": [
+  "vs_forward/476": [
    "vfx_actor_env_godray"
   ],
-  "vs_forward/476": [
+  "vs_forward/477": [
    "vfx_actor_transparent_uber_pbr_lit_noiseAdditive",
    "vfx_actor_transparent_uber_pbr_unlit_noiseAdditive"
   ],
-  "vs_forward/477": [
+  "vs_forward/478": [
    "IGC_vfx_particle_post_distortion"
   ],
-  "vs_forward/478": [
-   "sky_bg_fogged"
-  ],
   "vs_forward/479": [
-   "death_damageType_firePseudo_hell"
+   "sky_bg_fogged"
   ],
   "vs_forward/48": [
    "scene_fwd_emis_ghost"
   ],
   "vs_forward/480": [
+   "death_damageType_firePseudo_hell"
+  ],
+  "vs_forward/481": [
    "IGC_POP_VAT_fire",
    "IGC_POP_VAT_fire_DOFSupport_Dithering"
   ],
-  "vs_forward/481": [
+  "vs_forward/482": [
    "sprint_cat_spectral",
    "vfx_actor_unique_spiritborn_ruler"
   ],
-  "vs_forward/482": [
+  "vs_forward/483": [
    "IGC_def_Transparent_StainedGlass"
   ],
-  "vs_forward/483": [
+  "vs_forward/484": [
    "deathScreen",
    "deathScreen_blur"
   ],
-  "vs_forward/484": [
+  "vs_forward/485": [
    "vfx_actor_blend_uber_lit_pbr_vertexAnim",
    "vfx_actor_blend_uber_unlit_vertexAnim",
    "vfx_actor_blend_uber_unlit_vertexAnim_twoSided",
    "vfx_actor_blend_uber_unlit_vertexAnim_twoSided_noDOF"
   ],
-  "vs_forward/485": [
+  "vs_forward/486": [
    "vfx_actor_unique_bloodCover"
   ],
-  "vs_forward/486": [
+  "vs_forward/487": [
    "IGC_particle_blend_uber_unlit_alphaPower",
    "vfx_particle_blend_uber_unlit_polar",
    "vfx_particle_blend_uber_unlit_polar_doublesided",
    "vfx_particle_blend_uber_unlit_polar_noDOF"
   ],
-  "vs_forward/487": [
+  "vs_forward/488": [
    "IGC_environmentVFX_particle_blend_lit_noShadow_noDoF",
    "environmentVFX_particle_blend_lit_noShadow",
    "vfx_particle_transparent_lit_noShadows_environment"
   ],
-  "vs_forward/488": [
-   "actor_add_trans"
-  ],
   "vs_forward/489": [
-   "rope_blend_chainLightning"
+   "actor_add_trans"
   ],
   "vs_forward/49": [
    "vfx_ropeOrTrail_blend_uber_lit_pbr",
@@ -24660,29 +24673,32 @@
    "vfx_ropeOrTrail_blend_uber_unlit_pbr_motionBlur"
   ],
   "vs_forward/490": [
+   "rope_blend_chainLightning"
+  ],
+  "vs_forward/491": [
    "store_vfx_actor_blend_uber_unlit_vertexAnim_01",
    "vfx_actor_blend_uber_unlit_vertexAnim_twoSidedCylinder"
   ],
-  "vs_forward/491": [
+  "vs_forward/492": [
    "scene_def_gsoft_hatred_dissolve_world_sine"
   ],
-  "vs_forward/492": [
+  "vs_forward/493": [
    "DEPRECATED_particle_add_trans_cGrad"
   ],
-  "vs_forward/493": [
+  "vs_forward/494": [
    "DEPRECATED_particle_add_depth"
   ],
-  "vs_forward/494": [
+  "vs_forward/495": [
    "IGC_environmentVFX_particle_blend_lit_noShadow_noDoF",
    "environmentVFX_particle_blend_lit_noShadow"
   ],
-  "vs_forward/495": [
+  "vs_forward/496": [
    "vfx_ropeOrTrail_uber_worldSpace_lit_pbr_pbrTex"
   ],
-  "vs_forward/496": [
+  "vs_forward/497": [
    "prop_def_gbuff_legendaryFish"
   ],
-  "vs_forward/497": [
+  "vs_forward/498": [
    "IGC_POP_VAT_fire",
    "IGC_POP_VAT_fire_DOFSupport_Dithering"
   ],

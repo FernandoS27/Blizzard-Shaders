@@ -20,9 +20,9 @@ VfxShape vfxSoftShape<N : IVfxNoise, D : IVfxDistortion>(Interpolants i, float3 
     return v;
 }
 
-/// `vfx_actor_gbuffer_unique_waterfall`: `_vertexAnim`'s form, its coverage dithered where Use
-/// Dithered Alpha says.
-public struct VfxFormVertexAnimDithered : IVfxTestedForm
+/// `vfx_actor_gbuffer_unique_waterfall`: `_vertexAnim`'s form, the waterfalls' dissolve
+/// (vfxWaterfallDissolve), its coverage dithered where Use Dithered Alpha says.
+public struct VfxFormWaterfall : IVfxTestedForm
 {
     public override static float2 fresnelColor(float4 fresnel) { return VfxFormVertexAnim.fresnelColor(fresnel); }
     public static float fresnelAlpha(float4 fresnel) { return VfxFormVertexAnim.fresnelAlpha(fresnel); }
@@ -32,6 +32,10 @@ public struct VfxFormVertexAnimDithered : IVfxTestedForm
     public override static float coverage(Interpolants i, float alpha)
     {
         return matOn(UseDitheredAlpha) ? (alpha >= ditherThreshold(i.position().xy) ? 1.0 : 0.0) : alpha;
+    }
+    public override static float dissolve(Interpolants i, float2 dissolveUv, float gap, float dissolve)
+    {
+        return vfxWaterfallDissolve(i, dissolveUv, gap);
     }
 };
 
@@ -59,7 +63,9 @@ public struct VfxActorSoftUberTested<A : IVfxActor, N : IVfxNoise, D : IVfxDisto
         color = matOn(UseVertexColor) ? color * i.color0().xyz : color;
         float3 recolored = vfxRecolor<A>(color * mat(ColorGlobalTint).xyz);
 
-        float unlit = saturate((v.shape * mat(AlphaShapeNoiseMultiplier)) * vfxAlphaNoise<N>(v)) * v.dissolve;
+        float2 dissolveUv = D.move(vfxPair(i, D4_VFX_PAIR_dissolve), offset, mat(UVDistortionDissolveStrength));
+        float unlit = saturate((v.shape * mat(AlphaShapeNoiseMultiplier)) * vfxAlphaNoise<N>(v)) *
+                      T.dissolve(i, dissolveUv, gap, v.dissolve);
         float shaped = T.shaped(i, unlit * T.fresnelAlpha(vertexFresnel));
         float alpha = matOn(UseVertexAlpha) ? shaped * i.color0().w : shaped;
         float soft = forward::softFade(gap, mat(AlphaSoftDistance));

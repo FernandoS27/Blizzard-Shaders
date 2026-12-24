@@ -11,16 +11,17 @@ __include "graphs/vertex/vfx/particle_gbuffer";
 __include "graphs/vertex/vfx/particle_unique";
 __include "graphs/vertex/vfx/uvs";
 
-/// `vfx_particle_post_distortion_polar`: kSets of the record's UV sets two to an interpolant from
-/// TEXCOORD7, the corner's UV and the flat values, as VfxParticleGBufferUvs lays them for a polar
-/// form; no tangent, fresnel or auxiliary alpha.
-public struct VfxParticleCornerUvs<let kSets : int> : IParticleUvs
+/// `vfx_particle_post_distortion_polar` and the water's ripple (`particle_water_sim`): kSets of the
+/// record's UV sets two to an interpolant from TEXCOORD7, the corner's UV and the flat values, as
+/// VfxParticleGBufferUvs lays them for a polar form; no tangent or fresnel. T has the auxiliary
+/// alpha: the ripple's dissolve amount, 1 for the distortion.
+public struct VfxParticleCornerUvs<let kSets : int, T : IParticleGBufferTail> : IParticleUvs
 {
-    public static float auxAlpha(VertexIn v) { return 1.0; }
+    public static float auxAlpha(VertexIn v) { return T.auxAlpha(v); }
 
     public static void vertex(VertexIn v, float fresnel, inout Interpolants o)
     {
-        VfxParticleGBufferUvs<kSets, 1, VfxParticleTailNoAux>.vertex(v, v.position().xy, float3(0.0, 0.0, 0.0), o);
+        VfxParticleGBufferUvs<kSets, 1, T>.vertex(v, v.position().xy, float3(0.0, 0.0, 0.0), o);
     }
 };
 

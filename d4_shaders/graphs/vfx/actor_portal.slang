@@ -245,7 +245,7 @@ static const float kFalloffLift = 0.05;
 static const float kEmberSink = 0.7;
 static const float kEmberMaskShift = 0.3;
 static const float kEmberGain1 = 15.3;
-static const float kEmberBias1 = -1.8;
+static const float kEmberBias1 = asfloat(0xBFE66667u); // -1.8, an ulp further
 static const float kEmberGain2 = 1.75;
 static const float kEmberBias2 = -0.55;
 static const float kEmberStrength = 0.1;
@@ -296,7 +296,7 @@ static const float kTopperEmberDepth = -1.5;
 static const float kTopperEmberMaskShift = asfloat(0x3DCCCCD0u); // 1 - 0.9
 static const float kTopperEmberMaskEase = 0.8;
 static const float kTopperEmberMaskFloor = 0.1;
-static const float kTopperEmberBias1 = asfloat(0xBFE66667u); // -1.8, an ulp further
+static const float kTopperEmberBias1 = kEmberBias1;
 /// The embers' zoom by the eye's distance: 0.09 for the first, half that for the second and
 /// its centre, a quarter for the second's centre, each an ulp short as the game folds them.
 static const float kTopperZoom = asfloat(0x3DB851EBu); // 0.09

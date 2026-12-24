@@ -1451,7 +1451,7 @@
  "forward": {
   "vs": {
    "bls_name": "d4_forward.bls",
-   "slots": 498,
+   "slots": 499,
    "roots": {
     "particle": [
      "DEPRECATED_particle_add_depth",
@@ -1487,6 +1487,7 @@
      "particle_blend_rainSimple_distanceMult",
      "particle_blend_uber_lit_additiveNoise",
      "particle_blend_uber_lit_emissive",
+     "particle_water_sim",
      "vfx_particle_blend_flowMap_lit",
      "vfx_particle_blend_fog_lit_flow",
      "vfx_particle_blend_fullscreen_lowHealth",
@@ -2011,7 +2012,7 @@
   },
   "ps": {
    "bls_name": "d4_forward.bls",
-   "slots": 692,
+   "slots": 693,
    "roots": {
     "particle": [
      "DEPRECATED_particle_add_uber_fogged",
@@ -2616,6 +2617,9 @@
      "vfx_ropeOrTrail_motionblur",
      "vfx_ropeOrTrail_postDistortion",
      "werewolf_stealth_cleankThisShaderUp"
+    ],
+    "ripple": [
+     "particle_water_sim"
     ]
    }
   }

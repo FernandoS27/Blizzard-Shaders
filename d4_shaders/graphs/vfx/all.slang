@@ -123,6 +123,7 @@ __include "graphs/vfx/particle_moon";
 __include "graphs/vfx/particle_pbr";
 __include "graphs/vfx/particle_polar";
 __include "graphs/vfx/particle_polar_variants";
+__include "graphs/vfx/particle_ripple";
 __include "graphs/vfx/particle_ui";
 __include "graphs/vfx/particle_unique";
 __include "graphs/vfx/particle_unique_unlit";

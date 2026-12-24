@@ -308,6 +308,9 @@ public interface IVfxTestedForm
     static float shaped(Interpolants i, float shaped) { return shaped; }
     /// The coverage out of the faded alpha.
     static float coverage(Interpolants i, float alpha) { return alpha; }
+    /// The dissolve the soft forms' alpha takes, the shape's @p dissolve by default; the map read at
+    /// @p dissolveUv, the depth gap @p gap.
+    static float dissolve(Interpolants i, float2 dissolveUv, float gap, float dissolve) { return dissolve; }
 }
 
 /// `_alphatest`: the fresnel's alpha (x) and emissive (y); roughness and metal maps.

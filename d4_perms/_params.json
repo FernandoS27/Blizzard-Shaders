@@ -20826,6 +20826,21 @@
   ],
   "vectors": []
  },
+ "particle_water_sim": {
+  "scalars": [
+   "UV Distortion 1 U Strength",
+   "UV Distortion 1 V Strength",
+   "UV Distortion Shape Strength",
+   "Ripple Strength",
+   "Distortion Map 1 V Tiling",
+   "Distortion Map 1 U Tiling",
+   "Dissolve Mask V Tiling",
+   "Dissolve Mask U Tiling",
+   "Dissolve Use PolarUV",
+   "Distortion Map 1 Use PolarUV"
+  ],
+  "vectors": []
+ },
  "pet_opaque": {
   "scalars": [
    "emissive multiplier",

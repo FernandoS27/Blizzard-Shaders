@@ -823,6 +823,9 @@ static const float D4_MAT_DissolveMaskVTiling = 0.0;
 #ifndef D4_MAT_DissolveUVMethod
 static const float D4_MAT_DissolveUVMethod = 0.0;
 #endif
+#ifndef D4_MAT_DissolveUsePolarUV
+static const float D4_MAT_DissolveUsePolarUV = 0.0;
+#endif
 #ifndef D4_MAT_DissolveVariationMax
 static const float D4_MAT_DissolveVariationMax = 0.0;
 #endif
@@ -846,6 +849,9 @@ static const float D4_MAT_Distortion2VTiling = 0.0;
 #endif
 #ifndef D4_MAT_DistortionMap1UTiling
 static const float D4_MAT_DistortionMap1UTiling = 0.0;
+#endif
+#ifndef D4_MAT_DistortionMap1UsePolarUV
+static const float D4_MAT_DistortionMap1UsePolarUV = 0.0;
 #endif
 #ifndef D4_MAT_DistortionMap1VTiling
 static const float D4_MAT_DistortionMap1VTiling = 0.0;
@@ -4305,6 +4311,9 @@ static const float D4_MAT_RippleSize = 0.0;
 #endif
 #ifndef D4_MAT_RippleSpeed
 static const float D4_MAT_RippleSpeed = 0.0;
+#endif
+#ifndef D4_MAT_RippleStrength
+static const float D4_MAT_RippleStrength = 0.0;
 #endif
 #ifndef D4_MAT_RippleUVEffect
 static const float D4_MAT_RippleUVEffect = 0.0;

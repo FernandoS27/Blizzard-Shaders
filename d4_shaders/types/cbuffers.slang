@@ -361,8 +361,9 @@ public float2 navmeshUv(float2 ground)
     return float2(u.y * ground.y + u.x * ground.x + u.z, v.y * ground.y + v.x * ground.x + v.z);
 }
 
-/// Row 33 [inferred: the water's ripple height field, pass texture 20]: a world point's uv in
-/// it, ((x, y) - zw) by y about the centre with v flipped; the pixel programs step x across it.
+/// Row 33, the water's ripple field (pass texture 20): a square of the ground around the view's
+/// focus point (zw), seen from above. A world point's uv in it is ((x, y) - zw) by y about the
+/// centre with v flipped; y is one over the field's side (24 units), x one texel.
 [ForceInline] public float4 rippleField() { return gStatic[33]; }
 } // namespace diablo4::scene
 

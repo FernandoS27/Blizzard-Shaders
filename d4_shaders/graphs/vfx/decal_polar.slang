@@ -46,15 +46,20 @@ float2 vfxDecalPolarPlace(DecalPixel p, int set)
 /// A map on no UV set reads the decal's corner, so the distortion alone.
 static const int kVfxDecalNoSet = -1;
 
-/// UV set @p set at @p place, moved by @p offset. The last bits hang on the order of the sum:
-/// this is the game's for most maps, and MovedLast its other one.
-float2 vfxDecalMoved(int set, float2 place, float2 offset)
+/// The lanes of a UV that add the distortion's offset last. The last bits hang on the order of the
+/// sum, and most maps add it first.
+static const int kVfxDecalLastNone = 0;
+static const int kVfxDecalLastU = 1;
+static const int kVfxDecalLastUV = 3;
+
+/// UV set @p set at @p place, moved by @p offset, which the lanes @p last add last.
+float2 vfxDecalMoved(int set, float2 place, float2 offset, int last)
 {
-    return (offset + decal::uvShift(set)) + decal::uvTurned(set, place);
-}
-float2 vfxDecalMovedLast(int set, float2 place, float2 offset)
-{
-    return (decal::uvTurned(set, place) + decal::uvShift(set)) + offset;
+    float2 turned = decal::uvTurned(set, place);
+    float2 shift = decal::uvShift(set);
+    float2 first = (offset + shift) + turned;
+    float2 after = (turned + shift) + offset;
+    return float2((last & 1) != 0 ? after.x : first.x, (last & 2) != 0 ? after.y : first.y);
 }
 
 /// Where a wound decal's maps read. The emissive mask winds only where Emissive Use PolarUV says
@@ -88,12 +93,8 @@ public struct VfxDecalMapsPolarDistorted : IVfxDecalMaps
     {
         if (set < 0)
             return offset * strength;
-        float2 place = vfxDecalPolarPlace(pixel, set);
-        float2 moved = vfxDecalMoved(set, place, offset * strength);
-        // The dissolve's and the emissive mask's U alone is summed the other way.
-        if (set == D4_VFX_PAIR_dissolve || set == D4_VFX_PAIR_emissive)
-            moved.x = vfxDecalMovedLast(set, place, offset * strength).x;
-        return moved;
+        int last = set == D4_VFX_PAIR_emissive ? kVfxDecalLastU : kVfxDecalLastNone;
+        return vfxDecalMoved(set, vfxDecalPolarPlace(pixel, set), offset * strength, last);
     }
 };
 
@@ -124,7 +125,7 @@ public struct VfxDecalMapsPolarDistortedTwice : IVfxDecalMaps
     {
         if (set < 0)
             return offset * strength;
-        return vfxDecalMoved(set, vfxDecalPolarPlace(pixel, set), offset * strength);
+        return vfxDecalMoved(set, vfxDecalPolarPlace(pixel, set), offset * strength, kVfxDecalLastNone);
     }
 };
 
@@ -221,19 +222,6 @@ public struct VfxDecalPolarColorGradient : IVfxDecalPolarColor
     }
 };
 
-/// ... its dissolve read again for the colour, at the other sum of its UV.
-public struct VfxDecalPolarColorGradientApart : IVfxDecalPolarColor
-{
-    public static float4 paint<A : IVfxDecalMaps, N : IVfxDecalPolarNoise>(DecalPixel p, A at, float keep)
-    {
-        VfxDecalPolar polar = VfxDecalPolar(p);
-        float2 offset = at.uv(kVfxDecalNoSet, mat(UVDistortionDissolveStrength));
-        float2 uv = vfxDecalMovedLast(D4_VFX_PAIR_dissolve, polar.uv(), offset);
-        float dissolve = polar.read(vfx::dissolveMap, d4Sampler0, uv).x;
-        return VfxDecalPolarColorGradient.paint<A, N>(p, at, vfx::uberDissolve(decal::dissolveAmount(), dissolve));
-    }
-};
-
 /// The map: wound where Single Texture Use PolarUV says so, else its first mip across the decal,
 /// on no UV set.
 public struct VfxDecalPolarColorMapped : IVfxDecalPolarColor
@@ -252,18 +240,27 @@ public struct VfxDecalPolarColorMapped : IVfxDecalPolarColor
     }
 };
 
-/// The wound decals' colour and alpha, as VfxDecalPainted. The edge the dissolve turns the normal
-/// out at is before the swipe here.
-public struct VfxDecalPaintedPolar<N : IVfxDecalPolarNoise, C : IVfxDecalPolarColor, M : IVfxDecalMask> : IVfxDecalPaint
+/// What the wound dissolve leaves, its UV adding the offset last on the lanes @p last.
+float vfxDecalPolarKeep<A : IVfxDecalMaps>(DecalPixel p, A at, int last)
+{
+    VfxDecalPolar polar = VfxDecalPolar(p);
+    float2 offset = at.uv(kVfxDecalNoSet, mat(UVDistortionDissolveStrength));
+    float2 uv = vfxDecalMoved(D4_VFX_PAIR_dissolve, polar.uv(), offset, last);
+    return vfx::uberDissolve(decal::dissolveAmount(), polar.read(vfx::dissolveMap, d4Sampler0, uv).x);
+}
+
+/// The wound decals' colour and alpha, as VfxDecalPainted. Each reads the dissolve on its own, at
+/// its own order of the sum. The edge the dissolve turns the normal out at is before the swipe
+/// here.
+public struct VfxDecalPaintedPolar<N : IVfxDecalPolarNoise, C : IVfxDecalPolarColor, M : IVfxDecalMask,
+                                   let ColorLast : int, let AlphaLast : int> : IVfxDecalPaint
 {
     public static VfxDecalPaint paint<A : IVfxDecalMaps>(DecalPixel p, A at)
     {
         VfxDecalPaint o;
-        float dissolve = vfxDecalPolarMap(p, at, vfx::dissolveMap, D4_VFX_PAIR_dissolve, mat(UVDistortionDissolveStrength)).x;
-        float keep = vfx::uberDissolve(decal::dissolveAmount(), dissolve);
-        float4 painted = C.paint<A, N>(p, at, keep);
+        float4 painted = C.paint<A, N>(p, at, vfxDecalPolarKeep(p, at, ColorLast));
         o.color = vfxHostileTint(vfx::damageRemap(vfx::grade(painted.xyz * decal::color())));
-        float kept = painted.w * keep;
+        float kept = painted.w * vfxDecalPolarKeep(p, at, AlphaLast);
         o.edge = kept * mat(AlphaBrightnessGlobal);
         o.alpha = M.finish(p, saturate((kept * M.swipe(p)) * mat(AlphaBrightnessGlobal)));
         return o;
