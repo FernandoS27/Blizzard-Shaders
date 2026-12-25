@@ -72,7 +72,7 @@ jobs:
     name: Link .metallib + pack BLS (macOS)
     needs: compile
     # Apple-Silicon image: full Xcode + Metal toolchain.
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
 
