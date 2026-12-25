@@ -93,7 +93,7 @@ def main():
                 fails.append((mp, msg))
 
     print(f'metallib: {ok} OK / {len(fails)} fail')
-    for mp, msg in fails[:5]:
+    for mp, msg in fails:
         print(f'  FAIL {mp}: {msg.strip()[:300]}', file=sys.stderr)
     return 0 if not fails else 1
 

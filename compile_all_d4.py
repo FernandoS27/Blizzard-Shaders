@@ -112,7 +112,8 @@ def main() -> int:
         if t != 'd3d12' and not F.is_flakes(t):
             ap.error('unknown target %s' % t)
     slangc = cas.resolve_slangc()
-    dxc = cas.resolve_dxc(slangc)
+    dxil = any(not F.is_flakes(t) or F.TARGETS[t]['target'] == 'dxil' for t in targets)
+    dxc = cas.resolve_dxc(slangc) if dxil else ''
     C.write_material_defaults()
     status = 0
     for target in targets:

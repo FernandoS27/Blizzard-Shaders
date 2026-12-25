@@ -1,0 +1,137 @@
+name: Build D4 Metal BLS
+
+# The Diablo IV engine target (D4_TARGET_FLAKES, README-Diablo4.md) on Metal,
+# in two stages like build-d3-metal-bls.yml:
+#
+#   1. compile  (ubuntu)  — slangc writes every slot's .metal source, the 13
+#                           bundles in four parts of like size. No fxc or dxc:
+#                           what a slot declares is committed in d4_perms/.
+#   2. pack     (macos)   — links the .metal sources to .metallib with
+#                           `xcrun metal`/`metallib` and packs them into the
+#                           v1.8 Metal BLS bundles the engine reads. No slangc.
+#
+# Manual only: Actions → "Build D4 Metal BLS" → Run workflow. One artifact,
+# d4-flakes-metal-bls-out: shaders/{pixel,vertex}/metal/*.bls and their record,
+# d4_flakes_slots.metal.json. Unzip it into bls_out_d4_flakes/; the next
+# `build_d4_bls.py` lists Metal per slot in d4_flakes_slots.json, from which
+# WhiteoutFlakes' scripts/gen-d4-retail-slots.py stages the bundles.
+#
+# After a failed pack, "Re-run failed jobs" keeps the compiled sources.
+
+on:
+  workflow_dispatch:
+    inputs:
+      macos_min:
+        description: "Metal deployment target (macOS min version → metallib container)"
+        default: "11"
+
+permissions:
+  contents: read
+
+env:
+  # The compiler every D4 bundle is built and gated with: the Vulkan SDK's
+  # slangc (2026.1).
+  VULKAN_SDK_VERSION: 1.4.341.1
+  MACOS_MIN: "11"
+
+jobs:
+  compile:
+    name: Compile .metal (Linux, ${{ matrix.part }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      # Every part's errors in one run.
+      fail-fast: false
+      matrix:
+        # A bundle no part names fails the pack stage as "not built".
+        include:
+          - part: ps-gbuffer
+            bundles: ps_gbuffer
+          - part: ps-forward
+            bundles: ps_forward
+          - part: vs-gbuffer
+            bundles: vs_gbuffer vs_gbuffer_particle ps_gbuffer_particle vs_frame ps_frame cs_frame vs_prepass ps_prepass
+          - part: vs-forward
+            bundles: vs_forward vs_decal ps_decal
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install slangc
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/sdk.tar.xz" \
+            "https://sdk.lunarg.com/sdk/download/$VULKAN_SDK_VERSION/linux/vulkansdk-linux-x86_64-$VULKAN_SDK_VERSION.tar.xz"
+          tar xJf "$RUNNER_TEMP/sdk.tar.xz" -C "$RUNNER_TEMP" --wildcards \
+            '*/x86_64/bin/slangc' '*/x86_64/lib/libslang*' '*/x86_64/lib/slang-standard-module-*'
+          slangc="$RUNNER_TEMP/$VULKAN_SDK_VERSION/x86_64/bin/slangc"
+          "$slangc" -v
+          echo "SLANGC=$slangc" >> "$GITHUB_ENV"
+
+      # Fails on any slot that does not compile.
+      - name: Compile Metal source
+        run: |
+          python3 compile_all_d4.py --target flakes-metal --jobs "$(nproc)" \
+            $(printf -- '--bundle %s ' ${{ matrix.bundles }})
+
+      - name: Upload .metal sources
+        uses: actions/upload-artifact@v4
+        with:
+          name: d4-metal-sources-${{ matrix.part }}
+          path: d4_slang_out/flakes-metal/
+          if-no-files-found: error
+          retention-days: 7
+
+  pack:
+    name: Link .metallib + pack BLS (macOS)
+    needs: compile
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # After the checkout, so every blob is newer than the module source.
+      - name: Download .metal sources
+        uses: actions/download-artifact@v4
+        with:
+          pattern: d4-metal-sources-*
+          merge-multiple: true
+          path: d4_slang_out/flakes-metal
+
+      - name: Ensure Metal toolchain
+        run: |
+          set -euo pipefail
+          if ! xcrun -f metal >/dev/null 2>&1; then
+            echo "Metal toolchain missing — downloading"
+            xcodebuild -downloadComponent MetalToolchain || true
+          fi
+          xcrun metal --version
+          xcrun metallib --version
+
+      # A slot Apple's compiler refuses does not throw away the rest: the pack
+      # step leaves it null, names it and fails the run, bundles uploaded.
+      - name: Link .metal -> .metallib
+        continue-on-error: true
+        run: |
+          min="${{ github.event.inputs.macos_min || env.MACOS_MIN }}"
+          python3 tools/metal_compile_libs.py --slang-out d4_slang_out --subdir flakes-metal \
+            --pattern 'slot_*.metal' --macos-min "$min"
+
+      - name: Pack Metal BLS
+        id: pack
+        run: python3 build_d4_bls.py --target flakes-metal --verify
+
+      - name: Upload bundles + Metal record
+        if: ${{ !cancelled() && steps.pack.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: d4-flakes-metal-bls-out
+          path: bls_out_d4_flakes/
+          if-no-files-found: error

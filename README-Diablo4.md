@@ -238,4 +238,11 @@ on route A, and the other families' lit ones draw nothing.
 On WebGPU, 39 pixel and 16 vertex slots are marked as needing more than 16 locations; they need at
 most 20.
 
-Metal compiles its slots to `.metal` on any host, and the `.metallib` link waits for macOS.
+Metal compiles its slots to `.metal` on any host, and macOS links them
+(`tools/metal_compile_libs.py --slang-out d4_slang_out --subdir flakes-metal --pattern 'slot_*.metal'`).
+There `build_d4_bls.py --target flakes-metal` packs the `.metallib`s into v1.8 MTLB bundles
+(`shaders/<pixel|vertex>/metal/`) and records them in `d4_flakes_slots.metal.json`. Elsewhere
+`build_d4_bls.py` takes Metal's slots from that record while each slot's program and compile spec still
+match, and warns when the module's source has changed since. The manual workflow
+[build-d4-metal-bls.yml](.github/workflows/build-d4-metal-bls.yml) runs both stages, Linux then macOS, and
+uploads the bundles and their record for `bls_out_d4_flakes/`.

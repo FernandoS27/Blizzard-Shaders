@@ -9,19 +9,24 @@ program (the FNV-1a 64 of its DXIL, the census's id), what it reads, and the
 backends it is packed for (schema in its ``_schema``).
 
 Metal packs the ``.metallib`` macOS linked beside each ``.metal``
-(tools/metal_compile_libs.py), so a run elsewhere leaves Metal out.
+(tools/metal_compile_libs.py). ``--target flakes-metal`` packs it alone, with
+``d4_flakes_slots.metal.json``, its bundles' own record; a run without
+``.metallib``s takes Metal's slots from that record while they still match, so
+bundles linked on macOS (.github/workflows/build-d4-metal-bls.yml) join the
+manifest of any host.
 
 Reads:  d4_slang_out/flakes-<api>/<bundle>/slot_<n>.<ext>   (compile_all_d4.py --target flakes)
 Writes: bls_out_d4_flakes/shaders/<pixel|vertex>/<dx_6_0|spv_1_3|wgsl_1_0|metal>/<domain>.bls
-        bls_out_d4_flakes/d4_flakes_slots.json
+        bls_out_d4_flakes/d4_flakes_slots.json  (Metal alone: d4_flakes_slots.metal.json)
 
 Usage:
-  python build_d4_bls.py [--bundle vs_gbuffer --bundle ps_gbuffer] [--verify]
+  python build_d4_bls.py [--bundle vs_gbuffer --bundle ps_gbuffer] [--target flakes-metal] [--verify]
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -69,9 +74,20 @@ def bundle_path(bid: str, api: str) -> Path:
     return FLAKES_ROOT / 'shaders' / STAGE_DIR[stage] / api / ('%s.bls' % domain)
 
 
+def module_sources() -> list:
+    return list(C.MODULE_DIR.rglob('*.slang')) + list(C.MODULE_DIR.rglob('*.slangh'))
+
+
 def module_mtime() -> float:
-    sources = list(C.MODULE_DIR.rglob('*.slang')) + list(C.MODULE_DIR.rglob('*.slangh'))
-    return max(p.stat().st_mtime for p in sources + [REPO / 'tools' / 'd4_flakes.py'])
+    return max(p.stat().st_mtime for p in module_sources() + [REPO / 'tools' / 'd4_flakes.py'])
+
+
+def module_digest() -> str:
+    """The module source's digest, the same on every host."""
+    h = hashlib.sha1()
+    for name, p in sorted((p.relative_to(C.MODULE_DIR).as_posix(), p) for p in module_sources()):
+        h.update(name.encode('utf-8') + p.read_bytes().replace(b'\r\n', b'\n'))
+    return h.hexdigest()
 
 
 def blobs_for(bid: str, target: str, slots: list, records: dict, newest: float) -> list:
@@ -105,14 +121,87 @@ def blobs_for(bid: str, target: str, slots: list, records: dict, newest: float) 
     return out
 
 
+METAL_RECORD = FLAKES_ROOT / 'd4_flakes_slots.metal.json'
+METAL_SCHEMA = (
+    'The flakes-metal bundles beside it, as the macOS run that linked them packed them (build_d4_bls.py). '
+    'bundles[<bundle>]: slot count, file, and the digest of the module source it was compiled from. slots[]: '
+    'bundle, slot, program, key (digest of the spec the slot was compiled from), and why, where the slot is '
+    'null. A run that does not pack Metal takes a slot from here while bundle, slot, program and key match.')
+
+
+def metal_key(bid: str, slot: dict) -> str | None:
+    """Digest of the spec a slot's Metal build is compiled from (None: Metal cannot run it)."""
+    stage, spec = bid.split('_', 1)[0], C.spec_of(bid, slot)
+    if F.unsupported(slot, spec, 'flakes-metal', stage):
+        return None
+    spec, extra = F.engine_spec(slot, spec, 'flakes-metal', stage)
+    return hashlib.sha1(repr((spec.entry, spec.specialize, spec.defines, extra)).encode('utf-8')).hexdigest()
+
+
+def write_metal_record(slots: dict, records: dict, files: dict):
+    old = json.loads(METAL_RECORD.read_text('utf-8')) if METAL_RECORD.exists() else {'bundles': {}, 'slots': []}
+    module = module_digest()
+    out = {'_schema': METAL_SCHEMA,
+           'bundles': {**old['bundles'], **{b: {'slots': len(ss), 'file': files[b]['flakes-metal'], 'module': module}
+                                            for b, ss in slots.items()}},
+           'slots': [r for r in old['slots'] if r['bundle'] not in slots]}
+    for bid, ss in slots.items():
+        for s in ss:
+            rec = records.get((bid, s['slot']))
+            if rec is None:
+                continue
+            r = {'bundle': bid, 'slot': s['slot'], 'program': rec['program'], 'key': metal_key(bid, s)}
+            if 'flakes-metal' in rec['unsupported']:
+                r['why'] = rec['unsupported']['flakes-metal']
+            out['slots'].append(r)
+    METAL_RECORD.write_text(json.dumps(out, indent=1) + '\n', 'utf-8')
+    print('  metal record -> %s' % METAL_RECORD.relative_to(REPO))
+
+
+def carry_metal_record(slots: dict, records: dict, files: dict):
+    """Metal's slots from its bundles' own record, for a run that does not pack Metal."""
+    if not METAL_RECORD.exists():
+        return
+    old = json.loads(METAL_RECORD.read_text('utf-8'))
+    have = {(r['bundle'], r['slot']): r for r in old['slots']}
+    module, edited = module_digest(), []
+    for bid, ss in slots.items():
+        b = old['bundles'].get(bid)
+        if b is None or b['slots'] != len(ss) or not (FLAKES_ROOT / b['file']).exists():
+            continue
+        files[bid]['flakes-metal'] = b['file']
+        live = 0
+        for s in ss:
+            rec, r = records.get((bid, s['slot'])), have.get((bid, s['slot']))
+            if rec is None:
+                continue
+            if r is None or r['program'] != rec['program'] or r['key'] != metal_key(bid, s):
+                rec['unsupported']['flakes-metal'] = 'stale Metal build (relink on macOS)'
+            elif 'why' in r:
+                rec['unsupported']['flakes-metal'] = r['why']
+            else:
+                rec['backends'].append('flakes-metal')
+                live += 1
+        edited += [bid] if b['module'] != module else []
+        print('  %-13s %-10s <- %s  (%d/%d slots)' % ('flakes-metal', bid, METAL_RECORD.relative_to(REPO),
+                                                      live, len(ss)))
+    if edited:
+        # The key covers a slot's spec, not the source: a changed constant layout would go unseen.
+        print('WARNING: the module source changed since macOS linked the Metal bundles of %s' % ', '.join(edited))
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--bundle', action='append', default=[])
+    ap.add_argument('--target', default='flakes', choices=['flakes', 'flakes-metal'],
+                    help='flakes (every backend, and the manifest), or Metal alone, with its record')
     ap.add_argument('--verify', action='store_true', help='read every written bundle back')
     a = ap.parse_args(argv)
     bids = a.bundle or BUNDLES
-    targets = [t for t in F.TARGETS
-               if t != 'flakes-metal' or any((CA.OUT_ROOT / t).glob('*/slot_*.metallib'))]
+    linked = any((CA.OUT_ROOT / 'flakes-metal').glob('*/slot_*.metallib'))
+    if a.target == 'flakes-metal' and not linked:
+        ap.error('no .metallib under %s (tools/metal_compile_libs.py on macOS)' % (CA.OUT_ROOT / 'flakes-metal'))
+    targets = [t for t in F.TARGETS if (linked if t == 'flakes-metal' else a.target == 'flakes')]
     newest = module_mtime()
     slots = {bid: json.loads((C.PERMS / ('%s.json' % bid)).read_text('utf-8')) for bid in bids}
     records = {}
@@ -141,10 +230,20 @@ def main(argv=None) -> int:
                     problems.append('%s %s: %d slots read back, %d written' % (target, bid, len(back), len(blobs)))
                 problems += ['%s %s slot %d: bytes read back differ' % (target, bid, i)
                              for i, (x, y) in enumerate(zip(blobs, back)) if x != y]
-    for t in F.TARGETS:
-        if t not in targets:
-            for rec in records.values():
-                rec['unsupported'].setdefault(t, 'not linked (tools/metal_compile_libs.py on macOS)')
+    if linked:
+        write_metal_record(slots, records, files)
+    if a.target == 'flakes-metal':
+        # A run for Metal's sake fails on a slot it could not pack, after saving the rest.
+        problems += ['flakes-metal %s slot %d: %s' % (bid, n, why) for (bid, n), rec in records.items()
+                     for why in [rec['unsupported'].get('flakes-metal', '')] if why.startswith('not ')]
+        for p in problems:
+            print('FAIL', p)
+        return 1 if problems else 0
+    if not linked:
+        carry_metal_record(slots, records, files)
+    for rec in records.values():
+        if 'flakes-metal' not in rec['backends']:
+            rec['unsupported'].setdefault('flakes-metal', 'not linked (tools/metal_compile_libs.py on macOS)')
     bundles = {bid: {'stage': bid.split('_', 1)[0], 'slots': len(slots[bid]), 'files': files[bid]} for bid in bids}
     ported = list(records.values())
     path = FLAKES_ROOT / 'd4_flakes_slots.json'

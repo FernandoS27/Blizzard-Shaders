@@ -14,10 +14,10 @@ name: Build Metal BLS
 # BLS layout metadata comes from the committed wc3_bls_templates.json, so
 # no shipped game shaders are needed. Only core wc3 families build by
 # default (compile_all_slang.py skips custom_shaders.json variants).
+#
+# Manual only: Actions → "Build Metal BLS" → Run workflow.
 
 on:
-  push:
-    branches: [master]
   workflow_dispatch:
     inputs:
       macos_min:
