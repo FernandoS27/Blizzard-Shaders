@@ -40,9 +40,8 @@
 // neighbour offsets and store_uav scatters (dropped by the decompiler) were
 // recovered from that disassembly. Comparison results are carried as int (-1/0)
 // so the bitwise large-shape math round-trips identically. The large-shape
-// detection in the shipped DXBC reuses some leftover/path-dependent register
-// lanes (fxc artifacts of compiling the reference's `large_l/isolated` logic);
-// those are reconstructed deterministically and documented at each call site.
+// detection reads each texel's own four neighbours; the disassembly keeps some
+// of them in registers an earlier texel filled, which is easy to misread.
 
 implementing wc3_shaders;
 
@@ -123,8 +122,7 @@ bool cmaaJunctionConfirm(int4 b6, int sel, int4 dir, int2 texel, out float2 orie
     int4 d9  = cmaaBitsOf(dir.z);
     int4 d10 = cmaaBitsOf(dir.w);
     uint nb  = cmaaLoadMask(texel + dir.xy);
-    int4 d8  = select((int4(nb, nb, nb, nb).ywxz & int4(1, 2, 4, 8)) != 0,
-                      int4(1, 1, 1, 1), int4(0, 0, 0, 0));
+    int4 d8  = cmaaBitsOf((int)nb).ywxz;
 
     int4 r6  = (sel != 0) ? b6 : b6.wxyz;
     int3 r10 = (sel != 0) ? d10.xyw : d10.wxz;
@@ -167,14 +165,9 @@ public void cmaa_process_apply_ps_main(CmaaPSInput input)
     // mask, blur it if it forms a >=2-edge simple shape, and (for exact 2-edge
     // L/Z corners) test whether the shape continues and queue it for tracing.
     //
-    // The shipped DXBC's junction queueing reuses leftover/path-dependent
-    // register lanes in places (it reads lanes last written by the texel-0
-    // dir-bit setup, or retained Gather lanes). Those values are reconstructed
-    // deterministically below from the texel-0 mask (g2.z) / retained Gather
-    // lanes. In the rare degenerate case where a texel matches two corner
-    // patterns at once AND a prior texel also queued, the queue decision can
-    // differ from the shipped shader. The simple-shape blur (the dominant CMAA
-    // effect) and the long-edge trace are exact.
+    // The masks: the quad's own are g2.z, g3.w, g4.z and g1.z (texels 0 to 3).
+    // Around it, left g2.x and g4.y, above g2.y and g3.y, right g3.x and g1.y,
+    // below g4.x and g1.x.
 
     // ============================ TEXEL 0 (base+(0,0)) ============================
     {
@@ -236,7 +229,7 @@ public void cmaa_process_apply_ps_main(CmaaPSInput input)
                     if ((r5z | r5x) != 0)
                     {
                         int both = r5z & r5x;
-                        // r5.y/r5.w retain the texel-0 dir bits (g2.z & 2 / & 8).
+                        // Texel 0 is this one's left neighbour.
                         int ry = cmpi((g2.z & 2) == 2) & m.x;
                         int rz = cmpi((g2.z & 8) == 8) & m.y;
                         int sel = (both != 0) ? (rz | ry) : r5x;
@@ -279,9 +272,7 @@ public void cmaa_process_apply_ps_main(CmaaPSInput input)
                         int2 g = cmpi((int2(g4.y, g4.y) & int2(2, 8)) == int2(2, 8));
                         r5 = r5 & g;
                         int sel = (both != 0) ? (r5.y | r5.x) : t1;
-                        // non-dominant continuation lane is path-dependent in the
-                        // shipped DXBC; 0 here (conservative -- no continuation).
-                        int4 dir = (sel != 0) ? int4(2, 0, g4.y, g1.z) : int4(0, -2, g4.x, 0);
+                        int4 dir = (sel != 0) ? int4(2, 0, g4.y, g1.z) : int4(0, -2, g4.x, g2.z);
                         float2 orient;
                         if (cmaaJunctionConfirm(b6, sel, dir, texel, orient))
                         {
@@ -317,11 +308,10 @@ public void cmaa_process_apply_ps_main(CmaaPSInput input)
                     if ((t1 | t2) != 0)
                     {
                         int both = t1 & t2;
-                        // r5.y/r5.w leftover -> texel-0 dir bits (g2.z & 2 / & 8).
-                        int ry = cmpi((g2.z & 2) == 2) & r1.x;
-                        int rz = cmpi((g2.z & 8) == 8) & r1.y;
+                        // Texel 2 is this one's left neighbour.
+                        int ry = cmpi((g4.z & 2) == 2) & r1.x;
+                        int rz = cmpi((g4.z & 8) == 8) & r1.y;
                         int sel = (both != 0) ? (rz | ry) : t1;
-                        // dir.z (sel) = retained g4.z; dir.w (non-sel) = retained g3.w.
                         int4 dir = (sel != 0) ? int4(2, 0, g4.z, g1.y) : int4(0, -2, g1.x, g3.w);
                         float2 orient;
                         if (cmaaJunctionConfirm(b6, sel, dir, texel, orient))
