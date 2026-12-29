@@ -13,6 +13,7 @@ All of these games run on a shared lineage of Blizzard engine tech — the same 
 | **Warcraft III: Reforged** | ✅ Complete & verified | [README-Warcraft3.md](README-Warcraft3.md) |
 | **StarCraft II** / **Heroes of the Storm** | ✅ All 18 families reimplemented, validated & packed | [README-Starcraft2.md](README-Starcraft2.md) |
 | **Diablo III** | ✅ All 2,156 retail programs reimplemented, validated against retail & packed | [README-Diablo3.md](README-Diablo3.md) |
+| **Overwatch** | ✅ Its material families, 1,012 material graphs and the frame, for WhiteoutFlakes | [README-Overwatch.md](README-Overwatch.md) |
 | **World of Warcraft** | 🔮 Planned | — |
 
 ### Warcraft III: Reforged
@@ -52,6 +53,12 @@ A recreation of Diablo III's `.fx` über-shaders under [d3_shaders/](d3_shaders/
 Like Warcraft III, the reference is the **shipped retail DXBC**: every slot's declarations (signatures, registers, constant buffers) match its retail program row for row, and its behaviour is checked through the DXBC interpreter on a per-slot schedule that includes exact alpha-test ties and NaN references — **1,895 slots bit-exact, 261 identical up to float32 evaluation order, 0 failing**, with 363 deliberate mutations all caught.
 
 **→ Bundles, build and validation commands live in [README-Diablo3.md](README-Diablo3.md).**
+
+### Overwatch
+
+Overwatch's surfaces and their light under [ow_shaders/](ow_shaders/), as our own reading of what the game's programs calculate: the families most materials belong to, and **1,012 graphs** for the 1,052 pixel programs made for one thing. They declare WhiteoutFlakes' inputs rather than the game's, so they are built for that renderer alone.
+
+**→ Layout and build commands live in [README-Overwatch.md](README-Overwatch.md).**
 
 ### World of Warcraft (planned)
 

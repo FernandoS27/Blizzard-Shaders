@@ -1,0 +1,30 @@
+{
+ "_comment": "Overwatch shader bundles that are no graph's: stage x name, each a list of [module, entry] in slot order. The graphs' bundles are not listed: each file of ow_shaders/ow_graphs/ is one, and its graphs say themselves which game programs they draw for (tools/ow_shaders_cfg.py). families: a surface by its maps, for every material no graph draws. frame: the full-screen passes.",
+ "families": {
+  "vs": [
+   ["ow_material", "vsOwStandard"],
+   ["ow_material", "vsOwStandardSkinned"]
+  ],
+  "ps": [
+   ["ow_standard", "psOwStandard"],
+   ["ow_standard", "psOwStandardMrt"],
+   ["ow_gbuffer", "psOwGBuffer"],
+   ["ow_gbuffer", "psOwGBufferDecal"],
+   ["ow_standard", "psOwShadowCaster"],
+   ["ow_standard", "psOwStandardDebug"]
+  ]
+ },
+ "frame": {
+  "vs": [
+   ["ow_lights", "vsOwLights"],
+   ["ow_game_resolve", "vsOwGameScreen"],
+   ["ow_tonemap", "vsOwTonemap"]
+  ],
+  "ps": [
+   ["ow_lights", "psOwLights"],
+   ["ow_game_resolve", "psOwGameDecals"],
+   ["ow_game_resolve", "psOwGameResolve"],
+   ["ow_tonemap", "psOwTonemap"]
+  ]
+ }
+}

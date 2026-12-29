@@ -1,0 +1,114 @@
+name: Build Overwatch Metal BLS
+
+# The Overwatch engine target (README-Overwatch.md) on Metal, in two stages like
+# build-d4-metal-bls.yml:
+#
+#   1. compile  (ubuntu)  — slangc writes every slot's .metal source.
+#   2. pack     (macos)   — links the .metal sources to .metallib with
+#                           `xcrun metal`/`metallib` and packs them into the
+#                           v1.8 Metal BLS bundles the engine reads. No slangc.
+#
+# Manual only: Actions → "Build Overwatch Metal BLS" → Run workflow. One artifact,
+# ow-flakes-metal-bls-out: shaders/{pixel,vertex}/metal/*.bls and their record,
+# ow_flakes_slots.metal.json. Unzip it into bls_out_ow_flakes/; the next
+# `build_ow_bls.py` lists Metal per bundle in ow_flakes_slots.json, from which
+# WhiteoutFlakes' scripts/gen-ow-slots.py stages the bundles.
+#
+# After a failed pack, "Re-run failed jobs" keeps the compiled sources.
+
+on:
+  workflow_dispatch:
+    inputs:
+      macos_min:
+        description: "Metal deployment target (macOS min version → metallib container)"
+        default: "11"
+
+permissions:
+  contents: read
+
+env:
+  # The Vulkan SDK's slangc (2026.1), which the other backends are built with.
+  VULKAN_SDK_VERSION: 1.4.341.1
+  MACOS_MIN: "11"
+
+jobs:
+  compile:
+    name: Compile .metal (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install slangc
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/sdk.tar.xz" \
+            "https://sdk.lunarg.com/sdk/download/$VULKAN_SDK_VERSION/linux/vulkansdk-linux-x86_64-$VULKAN_SDK_VERSION.tar.xz"
+          tar xJf "$RUNNER_TEMP/sdk.tar.xz" -C "$RUNNER_TEMP" --wildcards \
+            '*/x86_64/bin/slangc' '*/x86_64/lib/libslang*' '*/x86_64/lib/slang-standard-module-*'
+          slangc="$RUNNER_TEMP/$VULKAN_SDK_VERSION/x86_64/bin/slangc"
+          "$slangc" -v
+          echo "SLANGC=$slangc" >> "$GITHUB_ENV"
+
+      # Fails on any slot that does not compile.
+      - name: Compile Metal source
+        run: python3 compile_all_ow.py --target flakes-metal --jobs "$(nproc)"
+
+      # With the .key files, by which the pack stage knows them for these sources'.
+      - name: Upload .metal sources
+        uses: actions/upload-artifact@v4
+        with:
+          name: ow-metal-sources
+          path: ow_slang_out/flakes-metal/
+          if-no-files-found: error
+          retention-days: 7
+
+  pack:
+    name: Link .metallib + pack BLS (macOS)
+    needs: compile
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download .metal sources
+        uses: actions/download-artifact@v4
+        with:
+          name: ow-metal-sources
+          path: ow_slang_out/flakes-metal
+
+      - name: Ensure Metal toolchain
+        run: |
+          set -euo pipefail
+          if ! xcrun -f metal >/dev/null 2>&1; then
+            echo "Metal toolchain missing — downloading"
+            xcodebuild -downloadComponent MetalToolchain || true
+          fi
+          xcrun metal --version
+          xcrun metallib --version
+
+      # Whatever Apple's compiler refuses, the pack step names all of it.
+      - name: Link .metal -> .metallib
+        continue-on-error: true
+        run: |
+          min="${{ github.event.inputs.macos_min || env.MACOS_MIN }}"
+          python3 tools/metal_compile_libs.py --slang-out ow_slang_out --subdir flakes-metal \
+            --pattern 'slot_*.metal' --macos-min "$min"
+
+      - name: Pack Metal BLS
+        run: python3 build_ow_bls.py --target flakes-metal --verify
+
+      - name: Upload bundles + Metal record
+        uses: actions/upload-artifact@v4
+        with:
+          name: ow-flakes-metal-bls-out
+          path: bls_out_ow_flakes/
+          if-no-files-found: error
